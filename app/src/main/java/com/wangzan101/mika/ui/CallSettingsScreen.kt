@@ -932,6 +932,16 @@ private fun CallPreferencesPage(
             ListRow(MikaIcons.Bell, stringResource(R.string.calls_connection_test),
                 stringResource(if (ready) R.string.calls_ready else R.string.calls_needs_setup),
                 onClick = onPrepare.takeIf { canConfigure }) { RowChevron() }
+            // 免提代接:没有通话伴侣权限的机型(realme/ColorOS 等)用公开 API 接起来,
+            // 靠扬声器+麦克风说话与录音,效果不如系统通话音频,但不需要 root。
+            val ctx = androidx.compose.ui.platform.LocalContext.current
+            var acoustic by remember { mutableStateOf(com.wangzan101.mika.calls.AcousticAnswer.enabled(ctx)) }
+            ListRow(MikaIcons.Mic, "免提代接(无通话伴侣时)", if (acoustic) "开:接起后免提说话并录音转写" else "关",
+                onClick = {
+                    acoustic = !acoustic
+                    com.wangzan101.mika.calls.AcousticAnswer.setEnabled(ctx, acoustic)
+                }) { MikaSwitch(acoustic, null) }
+            FooterNote("适用于 realme/ColorOS 这类不把通话交给第三方 InCallService 的机型。对方声音走扬声器、你自己的麦克风拾音,安静环境下可用;不会替你在通话中实时对话,只做开场白+录音转写。")
             FooterNote(stringResource(R.string.calls_advanced_note))
         }
     }

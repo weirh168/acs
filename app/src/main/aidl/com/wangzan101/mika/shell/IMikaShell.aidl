@@ -131,6 +131,11 @@ interface IMikaShell {
     void stopCallAudio(IBinder owner) = 54;
     boolean flushCallAudio(IBinder owner) = 55;
     Bundle callAudioStats(IBinder owner) = 56;
+    // 只打开通话上行(不采集、不要求 Telecom 静音手机麦),把音频注入通话;宿主机型没有
+    // InCallService 回调时用它做播报。owner 死亡即停止。
+    Bundle openCallAudioUplink(IBinder owner) = 57;
+    // 双向通话音频,但不要求 Telecom 已静音手机麦——给没有 InCallService 的机型做实时对话用。
+    Bundle openCallAudioDuplex(IBinder owner) = 58;
 
     // 沿用早先定下的销毁事务号;AIDL 要求要么全部方法编号要么都不编号
     void destroy() = 16777114;

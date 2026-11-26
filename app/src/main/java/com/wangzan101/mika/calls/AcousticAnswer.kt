@@ -14,6 +14,7 @@ import android.media.AudioRecord
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
+import android.os.ParcelFileDescriptor
 import android.speech.tts.TextToSpeech
 import android.telecom.TelecomManager
 import android.telephony.PhoneStateListener
@@ -57,6 +58,7 @@ class AcousticAnswerService : Service() {
     private var record: AudioRecord? = null
     private var recordJob: Job? = null
     private var answerJob: Job? = null
+    private var greetingJob: Job? = null
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var pendingFile: File? = null
     private var lastState = TelephonyManager.CALL_STATE_IDLE
@@ -128,6 +130,56 @@ class AcousticAnswerService : Service() {
         }
     }
 
+    private var bridgeOwner: android.os.Binder? = null
+    private var bridgeJob: Job? = null
+    private var lastBridgeError: String? = null
+
+    /**
+     * 把实时语音接上这通电话。成功时它会一直跑到挂断(返回 false 之前的判断只看「有没有立刻报错」)。
+     * 这条路用助手开双向通话音频,所以对方能听到 AI、AI 也能听到对方。
+     */
+    private fun startRealtimeBridge(): Boolean {
+        val app = applicationContext as? com.wangzan101.mika.MikaApp ?: return false
+        if (!app.calls.settings.state.value.enabled) return false
+        val owner = android.os.Binder()
+        bridgeOwner = owner
+        var started = false
+        val latch = java.util.concurrent.CountDownLatch(1)
+        bridgeJob = scope.launch {
+            val began = android.os.SystemClock.elapsedRealtime()
+            var error: String? = null
+            try {
+                error = app.calls.startAcousticBridge(owner)
+            } catch (e: Exception) {
+                error = "桥梁异常: " + (e.message ?: e.javaClass.simpleName)
+            }
+            val elapsed = android.os.SystemClock.elapsedRealtime() - began
+            if (error != null) {
+                lastBridgeError = error
+                log("realtime bridge: " + error + " (" + elapsed + "ms)")
+            } else {
+                log("realtime bridge ended normally after " + elapsed + "ms")
+            }
+            latch.countDown()
+        }
+        // 最多等 2.5 秒判断它有没有立刻失败:失败就退回扬声器代接。
+        val ok = runCatching { !latch.await(2500, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false)
+        started = ok && lastBridgeError == null
+        log("realtime bridge started=" + started + (lastBridgeError?.let { " err=" + it } ?: ""))
+        return started
+    }
+
+    private fun stopRealtimeBridge() {
+        val owner = bridgeOwner ?: return
+        bridgeOwner = null
+        runCatching {
+            val shell = (applicationContext as? com.wangzan101.mika.MikaApp)?.phone?.hub?.shell?.value
+            shell?.stopCallAudio(owner)
+        }
+        bridgeJob?.cancel()
+        bridgeJob = null
+    }
+
     private fun handleState(state: Int) {
         log("call state -> " + state + " (last " + lastState + ")")
         when {
@@ -139,11 +191,28 @@ class AcousticAnswerService : Service() {
             }
             state == TelephonyManager.CALL_STATE_OFFHOOK -> {
                 answerJob?.cancel()
-                speaker(true)
-                startRecording()
-                speakGreeting()
+                // 只处理「打进来并被我们接起」的电话:拨出去的通话不接管,免得 AI 自言自语。
+                val incoming = lastState == TelephonyManager.CALL_STATE_RINGING
+                log("offhook incoming=" + incoming + " (last=" + lastState + ")")
+                // 1.44:先开免提,再把开场白写进通话上行,最后才开麦克风录音——realme 上先开 AudioRecord 会占住 MIC,导致上行注入 EPIPE、对方听不到开场白。
+                // 不再先试「双向通话音频」——realme 采不到对方声音,而且它失败后会把
+                // telephony 设备弄脏,导致紧接着的上行注入 EPIPE(1.40–1.42 的回归)。
+                if (false) {
+                } else {
+                    speaker(true)
+                    // 1.45:开场白要按实时速率往管道里写满整段(约 11 秒),挪到工作线程做;
+                    // 顺序不变:免提 → 开场白 → 录音,录音在开场白写完后立刻开始。
+                    greetingJob?.cancel()
+                    greetingJob = scope.launch {
+                        speakGreeting()
+                        if (lastState == TelephonyManager.CALL_STATE_OFFHOOK) startRecording()
+                    }
+                }
             }
             state == TelephonyManager.CALL_STATE_IDLE && lastState != TelephonyManager.CALL_STATE_IDLE -> {
+                greetingJob?.cancel()
+                greetingJob = null
+                stopRealtimeBridge()
                 stopRecording()
                 speaker(false)
                 lastTranscript()?.let { notify("AI 代接完成", it) }
@@ -152,8 +221,201 @@ class AcousticAnswerService : Service() {
         lastState = state
     }
 
-    /** 系统没有 TTS 引擎,改用硅基流动的语音合成生成开场白,再用 MediaPlayer 放出去。 */
+    /**
+     * 通过内置助手(uid shell)把开场白写进通话上行。
+     *
+     * 普通 App 在通话里播音频只会走扬声器,对方听不到;只有 shell 身份能拿到
+     * TYPE_TELEPHONY 输出设备。这里复用助手的 openCallAudio:它返回一个 uplink 管道,
+     * 我们写 PCM 进去,助手把它送进通话。
+     */
+    private fun speakThroughHelper(): Boolean {
+        val shell = runCatching { (applicationContext as com.wangzan101.mika.MikaApp).phone.hub.shell.value }.getOrNull()
+        if (shell == null) {
+            log("helper not connected, skip call-audio injection")
+            return false
+        }
+        repeat(3) { attempt ->
+            // 1.45:OFFHOOK 后立刻开管道时助手播放端还没就绪,write 会 EPIPE(13:12 那通)。
+            // 首试先等 700ms,EPIPE 后每次重试再等 1200ms;这段在工作线程里,不占主线程。
+            Thread.sleep(if (attempt == 0) 700L else 1200L)
+            val done = injectGreetingOnce(shell, attempt)
+            if (done) return true
+        }
+        return false
+    }
+
+    private fun injectGreetingOnce(shell: com.wangzan101.mika.shell.IMikaShell, attempt: Int): Boolean {
+        var owner: android.os.IBinder? = null
+        return runCatching {
+            val bytes = assets.open("call/greeting_zh.wav").use { it.readBytes() }
+            if (bytes.size < 64) return@runCatching false
+            val pcm16 = bytes.copyOfRange(44, bytes.size)          // 16 kHz 16-bit 单声道
+            val pcm24 = resample16to24(pcm16)
+            val binder = android.os.Binder()
+            owner = binder
+            // 先试「只开上行」:它不要求 Telecom 静音手机麦(realme 没有 InCallService,没有人去静音)。
+            var result = shell.openCallAudioUplink(binder)
+            var ready = result?.getBoolean("ready") == true
+            log("helper openCallAudioUplink ready=" + ready + " reason=" + (result?.getString("reason") ?: ""))
+            if (!ready) {
+                result = shell.openCallAudio(1 /* DIRECT */, binder)
+                ready = result?.getBoolean("ready") == true
+                log("helper openCallAudio ready=" + ready + " reason=" + (result?.getString("reason") ?: ""))
+            }
+            if (!ready) return@runCatching false
+            val up = result?.getParcelable<ParcelFileDescriptor>("uplink")
+            log("uplink attempt=" + attempt + " fd=" + (up != null) + " keys=" + (result?.keySet()?.joinToString(",") ?: "none"))
+            if (up == null) return@runCatching false
+            ParcelFileDescriptor.AutoCloseOutputStream(up).use { out ->
+                var offset = 0
+                while (offset < pcm24.size) {
+                    val n = minOf(4800, pcm24.size - offset)
+                    out.write(pcm24, offset, n)
+                    offset += n
+                }
+                out.flush()
+                log("uplink wrote bytes=" + offset)
+            }
+            // 1.45:开场白已全部写进上行,马上开录音;下面那段保持睡眠是为了别过早关掉播放管道,
+            // 但等它结束再录音就太晚了(短电话会先挂断)。
+            startRecording()
+            val millis = pcm24.size * 1000L / (24000 * 2)
+            Thread.sleep(minOf(millis + 400, 16000))
+            true
+        }.onFailure { e ->
+            log("helper injection failed: " + (e.message ?: e.javaClass.simpleName))
+        }.also {
+            owner?.let { b -> runCatching { shell.stopCallAudio(b) } }
+        }.getOrDefault(false)
+    }
+
+    /** 16 kHz → 24 kHz 线性插值,助手播放管道是 24k。 */
+    private fun resample16to24(src: ByteArray): ByteArray {
+        val inCount = src.size / 2
+        val outCount = (inCount * 3) / 2
+        val out = ByteArray(outCount * 2)
+        val ratio = 1.5
+        for (i in 0 until outCount) {
+            val pos = i / ratio
+            val idx = pos.toInt()
+            val frac = pos - idx
+            fun sample(at: Int): Int {
+                if (at < 0 || at >= inCount) return 0
+                val b0 = src[at * 2].toInt() and 0xff
+                val b1 = src[at * 2 + 1].toInt()
+                return ((b1 shl 8) or b0).toShort().toInt()
+            }
+            val v = (sample(idx) * (1 - frac) + sample(idx + 1) * frac).toInt().coerceIn(-32768, 32767)
+            out[i * 2] = (v and 0xff).toByte()
+            out[i * 2 + 1] = ((v shr 8) and 0xff).toByte()
+        }
+        return out
+    }
+
+    /**
+     * 内置开场白:系统没有可用 TTS 引擎时,直接播 APK 里自带的一段中文录音。
+     * 这样不依赖任何语音服务,也不会因为没设默认引擎就没声音。
+     */
+    private fun playBundledGreeting(): Boolean = runCatching {
+        val bytes = assets.open("call/greeting_zh.wav").use { it.readBytes() }
+        if (bytes.size < 64) return@runCatching false
+        // 跳过 44 字节 WAV 头(标准 PCM 文件)
+        val pcm = bytes.copyOfRange(44, bytes.size)
+        val am = getSystemService(AudioManager::class.java)
+        runCatching {
+            am?.mode = AudioManager.MODE_IN_CALL
+            am?.isSpeakerphoneOn = true
+            val max = am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0
+            am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, max, 0)
+        }
+        val format = android.media.AudioFormat.Builder()
+            .setSampleRate(16000)
+            .setEncoding(android.media.AudioFormat.ENCODING_PCM_16BIT)
+            .setChannelMask(android.media.AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val track = android.media.AudioTrack.Builder()
+            .setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            .setAudioFormat(format)
+            .setTransferMode(android.media.AudioTrack.MODE_STREAM)
+            .build()
+        log("greeting from bundled wav bytes=" + pcm.size)
+        track.play()
+        var offset = 0
+        while (offset < pcm.size) {
+            val n = track.write(pcm, offset, minOf(3200, pcm.size - offset))
+            if (n <= 0) break
+            offset += n
+        }
+        // 等缓冲播完再返回,避免马上 stop 把声音掐断
+        val millis = pcm.size * 1000L / (16000 * 2)
+        Thread.sleep(minOf(millis + 300, 15000))
+        runCatching { track.stop(); track.release() }
+        true
+    }.getOrDefault(false)
+
+    /**
+     * 系统 TTS 说开场白。很多机型(realme/ColorOS)没设默认引擎(`tts_default_synth` 为 null),
+     * 直接 new TextToSpeech 会初始化失败,所以先按已知引擎名显式指定,再退回默认引擎。
+     */
+    private fun speakWithSystemTts(): Boolean {
+        for (engine in listOf("com.iflytek.speechsuite", "com.hihonor.magicvoice", null)) {
+            if (tryTts(engine)) return true
+        }
+        log("no usable TTS engine")
+        return false
+    }
+
+    private fun tryTts(engine: String?): Boolean = runCatching {
+        val greeting = AcousticAnswer.greeting(this)
+        val ready = java.util.concurrent.CountDownLatch(1)
+        var ok = false
+        val tts = if (engine == null) {
+            TextToSpeech(this) { status -> ok = status == TextToSpeech.SUCCESS; ready.countDown() }
+        } else {
+            TextToSpeech(this, { status -> ok = status == TextToSpeech.SUCCESS; ready.countDown() }, engine)
+        }
+        if (!ready.await(4, java.util.concurrent.TimeUnit.SECONDS) || !ok) {
+            runCatching { tts.shutdown() }
+            return@runCatching false
+        }
+        val lang = tts.setLanguage(java.util.Locale.SIMPLIFIED_CHINESE)
+        if (lang == TextToSpeech.LANG_MISSING_DATA || lang == TextToSpeech.LANG_NOT_SUPPORTED) {
+            runCatching { tts.shutdown() }
+            return@runCatching false
+        }
+        runCatching {
+            tts.setAudioAttributes(
+                android.media.AudioAttributes.Builder()
+                    .setUsage(android.media.AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                    .setContentType(android.media.AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+        }
+        val am = getSystemService(AudioManager::class.java)
+        runCatching {
+            am?.mode = AudioManager.MODE_IN_CALL
+            am?.isSpeakerphoneOn = true
+            val max = am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0
+            am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, max, 0)
+        }
+        log("greeting via TTS engine=" + (engine ?: "default"))
+        tts.speak(greeting, TextToSpeech.QUEUE_FLUSH, null, "acs-greeting")
+        true
+    }.getOrDefault(false)
+
+    /**
+     * 先用系统 TTS 说开场白(不依赖任何服务商,离线可用);系统没有中文引擎时,
+     * 才退回「硅基流动 /audio/speech」那条路。
+     */
     private fun speakGreeting() {
+        if (speakThroughHelper()) return
+        if (speakWithSystemTts()) return
+        if (playBundledGreeting()) return
         scope.launch {
             val cached = File(cacheDir, "greeting.mp3").takeIf { it.length() > 1000 }
             val file = cached ?: runCatching {
@@ -279,6 +541,7 @@ class AcousticAnswerService : Service() {
                 maxOf(min, rate))
             rec.startRecording()
             record = rec
+            log("recording started " + name)
             recordJob = scope.launch {
                 val pcm = java.io.ByteArrayOutputStream()
                 val buf = ByteArray(4096)

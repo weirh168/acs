@@ -31,6 +31,8 @@ internal class ShellCallAudio(private val context: Context) {
         AudioManager::class.java.getConstructor(Context::class.java).newInstance(context)
     }
     private var active: Session? = null
+    /** 只给「没有 InCallService 的机型」用:跳过「必须已静音手机麦」的前置检查。 */
+    private var relaxMuteCheck = false
     private var lastOwner: IBinder? = null
     private var lastStats: Bundle? = null
 
@@ -148,7 +150,7 @@ internal class ShellCallAudio(private val context: Context) {
             session = created
             owner.linkToDeath(created.death, 0)
             check(inPstnCall() && owner.isBinderAlive) { "Cellular call or its owner ended." }
-            created.requireCallMicrophoneMute()
+            if (!relaxMuteCheck) created.requireCallMicrophoneMute()
             record.startRecording()
             check(record.recordingState == AudioRecord.RECORDSTATE_RECORDING) { "Downlink did not start." }
             track.play()
@@ -186,14 +188,103 @@ internal class ShellCallAudio(private val context: Context) {
         }
     }
 
+    private var uplinkOwner: IBinder? = null
+    private var uplinkTrack: AudioTrack? = null
+    private var uplinkReader: Thread? = null
+
+    /**
+     * 只开上行:把调用方写进管道的 PCM 直接送进运营商通话。
+     *
+     * 与 [open] 的区别:不采集对方声音、也不要求 Telecom 已经静音手机麦克风。
+     * 用于「没有 InCallService 回调」的机型(realme/ColorOS)在通话中播报 AI 的话。
+     */
+    @Synchronized
+    fun openUplink(owner: IBinder): Bundle = try {
+        check(Process.myUid() == ShellContext.SHELL_UID) { "Call audio must run as Android shell." }
+        check(uplinkTrack == null) { "An uplink-only session is already open." }
+        check(granted("MODIFY_AUDIO_SETTINGS")) { "Missing MODIFY_AUDIO_SETTINGS." }
+        check(inPstnCall()) { "Cellular call audio is not active." }
+        val tx = telephonyDevice(AudioManager.GET_DEVICES_OUTPUTS) ?: error("Telephony uplink device is unavailable.")
+        val track = trackBuilder(
+            AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build(),
+        ).build()
+        check(track.state == AudioTrack.STATE_INITIALIZED) { "Uplink audio could not be initialized." }
+        check(track.setPreferredDevice(tx)) { "Telephony uplink routing was rejected." }
+        val pipe = ParcelFileDescriptor.createPipe()
+        nonBlocking(pipe[0].fileDescriptor)
+        track.play()
+        val input = ParcelFileDescriptor.AutoCloseInputStream(pipe[0])
+        val reader = Thread {
+            val buffer = ByteArray(PLAY_RATE / 50 * 2)
+            try {
+                while (true) {
+                    // 1.46:读端是 O_NONBLOCK,管道还没数据时 read 返回 0(不是 EOF)。
+                    // 原来把 0 当 EOF,读线程会在调用方写入前就关掉管道,调用方随即 EPIPE。
+                    val n = input.read(buffer)
+                    if (n < 0) break
+                    if (n == 0) { Thread.sleep(2); continue }
+                    track.write(buffer, 0, n)
+                }
+            } catch (_: Exception) {
+            } finally {
+                runCatching { input.close() }
+            }
+        }
+        reader.isDaemon = true
+        reader.start()
+        uplinkOwner = owner
+        uplinkTrack = track
+        uplinkReader = reader
+        Bundle().apply {
+            putBoolean("ready", true)
+            putBoolean("verified", false)
+            putString("reason", "")
+            putInt("mode", DIRECT)
+            putInt("playRate", PLAY_RATE)
+            putParcelable("uplink", pipe[1])
+        }
+    } catch (e: Exception) {
+        failure(describe(e))
+    }
+
+    @Synchronized
+    private fun stopUplinkIf(owner: IBinder?) {
+        if (owner != null && uplinkOwner !== owner) return
+        uplinkReader?.interrupt()
+        uplinkReader = null
+        runCatching { uplinkTrack?.stop() }
+        runCatching { uplinkTrack?.release() }
+        uplinkTrack = null
+        uplinkOwner = null
+    }
+
+    /**
+     * 双向通话音频,但**不要求** Telecom 已静音手机麦克风。
+     * realme/ColorOS 这类机型没有第三方 InCallService 回调,没人能替我们静音;
+     * 用这条通道可以让 AI 既能听见对方,又能把话送进通话。
+     */
+    @Synchronized
+    fun openDuplex(owner: IBinder): Bundle {
+        relaxMuteCheck = true
+        try {
+            return open(DIRECT, owner)
+        } finally {
+            relaxMuteCheck = false
+        }
+    }
+
     @Synchronized
     fun stop(owner: IBinder, reason: String = "Stopped.") {
         active?.takeIf { it.owner == owner }?.let { finish(it, reason) }
+        stopUplinkIf(owner)
     }
 
     @Synchronized
     fun stopAll() {
         active?.let { finish(it, "Helper released.") }
+        stopUplinkIf(null)
     }
 
     @Synchronized

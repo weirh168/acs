@@ -1466,6 +1466,10 @@ class ShellService(
 
     override fun stopCallAudio(owner: IBinder) = asCallAudioShell { callAudio.stop(owner) }
 
+    override fun openCallAudioUplink(owner: IBinder): Bundle = asCallAudioShell { callAudio.openUplink(owner) }
+
+    override fun openCallAudioDuplex(owner: IBinder): Bundle = asCallAudioShell { callAudio.openDuplex(owner) }
+
     override fun flushCallAudio(owner: IBinder): Boolean = asCallAudioShell { callAudio.flush(owner) }
 
     override fun callAudioStats(owner: IBinder): Bundle = asCallAudioShell { callAudio.stats(owner) }

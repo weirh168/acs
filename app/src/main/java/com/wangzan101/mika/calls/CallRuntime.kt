@@ -1939,6 +1939,65 @@ class CallRuntime(private val app: MikaApp) {
         var playback: ParcelFileDescriptor.AutoCloseOutputStream? = null
     }
 
+    /**
+     * 给「没有 InCallService 回调」的机型(realme/ColorOS)用。
+     *
+     * 这些系统不让第三方默认拨号器接管通话,但 App 仍可以用 TelecomManager.acceptRingingCall()
+     * 接起来。接起之后由助手打开「不要求静音手机麦」的双向通话音频,再把实时语音接上,
+     * 就能做到和 HONOR 一样的 AI 对话。返回 null 表示已经在跑,直到通话结束才返回。
+     */
+    suspend fun startAcousticBridge(owner: android.os.Binder): String? {
+        if (work != null) return "已有 AI 通话在进行"
+        val helper = shell ?: return "内置助手未连接"
+        val config = settings.state.value
+        if (!config.enabled) return "AI 电话未开启"
+        val profile = voiceProfiles.get(config.activeVoiceProfileId) ?: return "没有实时语音配置"
+        val credentials = voiceProfiles.credentials(profile.id) ?: return "缺少实时语音凭据"
+        android.util.Log.i("AcousticBridge", "start: profile=" + profile.name + " helper=" + helper)
+        val result = withContext(Dispatchers.IO) {
+            runCatching { helper.openCallAudioDuplex(owner) }.getOrElse { e ->
+                android.util.Log.i("AcousticBridge", "open failed: " + e.message)
+                return@withContext null
+            }
+        }
+        if (result?.getBoolean("ready") != true) {
+            val reason = result?.getString("reason")?.takeIf { it.isNotBlank() } ?: "无法建立双向通话音频"
+            android.util.Log.i("AcousticBridge", "open not ready: " + reason)
+            return "音频通道: " + reason
+        }
+        android.util.Log.i("AcousticBridge", "open ready mode=" + result.getInt("mode", -1)
+            + " rx=" + result.getInt("captureRate", -1) + " tx=" + result.getInt("playRate", -1))
+        val down = result.fd("downlink") ?: return "没有下行管道"
+        val up = result.fd("uplink") ?: return "没有上行管道"
+        val capture = ParcelFileDescriptor.AutoCloseInputStream(down)
+        val playback = ParcelFileDescriptor.AutoCloseOutputStream(up)
+        val greeting = CallPolicy.spokenGreeting(config.greeting, hasTask = false)
+        return try {
+            val session = runCatching { realtimeProvider.connect(profile, credentials, config.systemPrompt) }
+                .getOrElse { e ->
+                    android.util.Log.i("AcousticBridge", "realtime connect failed: " + e.message)
+                    return "实时语音连接失败: " + (e.message ?: e.javaClass.simpleName)
+                }
+            android.util.Log.i("AcousticBridge", "realtime connected, bridge start")
+            try {
+                CallPcmBridge(capture, playback) {
+                    withContext(Dispatchers.IO) { runCatching { helper.flushCallAudio(owner) }.getOrDefault(false) }
+                }.run(session, greeting, null, { _, _ -> }, { _, _ -> })
+                android.util.Log.i("AcousticBridge", "bridge run returned")
+            } catch (e: Exception) {
+                android.util.Log.i("AcousticBridge", "bridge failed: " + e.message)
+                return "通话音频桥失败: " + (e.message ?: e.javaClass.simpleName)
+            } finally {
+                runCatching { session.close() }
+            }
+            null
+        } finally {
+            runCatching { capture.close() }
+            runCatching { playback.close() }
+            runCatching { helper.stopCallAudio(owner) }
+        }
+    }
+
     private class CallProblem(message: String) : Exception(message)
 
     /**
