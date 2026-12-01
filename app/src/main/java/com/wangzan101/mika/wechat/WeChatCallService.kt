@@ -10,7 +10,6 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.agent.LatencyTrace
-import com.wangzan101.mika.voice.VoiceOutput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -43,17 +42,17 @@ class WeChatCallService : Service() {
         // 先把微信通话页拉到前台,再点接听
         runCatching { WeChatLaunch.send() }
         Thread.sleep(900)
+        val before = getSystemService(AudioManager::class.java)?.mode
+        log("answer try mode=" + before)
         val answer = WeChatAnswerer.answer(this)
         if (!answer.ok) {
             log("answer failed code=" + answer.code + " " + answer.detail)
             result("AI 没能自动接听", "原因：" + answer.code + "，请手动接听")
             return
         }
-        log("answered")
+        log("answered mode=" + getSystemService(AudioManager::class.java)?.mode)
         LatencyTrace.mark("wechat.answered")
-        val am = getSystemService(AudioManager::class.java)
-        runCatching { am?.isSpeakerphoneOn = true }
-        val spoke = speak(SCRIPT)
+        val spoke = WeChatGreeting.speak(this, WeChatGreeting.TEXT)
         LatencyTrace.mark("wechat.spoke")
         val tier = withContext(Dispatchers.IO) { WeChatCapability.probe(this@WeChatCallService) }
         log("tier=" + tier + " spoke=" + spoke)
@@ -72,22 +71,6 @@ class WeChatCallService : Service() {
                 if (text.isNotBlank()) append(" · ").append(text)
             },
         )
-    }
-
-    private fun speak(sentence: String): Boolean {
-        val out = VoiceOutput(this)
-        val ok = runCatching { out.start() }.getOrDefault(false)
-        if (!ok) {
-            runCatching { out.close() }
-            return false
-        }
-        out.feed(sentence)
-        out.finish()
-        // 简单等播完:按 5 字/秒估算,最多 8 秒
-        val wait = ((sentence.length / 5) * 1000L).coerceIn(1500L, 8000L)
-        Thread.sleep(wait)
-        runCatching { out.close() }
-        return true
     }
 
     private fun result(title: String, body: String) {
@@ -120,8 +103,5 @@ class WeChatCallService : Service() {
         private const val CHANNEL = "mika_wechat_result"
         private const val RESULT_ID = 0x0ac7
         private const val TAG = "WeChatCall"
-
-        /** 单句告知:合规 + 让对方愿意说事。 */
-        private const val SCRIPT = "您好，我是 AI 助手，这通电话会被记录。机主现在不方便接听，您方便说一句要办的事吗？我会转达。"
     }
 }

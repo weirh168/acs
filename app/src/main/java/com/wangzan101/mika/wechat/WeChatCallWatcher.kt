@@ -6,7 +6,10 @@ import android.view.accessibility.AccessibilityEvent
 /** 无障碍侧兜底:微信不来电通知(或通知被折叠)时,通话页一出现就提示「让 AI 接」。 */
 object WeChatCallWatcher {
     private const val PKG = "com.tencent.mm"
-    @Volatile private var lastAt = 0L
+
+    // 通知和窗口各用各的冷却:一条被判成「不是来电」的通知不能把窗口兜底也堵 30 秒
+    @Volatile private var lastNotifAt = 0L
+    @Volatile private var lastWindowAt = 0L
     @Volatile private var lastLogged = 0L
     @Volatile private var lastKey = ""
 
@@ -17,23 +20,25 @@ object WeChatCallWatcher {
             val n = event.parcelableData as? android.app.Notification ?: return
             val title = n.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString().orEmpty()
             val text = n.extras?.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString().orEmpty()
-            val looksCall = n.category == android.app.Notification.CATEGORY_CALL ||
-                text.contains("语音通话") || text.contains("视频通话") || title.contains("通话")
+            // 消息汇总「[2条]老婆: [语音通话]」不算来电:category=msg,正文以 [N条] 开头
+            val msgSummary = n.category == android.app.Notification.CATEGORY_MESSAGE ||
+                Regex("^\\[\\d+条\\]").containsMatchIn(text.trim())
+            // 实测微信来电通知的正文是「语音通话中 / 视频通话中」,不是「语音通话」
+            val callText = !msgSummary && Regex("(语音通话|视频通话)").containsMatchIn(text)
+            val looksCall = n.category == android.app.Notification.CATEGORY_CALL || callText ||
+                title.contains("通话") || text.contains("通话")
             if (!looksCall) return
-            WeChatLaunch.remember(n.contentIntent)
+            WeChatLaunch.remember(n.fullScreenIntent ?: n.contentIntent)
             val nowN = System.currentTimeMillis()
-            if (nowN - lastAt < 30_000L) return
-            lastAt = nowN
+            if (nowN - lastNotifAt < 30_000L) return
+            lastNotifAt = nowN
             runCatching {
                 val dir = context.getExternalFilesDir(null) ?: context.filesDir
                 java.io.File(dir, "wechat-detect.log").appendText(nowN.toString() + " notif title=" + title + " text=" + text + " cat=" + n.category + "\n")
             }
             dumpTree(context, context)
             runCatching { WeChatCallNotifier.prompt(context.applicationContext, title.ifBlank { "微信来电" }, text) }
-            // 通话类通知(category=call)或正文就是「语音通话/视频通话」才自动接;
-            // 消息汇总里的「[2条]微信: [语音通话]」不算
-            val callText = Regex("^\\[?(语音通话|视频通话)\\]?$").matches(text.trim())
-            log(context, "auto? cat=" + n.category + " callText=" + callText)
+            log(context, "auto? cat=" + n.category + " callText=" + callText + " text=" + text.take(40))
             if (n.category == android.app.Notification.CATEGORY_CALL || callText) {
                 WeChatAutoRunner.start(context, title, text)
             } else {
@@ -63,8 +68,8 @@ object WeChatCallWatcher {
             Regex("(?i)voip|videoactivity|videocall|^call", RegexOption.IGNORE_CASE).containsMatchIn(cls)
         if (!looksCall) return
         val now = System.currentTimeMillis()
-        if (now - lastAt < 30_000L) return
-        lastAt = now
+        if (now - lastWindowAt < 30_000L) return
+        lastWindowAt = now
         dumpTree(context, context)
         // 能出现微信通话页(VideoActivity)就一定是来电,直接自动代接
         WeChatAutoRunner.start(context, "微信来电", "窗口检测")

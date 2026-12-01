@@ -452,6 +452,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
 
         super.onCreate()
+        // 微信代接:启动时预合成开场白。实测来电时现合成要 10 秒以上,对方早挂了。
+        if (BuildConfig.WECHAT_CALL) {
+            runCatching { com.wangzan101.mika.wechat.WeChatGreeting.warm(this) }
+        }
         // 1.79:看图定位统计落盘,HONOR 上 logcat 是空的也能看到命中/尝试数
         // 1.85:把上次跑出来的接地统计读回来,重启后不归零(顺带喂给 UI 的建议文案)
         runCatching {
