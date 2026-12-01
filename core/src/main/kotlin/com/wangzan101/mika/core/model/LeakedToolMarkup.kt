@@ -60,6 +60,31 @@ object LeakedToolMarkup {
 
     private val json = Json { ignoreUnknownKeys = true }
 
+    /** 思考标签的残余(有的服务商把 reasoning 直接拼进正文)。 */
+    private val THINK_TAG = Regex("</?(?:think|thinking|reasoning)>", RegexOption.IGNORE_CASE)
+
+    /** 去掉正文里的思考段:最后一个闭合标签之前是推理,之后才是要给用户看的话。 */
+    private fun stripThink(s: String): String {
+        if (s.indexOf("<", ignoreCase = false) < 0) return s
+        var t = s
+        val closes = listOf("</think", "<｜end▁of▁thinking｜>", "<｜end▁of▁thinking｜>").map { it.lowercase() }
+        var cut = -1
+        for (c in closes) {
+            val at = t.lowercase().lastIndexOf(c)
+            if (at > cut) cut = at
+        }
+        if (cut >= 0) {
+            // 特殊结束符(<｜end▁of▁thinking｜>)没有 >,按匹配到的整段跳过
+            val m = Regex("<｜end▁of▁thinking｜>", RegexOption.IGNORE_CASE).find(t.substring(cut))
+            val end = if (m != null) cut + m.range.last + 1 else t.indexOf('>', cut).let { if (it > 0) it + 1 else -1 }
+            if (end > 0) {
+                val after = t.substring(end).trim()
+                t = if (after.isNotEmpty()) after else THINK_TAG.replace(t.substring(0, cut), "").trim()
+            }
+        }
+        return THINK_TAG.replace(t, "").trim()
+    }
+
     /**
      * 流式里常见:标记刚开了个头(`<｜`、`<｜｜DSML`、`<｜｜DSML｜｜ invoke name="pho`)。
      * 只认竖线开头、接着是 DSML 前几个字母的半个标记,不匹配正常文字(`a<b 这段讲 DSML` 不算)。
@@ -89,6 +114,9 @@ object LeakedToolMarkup {
         // 2. <tool_call>{…}</tool_call>(里面是 JSON,可能是一个对象或一组)
         rest = extractJsonBlocks(rest, TOOL_CALL_BLOCK, calls)
         rest = extractJsonBlocks(rest, PIPE_TOOL_CALL_BLOCK, calls)
+
+        // 3. 有的模型把整段思考写进正文,结尾的 </think> /  response 会漏到界面上:连它前面的思考一起剥掉
+        rest = stripThink(rest)
 
         // 流式预览:末尾还没收全的半个标记(<｜｜DSML｜、<｜…)也别显示出来
         val lt = rest.lastIndexOf('<')

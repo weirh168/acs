@@ -169,7 +169,7 @@ class CompositeToolsTest {
             VisibleTextLine("立即购买并付款", listOf(100, 100, 900, 160)),
             VisibleTextLine("立即购买", listOf(200, 200, 800, 260)),
         )))
-        val loose = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"立即购买"}""")).content
+        val loose = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"立即购买","confirmed":true}""")).content
         assertEquals("立即购买", loose.s("matchedText"))
         assertEquals("1", loose.s("alsoMatched"))
     }
@@ -238,7 +238,7 @@ class CompositeToolsTest {
 
     @Test fun tapOcrPassesRegionToThePort() = runTest {
         val p = Phone(listOf(listOf(VisibleTextLine("立即购买", listOf(200, 200, 800, 260)))))
-        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"立即购买","region":"0,0,999,400"}""")).content
+        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"立即购买","region":"0,0,999,400","confirmed":true}""")).content
         assertEquals("true", r.s("ok"))
         assertEquals(listOf(0, 0, 999, 400), p.lastRegion)
     }
@@ -321,7 +321,7 @@ class CompositeToolsTest {
 
     @Test fun tapOcrIndexPicksTheNthMatch() = runTest {
         val p = Phone(listOf(threeSends()))
-        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"发送","index":1}""")).content
+        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"发送","index":1,"confirmed":true}""")).content
         assertEquals("true", r.s("ok"))
         assertEquals("1", r.s("index"))
         assertEquals("3", r.s("total"))
@@ -340,7 +340,7 @@ class CompositeToolsTest {
 
     @Test fun tapOcrDefaultIndexIsZero() = runTest {
         val p = Phone(listOf(threeSends()))
-        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"发送"}""")).content
+        val r = d(p).execute(Part.ToolCall("c1", "phone_tap_ocr", """{"text":"发送","confirmed":true}""")).content
         assertEquals("0", r.s("index"))
         assertEquals("3", r.s("total"))
         // 第一个的中心 y=330 → 330/999*2399≈792

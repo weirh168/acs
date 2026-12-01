@@ -1,4 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
 #!/usr/bin/env python3
+# Usage: python3 scripts/sanliao.py [args]
 """三僚风水用的定式计算:二十四山、双山五行、三合局。
 
 只做各家一致的定式(罗盘分工、双山五行、三合六合三会),不做各家有分歧的断法。

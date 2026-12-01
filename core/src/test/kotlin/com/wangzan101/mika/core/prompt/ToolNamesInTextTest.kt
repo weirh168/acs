@@ -27,7 +27,9 @@ class ToolNamesInTextTest {
 
     @Test fun everyToolMentionIsARegisteredTool() {
         val bad = mutableListOf<String>()
-        for (root in roots) for (f in root.walkTopDown().filter { it.isFile && it.extension in setOf("md", "json") }) {
+        // 第三方导入的参考资料(references/)只是原样搬进来的手册,不当成我们写的提示词
+        fun imported(f: File) = f.path.replace('\\', '/').contains("/references/")
+        for (root in roots) for (f in root.walkTopDown().filter { it.isFile && it.extension in setOf("md", "json") && !imported(it) }) {
             val text = f.readText()
             val mentions = prefixed.findAll(text).map { it.value } +
                 word.findAll(text).map { it.value }.filter { legacy.replacements(it).isNotEmpty() } +
@@ -48,11 +50,12 @@ class ToolNamesInTextTest {
     }
 
     private fun commandMentions(resources: File): List<String> {
+        fun imported(f: File) = f.path.replace('\\', '/').contains("/references/")
         val runnable = GuideCatalog.loadBundled().runnableScripts()
         val byFileName = runnable.map { it.substringAfterLast('/') }.toSet()
         val allowed = known + allTools().flatMap { it.def.props.keys } + KnowledgeIndex.KEYS
         val bad = mutableListOf<String>()
-        for (dir in listOf("knowledge", "skills")) for (f in File(resources, dir).walkTopDown().filter { it.isFile && it.extension == "md" }) {
+        for (dir in listOf("knowledge", "skills")) for (f in File(resources, dir).walkTopDown().filter { it.isFile && it.extension == "md" && !imported(it) }) {
             val rel = f.relativeTo(resources).invariantSeparatorsPath
             // 条目目录,和 run_bundled_script 的 skill 参数同一写法:skills/documents、skills/documents
             val entry = rel.removePrefix("knowledge/").split('/').take(2).joinToString("/")

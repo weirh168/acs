@@ -21,6 +21,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <!-- 通话功能:拨号、读通话状态,以及安卓 13+ 的「通话助手」框架(伴侣角色经 shell 授予)。 -->
     <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- 1.48:来电号码(EXTRA_INCOMING_NUMBER)和兜底查询都需要它;申请在「通话权限」里 -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
     <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
     <uses-permission android:name="android.permission.READ_PHONE_STATE" />
     <uses-permission android:name="android.permission.CALL_COMPANION_APP" />
@@ -395,6 +397,14 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
+    <!-- 1.54:电脑/自动化触发一次任务;只接受 shell/root 发来的广播 -->
+    <receiver
+        android:name=".task.TaskTriggerReceiver"
+        android:exported="true">
+        <intent-filter>
+            <action android:name="com.wangzan101.mika.TASK" />
+        </intent-filter>
+    </receiver>
 
         <!-- 外部脚本建任务的广播入口:对外开放(无权限),由「允许外部脚本建任务」开关 + 每分钟限流 + 来源标记把关 -->
         <receiver
@@ -414,6 +424,21 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="listen incoming calls and record the message" />
         </service>
+            <!-- ACS-2 专用:adb 广播写入模型配置(界面卡片不接受注入点击时用) -->
+        <receiver
+            android:name=".setup.SetupBridgeReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.wangzan101.mika.CONFIGURE_MAIN" />
+                <action android:name="com.wangzan101.mika.CONFIGURE_VOICE" />
+                <action android:name="com.wangzan101.mika.CONFIGURE_CALL" />
+                <action android:name="com.wangzan101.mika.CONFIGURE_ASR" />
+            </intent-filter>
+        </receiver>
+        <!-- 微信半自动代接:用户点通知里的「让 AI 接」才启动,做完即停 -->
+        <service
+            android:name=".wechat.WeChatCallService"
+            android:exported="false" />
     </application>
 
 </manifest>

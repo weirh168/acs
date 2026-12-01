@@ -1,4 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
 #!/usr/bin/env python3
+# Usage: python3 scripts/predict_record.py [args]
 """预测回测记录（原插件引用了 predict_record 但没带文件，这里补齐同名 API）。"""
 import json
 import os

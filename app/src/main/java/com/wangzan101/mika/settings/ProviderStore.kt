@@ -54,6 +54,7 @@ import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
@@ -201,6 +202,8 @@ data class RoleChoices(
     val image: RoleChoice = RoleChoice.Off,
     /** 生视频模型:做视频时用;不需要时用 Off。 */
     val video: RoleChoice = RoleChoice.Off,
+    /** 1.58:定位模型(看屏→元素/坐标);默认跟看图模型一致。 */
+    val grounding: RoleChoice = RoleChoice.SameAsVision,
     /** 按用途保存,同一个模型可在不同用途选不同档位;「用主模型」连同它的档位一起跟随。 */
     val reasoningEfforts: Map<ModelRole, String> = emptyMap(),
 ) {
@@ -212,6 +215,7 @@ data class RoleChoices(
         ModelRole.Light -> light
         ModelRole.Image -> image
         ModelRole.Video -> video
+        ModelRole.Grounding -> grounding
     }
 
     /** 这个用途实际用的配置 id:「用主模型」取主模型的;不用、或主模型还没选时为 null。 */
@@ -239,6 +243,7 @@ data class RoleChoices(
         ModelRole.Light -> if (choice == RoleChoice.Off) null else copy(light = choice)
         ModelRole.Image -> copy(image = choice)
         ModelRole.Video -> copy(video = choice)
+        ModelRole.Grounding -> copy(grounding = choice)
     })?.let { next ->
         if (get(role) == choice) next else next.copy(reasoningEfforts = reasoningEfforts - role)
     }
@@ -337,6 +342,14 @@ class ProviderStore(
     private val accountTokens = mutableMapOf<String, AccountTokens>()
     private val configFile = File(dir, CONFIG_FILE)
     private val keyFile = File(dir, KEY_FILE)
+    /** 1.88:「信任定位模型」按 服务商/模型 另存一份,这样配置被重建(换模型、刷新列表)时不会丢。 */
+    private val trustFile = File(dir, "grounding-trust.json")
+    private fun loadTrust(): Set<String> = runCatching {
+        Json.parseToJsonElement(trustFile.readText()).jsonArray.map { it.jsonPrimitive.content }.toSet()
+    }.getOrDefault(emptySet())
+    private fun saveTrust(keys: Set<String>) {
+        runCatching { trustFile.writeText(buildJsonArray { keys.forEach { add(it) } }.toString()) }
+    }
     private val chatGptHostFile = File(dir, CHATGPT_HOST_FILE)
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -597,7 +610,14 @@ class ProviderStore(
     fun setVisionGroundingVerified(verified: Boolean) {
         val id = _roles.value.resolve(ModelRole.Vision) ?: return
         _configs.value = _configs.value.map { c ->
-            if (c.id == id) c.copy(capabilities = c.capabilities.copy(groundingVerified = verified)) else c
+            if (c.id == id) {
+                // 1.88:除了写配置,再按 服务商/模型 记一份(配置重建后仍生效)
+                runCatching {
+                    val key = c.providerId + "/" + c.model
+                    saveTrust(if (verified) loadTrust() + key else loadTrust() - key)
+                }
+                c.copy(capabilities = c.capabilities.copy(groundingVerified = verified))
+            } else c
         }
         writeConfig()
     }
@@ -612,7 +632,10 @@ class ProviderStore(
         val cfg = choices.resolve(role)?.let { id -> _configs.value.firstOrNull { it.id == id } } ?: return null
         val sees = role == ModelRole.Vision || ModelOptions.seesImages(cfg.capabilities.vision,
             provider(cfg.providerId)?.visionOverrides?.get(cfg.model), usedForVision = choices.resolve(ModelRole.Vision) == cfg.id)
-        return if (sees == cfg.capabilities.vision) cfg else cfg.copy(capabilities = cfg.capabilities.copy(vision = sees))
+        val base = if (sees == cfg.capabilities.vision) cfg else cfg.copy(capabilities = cfg.capabilities.copy(vision = sees))
+        // 1.88:按 服务商/模型 记住的信任也生效,不依赖这条配置里的字段还在不在
+        val trusted = base.capabilities.groundingVerified || (cfg.providerId + "/" + cfg.model) in loadTrust()
+        return if (trusted) base.copy(capabilities = base.capabilities.copy(groundingVerified = true)) else base
     }
 
     /** 主模型在它那家还没测试通过时给出那一家(见 [Provider.untested]);任务因模型失败时据此提示去「重新测试」。 */

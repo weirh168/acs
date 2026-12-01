@@ -6,6 +6,7 @@
     <string name="settings_pip_operate_sub">在小窗里点、滑，直接控制屏幕</string>
     <string name="settings_external_schedule">允许脚本创建定时任务</string>
     <string name="settings_external_schedule_sub">接受其他 App 经广播提交的任务；每分钟至多几条，来源记为脚本</string>
+    <string name="selfcheck_perms_title">AI 接听需要的权限被重置</string>
     <string name="self_notify_channel">ACS 的操作</string>
     <string name="self_notify_channel_desc">ACS 打开或让你看的内容</string>
     <string name="self_notify_open">查看</string>

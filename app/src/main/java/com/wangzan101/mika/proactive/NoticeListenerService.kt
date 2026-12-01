@@ -2,6 +2,7 @@ package com.wangzan101.mika.proactive
 
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
+import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.MikaApp
 
 /**
@@ -21,7 +22,24 @@ class NoticeListenerService : NotificationListenerService() {
     }
 
     override fun onNotificationPosted(sbn: StatusBarNotification?, rankingMap: RankingMap?) {
+        // 只有 ACS-2(WECHAT_CALL=true)才接微信代接;
+        // 用错误消息里的包名常量,避免编译期常量被内联到 release 变体里
+        if (sbn != null && BuildConfig.WECHAT_CALL && sbn.packageName == "com.tencent.mm") {
+            val n = sbn.notification
+            val t = n?.extras?.getCharSequence(android.app.Notification.EXTRA_TITLE)?.toString().orEmpty()
+            val b = n?.extras?.getCharSequence(android.app.Notification.EXTRA_TEXT)?.toString().orEmpty()
+            dbg("notif title=" + t + " text=" + b + " cat=" + n?.category)
+            runCatching { com.wangzan101.mika.wechat.WeChatCallDetector.offer(this, sbn) }
+                .onFailure { dbg("detector error " + it.javaClass.simpleName) }
+        }
         sbn?.let(runtime::onPosted)
+    }
+
+    private fun dbg(line: String) {
+        runCatching {
+            val dir = getExternalFilesDir(null) ?: filesDir
+            java.io.File(dir, "wechat-notify.log").appendText(System.currentTimeMillis().toString() + " " + line + "\n")
+        }
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification?, rankingMap: RankingMap?, reason: Int) {

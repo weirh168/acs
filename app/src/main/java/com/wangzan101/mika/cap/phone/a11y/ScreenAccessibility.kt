@@ -33,8 +33,18 @@ open class ScreenAccessibility : AccessibilityService() {
     private class DisplayEvent(val displayId: Int, val event: AccessibilityEvent)
 
 
+    private val eventSeq = java.util.concurrent.atomic.AtomicLong()
+
+    private fun debug(context: android.content.Context, line: String) {
+        runCatching {
+            val dir = context.getExternalFilesDir(null) ?: androidx.core.content.ContextCompat.getDataDir(context)
+            java.io.File(dir, "a11y-debug.log").appendText(System.currentTimeMillis().toString() + " " + line + "\n")
+        }
+    }
+
     override fun onServiceConnected() {
         super.onServiceConnected()
+        if (com.wangzan101.mika.BuildConfig.WECHAT_CALL) debug(this, "service connected")
         // 不少 App 把显示结果的文字控件标成「对无障碍不重要」,不读它们就看不到结果;配置文件里已声明,
         // 这里再按运行时补一次,防止系统沿用旧的服务配置
         // 只在进程里试一次:有的系统(HarmonyOS)每次都会把这一位抹掉,若每次重连都补写,
@@ -78,6 +88,17 @@ open class ScreenAccessibility : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (instance.value !== this) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) windowChanges.tryEmit(Unit)
+        // 微信代接只在 ACS-2 启用;检测失败不影响其他功能
+        if (com.wangzan101.mika.BuildConfig.WECHAT_CALL) {
+            runCatching {
+                val n = eventSeq.incrementAndGet()
+                if (n % 50L == 0L) debug(context = this, line = "evt n=" + n + " pkg=" + (event.packageName ?: "?") + " type=" + event.eventType)
+                if (event.packageName?.toString() == "com.tencent.mm") debug(this, "mm evt type=" + event.eventType + " cls=" + event.className)
+            }
+        }
+        if (com.wangzan101.mika.BuildConfig.WECHAT_CALL) {
+            runCatching { com.wangzan101.mika.wechat.WeChatCallWatcher.onEvent(this, event) }
+        }
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             windowGeneration.incrementAndGet()
         }

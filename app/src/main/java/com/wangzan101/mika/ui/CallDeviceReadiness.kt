@@ -46,7 +46,7 @@ import com.wangzan101.mika.ui.theme.MikaSpace
 import com.wangzan101.mika.ui.theme.MikaTheme
 import kotlinx.coroutines.launch
 
-private val phonePermissions = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE)
+private val phonePermissions = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE, Manifest.permission.READ_CALL_LOG)
 
 internal enum class CallNotificationBlock { Permission, App, CallChannel, StandbyChannel, Unknown, None }
 internal enum class CallBatteryPolicy { Restricted, Managed, Unrestricted, Unknown }

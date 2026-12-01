@@ -96,7 +96,9 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
 fun MemoryDataScreen(
     vm: MemoryViewModel,
     webSites: WebSitesState,
-    routes: Int?,
+    routes: List<com.wangzan101.mika.core.replay.Route>?,
+    onToggleRoute: (String) -> Unit,
+    onDeleteRoute: (String) -> Unit,
     onClearRoutes: () -> Unit,
     onBack: () -> Unit,
 ) {
@@ -107,10 +109,10 @@ fun MemoryDataScreen(
         MemoryDataPage.Home -> MemoryScreen(
             vm, onBack,
             webSitesCount = webSites.sites.size, onOpenWebSites = { page = MemoryDataPage.WebSites },
-            routes = routes, onOpenRoutes = { page = MemoryDataPage.Routes },
+            routes = routes?.size, onOpenRoutes = { page = MemoryDataPage.Routes },
         )
         MemoryDataPage.WebSites -> WebSitesScreen(webSites, onBack = toHome)
-        MemoryDataPage.Routes -> RoutesScreen(routes, onClear = onClearRoutes, onBack = toHome)
+        MemoryDataPage.Routes -> RoutesScreen(routes, onToggle = onToggleRoute, onDelete = onDeleteRoute, onClear = onClearRoutes, onBack = toHome)
     }
 }
 

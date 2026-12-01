@@ -108,7 +108,7 @@ fun ModelSetupScreen(
     val vm = remember {
         val signIns = (context.applicationContext as? MikaApp)?.chatGptSignIn ?: ChatGptSignIns(scope)
         ModelSetupViewModel(
-            store, scope, browser = AndroidSignInBrowser(context.applicationContext), signIns = signIns,
+            store, scope, browser = AndroidSignInBrowser(context.applicationContext), signIns = signIns, appDir = context.filesDir,
             speech = (context.applicationContext as? MikaApp)?.speech,
             systemSpeech = {
                 val silent = (context.applicationContext as? MikaApp)?.speech?.systemSilent?.value ?: false
@@ -181,6 +181,11 @@ fun ModelSetupScreen(
             RolePickerContent(
                 ui, role,
                 RolePickerActions(
+                    showTrustSuggestion = vm.shouldSuggestGroundingTrust(),
+                    acceptTrustSuggestion = { vm.acceptGroundingTrustSuggestion() },
+                    dismissTrustSuggestion = { vm.dismissGroundingTrustSuggestion() },
+                    groundingVerified = vm.visionGroundingVerified(),
+                    setGroundingVerified = { vm.setVisionGroundingVerified(it) },
                     pick = { pid, model ->
                         // 刚存下、没有一个模型试通过的那家:先试调用,通了才选上、返回
                         if (ui.probeBeforePick(role, pid)) vm.pickManual(role, pid, model) { picking = null }

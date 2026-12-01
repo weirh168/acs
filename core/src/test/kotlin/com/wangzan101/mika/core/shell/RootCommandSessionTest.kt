@@ -65,6 +65,8 @@ class RootCommandSessionTest {
     }
 
     private fun assertFallback(kill: List<List<String>>) {
+        // Windows 没有 /bin/sh:这两条只能在 Linux 上跑
+        assumeTrue(File("/bin/sh").canExecute())
         val process = ProcessBuilder(
             "/bin/sh", "-c",
             RootCommandSession.script(shell = "/bin/sh", setsid = emptyList(), kill = kill),

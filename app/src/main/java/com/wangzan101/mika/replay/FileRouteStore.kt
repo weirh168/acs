@@ -42,6 +42,11 @@ class FileRouteStore(
         pruneEmptyDirs()
     }
 
+    /** 1.63:上次没记成路线的原因,写给做法页看;记成了就清空。 */
+    fun noteSkip(reason: String) = runCatching { File(dir, "last-skip.txt").writeText(reason) }.let { }
+
+    fun skipNote(): String? = runCatching { File(dir, "last-skip.txt").takeIf { it.exists() }?.readText()?.trim()?.takeIf { it.isNotEmpty() } }.getOrNull()
+
     override fun update(id: String, change: (Route) -> Route?) = synchronized(lock) {
         val existing = load()
         existing.firstOrNull { it.second.id == id }?.second?.let(change)?.let { putLocked(it, existing) }

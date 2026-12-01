@@ -21,6 +21,11 @@ import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.uistate.EffectKind
 import com.wangzan101.mika.core.uistate.ScreenSnapshot
 import com.wangzan101.mika.core.uistate.sessions
+import com.wangzan101.mika.core.action.PacingBudget
+import com.wangzan101.mika.core.action.RiskWatch
+import com.wangzan101.mika.core.tool.ToolExecution
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
@@ -74,6 +79,9 @@ internal class PhoneCapability(
     override fun onTaskStart(ctx: ToolContext) {
         ctx[KEY] = this
         dwell.onIdleScroll = { ctx.sessions[id]?.movedByMika() }
+        // 2.20:上一次任务留下的屏幕快照会让模型把「上次看到的那一屏」当成现在的事实,
+        // 于是「打开X」被答成「已经打开了」而根本不执行。任务开始时清掉,让它自己去看。
+        runCatching { ctx.sessions.values.forEach { it.lastSnapshot = null } }
     }
 
     /** 用户答过话:限制浏览快慢的 App 的屏数重新算(用户答应了接着看)。 */
@@ -88,6 +96,41 @@ internal class PhoneCapability(
      * 拨滚轮、打开别的 App 和对外动作本身不拦。接下来的动作不按屏上的位置做(返回、按键、按方向滚)时,停留里可以轻轻滚几下。
      */
     override suspend fun beforeWrite(ctx: ToolContext, verb: Verb?, outward: Boolean): Paced {
+        val shownNow = ctx.sessions[id]?.lastSnapshot
+        val pkg = shownNow?.packageName
+        // P0:屏幕上出现风控信号(验证码/滑动验证/操作频繁/账号异常…)就停,不重试,交回人工
+        if (verb != null && (outward || verb in BROWSES)) {
+            val text = runCatching { screen.readVisibleText() }.getOrNull()
+                ?.joinToString(" ") { it.text } ?: ""
+            RiskWatch.hit(text)?.let { signal ->
+                runCatching { PacingBudget.onRisk(pkg) }
+                return Paced(stop = ToolExecution(buildJsonObject {
+                    put("ok", false)
+                    put("error", "risk_signal")
+                    put("signal", signal)
+                    put("recoverable", false)
+                    put("message", "屏幕上出现「" + signal + "」:账号可能已被风控。任务已停下,不要重试。请告诉用户需要人工处理(完成验证或等一段时间)。")
+                }))
+            }
+        }
+        // P1:按 App 的令牌桶与日配额限速;等待带随机抖动,避免机器式固定节奏
+        if (pkg != null && verb != null) {
+            val kind = when {
+                outward -> PacingBudget.Kind.OUTWARD
+                verb in BROWSES -> PacingBudget.Kind.WRITE
+                else -> PacingBudget.Kind.READ
+            }
+            when (val v = PacingBudget.acquire(pkg, kind)) {
+                is PacingBudget.Verdict.Wait -> return Paced(waitMs = v.ms)
+                is PacingBudget.Verdict.Deny -> return Paced(stop = ToolExecution(buildJsonObject {
+                    put("ok", false)
+                    put("error", "rate_limited")
+                    put("recoverable", false)
+                    put("message", v.reason)
+                }))
+                PacingBudget.Verdict.Ok -> Unit
+            }
+        }
         if (!dwell.paced) return Paced.NONE
         val shown = ctx.sessions[id]?.lastSnapshot
         return try {

@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, MyData, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive }
+private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive }
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
@@ -154,6 +154,13 @@ fun SettingsScreen(
     val runtimeLimit by (context.applicationContext as com.wangzan101.mika.MikaApp).taskState.parallelLimit.collectAsState()
     var speed by remember { mutableStateOf(flags.speedFlags()) }
     val scope = rememberCoroutineScope()
+    // 1.52:「学到的做法」从这里能进做法列表(每条能停用/删除、展开看步骤)
+    var routesCount by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(page) {
+        if (page == SettingsPage.MyData) routesCount = withContext(Dispatchers.IO) {
+            runCatching { com.wangzan101.mika.replay.FileRouteStore.shared(context).count() }.getOrNull()
+        }
+    }
     val sandboxStatus by remember { SandboxState.get(context) }.status.collectAsState()
     // 网络代理:只在这里改;读设置要解密、看浏览器支不支持要加载 WebView,都放到后台
     val proxies = remember { NetProxyStore.get(context) }
@@ -189,6 +196,7 @@ fun SettingsScreen(
             SettingsPage.SelfCheck -> SettingsPage.Recovery
             SettingsPage.Sandbox, SettingsPage.Recovery, SettingsPage.ComputerAccess,
             SettingsPage.McpServers, SettingsPage.Root, SettingsPage.Developer -> SettingsPage.Advanced
+            SettingsPage.Routes -> SettingsPage.MyData
             else -> SettingsPage.Home
         }
     }
@@ -207,10 +215,11 @@ fun SettingsScreen(
                 val app = context.applicationContext as com.wangzan101.mika.MikaApp
                 val memories by remember(app) { app.memory.items() }.collectAsState()
                 val conversations = remember(app) { runCatching { app.conversations.list() }.getOrDefault(emptyList()) }
-                MyDataCounts(memories = memories.size, conversations = conversations.size)
+                MyDataCounts(memories = memories.size, conversations = conversations.size, learned = routesCount ?: 0)
             },
             onBack = toHome,
             onManageMemories = { onOpenMemory?.invoke() },
+            onManageLearned = { page = SettingsPage.Routes },
 
             onClearAll = {
                 val app = context.applicationContext as com.wangzan101.mika.MikaApp
@@ -219,6 +228,23 @@ fun SettingsScreen(
                 runCatching { app.conversations.list().forEach { app.conversations.delete(it.id) } }
             },
         )
+        SettingsPage.Routes -> {
+            val app = context.applicationContext as com.wangzan101.mika.MikaApp
+            val routeStore = remember(app) { com.wangzan101.mika.replay.FileRouteStore.shared(app) }
+            var routes by remember { mutableStateOf<List<com.wangzan101.mika.core.replay.Route>?>(null) }
+            fun reload() { scope.launch { routes = withContext(Dispatchers.IO) { runCatching { routeStore.all() }.getOrNull() } } }
+            LaunchedEffect(Unit) { reload() }
+            RoutesScreen(
+                routes,
+                skip = remember(routes) { runCatching { routeStore.skipNote() }.getOrNull() },
+                replayOn = speed.replay,
+                onReplay = { on -> flags.setSpeed(speed.copy(replay = on)); speed = speed.copy(replay = on) },
+                onToggle = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(disabled = !r.disabled) } }; reload() } },
+                onDelete = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.remove(id) }; reload() } },
+                onClear = { scope.launch { withContext(Dispatchers.IO) { routeStore.clear() }; reload() } },
+                onBack = { page = SettingsPage.MyData },
+            )
+        }
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName),
@@ -555,6 +581,11 @@ fun SettingsContent(
                 ListRow(MikaIcons.Spark, tModel, stringResource(R.string.settings_model_sub), first = true, onClick = onOpenModels) {
                     RowValue(mainModel ?: stringResource(R.string.settings_not_set))
                     RowChevron()
+                }
+                // 1.57:接地命中率(进程内),看图模型灵不灵一眼能看出来
+                val grounding = com.wangzan101.mika.core.vision.GroundingStats.counts.collectAsState().value
+                if (grounding.attempts > 0) {
+                    ListRow(null, "看图定位", "命中 ${grounding.hits} / 尝试 ${grounding.attempts}（纯看图 ${grounding.bySight}）")
                 }
             }
             if (hit(tWechat, "微信")) {

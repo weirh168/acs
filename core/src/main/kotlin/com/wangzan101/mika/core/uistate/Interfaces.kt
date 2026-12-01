@@ -278,7 +278,8 @@ internal class Interfaces(
                 val locator = session.locator
                 val named = DescribedTarget.match(snap.elements, ElementQuery(text, role)) as? DescribedMatch.Found
                 val unexposedField = named?.exact == true && !named.element.role.endsWith("Button", ignoreCase = true)
-                if (verb == Verb.TypeText && locator != null && (session.treeBlind(snap) || unexposedField)) bySight(session, locator, args, shown)
+                // 1.50:树缺了一块或不能用时,点击也走看图兜底(原先只有打字走这条路)。
+                if (locator != null && (session.treeBlind(snap) || (verb == Verb.TypeText && unexposedField))) bySight(session, locator, args, shown)
                 else Described.Failed(fail("element_not_found", Feedback.format("described.none",
                     "text" to shown, "role" to (role?.let { " with role $it" } ?: ""), "observe" to observe)))
             }

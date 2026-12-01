@@ -315,11 +315,21 @@ class TaskService : Service() {
         return app.teachReady && app.teach.blocksTasks()
     }
 
+    /** 2.10:面包屑,用来定位“广播收到了但任务没开始”。 */
+    private fun trace(msg: String) {
+        runCatching {
+            java.io.File(getExternalFilesDir(null), "service.log").appendText(
+                System.currentTimeMillis().toString() + " " + msg + "\n")
+        }
+    }
+
     private fun begin(newGoal: String, requestedConversation: String?,
         provenance: RunProvenance = RunProvenance(), triggerKey: String? = null,
         triggerActionGoal: String? = null, triggerThreadId: String? = null, mcpExternalId: String? = null, messageId: String? = null,
         channelPeer: ChannelPeer? = null, channelMessageId: String? = null, triggerCondition: String? = null) {
+        trace("begin goal=" + newGoal.take(40) + " conv=" + (requestedConversation ?: "-"))
         if (teachingBlocks()) {
+            trace("blocked: teaching")
             if (provenance.origin == RunOrigin.Ui) {
                 android.widget.Toast.makeText(this, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
             }
@@ -348,6 +358,7 @@ class TaskService : Service() {
             keepForeground()
             return
         }
+        trace("startNew")
         startNew(newGoal, requestedConversation, provenance, triggerKey, triggerActionGoal, triggerThreadId, mcpExternalId,
             triggerCondition = triggerCondition, channelPeer = channelPeer, channelMessageId = channelMessageId)
     }

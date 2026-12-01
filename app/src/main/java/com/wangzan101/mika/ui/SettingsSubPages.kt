@@ -784,20 +784,99 @@ fun SandboxScreen(onBack: () -> Unit) {
     PageScaffold(stringResource(R.string.settings_sandbox), onBack) { AdvancedSettings() }
 }
 
-/** 设置 › 记住的操作路线:[count] 条,可以全部清除(先确认);[count] 为空表示还没读出来。 */
+/** 设置 › 记住的操作路线:每条做法一行,展开能看步骤;可以停用、删除、全部清除(先确认)。 */
 @Composable
-fun RoutesScreen(count: Int?, onClear: () -> Unit, onBack: () -> Unit) {
+fun RoutesScreen(
+    routes: List<com.wangzan101.mika.core.replay.Route>?,
+    skip: String? = null,
+    replayOn: Boolean = false,
+    onReplay: (Boolean) -> Unit = {},
+    onToggle: (String) -> Unit,
+    onDelete: (String) -> Unit,
+    onClear: () -> Unit,
+    onBack: () -> Unit,
+) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf<String?>(null) }
     PageScaffold(stringResource(R.string.settings_routes), onBack) {
         GroupCard {
             ListRow(
                 MikaIcons.Route, stringResource(R.string.routes_saved),
-                if (count == null) stringResource(R.string.loading) else trPlural(R.plurals.routes_count, count), first = true,
+                when {
+                    routes == null -> stringResource(R.string.loading)
+                    else -> trPlural(R.plurals.routes_count, routes.size)
+                }, first = true,
             ) {
-                if (count != null && count > 0) Text(
+                if ((routes?.size ?: 0) > 0) Text(
                     stringResource(R.string.routes_clear_all), Modifier.clickable { confirmClear = true }.padding(4.dp),
                     style = MikaType.Value, color = MikaTheme.colors.bad,
                 )
+            }
+        }
+        skip?.takeIf { it.isNotBlank() }?.let { why ->
+            GroupLabel("上次")
+            GroupCard {
+                Text(
+                    "上次任务没录成做法：" + why,
+                    Modifier.padding(16.dp), style = MikaType.Caption, color = MikaTheme.colors.warn,
+                )
+            }
+        }
+        GroupCard {
+            androidx.compose.foundation.layout.Row(
+                Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text("照做法快速执行", style = MikaType.BodyStrong)
+                    Text(
+                        if (replayOn) "开着：做过的原话直接照着做，不再花模型" else "关着：每次都让模型重新想一遍",
+                        style = MikaType.Caption, color = MikaTheme.colors.ink3,
+                    )
+                }
+                MikaSwitch(replayOn, onReplay)
+            }
+        }
+        val list = routes.orEmpty()
+        if (list.isNotEmpty()) {
+            GroupLabel(stringResource(R.string.routes_title))
+            GroupCard {
+                list.forEachIndexed { i, r ->
+                    val open = expanded == r.id
+                    Column {
+                        ListRow(
+                            MikaIcons.Route, r.template.take(48),
+                            stringResource(R.string.routes_row_sub, r.steps.size, r.successes, r.consecutiveMisses) +
+                                (r.missStep?.let { " · " + stringResource(R.string.routes_last_miss, it + 1) } ?: "") +
+                                if (r.disabled) " · " + stringResource(R.string.routes_disabled) else "",
+                            first = i == 0,
+                            onClick = { expanded = if (open) null else r.id },
+                        ) { Text(if (open) "▾" else "▸", color = MikaTheme.colors.ink3) }
+                        if (open) {
+                            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
+                                r.steps.forEachIndexed { si, st ->
+                                    Text(
+                                        "${si + 1}. ${st.tool}  ${st.argsJson.take(120)}",
+                                        style = MikaType.Caption, color = MikaTheme.colors.ink3,
+                                    )
+                                }
+                                r.missReason?.let { why ->
+                                    Text(
+                                        "上次对不上：" + why + (r.missSeen?.let { "（实际看到 " + it + "）" } ?: ""),
+                                        style = MikaType.Caption, color = MikaTheme.colors.warn,
+                                    )
+                                }
+                                androidx.compose.foundation.layout.Row {
+                                    TextButton({ val f = java.io.File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "routes").apply { mkdirs() }; val out = java.io.File(f, r.id + ".yaml"); runCatching { out.writeText(com.wangzan101.mika.core.replay.RouteYaml.of(r)) }; android.widget.Toast.makeText(ctx, "已导出：" + out.absolutePath, android.widget.Toast.LENGTH_LONG).show() }) { Text(stringResource(R.string.routes_export)) }
+                                    TextButton({ onToggle(r.id) }) {
+                                        Text(stringResource(if (r.disabled) R.string.routes_enable else R.string.routes_disable))
+                                    }
+                                    TextButton({ onDelete(r.id) }) { Text(stringResource(R.string.routes_delete)) }
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

@@ -40,13 +40,15 @@ android {
         resValue("string", "app_name", "ACS")
         minSdk = 29
         targetSdk = 35
-        versionCode = 93
-        versionName = "1.46"
+        versionCode = 269
+        versionName = "3.24"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
         buildConfigField("boolean", "BETA", "true")
         buildConfigField("boolean", "ADB_LOGS", "false")
+        // 微信代接只在新开的 ACS-2 里启用,ACS-1 保持原样
+        buildConfigField("boolean", "WECHAT_CALL", "false")
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
@@ -101,6 +103,24 @@ android {
             versionNameSuffix = "-rel"
             signingConfig = signingConfigs.findByName("release")
             matchingFallbacks += "release"
+        }
+        // 1.50 起的试验包:包名再加一层 .a1、名字叫 ACS-1,和现有 .rel(以及 .mod)并存安装,
+        // 升级试验版本不会碰到手机上正在用的 ACS。数据和加密都独立,首次要重新配置。
+        create("lab") {
+            initWith(getByName("releaseCheck"))
+            applicationIdSuffix = ".a1"
+            versionNameSuffix = "-lab"
+            resValue("string", "app_name", "ACS-1")
+            matchingFallbacks += "releaseCheck"
+        }
+        // ACS-2:单独一条线,用来实验微信 VoIP 代接(.a2 包,和 .a1 并存安装,数据独立)
+        create("acs2") {
+            initWith(getByName("releaseCheck"))
+            applicationIdSuffix = ".a2"
+            versionNameSuffix = "-acs2"
+            resValue("string", "app_name", "ACS-2")
+            buildConfigField("boolean", "WECHAT_CALL", "true")
+            matchingFallbacks += "releaseCheck"
         }
         // 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
         // 用本机调试签名,能直接覆盖调试包、保留数据;可被性能工具采样。./gradlew :app:assemblePerf

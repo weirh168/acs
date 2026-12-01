@@ -1,4 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
 # -*- coding: utf-8 -*-
+# Usage: python3 scripts/structcheck.py [args]
 """原盘结构校验：三层隔离 + 存在性校验。
 
 三层各锁各的：

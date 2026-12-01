@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/scheme.py [args]
 """施工方案生成器（12 章骨架 + 三段式分项 + 表 + 机检）。纯标准库。
 
 用法：
@@ -816,7 +817,7 @@ def body_text(project, typ, seg, use_hermes=True):
 
 
 def _map_path():
-    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "content_map.json")
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "data", "content_map.json")
 
 
 def load_map(typ):

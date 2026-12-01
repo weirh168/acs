@@ -1,0 +1,159 @@
+package com.wangzan101.mika.task
+
+import android.content.Context
+import android.content.Intent
+import android.hardware.camera2.CameraManager
+import android.media.AudioManager
+import android.net.Uri
+import android.provider.AlarmClock
+import android.provider.ContactsContract
+import android.provider.MediaStore
+import android.provider.Settings
+import android.view.KeyEvent
+import com.wangzan101.mika.core.agent.LatencyTrace
+import java.util.Calendar
+
+/**
+ * P1 快路径:明确的单步指令直接调系统 API,不进主循环(模型首 token 要 1 秒以上)。
+ * 规则判断在 [QuickRules](纯函数、可单测);这里只负责把判定结果落到系统 API 上。
+ */
+object QuickActions {
+    data class Hit(val answer: String, val action: String)
+
+    private val SETTINGS_ACTION = mapOf(
+        "wlan" to Settings.ACTION_WIFI_SETTINGS, "无线网络" to Settings.ACTION_WIFI_SETTINGS, "无线" to Settings.ACTION_WIFI_SETTINGS,
+        "wifi" to Settings.ACTION_WIFI_SETTINGS, "蓝牙" to Settings.ACTION_BLUETOOTH_SETTINGS, "显示" to Settings.ACTION_DISPLAY_SETTINGS,
+        "亮度" to Settings.ACTION_DISPLAY_SETTINGS, "声音" to Settings.ACTION_SOUND_SETTINGS, "音量" to Settings.ACTION_SOUND_SETTINGS,
+        "电池" to Settings.ACTION_BATTERY_SAVER_SETTINGS, "存储" to Settings.ACTION_INTERNAL_STORAGE_SETTINGS,
+        "位置" to Settings.ACTION_LOCATION_SOURCE_SETTINGS, "定位" to Settings.ACTION_LOCATION_SOURCE_SETTINGS,
+        "应用管理" to Settings.ACTION_APPLICATION_SETTINGS, "通知" to Settings.ACTION_SETTINGS,
+        "勿扰" to Settings.ACTION_SETTINGS, "免打扰" to Settings.ACTION_SETTINGS,
+        "日期" to Settings.ACTION_DATE_SETTINGS, "时间" to Settings.ACTION_DATE_SETTINGS,
+        "语言" to Settings.ACTION_LOCALE_SETTINGS, "输入法" to Settings.ACTION_INPUT_METHOD_SETTINGS,
+        "辅助功能" to Settings.ACTION_ACCESSIBILITY_SETTINGS, "开发者选项" to Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS,
+        "飞行模式" to Settings.ACTION_AIRPLANE_MODE_SETTINGS,
+    )
+
+    fun tryRun(ctx: Context, goal: String): Hit? {
+        val m = QuickRules.match(goal) ?: return null
+        return runCatching { perform(ctx, m) }.getOrNull()
+    }
+
+    private fun perform(ctx: Context, m: QuickRules.Match): Hit? = when (m.kind) {
+        "link" -> {
+            ctx.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(m.arg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.link")
+            Hit("已打开链接", "link")
+        }
+        "nav" -> {
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("geo:0,0?q=" + Uri.encode(m.arg))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            LatencyTrace.markOnce("fastpath.nav")
+            Hit("正在导航到" + m.arg, "nav")
+        }
+        "alarm" -> {
+            val parts = m.arg.split(":")
+            val hour = parts[0].toInt()
+            val minute = parts.getOrElse(1) { "0" }.toInt()
+            val at = Calendar.getInstance().apply {
+                set(Calendar.HOUR_OF_DAY, hour); set(Calendar.MINUTE, minute); set(Calendar.SECOND, 0)
+                if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
+            }
+            ctx.startActivity(
+                Intent(AlarmClock.ACTION_SET_ALARM)
+                    .putExtra(AlarmClock.EXTRA_HOUR, at.get(Calendar.HOUR_OF_DAY))
+                    .putExtra(AlarmClock.EXTRA_MINUTES, at.get(Calendar.MINUTE))
+                    .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            LatencyTrace.markOnce("fastpath.alarm")
+            Hit("闹钟已设为 " + String.format("%02d:%02d", at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE)), "alarm")
+        }
+        "timer" -> {
+            ctx.startActivity(
+                Intent(AlarmClock.ACTION_SET_TIMER)
+                    .putExtra(AlarmClock.EXTRA_LENGTH, m.arg.toInt())
+                    .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+            LatencyTrace.markOnce("fastpath.timer")
+            Hit("计时器已设为 " + m.arg + " 秒", "timer")
+        }
+        "settings" -> {
+            val action = SETTINGS_ACTION[m.arg] ?: Settings.ACTION_SETTINGS
+            ctx.startActivity(Intent(action).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.settings")
+            Hit("已打开设置页", "settings")
+        }
+        "media" -> {
+            val key = when (m.arg) {
+                "play" -> KeyEvent.KEYCODE_MEDIA_PLAY
+                "pause" -> KeyEvent.KEYCODE_MEDIA_PAUSE
+                "next" -> KeyEvent.KEYCODE_MEDIA_NEXT
+                else -> KeyEvent.KEYCODE_MEDIA_PREVIOUS
+            }
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, key))
+            am.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, key))
+            LatencyTrace.markOnce("fastpath.media")
+            Hit("已执行", "media")
+        }
+        "torch" -> {
+            val cm = ctx.getSystemService(Context.CAMERA_SERVICE) as CameraManager
+            val id = cm.cameraIdList.firstOrNull { cid ->
+                cm.getCameraCharacteristics(cid).get(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE) == true
+            } ?: return null
+            cm.setTorchMode(id, m.arg == "on")
+            LatencyTrace.markOnce("fastpath.torch")
+            Hit(if (m.arg == "on") "手电筒已打开" else "手电筒已关闭", "torch")
+        }
+        "volume" -> {
+            val am = ctx.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+            val now = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            val next = m.arg.toIntOrNull()?.let { Math.round(max * it / 100f) } ?: when (m.arg) {
+                "调大" -> (now + max / 5).coerceAtMost(max)
+                "调小" -> (now - max / 5).coerceAtLeast(0)
+                "最大" -> max
+                else -> 0
+            }
+            am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0)
+            LatencyTrace.markOnce("fastpath.volume")
+            Hit("媒体音量已调整", "volume")
+        }
+        "camera" -> {
+            ctx.startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.camera")
+            Hit("已打开相机", "camera")
+        }
+        "contact" -> {
+            val uri = Uri.withAppendedPath(ContactsContract.CommonDataKinds.Phone.CONTENT_FILTER_URI, Uri.encode(m.arg))
+            var number: String? = null
+            ctx.contentResolver.query(uri, arrayOf(ContactsContract.CommonDataKinds.Phone.NUMBER), null, null, null)?.use { c ->
+                if (c.moveToFirst()) number = c.getString(0)
+            }
+            val n = number ?: return null
+            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + n.replace(" ", ""))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.call")
+            Hit("正在呼叫" + m.arg, "call")
+        }
+        "dial" -> {
+            ctx.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:" + m.arg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.dial")
+            Hit("正在拨号 " + m.arg, "dial")
+        }
+        "open" -> {
+            val pm = ctx.packageManager
+            val apps = pm.getInstalledApplications(0)
+            val hit = apps.firstOrNull { it.loadLabel(pm).toString().equals(m.arg, ignoreCase = true) }
+                ?: apps.firstOrNull { it.loadLabel(pm).toString().contains(m.arg, ignoreCase = true) }
+                ?: return null
+            val launch = pm.getLaunchIntentForPackage(hit.packageName) ?: return null
+            ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            LatencyTrace.markOnce("fastpath.open")
+            Hit("已打开" + hit.loadLabel(pm), "open")
+        }
+        else -> null
+    }
+}

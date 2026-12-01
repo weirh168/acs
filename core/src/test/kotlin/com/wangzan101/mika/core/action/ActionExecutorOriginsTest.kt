@@ -73,13 +73,16 @@ class ActionExecutorOriginsTest(private val label: String, private val action: I
         assertTrue(events.none { it is RunEvent.Confirmation })
     }
 
-    @Test fun outwardActionsThatSpendNoMoneyRunWithoutAsking() = runTest {
+    /** 不花钱但不可逆的动作(发送/删除/提交)现在先问一次,带 confirmed=true 重试才执行。 */
+    @Test fun outwardActionsThatSpendNoMoneyAskOnceThenRunWithConfirmed() = runTest {
         for (free in listOf("发送", "删除", "提交")) {
             val screen = OneButton(free)
             val tools = toolDispatcher(screen)
             tools.execute(Part.ToolCall("o", "phone_observe", "{}"))
             val executor = ActionExecutor(tools, OperationGuards(), ConfirmationGate(), gate = {}, recorder = ActionRecorder(sink))
-            val out = executor.run(Part.ToolCall("c4", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), origin)
+            val out = executor.run(
+                Part.ToolCall("c4", "phone_tap", """{"ref":"@e1","snapshotId":"s1","confirmed":true}"""), origin,
+            )
             assertTrue("$free $out", out is ActionOutcome.Ran)
             assertEquals(listOf("@e1"), screen.taps)
         }

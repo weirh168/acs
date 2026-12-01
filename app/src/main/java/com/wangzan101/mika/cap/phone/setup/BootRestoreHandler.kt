@@ -39,6 +39,9 @@ open class BootRestoreHandler : BroadcastReceiver() {
             try {
                 val outcome = runCatching { phone.recovery.restoreAfterBoot() }.getOrNull()
                 HandoffJournal.note("boot", "restore outcome=$outcome")
+                if (outcome != null && outcome != RestoreOutcome.NotRecovered) {
+                    runCatching { HealStats.record(context, "boot") }
+                }
                 // 开机那一下常常来不及:Wi-Fi 还没连上、系统还没把开关拨回来。
                 // 恢复没成功就自己再追几次,连上就停,省得用户开机后还要手动点「重试」。
                 if (outcome == RestoreOutcome.NotRecovered) followUp(phone)

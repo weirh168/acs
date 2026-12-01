@@ -21,7 +21,12 @@ data class StepContext(
  * 实验开关 lightSteps 的分工:简单步给轻量模型,其余给主模型。
  * 轻量模型没配、不支持工具调用时恒用主模型。一步出了错误、守卫提示或画面没变,接下来 [TROUBLE_STEPS] 步强制主模型。
  */
-class ModelRouter(private val main: ChatModel, private val light: ChatModel?) {
+class ModelRouter(
+    private val main: ChatModel,
+    private val light: ChatModel?,
+    /** 语音短任务:第 1 步也允许轻量模型(首响卡在第 1 步,这一步换小模型最省时间)。 */
+    private val lightFirstStep: Boolean = false,
+) {
     private var forcedMain = 0
     private var disabled = false
 
@@ -38,7 +43,8 @@ class ModelRouter(private val main: ChatModel, private val light: ChatModel?) {
             return main
         }
         val l = light?.takeIf { active } ?: return main
-        val simple = ctx.step > 1 && !ctx.lastWasRecovery && ctx.sameAppAsLast && (!ctx.hasImages || l.capabilities.vision)
+        val firstOk = ctx.step == 1 && lightFirstStep && !ctx.hasImages
+        val simple = (ctx.step > 1 || firstOk) && !ctx.lastWasRecovery && ctx.sameAppAsLast && (!ctx.hasImages || l.capabilities.vision)
         return if (simple) l else main
     }
 

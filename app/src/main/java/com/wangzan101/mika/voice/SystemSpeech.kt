@@ -491,7 +491,8 @@ class SystemSpeechSession(
 
     companion object {
         /** 松开后等最终结果的上限。 */
-        const val FINAL_WAIT_MS = 2_000L
+        // 松开后等最终结果的时长:2000→700ms(服务商通常 200-400ms 就回 final,长等只会拖慢首响)
+        const val FINAL_WAIT_MS = 700L
 
         /**
          * 开始听之后等识别服务第一个回调(通常是 onReadyForSpeech,正常几百毫秒内到)的上限。

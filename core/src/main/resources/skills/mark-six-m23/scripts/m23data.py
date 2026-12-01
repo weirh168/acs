@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/m23data.py [args]
 """新澳六合 · 热榜数据驱动出码（M23-DATA-v1）。
 
 与 23 码冻结法(M23-FROZEN)并行:冻结法是固定覆盖,本脚本按开奖历史里的热榜出码。

@@ -72,6 +72,27 @@ internal object SetAlarm : PhoneTool {
         val label = a.str("label", max = 100)
         val vibrate = a.o["vibrate"]?.let { a.bool("vibrate", false) }
         val res = ctx.phone.screen.systemAction(SystemAction.SetAlarm(hour, minute, label, days, vibrate))
+        // 2.22:系统接了这个 Intent 不等于闹钟真的设上了(HONOR 时钟只是打开界面)。
+        // 没被系统报告出来就如实失败,让模型改用界面设置再用 phone_show_alarms 读回。
+        val check = AlarmCheck.of(hour, minute, res)
+        // 系统直接拒绝(没有时钟 App)按 not_supported 报,不要伪装成"闹钟没确认"
+        if (res.result is ActionResult.Failed && check == AlarmCheck.Status.UNKNOWN) return systemResult(ctx, res) {
+            put("requested", buildJsonObject { put("time", "%02d:%02d".format(hour, minute)) })
+        }
+        if (check != AlarmCheck.Status.VERIFIED) {
+            val hintText = if (check == AlarmCheck.Status.EARLIER_FIRST) {
+                "系统报的下一个闹钟比这个早,看不到新设的。用 phone_show_alarms 看列表确认,别重复设。"
+            } else {
+                Feedback["alarm.unconfirmed"]
+            }
+            return ToolExecution(buildJsonObject {
+                put("ok", false)
+                put("reason", "alarm_not_confirmed")
+                put("check", check.wire)
+                put("requested", buildJsonObject { put("time", "%02d:%02d".format(hour, minute)) })
+                put("hint", hintText)
+            })
+        }
         return systemResult(ctx, res) {
             put("requested", buildJsonObject {
                 put("time", "%02d:%02d".format(hour, minute))

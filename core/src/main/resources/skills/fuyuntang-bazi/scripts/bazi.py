@@ -1,10 +1,12 @@
+# SPDX-License-Identifier: Apache-2.0
 #!/usr/bin/env python3
+# Usage: python3 scripts/bazi.py [args]
 """八字排盘工具 — 基于 lunar-python，含真太阳时校正"""
 from lunar_python import Solar, Lunar
 import json, math, os
 
 # 城市经度表
-CITIES_PATH = os.path.join(os.path.dirname(__file__), "cities.json")
+CITIES_PATH = os.path.join(os.path.dirname(__file__), "..", "data", "cities.json")
 CITY_LON = {}
 if os.path.exists(CITIES_PATH):
     with open(CITIES_PATH, encoding="utf-8") as f:

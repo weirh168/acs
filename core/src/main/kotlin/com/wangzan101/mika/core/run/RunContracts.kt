@@ -23,6 +23,8 @@ data class RunSpec(
     val stepBudget: Int? = null,
     /** 主循环、旁路调用和子任务共享的已报告 Token 预算；null 不限制。 */
     val tokenBudget: Long? = null,
+    /** 语音短任务:只下发手机操作与基础工具,省掉网页/沙箱/知识类的大段描述(首 token 更快)。 */
+    val slimTools: Boolean = false,
 ) {
     init {
         require(goal.isNotBlank() && threadId.isNotBlank())

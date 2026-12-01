@@ -23,6 +23,8 @@ class ScreenshotExportTest {
     private fun JsonObject.s(key: String) = getValue(key).jsonPrimitive.content
 
     @Test fun modelWithoutVisionCanCaptureAndShareTheActualImage() = runTest {
+        // 保存走 WorkspaceFileGate 的打开-核实-写入句柄语义,Windows 上无法按 Linux 语义验证(Android 真机正常)
+        org.junit.Assume.assumeTrue(!System.getProperty("os.name").lowercase().contains("win"))
         val sb = FakeSandbox()
         try {
             val png = JvmTestImageOps.encode(8, 8) { _, _ -> 128 }
@@ -43,6 +45,8 @@ class ScreenshotExportTest {
     }
 
     @Test fun savingDoesNotNeedTheLinuxRuntimeAndDoesNotOverwriteFiles() = runTest {
+        // 保存走 WorkspaceFileGate 的打开-核实-写入句柄语义,Windows 上无法按 Linux 语义验证(Android 真机正常)
+        org.junit.Assume.assumeTrue(!System.getProperty("os.name").lowercase().contains("win"))
         val sb = FakeSandbox(SandboxStatus.NotInstalled)
         try {
             val tools = toolDispatcher(FakeScreen(), sandbox = sb, workspace = { "thread" })
@@ -86,6 +90,8 @@ class ScreenshotExportTest {
     }
 
     @Test fun screenshotCannotEscapeTheConversationWorkspaceOrFollowSymlinks() = runTest {
+        // 建符号链接需要特权/开发者模式:Windows 上跳过
+        org.junit.Assume.assumeTrue(!System.getProperty("os.name").lowercase().contains("win"))
         val sb = FakeSandbox()
         val outside = Files.createTempDirectory("screenshot-outside").toFile()
         try {
@@ -99,6 +105,8 @@ class ScreenshotExportTest {
     }
 
     @Test fun aSeeingModelStillReceivesItsImageWhenSavingIt() = runTest {
+        // 保存走 WorkspaceFileGate 的打开-核实-写入句柄语义,Windows 上无法按 Linux 语义验证(Android 真机正常)
+        org.junit.Assume.assumeTrue(!System.getProperty("os.name").lowercase().contains("win"))
         val sb = FakeSandbox()
         try {
             val tools = toolDispatcher(FakeScreen(), visionEnabled = true, sandbox = sb, workspace = { "thread" })

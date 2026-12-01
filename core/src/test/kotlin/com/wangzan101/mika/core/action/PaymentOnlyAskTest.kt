@@ -101,6 +101,8 @@ private fun tools(vararg c: Part.ToolCall) = ModelReply(c.toList(), StopReason.T
 private val OBSERVE get() = tools(call("phone_observe"))
 private val FINISH get() = com.wangzan101.mika.core.testing.answerReply("好了")
 private fun tap(ref: String) = tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s1"}"""))
+/** 不可逆动作(发送/删除/支付…)现在先问一次,带 confirmed=true 才真正执行。 */
+private fun tapConfirmed(ref: String) = tools(call("phone_tap", """{"ref":"$ref","snapshotId":"s1","confirmed":true}"""))
 private fun type(ref: String, text: String) = tools(call("phone_type_text", """{"text":"$text","ref":"$ref","snapshotId":"s1"}"""))
 private val ASK_ORDER get() =
     tools(call("request_confirmation", """{"action":"order","target":"耳机店","content":"一副耳机","amount":"¥25","app":"com.chat"}"""))
@@ -123,23 +125,40 @@ class PaymentOnlyAskTest {
     ) = AgentLoop(m, toolDispatcher(s), "BASE", sink = sink, confirmations = ConfirmationGate(),
         approvals = approvals, confirmTimeoutMs = timeout, flags = flags, selfPackage = self)
 
-    @Test fun sendsWithoutAskingAndAudits() = runTest {
+    @Test fun sendingAsksOnceThenRunsAndAudits() = runTest {
         val s = Chat(); val sink = Events()
-        val m = FakeModel(OBSERVE, tap("@e3"), FINISH)
+        val m = FakeModel(OBSERVE, tap("@e3"), tapConfirmed("@e3"), FINISH)
         loop(m, s, sink = sink).run("t")
         assertEquals(listOf("@e3"), s.taps)
-        val audit = sink.all.filterIsInstance<RunEvent.Approval>().single()
+        val audit = sink.all.filterIsInstance<RunEvent.Approval>().first()
         assertEquals(listOf("model", "send", "External", "false", "allowed"),
             listOf(audit.source, audit.action, audit.risk, audit.payment.toString(), audit.decision))
         assertTrue(sink.all.none { it is RunEvent.Confirmation })
     }
 
-    @Test fun deletingUninstallingTypingPasswordsAndPlainTapsAllRunWithoutAsking() = runTest {
+    @Test fun deletingUninstallingAskOnceTypingAndPlainTapsRunDirectly() = runTest {
         val s = Chat()
-        val m = FakeModel(OBSERVE, tap("@e7"), tap("@e4"), type("@e5", "x"), tap("@e6"), FINISH)
+        val m = FakeModel(
+            OBSERVE, tap("@e7"), tapConfirmed("@e7"), tap("@e4"), type("@e5", "x"), tap("@e6"),
+            FINISH,
+        )
         loop(m, s).run("t")
         assertEquals(listOf("@e7", "@e4", "@e6"), s.taps)
         assertEquals(listOf("x"), s.typed)
+    }
+
+
+    @Test fun approvedCardCountsAsConfirmedNoSecondAsk() = runTest {
+        // 用户批过「提交订单」的确认卡片后,模型原样再点一次(不带 confirmed)就该直接执行,不再二次询问
+        val s = Chat(page = checkoutPage)
+        val m = FakeModel(OBSERVE, ASK_ORDER, tap("@e3"), GIVE_UP)
+        val l = loop(m, s)
+        val run = async { l.run("t") }
+        advanceUntilIdle()
+        assertTrue(l.state.value is TaskState.WaitingConfirmation)
+        l.answerConfirmation(ConfirmChoice.Once)
+        run.await()
+        assertEquals(listOf("@e3"), s.taps)
     }
 
     @Test fun placingAnOrderAsksFirst() = runTest {
@@ -169,10 +188,10 @@ class PaymentOnlyAskTest {
                 if (it.ref == "@e1") it.copy(name = title, role = "link") else it
             })
             val sink = Events()
-            val m = FakeModel(OBSERVE, tap("@e1"), FINISH)
+            val m = FakeModel(OBSERVE, tap("@e1"), tapConfirmed("@e1"), FINISH)
             loop(m, s, sink = sink).run("查看岗位详情")
-            assertEquals(title, listOf("@e1"), s.taps)
-            assertEquals("true", m.result(2).s("ok"))
+            assertEquals(listOf("@e1"), s.taps)
+            assertEquals("true", m.result(3).s("ok"))
             assertTrue(sink.all.none { it is RunEvent.Confirmation })
         }
     }
@@ -208,7 +227,8 @@ class PaymentOnlyAskTest {
 
     @Test fun anApprovedOrderRunsOnceOnlyAndTheCardHasOneChoice() = runTest {
         val s = Chat(page = checkoutPage)
-        val m = FakeModel(OBSERVE, ASK_ORDER, tap("@e3"), tap("@e3"), GIVE_UP)
+        // 用户批过一次后,模型按提示带 confirmed=true 重试;再点一次仍要重新确认
+        val m = FakeModel(OBSERVE, ASK_ORDER, tapConfirmed("@e3"), tapConfirmed("@e3"), GIVE_UP)
         val l = loop(m, s)
         val run = async { l.run("t") }
         advanceUntilIdle()
@@ -223,7 +243,7 @@ class PaymentOnlyAskTest {
         // 写不出金额的申请(发消息)不交给用户,直接告诉模型去做
         val s = Chat()
         val send = tools(call("request_confirmation", """{"action":"send","target":"张三","content":"明天见","app":"com.chat"}"""))
-        val m = FakeModel(OBSERVE, send, tap("@e3"), FINISH)
+        val m = FakeModel(OBSERVE, send, tap("@e3"), tapConfirmed("@e3"), FINISH)
         val l = loop(m, s)
         l.run("t")
         val r = m.result(2)
@@ -235,7 +255,7 @@ class PaymentOnlyAskTest {
     @Test fun switchingToAutonomousMidRunStopsAskingEvenForPaymentFromTheNextStep() = runTest {
         val s = Chat(page = checkoutPage)
         val approvals = Settable()
-        val m = FakeModel(OBSERVE, tap("@e3"), tap("@e3"), FINISH)
+        val m = FakeModel(OBSERVE, tapConfirmed("@e3"), tapConfirmed("@e3"), FINISH)
         // 第一次点提交订单时还在询问:被拦下;模型再点之前用户换成了自主
         val flipping = object : ChatModel by m {
             override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply {
@@ -250,11 +270,11 @@ class PaymentOnlyAskTest {
 
     @Test fun batchStepsSendButStopAtPayment() = runTest {
         val s = Chat()
-        val send = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""))
+        val send = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1","confirmed":true}}]}"""))
         loop(FakeModel(OBSERVE, send, FINISH), s, flags = SpeedFlags(batchSteps = true)).run("t")
         assertEquals(listOf("@e3"), s.taps)
         val shop = Chat(page = checkoutPage)
-        val order = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1"}}]}"""))
+        val order = tools(call("do_steps", """{"steps":[{"tool":"phone_tap","args":{"ref":"@e3","snapshotId":"s1","confirmed":true}}]}"""))
         val m = FakeModel(OBSERVE, order, GIVE_UP)
         loop(m, shop, flags = SpeedFlags(batchSteps = true)).run("t")
         assertTrue(shop.taps.isEmpty())

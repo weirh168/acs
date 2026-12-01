@@ -123,7 +123,7 @@ ra = analyze("丙辰 甲午 甲辰 戊辰", age=50,
 八字→农历生日自动匹配，无需每次传入：
 
 ```
-/home/h/.hermes/scripts/birth_registry.json
+data/birth_registry.jsonon
 ```
 
 格式：
@@ -151,7 +151,7 @@ ra = analyze("丙辰 甲午 甲辰 戊辰", age=50,
 每日 08:00 自动运行，16个锚点全部通过则静默：
 
 ```bash
-python3 /home/h/.hermes/scripts/regression_test.py
+python3 /home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）
 ```
 
 ## 数据文件
@@ -160,8 +160,8 @@ python3 /home/h/.hermes/scripts/regression_test.py
 |:--|:--|:--|
 | 排盘引擎 | `/home/h/.hermes/scripts/bazi.py` | 8函数，立春法+真太阳时 |
 | 引擎集成 | `/home/h/.hermes/scripts/engine.py` | infer_age_and_dayun() |
-| 注册表 | `/home/h/.hermes/scripts/birth_registry.json` | 八字→农历生日 |
-| 回归测试 | `/home/h/.hermes/scripts/regression_test.py` | 16锚点每日验证 |
+| 注册表 | `data/birth_registry.jsonon` | 八字→农历生日 |
+| 回归测试 | `/home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）` | 16锚点每日验证 |
 
 ## Windows 运行环境（本机）
 

@@ -179,6 +179,24 @@ class GuideCatalog private constructor(
         return out
     }
 
+    /**
+     * 同步进沙箱的**全部**随包文件:脚本清单(见 [scriptFiles])之外,还要带上技能自己带的
+     * `data/`(JSON 等数据)与 `vendor/`(第三方依赖)——脚本运行时按相对路径读它们,少了就跑不起来。
+     */
+    fun sandboxFiles(): Map<String, ByteArray> {
+        val out = sortedMapOf<String, ByteArray>()
+        out.putAll(scriptFiles())
+        for (info in bundledItems) {
+            val src = "${KnowledgeIndex.dirOf(info.kind)}/${info.name}"
+            val dir = scriptSource(info)
+            for (f in info.files) {
+                if (!(f.startsWith("data/") || f.startsWith("vendor/"))) continue
+                resource("$src/$f")?.let { out["$dir/$f"] = it }
+            }
+        }
+        return out
+    }
+
     /** 清单里标为可运行(且是能跑的脚本类型)的脚本,`目录/文件`,如 `skills/documents/scripts/extract_pdf.py`。 */
     fun runnableScripts(): Set<String> {
         val out = sortedSetOf<String>()

@@ -64,3 +64,10 @@ mingli-think-framework：五大思维模型 | mingli-preworkup/preworkflow：预
 - 要求断生死、疾病确诊、彩票股票买卖点 → 拒绝，只谈倾向与传统解读。
 - 要求改命、化解、做法事、买开运物 → 说明本技能只做分析，不提供。
 - 引擎报错或缺数据 → 原样回传报错，不许用常识补一个盘。
+
+## 脚本
+- 运行：`scripts/bazi.py`
+- 运行：`scripts/engine.py`
+- 运行：`scripts/fy_core.py`
+- 运行：`scripts/predict_record.py`
+- 运行：`scripts/structcheck.py`

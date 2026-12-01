@@ -57,6 +57,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
     private var sendOnFinal = false
 
     fun press(session: SpeechSession) {
+        com.wangzan101.mika.core.agent.LatencyTrace.begin()
         // 还有上一段没收完(很少见,例如上一段还在转):用户这次重新按,上一段不要了
         this.session?.cancel()
         this.session = session
@@ -107,6 +108,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
                 _state.value = if (early is State.Done) early.copy(send = s.sendArmed) else early
             }
             current != null -> {
+                com.wangzan101.mika.core.agent.LatencyTrace.mark("voice.end")
                 released = true
                 sendOnFinal = s.sendArmed
                 current.release()
@@ -138,6 +140,7 @@ class HoldToTalk(private val clock: () -> Long, private val maxMs: Long = 60_000
             is SpeechEvent.Partial -> if (now is State.Listening) _state.value = now.copy(stable = e.stable, tail = e.tail)
             SpeechEvent.Converting -> _state.value = State.Converting
             is SpeechEvent.Final -> {
+                com.wangzan101.mika.core.agent.LatencyTrace.mark("asr.final")
                 session = null
                 val text = e.text.trim()
                 val result = if (text.isEmpty()) State.Problem(null) else State.Done(text, send = released && sendOnFinal)

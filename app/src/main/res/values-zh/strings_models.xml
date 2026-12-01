@@ -193,4 +193,7 @@
     <string name="models_daily_token_budget">服务商每日 Token 预算</string>
     <string name="models_daily_token_budget_sub">按本地日历日统计这家所有模型和用途的已报告输入与输出 Token。达到预算后不再发起下一次请求；在途请求可能超量，未报告用量按 0 计。本地日期变更后自动恢复。</string>
     <string name="models_daily_token_budget_save_failed">预算保存失败，原设置未变。</string>
+    <string name="role_grounding">定位模型</string>
+    <string name="role_grounding_what">看屏时框元素</string>
+    <string name="role_grounding_hint">读屏时把截图交给它框元素。选专做 GUI 定位的模型（UI-TARS、GLM 一类）更准。</string>
 </resources>

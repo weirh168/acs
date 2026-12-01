@@ -1,9 +1,9 @@
 [
-{
-"file": "scripts/xlsx.py",
-"runnable": true,
-"needs": [
-"apk:python3"
-]
-}
+ {
+  "file": "scripts/xlsx.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ }
 ]

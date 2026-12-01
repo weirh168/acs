@@ -702,10 +702,11 @@ private fun MikaRoot(
                 onLogoutAll = { WebSites.logoutAll(context) },
             )
             val routeStore = remember { FileRouteStore.shared(context) }
-            var routeCount by remember { mutableStateOf<Int?>(null) }
+            var routes by remember { mutableStateOf<List<com.wangzan101.mika.core.replay.Route>?>(null) }
             // 第一次取记忆要读盘解密,放到后台线程;页面的协程跟着这一屏走
             val vmScope = rememberCoroutineScope()
-            LaunchedEffect(Unit) { routeCount = withContext(Dispatchers.IO) { runCatching { routeStore.count() }.getOrNull() } }
+            fun reloadRoutes() { vmScope.launch { routes = withContext(Dispatchers.IO) { runCatching { routeStore.all() }.getOrNull() } } }
+            LaunchedEffect(Unit) { reloadRoutes() }
             val vm by produceState<MemoryViewModel?>(null) {
                 value = withContext(Dispatchers.IO) {
                     val bundled = GuideCatalog.loadBundled()
@@ -728,9 +729,11 @@ private fun MikaRoot(
                     if (open != null) m.select(if (open.draftId != null) Segment.Pending else Segment.Skills)
                 }
                 MemoryDataScreen(
-                    m, webSites, routeCount,
+                    m, webSites, routes,
+                    onToggleRoute = { id -> vmScope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(disabled = !r.disabled) } }; reloadRoutes() } },
+                    onDeleteRoute = { id -> vmScope.launch { withContext(Dispatchers.IO) { routeStore.remove(id) }; reloadRoutes() } },
                     onClearRoutes = {
-                        vmScope.launch { routeCount = withContext(Dispatchers.IO) { routeStore.clear(); routeStore.count() } }
+                        vmScope.launch { withContext(Dispatchers.IO) { routeStore.clear() }; reloadRoutes() }
                     },
                     onBack = { memoryRuntime.requestOpen(null); nav.back() },
                 )

@@ -21,7 +21,7 @@ trigger:
 
 ### 案例库
 ```
-路径: /home/h/.hermes/scripts/case_index.json
+路径: data/case_index.jsonon
 总量: 10,843条真实命例（非AI虚构）
 来源: 古籍/论坛/民国/港台/公众人物/帝王名人 9类
 去重: MD5哈希锁，零重复
@@ -41,7 +41,7 @@ trigger:
 
 ### 注册命例
 ```
-路径: /home/h/.hermes/scripts/birth_registry.json
+路径: data/birth_registry.jsonon
 总量: 4人
   韦荣浩  = 用户本人（广西/酸菜生意）1976-06-21辰时，5岁起运，身弱不从，喜水木
   韦鉴霖  = 2017-06-25亥时，财多身弱
@@ -92,7 +92,7 @@ trigger:
 
 ### 回归测试
 ```
-路径: /home/h/.hermes/scripts/regression_test.py
+路径: /home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）
 锚点: 27个
 频率: 每日08:00 cron → run_regression_test.sh
 状态: 27/27 ✅ 全部通过
@@ -185,9 +185,9 @@ E:\课程\每日内容\{date}/
 
 | 机制 | cron | 脚本 |
 |:----|:-----|:-----|
-| config-guard | 每30分钟 | config-guard.py |
+| config-guard | 每30分钟 | config-guard.md |
 | key_guard | 每30分钟 | key_guard.py check |
-| 升级防护 | 每小时 | post-upgrade-guard.py |
+| 升级防护 | 每小时 | config-guard.md |
 | 高频巡检 | 每2小时 | watchdog_hourly.py |
 
 ### 审批配置（已固化）
@@ -263,8 +263,8 @@ subagent_auto_approve: true
 ### 关键路径
 ```
 脚本目录:     /home/h/.hermes/scripts/
-案例索引:     /home/h/.hermes/scripts/case_index.json
-注册命例:     /home/h/.hermes/scripts/birth_registry.json
+案例索引:     data/case_index.jsonon
+注册命例:     data/birth_registry.jsonon
 知识库:       /mnt/e/课程/命理知识库/
 内容输出:     /mnt/e/课程/每日内容/{date}/
 视频输出:     /mnt/e/课程/视频输出/{date}/

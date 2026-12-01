@@ -1,4 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
 #!/usr/bin/env python3
+# Usage: python3 scripts/fuyuntang.py [args]
 """福运堂八字 · ACS 技能入口。
 
 子命令：
@@ -17,7 +19,7 @@ import sys
 # 不要在技能目录里生成 __pycache__：那会被一起打进 APK
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
-for p in (os.path.join(HERE, "vendor"), HERE):
+for p in (os.path.join(HERE, "..", "vendor"), HERE):
     if os.path.isdir(p) and p not in sys.path:
         sys.path.insert(0, p)
 
@@ -28,7 +30,7 @@ def _install_lunar_python():
     之后 `from lunar_python import Solar, Lunar` 与官方用法完全一致。
     """
     import types
-    vendor = os.path.join(HERE, "vendor")
+    vendor = os.path.join(HERE, "..", "vendor")
     root = os.path.join(vendor, "lunar_python")
     if not os.path.isdir(root):
         return
@@ -87,7 +89,7 @@ def city_longitude(name):
         return None
     try:
         import json as _j
-        with open(os.path.join(HERE, "cities.json"), encoding="utf-8") as f:
+        with open(os.path.join(HERE, "..", "data", "cities.json"), encoding="utf-8") as f:
             table = _j.load(f)
     except Exception:
         return None

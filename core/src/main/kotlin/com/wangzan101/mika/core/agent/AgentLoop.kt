@@ -261,21 +261,24 @@ class AgentLoop(
 
     /** 新入口:同一对话里的插话和控制经 [inbox] 进入;旧入口继续使用相同的执行路径。 */
     suspend fun run(spec: RunSpec, inbox: RunInbox): TaskState {
-        suspend fun start() = runInternal(spec.goal, spec.priorTurns, inbox, spec.provenance, spec.threadId, spec.tokenBudget)
+        suspend fun start() = runInternal(spec.goal, spec.priorTurns, inbox, spec.provenance, spec.threadId, spec.tokenBudget, spec.slimTools)
         // App 在整个运行外层装好共享 tally,子任务也沿用;直接走核心入口时由这里保证 RunSpec 的预算生效。
         if (spec.tokenBudget == null || currentCoroutineContext()[RunUsageTally] != null) return start()
         return withContext(RunUsageTally(spec.tokenBudget)) { start() }
     }
 
     suspend fun run(task: String, priorTurns: List<Turn> = emptyList()): TaskState =
-        runInternal(task, priorTurns, null, RunProvenance(), "local")
+        runInternal(task, priorTurns, null, RunProvenance(), "local", slimTools = false)
 
     private suspend fun runInternal(
         task: String, priorTurns: List<Turn>, inbox: RunInbox?, runProvenance: RunProvenance, threadId: String,
-        tokenBudget: Long? = null,
+        tokenBudget: Long? = null, slimTools: Boolean = false,
     ): TaskState {
         cancelRequested = false
+        com.wangzan101.mika.core.agent.LatencyTrace.beginTask()
         provenance = runProvenance
+        // 1.89:开局把提示词体积记一笔(系统提示 + 工具描述),真机上据此判断 token 花在哪
+        // (体积统计已移到 preload 之后,那里才是真正下发的工具集)
         user.begin(threadId, runProvenance, interaction)
         inbox?.bind(object : RunInbox.Handler {
             override suspend fun answer(text: String, askId: String?) = user.answerInput(text, askId)
@@ -294,7 +297,7 @@ class AgentLoop(
         replay?.reset()
         lastEnd = null
         try {
-            end = runLoop(task, priorTurns, inbox)
+            end = runLoop(task, priorTurns, inbox, slimTools)
             lastEnd = end
             return end
         } catch (e: CancellationException) {
@@ -306,11 +309,11 @@ class AgentLoop(
         }
     }
 
-    private suspend fun runLoop(task: String, priorTurns: List<Turn>, inbox: RunInbox?): TaskState {
+    private suspend fun runLoop(task: String, priorTurns: List<Turn>, inbox: RunInbox?, slimTools: Boolean = false): TaskState {
         val end = try {
             coroutineScope {
                 // 插话的信号装在整个运行的上下文里:撤掉也不丢东西的等待据此提前结束(见 waitOrSteer)
-                val body = async(inbox?.signal ?: EmptyCoroutineContext) { loop(task, priorTurns, inbox) }
+                val body = async(inbox?.signal ?: EmptyCoroutineContext) { loop(task, priorTurns, inbox, slimTools) }
                 job = body
                 if (cancelRequested) body.cancel()
                 body.await()
@@ -369,7 +372,7 @@ class AgentLoop(
         job?.cancel()
     }
 
-    private suspend fun loop(raw: String, rawPrior: List<Turn>, inbox: RunInbox?): TaskState {
+    private suspend fun loop(raw: String, rawPrior: List<Turn>, inbox: RunInbox?, slimTools: Boolean = false): TaskState {
         // 用户发来的屏幕:这一句给全(那句话、截图、详情),之前几轮里的收成一行;下面都用换好的这句
         val shots = UserScreenTurns(userScreens, zone, tools.seesImages, canAskVision = !tools.seesImages && tools.vision != null && tools.definitions().any { it.name == VIEW_USER_SCREEN },
             image = { tools.modelImage(it, null) }, seen = tools::noteUserScreen).also { screens = it }
@@ -409,10 +412,16 @@ class AgentLoop(
         }
         // 开局预先展开:上一轮用过的组,和这次的话一定用得上的(见 ToolDispatcher.preload)
         tools.preload(task, priorTurns.lastOrNull()?.groups.orEmpty()).forEach { emit(RunEvent.State(now(), "tools_preloaded", it)) }
+        // 瘦身模式:手机能力组必须展开,否则冷启动时只剩几个入口工具
+        if (slimTools) runCatching { tools.expand("phone") }
+        // 1.94:展开之后才是真正发给模型的工具,在这里记体积(带任务片段,方便对照)
+        runCatching { PromptMetrics.report(basePrompt + " | task=" + task.take(24), tools.definitions(), tools.offeredNow()) }
         var openGroups = tools.expanded
         val batchSpec = BatchRunner.spec(tools.batchable()).takeIf { flags.batchSteps }
+        val slimNow = slimTools
         fun keep(s: ToolSpec): Boolean {
             val verb = tools.verb(s.name)
+            if (slimNow && verb !in SLIM_VERBS) return false
             return (confirmations != null || verb != Verb.RequestConfirmation) && (memory != null || verb !in MEMORY_VERBS)
         }
         // 提示词版本按每组都展开的样子算:同一版提示词不因这次展开了哪几组而不同
@@ -435,8 +444,22 @@ class AgentLoop(
             provenance = provenance,
             selfPackage = selfPackage, autonomous = autonomous, pacing = outwardPacing)
         var emptyNudged = false
+        var actNudges = 0
+        // 1.把"调用过工具"和"真的动过手"分开:只 observe 不算动手
+        var didAction = false
+        // 2.上一步失败且没有重试成功时,不允许直接用文字收尾
+        var lastActionFailed = false
+        var failNudges = 0
+        var locateNudges = 0
+        var locateVetoed = 0
+        var foundVisually = false
+        // 2.31:写动作最多原样重试一次。同一个调用连续失败两次后不再放行,避免"点两次发送"。
+        val writeFails = HashMap<String, Int>()
         // 调过工具才有可核对的材料;交给用户付款和放行过对外动作一样,回答要另请核查
         var acted = false
+        // 首字之前的状态里放一句填充语,用户知道听见了(模型首 token 常 1 秒以上)
+        var sawText = false
+        fun fillerPreview(p: String?): String? = if (p.isNullOrBlank() && !sawText) "好，我看一下。" else p
         var paymentHandedOver = false
         // 用户回答了追问、还没做别的事:这时就要交回答,先提醒一次照做(见 [owedFollowUp])
         var answered: String? = null
@@ -469,6 +492,29 @@ class AgentLoop(
             taskImages = opening?.images.orEmpty(), screens = opening?.details.orEmpty(),
         )
         val history = start.messages.toMutableList()
+        // 1.74:用户带来的图片附件开局就自动读进来(不再指望模型自觉调 read_file,弱模型会凭旧截图编)
+        runCatching {
+            val paths = AttachmentImages.paths(task)
+            if (paths.isNotEmpty() && tools.definitions().any { it.name == "read_file" }) {
+                var injected = 0
+                for ((i, p) in paths.withIndex()) {
+                    val call = Part.ToolCall("attach-$i", "read_file",
+                        buildJsonObject { put("path", p); put("limit", 262144) }.toString())
+                    val r = tools.executeRead(call, 0)
+                    val imgs = r.images.map { tools.modelImage(it, null) }
+                    if (imgs.isEmpty()) continue
+                    // 1.76:新附件来了,把更早的图片换成占位,免得模型拿上一张图作答(实测就是这么错的)
+                    // 只在第一次注入前清一次:清了之后新加进去的图不能被自己再清掉,否则多张附件只剩最后一张
+                    if (injected == 0) {
+                        val pruned = AttachmentImages.withoutImages(history)
+                        for (k in history.indices) history[k] = pruned[k]
+                    }
+                    history += Message(Role.User, listOf(Part.Text("这是用户这次带来的图片附件（" + p + "），已直接读入。")) + imgs, Author.Mika)
+                    injected++
+                }
+                if (injected > 0) emit(RunEvent.State(now(), "attachment_images_read", injected.toString()))
+            }
+        }.onFailure { if (it is CancellationException) throw it }
         // 带了「从通知里得来的」那一段:记一笔(只记长度)。给了就算,不看最后放没放得下
         observed?.let { emit(RunEvent.State(now(), ObservedContext.RUN_STATE, it.length.toString())) }
         start.knowledge.filter { it.trial }.forEach { emit(RunEvent.State(now(), "knowledge_trial_used", it.name)) }
@@ -531,7 +577,7 @@ class AgentLoop(
             appendSteers(history, inbox)
             if (maxSteps != Int.MAX_VALUE) TurnPolicy.beforeStep(TurnSnapshot(step, maxSteps))?.let { history += ctx.notice(it.source, it.text) }
             appendRuntimeState(history, place, labels, step)
-            _state.value = TaskState.Running(step, note, progress = progressState())
+            _state.value = TaskState.Running(step, note, progress = progressState(), preview = fillerPreview(null))
             refreshOffer()
             var asked = now()
             val routed = try {
@@ -563,7 +609,8 @@ class AgentLoop(
             val rawText = reply.parts.filterIsInstance<Part.Text>().joinToString("") { it.text }.trim()
             // 兜底:有的模型把工具调用写成文本(<acs_draw prompt="…">),这里当成真正的调用执行
             val pseudo = PseudoTool.parse(rawText)
-            val text = progressText(if (pseudo != null) pseudo.left else rawText)
+            if (rawText.isNotEmpty()) sawText = true
+        val text = progressText(if (pseudo != null) pseudo.left else rawText)
             val parts = if (pseudo != null) {
                 reply.parts.filterNot { it is Part.Text } + Part.Text(pseudo.left) +
                     Part.ToolCall("pseudo-" + pseudo.name + "-" + step, pseudo.name, pseudo.argsJson)
@@ -577,6 +624,7 @@ class AgentLoop(
             val retryWaitMs = caller.lastRetryWaitMs
             val repliedAtMs = now()
             val latencyMs = repliedAtMs - asked - retryWaitMs
+            runCatching { PromptMetrics.call(step, reply.usage?.inputTokens ?: 0, reply.usage?.outputTokens ?: 0, reply.usage?.cachedInputTokens ?: 0, latencyMs, specs.size, caller.systemPrompt.length) }
             // 随调用写的字是进度说明,界面上的实时那一行先用它
             val narration = text.takeIf { calls.isNotEmpty() && it.isNotEmpty() }
             _state.value = TaskState.Running(step, note, tool, progress = progressState(), reason = reason, narration = narration,
@@ -639,6 +687,38 @@ class AgentLoop(
                         continue
                     }
                 }
+                // 2.7:动作型请求一步没动就说“已完成”:退回一次,让它真的去做
+                // 2.26:定位类任务"收尾否决"——整个任务一次 phone_find_visually 都没调过,不许 conclude
+                if (locateVetoed < 2 && looksLocating(task) && !foundVisually) {
+                    locateVetoed++
+                    history += ctx.notice("operation_result",
+                        "这个任务要求定位,但你还没有调用过 phone_find_visually(注意不是 phone_find,后者只滚动找文字)。用文字描述位置不算完成:现在调用 phone_find_visually,把返回的框报给用户。")
+                    continue
+                }
+                // 2.23:定位类任务必须先 find_visually,不能只开 App 再用文字描述位置(评测里 no-attempt 就是这类)
+                if (locateNudges < 1 && looksLocating(task)) {
+                    locateNudges++
+                    history += ctx.notice("operation_result",
+                        "这是定位任务:必须调用 phone_find_visually 在屏幕上框出目标(不是 phone_find),再按返回的框报位置。只打开 App 或只描述界面不算完成。")
+                    continue
+                }
+                // 只读屏不算动手:仅在"已经调用过工具"时才追这一条;一句话都没动手的走原有空回复提醒
+                if (actNudges < 1 && acted && !didAction && looksDoable(task)) {
+                    actNudges++
+                    history += ctx.notice("operation_result",
+                        if (actNudges == 1)
+                            "你还没有真正动过手(只读屏不算):不允许用文字声称完成。立即执行动作:phone_launch_app 打开目标,或 phone_tap / phone_type_text / phone_set_alarm 等把事做成。"
+                        else
+                            "再说一次:不要解释,不要道歉,现在就做这一个动作。只观察不操作会被判为没完成。")
+                    continue
+                }
+                // 2.上一次动作失败后又想用文字收尾:要求要么换做法重试一次,要么明确报做不到
+                if (failNudges < 1 && lastActionFailed && looksDoable(task)) {
+                    failNudges++
+                    history += ctx.notice("operation_result",
+                        "你上一个动作失败了,现在不能直接收尾。要么换一种做法再试一次(先 phone_observe 看清当前状态,再换入口/换个元素),要么用 end_not_done 明确说明哪一步做不成、卡在哪里。")
+                    continue
+                }
                 // 不带调用的回复就是最终回答；产品路径只整理来源。
                 val result = conclude(task, text, step, currentFacts, history)
                 if (result != null) {
@@ -655,6 +735,10 @@ class AgentLoop(
             answered = null
 
             val first = calls.first()
+            com.wangzan101.mika.core.agent.LatencyTrace.markOnce("tool.first")
+            runCatching { PromptMetrics.tool(step, first.name + (if (calls.size > 1) "+extra" + (calls.size - 1) else "")) }
+            // 工具名可能是 find_visually / phone_find_visually 两种写法,用包含判断
+            if (first.name.contains("find_visually")) foundVisually = true
             trace?.toolStarted(step, first.name, first.id, now())
             val skipped = calls.drop(1).map {
                 Part.ToolResult(it.id, buildJsonObject {
@@ -664,6 +748,7 @@ class AgentLoop(
                 }.toString(), isError = true)
             }
             val args = parseArgs(first.argsJson)
+
 
             // 用户刚同意的那一步要单独做:批里的步不带同意,混进去会被关卡拦下,同意也可能被别的步用掉或作废
             if (((flags.batchSteps && first.name == DO_STEPS_TOOL) || tools.composite(first.name)) && confirmations?.hasGrant == true) {
@@ -721,6 +806,25 @@ class AgentLoop(
                         (if (verdicts.isEmpty()) emptyMap() else mapOf("guard" to JsonArray(verdicts.map { it.toJson() }))) +
                         (advice?.let { mapOf("advice" to JsonPrimitive(it)) } ?: emptyMap()))
                     val isError = (e.content["ok"] as? JsonPrimitive)?.booleanOrNull == false
+                    // 1/2:只有"真的动了屏幕/系统"的成功动作才算动手;失败要等一次成功动作才清掉
+                    val verbNow = tools.verb(first.name)
+                    if (!isError && verbNow in ACTION_VERBS) didAction = true
+                    if (!isError && verbNow in ACTION_VERBS) lastActionFailed = false
+                    if (isError) lastActionFailed = true
+                    runCatching { PromptMetrics.toolResult(step, first.name, isError, content.toString()) }
+                    // 2.31:写动作幂等守卫:同一调用(工具+参数)失败两次后不再重试,改为要求换做法/说明。
+                    val sig = first.name + "|" + first.argsJson
+                    if (isError) {
+                        val n = (writeFails[sig] ?: 0) + 1
+                        writeFails[sig] = n
+                        if (n >= 2) {
+                            history += ctx.notice("operation_result",
+                                "这个操作已经原样失败 $n 次,不要再重试同一次调用:先 phone_observe 确认当前状态,确认没做过再决定是否重做,或者直接告诉用户哪一步没成功。")
+                        }
+                    } else {
+                        writeFails.remove(sig)
+                    }
+                    // 审计统一在 ActionExecutor 里记(带真实风险等级),这里不再重复记
                     history += Message(Role.Tool, listOf(Part.ToolResult(first.id, ScreenElementTable.text(content, flags.tablesAtBirth && !isError), isError, e.observations.map { it.tag })) + skipped, Author.Mika)
                     // 只有端口明确说「不是密码框」才记原文
                     val secret = (e.content["secret"] as? JsonPrimitive)?.booleanOrNull != false
@@ -729,6 +833,7 @@ class AgentLoop(
                 }
 
                 override fun refused(content: JsonObject) {
+                    lastActionFailed = true
                     history += Message(Role.Tool, listOf(Part.ToolResult(first.id, content.toString(), isError = true)) + skipped, Author.Mika)
                     recordReply(Redactor.args(tools.verb(first.name), first.argsJson, secretField = true))
                 }
@@ -1005,11 +1110,58 @@ class AgentLoop(
      * 核对没对上:能退回([history] 不为 null,而且本任务还没退回过)就提醒模型一次、返回 null 接着做;
      * 否则照样交出,没对上的几处标成未确认。[facts] 是核对要看的任务情况(见 [ReviewFacts])。
      */
+    /** 2.7:这句话是不是“要在手机上动手做”的请求(打开/进入/设置/算/发/搜…)。 */
+    /** 真的会改动屏幕或系统的动词;只读(observe/query/find/read/skill/memory)不算动手。 */
+    private val ACTION_VERBS = setOf(
+        Verb.Tap, Verb.TypeText, Verb.ClearText, Verb.Scroll, Verb.Swipe, Verb.Back, Verb.PressKey,
+        Verb.LaunchApp, Verb.OpenLink, Verb.ShareText, Verb.SetAlarm, Verb.SetTimer, Verb.AddCalendarEvent,
+        Verb.BulkAddCalendarEvents, Verb.SetWheel, Verb.Navigate, Verb.Interact, Verb.Capture, Verb.RunCommand,
+        Verb.RunBundledScript, Verb.WriteFile, Verb.ShareFile, Verb.RootCommand, Verb.CallDial, Verb.CallAnswer,
+        Verb.CallHangup, Verb.ScheduleTask, Verb.SettingsSet, Verb.SelfOpenScreen, Verb.SelfNotify, Verb.SelfCopy,
+        Verb.SelfOpenBrowser, Verb.SelfSearch, Verb.SelfLogin,
+    )
+
+    private fun looksActionable(task: String): Boolean = ACTIONABLE.containsMatchIn(task)
+
+    /** 语音短任务只留这些动作类工具(其余工具不发给模型,省 1 万多字符)。 */
+    private val SLIM_VERBS = setOf(
+        Verb.Observe, Verb.ListElements, Verb.Query, Verb.Describe, Verb.FindVisually, Verb.PhoneFind,
+        Verb.Tap, Verb.TypeText, Verb.ClearText, Verb.Scroll, Verb.Swipe, Verb.Back, Verb.PressKey,
+        Verb.LaunchApp, Verb.OpenLink, Verb.ShareText, Verb.AppAfterTask,
+        Verb.SetAlarm, Verb.SetTimer, Verb.SettingsSet,
+        Verb.Wait, Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser, Verb.HandleObstacle, Verb.EndNotDone,
+    )
+
+    /** 明确"要去做"的说法;比 [ACTIONABLE] 窄,只用来决定要不要追那两条新提醒。 */
+    private fun looksDoable(task: String): Boolean = DOABLE.containsMatchIn(task)
+
+    private val DOABLE = Regex(
+        "打开|设置|发送|拨打|创建|删除|安装|添加|修改|切换|开启|关闭|定位|填|提交|扫码|支付|下单",
+    )
+
+    /** 2.23:是不是“在屏幕上定位/指出某个东西”的请求。 */
+    private fun looksLocating(task: String): Boolean = LOCATING.containsMatchIn(task)
+
+    /** 参数里有没有能核对的目标身份:收件人、号码、元素 ref、包名、链接。 */
+    private fun hasTargetIdentity(args: JsonObject): Boolean {
+        val keys = listOf("recipient", "to", "phone", "number", "name", "label", "ref", "package", "url", "text", "target")
+        return keys.any { k -> (args[k] as? JsonPrimitive)?.contentOrNull?.isNotBlank() == true }
+    }
+
+    private val LOCATING = Regex("定位|框出|框一下|指给我|在哪里|在哪儿|find_visually|圈出来", RegexOption.IGNORE_CASE)
+
+    private val ACTIONABLE = Regex(
+        "打开|进入|启动|关闭|切到|设置|调成|改成|算|计算|搜|找|发|发送|回复|拨|打给|安装|下载|卸载|删除|添加|新建|点赞|收藏|截图|录屏|导航",
+        RegexOption.IGNORE_CASE,
+    )
+
     private suspend fun conclude(task: String, answer: String, step: Int, facts: ReviewFacts, history: MutableList<Message>?): TaskState? {
         if (!reviewFinalAnswer) {
             val sources = review.sourcesOnly(task, answer, media)
             if (sources.isNotEmpty()) emit(RunEvent.Sources(now(), sources))
-            return TaskState.Succeeded(answer, verified = false, sources = sources, reviewed = false)
+            runCatching { PromptMetrics.tool(-1, "answer:" + answer.replace('\n', ' ').take(140)) }
+        runCatching { PromptMetrics.done(step, 0L) }
+        return TaskState.Succeeded(answer, verified = false, sources = sources, reviewed = false)
         }
         val r = review.review(task, answer, step, facts, earlierGoals, media) {
             _state.value = TaskState.Running(step, VERIFYING_NOTE, reason = VERIFYING_NOTE,

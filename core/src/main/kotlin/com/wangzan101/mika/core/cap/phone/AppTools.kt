@@ -104,7 +104,9 @@ internal object LaunchApp : PhoneTool {
         ctx.refusedPay = null
         // 暖启动:要开的 App 已经在前台,就不再拉起一次(省掉开屏,少一轮往返)
         // cold 只在「从没在本任务里打开过」时才真的重启:断点续跑时不会又过一遍开屏
-        val maySkip = user == null && (!cold || ctx.appOpened)
+        // 2.19:只有"本次任务里已经打开过"才允许跳过拉起。前台包名在任务屏上可能读到陈旧值,
+        // 据此返回 alreadyOpen 会让 App 根本没被拉起,任务却以为完成了(评测里 open 类就是这么漏的)。
+        val maySkip = user == null && ctx.appOpened && !cold
         if (maySkip) {
             val front = runCatching { ctx.phone.screen.foregroundPackages() }.getOrNull()
             if (front != null && front.contains(p)) {
@@ -143,7 +145,39 @@ internal object LaunchApp : PhoneTool {
         ctx.appOpened = true
         // 冷启动常见的开屏广告:等一会儿,看到「跳过」就点掉,免得下一步卡在广告页
         if (cold) skipSplash(ctx)
+        // 2.16:落地校验。openApp 报成功只代表系统接了这个 Intent,不代表 App 真的到了前台。
+        // 没到就再拉一次(评测里 open 类偶发 resumed=False 就是这里漏的)。
+        // 2.17:只在"没看到前台"时补拉一次,不因此报失败——foregroundPackages 在任务屏上不一定可信,
+        // 报失败会把本来已经打开的 App 判成失败(2.16 的回归就是这么来的)。
+        if (user == null && awaitLanding(ctx, p) == Landing.NOT_LANDED) {
+            // 2.21:明确看到还停在别的 App 才补拉(冷启动换一条系统路径)
+            runCatching { ctx.phone.screen.openApp(p, true) }.getOrNull()?.let { ctx.action(it) }
+            // 2.24:冷启动也没落地,走 shell 的 monkey(第三条路径)。系统限流时要的是“换入口”而不是重发。
+            if (awaitLanding(ctx, p) == Landing.NOT_LANDED) {
+                runCatching {
+                    ctx.phone.screen.systemCommand(
+                        "monkey -p " + p + " -c android.intent.category.LAUNCHER 1",
+                    )
+                }
+                awaitLanding(ctx, p)
+            }
+        }
         return unreadable(ctx, p, r)
+    }
+
+    /** 落地判定:看得到目标=落地,看得到别的 App=没落地,读不到=未知。 */
+    private enum class Landing { LANDED, NOT_LANDED, UNKNOWN }
+
+    // 读不到前台不等于没落地:受限设备/测试替身会返回空,此时补拉只会重复开 App。
+    private suspend fun awaitLanding(ctx: ToolContext, pkg: String): Landing {
+        var sawOther = false
+        repeat(4) {  // 2.25:4×300ms=1.2 秒足够
+            val front = runCatching { ctx.phone.screen.foregroundPackages() }.getOrNull()
+            if (front != null && front.contains(pkg)) return Landing.LANDED
+            if (front != null && front.isNotEmpty()) sawOther = true
+            kotlinx.coroutines.delay(300)
+        }
+        return if (sawOther) Landing.NOT_LANDED else Landing.UNKNOWN
     }
 
     /** 看到开屏广告的「跳过/关闭广告」就点掉;最多等 8 秒,点不到就算了(不报错)。 */

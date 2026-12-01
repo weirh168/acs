@@ -62,6 +62,10 @@ class AcousticAnswerService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var pendingFile: File? = null
     private var lastState = TelephonyManager.CALL_STATE_IDLE
+    // 1.47:免提代接也落通话记录(这条路径没有 InCallService,CallRuntime 写不到)。
+    private var callNumber: String? = null
+    private var answeredAtMs = 0L
+    private var greetingState = "开场白未播放"
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -98,7 +102,15 @@ class AcousticAnswerService : Service() {
             val state = intent?.getStringExtra(TelephonyManager.EXTRA_STATE)
             log("broadcast -> " + state)
             when (state) {
-                TelephonyManager.EXTRA_STATE_RINGING -> handleState(TelephonyManager.CALL_STATE_RINGING)
+                TelephonyManager.EXTRA_STATE_RINGING -> {
+                    runCatching {
+                        // 1.49:有些 ROM 给的是空串而不是 null,空串会原样落库、记录里看起来「没有号码」。
+                        callNumber = intent?.getStringExtra(TelephonyManager.EXTRA_INCOMING_NUMBER)
+                            ?.trim()?.takeIf { it.isNotEmpty() }
+                    }
+                    log("ringing number=" + (callNumber ?: "unknown"))
+                    handleState(TelephonyManager.CALL_STATE_RINGING)
+                }
                 TelephonyManager.EXTRA_STATE_OFFHOOK -> handleState(TelephonyManager.CALL_STATE_OFFHOOK)
                 TelephonyManager.EXTRA_STATE_IDLE -> handleState(TelephonyManager.CALL_STATE_IDLE)
             }
@@ -200,6 +212,8 @@ class AcousticAnswerService : Service() {
                 if (false) {
                 } else {
                     speaker(true)
+                    answeredAtMs = System.currentTimeMillis()
+                    greetingState = "开场白未播放"
                     // 1.45:开场白要按实时速率往管道里写满整段(约 11 秒),挪到工作线程做;
                     // 顺序不变:免提 → 开场白 → 录音,录音在开场白写完后立刻开始。
                     greetingJob?.cancel()
@@ -215,6 +229,18 @@ class AcousticAnswerService : Service() {
                 stopRealtimeBridge()
                 stopRecording()
                 speaker(false)
+                if (answeredAtMs > 0) {
+                    val started = answeredAtMs
+                    val heard = lastTranscript()?.let { listOf(CallTranscriptLine("remote", it)) } ?: emptyList()
+                    runCatching {
+                        val id = (applicationContext as MikaApp).calls.recordAcousticAnswer(
+                            callNumber?.takeIf { it.isNotBlank() } ?: recentCallerNumber(), started, System.currentTimeMillis(),
+                            "AI 免提代接（" + greetingState + "）", heard,
+                        )
+                        log("history appended id=" + id)
+                    }.onFailure { log("history write failed: " + it) }
+                    answeredAtMs = 0L
+                }
                 lastTranscript()?.let { notify("AI 代接完成", it) }
             }
         }
@@ -347,6 +373,7 @@ class AcousticAnswerService : Service() {
         track.play()
         var offset = 0
         while (offset < pcm.size) {
+            com.wangzan101.mika.core.agent.LatencyTrace.markOnce("tts.first")
             val n = track.write(pcm, offset, minOf(3200, pcm.size - offset))
             if (n <= 0) break
             offset += n
@@ -413,7 +440,8 @@ class AcousticAnswerService : Service() {
      * 才退回「硅基流动 /audio/speech」那条路。
      */
     private fun speakGreeting() {
-        if (speakThroughHelper()) return
+        if (speakThroughHelper()) { greetingState = "开场白已写进上行"; return }
+        greetingState = "开场白只在本机外放（对方听不到）"
         if (speakWithSystemTts()) return
         if (playBundledGreeting()) return
         scope.launch {
@@ -600,6 +628,20 @@ class AcousticAnswerService : Service() {
             }
         }
     }
+
+    /** 1.48:号码兜底。EXTRA_INCOMING_NUMBER 在部分 ROM/未读通话记录权限时为空,
+     * 退一步读系统通话记录里最近 3 分钟的一条来电。 */
+    private fun recentCallerNumber(): String? = runCatching {
+        if (checkSelfPermission(android.Manifest.permission.READ_CALL_LOG) != PackageManager.PERMISSION_GRANTED) return@runCatching null
+        val since = System.currentTimeMillis() - 3 * 60_000L
+        contentResolver.query(
+            android.provider.CallLog.Calls.CONTENT_URI,
+            arrayOf(android.provider.CallLog.Calls.NUMBER),
+            android.provider.CallLog.Calls.DATE + " >= ? AND " + android.provider.CallLog.Calls.TYPE + " = ?",
+            arrayOf(since.toString(), android.provider.CallLog.Calls.INCOMING_TYPE.toString()),
+            android.provider.CallLog.Calls.DATE + " DESC",
+        )?.use { c -> if (c.moveToFirst()) c.getString(0) else null }
+    }.getOrNull()
 
     private fun lastTranscript(): String? = lastText ?: runCatching {
         val dir = File(filesDir, "acoustic")

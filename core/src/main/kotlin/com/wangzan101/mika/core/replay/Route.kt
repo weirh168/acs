@@ -45,6 +45,9 @@ data class Route(
     val successes: Int = 0,
     val consecutiveMisses: Int = 0,
     val missStep: Int? = null,
+    /** 1.60:上次对不上时期望什么、实际看到什么(给做法页看,不用翻日志)。 */
+    val missReason: String? = null,
+    val missSeen: String? = null,
     val disabled: Boolean = false,
     val lastUsedMs: Long,
 )

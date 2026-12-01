@@ -108,22 +108,38 @@ internal class TypeText(f: ScreenFamily) : ScreenTool(f, "type_text") {
         val (target, failed) = aim(a, ctx)
         failed?.let { return it }
         return when (target) {
-            is FieldAim.Point -> located(ctx, target, typeInto(ctx, text, enter) { ctx.screen.typeAt(target.x, target.y, text) })
-            else -> ctx.withPortRef((target as FieldAim.Ref).ref) { ref -> typeInto(ctx, text, enter) { ctx.screen.typeText(ref?.first, ref?.second, text) } }
+            is FieldAim.Point -> located(ctx, target, typeInto(ctx, text, enter) { chunk ->
+                ctx.screen.typeAt(target.x, target.y, chunk)
+            })
+            else -> ctx.withPortRef((target as FieldAim.Ref).ref) { ref ->
+                typeInto(ctx, text, enter) { chunk -> ctx.screen.typeText(ref?.first, ref?.second, chunk) }
+            }
         }
     }
 
-    private suspend fun typeInto(ctx: ToolContext, text: String, enter: Boolean, type: suspend () -> ActionResult): ToolExecution {
+    private suspend fun typeInto(ctx: ToolContext, text: String, enter: Boolean, type: suspend (String) -> ActionResult): ToolExecution {
         val screen = ctx.screen
-        val typed = type()
-        if (typed !is ActionResult.Ok) return ctx.action(typed)
-        val v = typed.verification
+        // 人类节奏:按 1–3 字一组输入,组间 80–250ms(偶尔停一下),避免"一次性整段插入"的机器特征
+        val strict = com.wangzan101.mika.core.action.PacingBudget.isStrict(ctx.lastSnapshot?.packageName)
+        // 只有严格档(微信/支付宝/小红书/抖音)才分步输入;普通 App 保持一次调用的语义,避免把"输入一次"变成多次
+        val chunks = if (strict) com.wangzan101.mika.core.action.HumanRhythm.typingChunks(text, strict = true) else listOf(text)
+        var typed: ActionResult? = null
+        for ((i, chunk) in chunks.withIndex()) {
+            typed = type(chunk)
+            if (typed !is ActionResult.Ok) return ctx.action(typed)
+            if (i < chunks.lastIndex) {
+                kotlinx.coroutines.delay(com.wangzan101.mika.core.action.HumanRhythm.typingDelayMs(strict = strict))
+            }
+        }
+        val finalResult = typed ?: type("")
+        if (finalResult !is ActionResult.Ok) return ctx.action(finalResult)
+        val v = finalResult.verification
         if (v == Verification.MISMATCH) return ToolExecution(buildJsonObject {
             put("ok", false); put("error", "action_not_applied"); put("verification", v.wire)
             put("message", Feedback["type.not_applied"])
             put("recoverable", true)
         })
-        val switched = typed.appSwitched
+        val switched = finalResult.appSwitched
         // 读不回来就不按回车:可能把没打进去的内容提交出去;前台被切走时回车会打到别的 App 上
         val pressEnter = enter && v != Verification.UNKNOWN && switched == null
         if (pressEnter) {
@@ -132,20 +148,20 @@ internal class TypeText(f: ScreenFamily) : ScreenTool(f, "type_text") {
         }
         return ToolExecution(okObj {
             put("typed", text.length); put("pressedEnter", pressEnter)
-            put("secret", typed.secret)
-            if (typed.relocated) put("relocated", true)
-            typed.relocatedTo?.takeIf { typed.relocated }?.let { put("relocatedTo", it) }
+            put("secret", finalResult.secret)
+            if (finalResult.relocated) put("relocated", true)
+            finalResult.relocatedTo?.takeIf { finalResult.relocated }?.let { put("relocatedTo", it) }
             v?.let { put("verification", it.wire) }
             if (enter && !pressEnter) put("enterSkipped", true)
             switched?.let { put("app_switched", it) }
             val hints = listOfNotNull(
-                typed.hint,
+                finalResult.hint,
                 (if (enter) Feedback.format("type.unverified_enter", "unverified" to Feedback["type.unverified"]) else Feedback["type.unverified"])
                     .takeIf { v == Verification.UNKNOWN },
-                switched?.let { switchHint(it, typed.switchedByTarget).let { h -> if (enter) Feedback.format("type.switched_enter", "switch" to h) else h } },
+                switched?.let { switchHint(it, finalResult.switchedByTarget).let { h -> if (enter) Feedback.format("type.switched_enter", "switch" to h) else h } },
             )
             if (hints.isNotEmpty()) put("hint", hints.joinToString(" "))
-        }, changed = typed.changed)
+        }, changed = finalResult.changed)
     }
 
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = refTarget(o, r, ctx.lastSnapshot) ?: pointTarget(o)

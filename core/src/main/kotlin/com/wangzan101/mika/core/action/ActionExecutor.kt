@@ -61,6 +61,17 @@ class ActionExecutor(
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔(见 [OutwardPacing]);默认不等。 */
     private val pacing: OutwardPacing = OutwardPacing.Off,
 ) {
+    // P4:同一任务里重复的写/对外调用按 opId 复用结果,避免"限流后换单重试"造成重复动作
+    private val opCache = HashMap<String, Pair<ToolExecution, Long>>()
+    // P3:同一工具连续失败次数,用于指数退避
+    private val rateAttempts = HashMap<String, Int>()
+
+    private fun opIdOf(call: Part.ToolCall): String = OpIds.of(call.name, call.argsJson)
+
+    /** 当前 App(从结果里的 screen.currentApp 取),用于限速与健康度。 */
+    private fun pkgOf(content: JsonObject): String? =
+        ((content["screen"] as? JsonObject)?.get("currentApp") as? JsonPrimitive)?.content
+
     private val decision = ConfirmDecision(tools, confirmations, approvals, recorder = recorder, provenance = provenance, selfPackage = selfPackage, autonomous = autonomous)
     private val pass = ActionPass()
 
@@ -146,6 +157,12 @@ class ActionExecutor(
             Decision.OwnApp -> return ownApp(call, args, origin, before, followUp)
             else -> Unit
         }
+        // 用户已经在确认卡片上批过(或本任务已授权/自主执行):直接视作 confirmed,
+        // 不再让 RiskyActions 为同一个动作二次询问。
+        if (decision.cardApproved && (args["confirmed"] as? JsonPrimitive)?.booleanOrNull != true) {
+            args = JsonObject(args + ("confirmed" to JsonPrimitive(true)))
+            call = call.copy(argsJson = args.toString())
+        }
         // 对外动作:和同一网站、App 里的上一次隔开(等的时候任务还能取消,动作还没开始)
         val site = decision.outwardSite
         val paced = site?.let { pacing.waitBefore(it, recorder.now()) }?.takeIf { it > 0 } ?: 0L
@@ -199,6 +216,7 @@ class ActionExecutor(
     )
 
     private suspend fun ran(s: Step): ActionOutcome {
+        com.wangzan101.mika.core.agent.LatencyTrace.markOnce("tool.first")
         val call = s.call
         val policy = s.origin.policy
         val n = s.origin.step
@@ -218,10 +236,102 @@ class ActionExecutor(
         // 改状态的动作:记下执行前账本的位置,之后(含这次结果自带的那一屏)有没有重新读过由回答前的核对来看
         val changes = tools.declaredRisk(call.name) != Risk.Read && (s.offScreen || ClassifiedRisk.changesState(s.verb))
         val mark = tools.ledgerMark()
+        // 2.34:L2/L3 硬门槛——对外/不可逆动作必须带可核对的目标身份(收件人/号码/元素/包名),否则不执行。
+        // 这是"读回确认"的执行前一半:识别不出对象就不发,避免发错人。
+        val bridgeRisk = tools.declaredRisk(call.name)
+        // 只有"把东西发出去"的工具才用收件人/号码这类身份卡:点按类(phone_tap/web_interact)的身份是
+        // ref/box,由 RiskyActions 的确认卡片负责,不在这里拦。
+        val outbound = listOf("send", "share", "post", "mail", "comment", "publish", "pay", "submit", "order", "call")
+            .any { call.name.contains(it) }
+        if (bridgeRisk == com.wangzan101.mika.core.tool.Risk.External && outbound) {
+            if (!hasTargetIdentity(s.args)) {
+                val content = JsonObject(
+                    mapOf(
+                        "ok" to JsonPrimitive(false),
+                        "error" to JsonPrimitive("target_unverified"),
+                        "message" to JsonPrimitive(
+                            "这个动作会影响到屏幕之外(发送/提交/付款/删除),但参数里没有可核对的目标(收件人/号码/元素/包名)。先 phone_observe 看清对象,再把 ref、号码或对象名带上来。",
+                        ),
+                        "recoverable" to JsonPrimitive(true),
+                    ),
+                )
+                if (s.origin.policy.recordsRefusal) {
+                    s.followUp.refused(content)
+                    recorder.result(
+                        n, call.name, tools.verb(call.name), content, tools.portRecord(call.name, s.args),
+                        false, null, 0L, "guard", call.id,
+                    )
+                }
+                runCatching {
+                    AuditLog.recordAction(n, call.name, call.argsJson, bridgeRisk?.name ?: "Unknown", false, content.toString())
+                }
+                return ActionOutcome.Refused("target_unverified", content, s.before)
+            }
+        }
+        // P4:写/对外动作用 opId 幂等;同参数重复调用直接复用上次结果(不重复发、不换单)
+        // 只对"把东西发出去"的动作做幂等:同参数的普通点击(翻页、连点)是正常操作,不能被吞掉
+        val needIdempotent = bridgeRisk != null && bridgeRisk != com.wangzan101.mika.core.tool.Risk.Read &&
+            s.preset == null && outbound
+        val opId = if (needIdempotent) opIdOf(call) else null
+        if (opId != null) {
+            val hit = opCache[opId]
+            if (hit != null && System.currentTimeMillis() - hit.second < 120_000L) {
+                val cached = hit.first
+                runCatching {
+                    AuditLog.recordAction(n, call.name, call.argsJson, bridgeRisk!!.name, true,
+                        "duplicate_suppressed " + cached.content.toString(),
+                        strict = PacingBudget.isStrict(pkgOf(cached.content)),)
+                }
+                return ActionOutcome.Ran(
+                    cached, s.before, emptyList(),
+                    JsonObject(cached.content + ("duplicate_suppressed" to JsonPrimitive(true))), 0L, null,
+                )
+            }
+        }
         val raw = (s.preset ?: offScreen?.exhausted(call.name)?.let { ToolExecution(it) } ?: execute(s, sub))
             .let { r -> s.note?.let { r.with(content = JsonObject(r.content + it)) } ?: r }
             .let { r -> if (s.pacedMs > 0) r.with(waitMs = r.waitMs + s.pacedMs) else r }
             .let { r -> if (s.idleScrolls > 0) r.with(record = JsonObject(r.record + ("idleScrolls" to JsonPrimitive(s.idleScrolls)))) else r }
+        // P3:按错误类型处理(手册第 5 章):频率→指数退避,配额→停,参数→不重试
+        val okNow = (raw.content["ok"] as? JsonPrimitive)?.booleanOrNull != false
+        if (okNow) {
+            rateAttempts.remove(call.name)
+            runCatching { PacingBudget.onSuccess(pkgOf(raw.content)) }
+            if (opId != null) opCache[opId] = raw to System.currentTimeMillis()
+        } else {
+            val rateKind = RateErrors.classify(raw.content.toString())
+            runCatching { PacingBudget.onError(pkgOf(raw.content), rateKind) }
+            when (rateKind) {
+                RateErrors.Kind.FREQ -> {
+                    val attempt = rateAttempts[call.name] ?: 0
+                    rateAttempts[call.name] = attempt + 1
+                    kotlinx.coroutines.delay(RateErrors.backoffMs(attempt))
+                }
+                RateErrors.Kind.QUOTA -> {
+                    val content = JsonObject(raw.content + mapOf(
+                        "error" to JsonPrimitive("quota_exhausted"),
+                        "recoverable" to JsonPrimitive(false),
+                        "message" to JsonPrimitive("接口配额/日额度已用尽:停止这个 App 的自动化,不要重试。告诉用户等额度窗口重置,或改用官方接口。"),
+                    ))
+                    runCatching {
+                        AuditLog.recordAction(
+                            n, call.name, call.argsJson, tools.declaredRisk(call.name)?.name ?: "Unknown", false, content.toString(),
+                            strict = PacingBudget.isStrict(pkgOf(content)),
+                        )
+                    }
+                    return ActionOutcome.Refused("quota_exhausted", content, s.before)
+                }
+                RateErrors.Kind.PARAM, null -> Unit
+            }
+        }
+        runCatching {
+            AuditLog.recordAction(
+                n, call.name, call.argsJson, tools.declaredRisk(call.name)?.name ?: "Unknown",
+                (raw.content["ok"] as? JsonPrimitive)?.booleanOrNull != false,
+                raw.content.toString(),
+                strict = PacingBudget.isStrict(pkgOf(raw.content)),
+            )
+        }
         // 报了失败、也没说界面变了的动作什么也没改成:回答前不用为它再读一遍
         val failed = raw.content["ok"] == JsonPrimitive(false) && raw.changed != true
         if (changes && s.preset == null && !failed) recorder.noteChange(mark)
@@ -298,9 +408,10 @@ class ActionExecutor(
         val none = Anchors(null, emptyList())
         val ui = tools.interfaces
         val captured = ui.lastActionTarget()
+        // 1.66:打开 App / 开链接本来就没有「目标元素」,不算缺步(否则以启动 App 开头的做法全记不成)。
         if (captured == null) {
             if (effective) recorder.event(RunEvent.ActionTarget(recorder.now(), origin.step, call.name, args, null, none, none, true,
-                callId = call.id, source = source, incomplete = true))
+                callId = call.id, source = source, incomplete = (verb != Verb.LaunchApp && verb != Verb.OpenLink)))
             return null
         }
         val seen = if (effective) ui.peek() else null
@@ -318,6 +429,12 @@ class ActionExecutor(
             recorder.result(origin.step, call.name, tools.verb(call.name), content, tools.portRecord(call.name, args), null, null, 0, origin.policy.source, call.id)
         }
         return ActionOutcome.Refused(Refusals.OWN_APP, content, before)
+    }
+
+    /** 参数里有没有能核对的目标:收件人、号码、元素 ref、包名、链接、文本。 */
+    private fun hasTargetIdentity(args: JsonObject): Boolean {
+        val keys = listOf("recipient", "to", "phone", "number", "name", "label", "ref", "package", "url", "text", "target")
+        return keys.any { k -> (args[k] as? JsonPrimitive)?.content?.isNotBlank() == true }
     }
 
     private fun refuse(code: String, origin: Origin, before: List<GuardVerdict>) =

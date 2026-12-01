@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/m23.py [args]
 """新澳门六合彩 · 23 码固定覆盖法（规则 M23-FROZEN-20261112）。
 
 这是覆盖法,不是预测法:23 码固定不变,每期原样照买,命中概率恒为 23/49≈46.94%。

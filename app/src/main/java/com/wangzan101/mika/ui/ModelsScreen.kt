@@ -70,6 +70,10 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.MikaButton
 import com.wangzan101.mika.ui.components.MikaSwitch
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
@@ -176,6 +180,14 @@ internal fun ProviderRow(p: Provider, line: String, first: Boolean, warning: Str
 class RolePickerActions(
     /** (服务商 id, 模型名) */
     val pick: (String, String) -> Unit = { _, _ -> },
+    /** 1.84:定位模型页上的「信任这个模型」开关(跳过红框复看)。 */
+    /** 1.86:累计命中够好时,打开定位模型页弹一次「要不要信任」。 */
+    val showTrustSuggestion: Boolean = false,
+    val acceptTrustSuggestion: () -> Unit = {},
+    val dismissTrustSuggestion: () -> Unit = {},
+    val groundingVerified: Boolean = false,
+    val setGroundingVerified: (Boolean) -> Unit = {},
+
     /** 不提供列表的服务商手填的模型名(服务商 id, 模型名):先试调用,通了才选。 */
     val pickManual: (String, String) -> Unit = { _, _ -> },
     /** 看图、轻量的固定选项(用主模型、不用)。 */
@@ -191,6 +203,7 @@ internal fun fixedChoices(role: ModelRole): List<RoleChoice> = when (role) {
     ModelRole.Light -> listOf(RoleChoice.SameAsMain)
     ModelRole.Image -> listOf(RoleChoice.Off)
     ModelRole.Video -> listOf(RoleChoice.Off)
+    ModelRole.Grounding -> listOf(RoleChoice.SameAsVision, RoleChoice.Off)
 }
 
 /**
@@ -200,12 +213,23 @@ internal fun fixedChoices(role: ModelRole): List<RoleChoice> = when (role) {
 @Composable
 fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActions, onBack: () -> Unit) {
     val c = MikaTheme.colors
+    val groundStats = com.wangzan101.mika.core.vision.GroundingStats.counts.collectAsState().value
     var filter by rememberSaveable { mutableStateOf("") }
     val groups = ui.providers.map { it to ui.options(it) }
     val total = groups.sumOf { it.second.size }
     val q = filter.trim()
     Page(ModelsCopy.roleName(role), onBack) {
         Text(ModelsCopy.roleHint(role), Modifier.padding(top = 4.dp, bottom = 12.dp), fontSize = 14.5.sp, lineHeight = 22.sp, color = c.ink2)
+        // 1.86:累计够好时弹一次,提过就不再提(页面上不再常驻建议)
+        if (role == ModelRole.Grounding && actions.showTrustSuggestion) {
+            AlertDialog(
+                onDismissRequest = { actions.dismissTrustSuggestion() },
+                title = { Text("开启「信任这个定位模型」？") },
+                text = { Text("这台手机上已经框对了 " + groundStats.hits + " / " + groundStats.attempts + " 次。开着会跳过红框复看，快一倍；关着每次都复核，慢但更保守。") },
+                confirmButton = { TextButton({ actions.acceptTrustSuggestion() }) { Text("开启信任") } },
+                dismissButton = { TextButton({ actions.dismissTrustSuggestion() }) { Text("以后再说") } },
+            )
+        }
         val fixed = fixedChoices(role)
         if (fixed.isNotEmpty()) {
             GroupCard {
@@ -214,6 +238,28 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
                         ModelsCopy.choiceTitle(choice), selected = ui.roles[role] == choice, onClick = { actions.choose(choice) },
                         subtitle = ModelsCopy.choiceNote(role, choice), first = i == 0,
                     )
+                }
+            }
+        }
+        if (role == ModelRole.Grounding) {
+            GroupLabel("信任", Modifier.padding(top = 8.dp))
+            GroupCard {
+                Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("信任这个定位模型", style = MikaType.BodyStrong)
+                        Text("开着：框到就用，不再多花一次视觉请求复核（快一倍）；关着：每次都要红框复看确认。", style = MikaType.Caption, color = c.ink3)
+                        // 1.85:把本机累计接地的成绩摆在这里,帮判断要不要信任
+                        val g = groundStats
+                        if (g.attempts > 0) {
+                            val rate = (g.hits * 100 / g.attempts).toInt()
+                            Text(
+                                "本机累计：命中 " + g.hits + " / 尝试 " + g.attempts + "（" + rate + "%），纯看图 " + g.bySight,
+                                style = MikaType.Caption, color = c.ink3,
+                            )
+                            // 1.86:页面上不再常驻「建议开启」,改成累计够好时弹一次(见 showTrustSuggestion)
+                        }
+                    }
+                    MikaSwitch(actions.groundingVerified, actions.setGroundingVerified)
                 }
             }
         }
@@ -836,6 +882,7 @@ object ModelsCopy {
         ModelRole.Light -> tr(R.string.role_light)
         ModelRole.Image -> "生图模型"
         ModelRole.Video -> "生视频模型"
+        ModelRole.Grounding -> "定位模型"
     }
 
     /** 这个用途做什么。 */
@@ -846,6 +893,7 @@ object ModelsCopy {
         ModelRole.Light -> tr(R.string.role_light_what)
         ModelRole.Image -> "画图、配图时用"
         ModelRole.Video -> "做视频时用"
+        ModelRole.Grounding -> "看屏时框元素、给坐标"
     }
 
     fun roleLabel(role: ModelRole) = "${roleName(role)} · ${roleWhat(role)}"
@@ -858,6 +906,7 @@ object ModelsCopy {
         ModelRole.Light -> tr(R.string.role_light_hint)
         ModelRole.Image -> "让 ACS 画图时用这个模型;选「不用」就不画图。"
         ModelRole.Video -> "让 ACS 做视频时用这个模型;选「不用」就不做视频。"
+        ModelRole.Grounding -> "读屏时把截图交给它框元素。选专做 GUI 定位的模型(UI-TARS、GLM 一类)更准;选「跟看图模型一样」就沿用看图模型。"
     }
 
     /** 第四个用途「语音转文字」不在 [ModelRole] 里(它不是对话模型),卡片的名字、图标、右边两行在这里。 */
@@ -877,6 +926,7 @@ object ModelsCopy {
         ModelRole.Light -> MikaIcons.Leaf
         ModelRole.Image -> MikaIcons.Spark
         ModelRole.Video -> MikaIcons.Spark
+        ModelRole.Grounding -> MikaIcons.Eye
     }
 
     /** 用途卡上写什么:选了模型写模型名和服务商;「用主模型」写主模型是谁;「不用」写只靠文字读屏。 */
@@ -901,6 +951,7 @@ object ModelsCopy {
 
     fun choiceNote(role: ModelRole, choice: RoleChoice) = when {
         choice == RoleChoice.Off -> OFF_NOTE
+        role == ModelRole.Grounding && choice == RoleChoice.SameAsVision -> "跟看图模型用同一个模型"
         choice == RoleChoice.SameAsVision -> "读图片和看图模型用同一个模型"
         role == ModelRole.Vision -> VISION_SAME_NOTE
         else -> LIGHT_SAME_NOTE

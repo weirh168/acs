@@ -443,6 +443,8 @@ internal class ShellCallAudio(private val context: Context) {
         private var upOffset = 0
         private var downStalledSince = 0L
         private var routeMissingSince = 0L
+        /** 上行路由不符时只尝试纠正一次,避免每轮都改系统状态。 */
+        private var uplinkRouteFixTried = false
         private val downBuffer = ByteArray(CAPTURE_RATE / 50 * 2)
         private val upBuffer = ByteArray(PLAY_RATE / 50 * 2)
         private val checkUp = StructPollfd().apply { fd = up.fileDescriptor }
@@ -514,6 +516,15 @@ internal class ShellCallAudio(private val context: Context) {
                 check(rxDevice < 0 || rxDevice == AudioDeviceInfo.TYPE_TELEPHONY) {
                     "Downlink unexpectedly routed to device type $rxDevice."
                 }
+            }
+            // 上行没落到运营商通话时,先尝试把它拉回来一次(关扬声器 + 重新指定 telephony 设备),
+            // 下一轮再判;只试一次,避免和 Telecom 的路由状态互相打架。
+            if (txDevice >= 0 && txDevice != AudioDeviceInfo.TYPE_TELEPHONY && !uplinkRouteFixTried) {
+                uplinkRouteFixTried = true
+                logCallAudio("uplink route fix: txDevice=" + txDevice + " -> force earpiece")
+                runCatching { manager.isSpeakerphoneOn = false }
+                runCatching { telephonyDevice(AudioManager.GET_DEVICES_OUTPUTS)?.let { track.setPreferredDevice(it) } }
+                return
             }
             check(txDevice < 0 || txDevice == AudioDeviceInfo.TYPE_TELEPHONY) {
                 "Uplink unexpectedly routed to device type $txDevice."
@@ -711,6 +722,17 @@ internal class ShellCallAudio(private val context: Context) {
         manager.getDevices(direction).firstOrNull { it.type == AudioDeviceInfo.TYPE_TELEPHONY }
 
     private fun inPstnCall() = manager.mode == AudioManager.MODE_IN_CALL
+
+    /** 通话音频诊断:写到外部 files 目录,方便 adb 拉出来看。 */
+    internal fun logCallAudio(msg: String) {
+        android.util.Log.i("ShellCallAudio", msg)
+        runCatching {
+            val dir = context.getExternalFilesDir(null) ?: context.filesDir
+            java.io.File(dir, "call-audio.log").appendText(
+                System.currentTimeMillis().toString() + " " + msg + "\n",
+            )
+        }
+    }
 
     private fun granted(name: String) =
         context.checkSelfPermission("android.permission.$name") == PackageManager.PERMISSION_GRANTED

@@ -64,6 +64,10 @@ private val FOUR_NUMBERS = Regex("\\[\\s*\\d+(?:\\.\\d+)?\\s*,\\s*\\d+(?:\\.\\d+
 private val SEEN = Regex("\"seen\"\\s*:\\s*\"((?:[^\"\\\\]|\\\\.)*)\"")
 private val YES = Regex("^(是|yes(?![A-Za-z0-9_]))", RegexOption.IGNORE_CASE)
 private const val MAX_SEEN = 120
+// 1.56:UI-TARS/GLM 一类接地模型的坐标标记、括号框、0–1 比例,以前都解析失败
+private val BOX_TOKENS = Regex("<\\|(?:box|point)_(?:start|end)\\|>")
+private val PG_BOX = Regex("\\(\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*\\)")
+private val PLAIN_BOX = Regex("(?<![\\d.])(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)\\s*,\\s*(\\d+(?:\\.\\d+)?)(?![\\d.])")
 
 private val PROMPTS: Pair<String, String> by lazy {
     val (locate, confirm) = Prompts.role("locate").split("<!-- confirm -->")
@@ -81,6 +85,24 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
     private class Box(val l: Int, val t: Int, val r: Int, val b: Int, val seen: String?)
 
     suspend fun locate(target: String, text: String?): LocateResult {
+        // 1.57:接地面唯一的数——尝试/命中/纯看图,设置页直接显示,不依赖 logcat
+        GroundingStats.attempt()
+        val t0 = System.currentTimeMillis()
+        val result = locateInner(target, text)
+        when (result) {
+            is LocateResult.Found -> {
+                GroundingStats.hit(result.source == "vision")
+                GroundingStats.note("hit ms=" + (System.currentTimeMillis() - t0) + " source=" + result.source + " x=" + result.x + " y=" + result.y + " box=" + (result.box?.joinToString(",") ?: "-") + " target=" + target.take(40))
+            }
+            is LocateResult.NotFound -> {
+                GroundingStats.miss()
+                GroundingStats.note("miss ms=" + (System.currentTimeMillis() - t0) + " reason=" + result.reason + " target=" + target.take(40))
+            }
+        }
+        return result
+    }
+
+    private suspend fun locateInner(target: String, text: String?): LocateResult {
         val first = capture().let { it as? Shot.Ok ?: return (it as Shot.Missing).asNotFound() }
         val elements = if (text != null) readElements() else null
         val second = capture().let { it as? Shot.Ok ?: return (it as Shot.Missing).asNotFound() }
@@ -96,10 +118,17 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
             }
         }
 
+        // 2.4:同屏同目标直接复用上次的框(重复目标第二次起 0 次模型调用)
+        GroundingCache.get(second.hash, target)?.let { cached ->
+            val cx = mid(cached[0], cached[2]); val cy = mid(cached[1], cached[3])
+            val (ref0, sid0) = registry.put(cx, cy, second.hash)
+            return LocateResult.Found(ref0, sid0, cx, cy, cached, null, "vision", null)
+        }
+
         clearForVision()?.let { return it.asNotFound() }
         val (locatePrompt, confirmPrompt) = PROMPTS
         val box = try {
-            parseBox(vision.ask(locatePrompt, if (text != null) "$target (label: \"$text\")" else target, listOf(second.png)))
+            parseBox(vision.askGrounding(locatePrompt, if (text != null) "$target (label: \"$text\")" else target, listOf(second.png)))
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
             return LocateResult.NotFound("vision_unavailable", "Locating by sight failed this time. ${m.notFoundNext}")
         } ?: return LocateResult.NotFound("not_found", "The described element was not found on the screen. ${m.notFoundNext}")
@@ -114,7 +143,18 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
         }
 
         val boxArr = intArrayOf(box.l, box.t, box.r, box.b)
-        val confirmed = try {
+        // 2.0:话里点了颜色时用框内像素做一次颜色校验,明显不符就不交出去(语义型目标最容易框到旁边的图标)
+        ColorCheck.expected(target)?.let { want ->
+            val px = runCatching { vision.ops.pixels(second.png) }.getOrNull()
+            if (px != null) {
+                val (w, h) = vision.ops.size(second.png)
+                if (px.size >= w * h && !ColorCheck.matches(px, w, h, boxArr, want)) {
+                    return LocateResult.NotFound("color_mismatch", "The boxed area does not look $want, so it was not used. ${m.notFoundNext}")
+                }
+            }
+        }
+        // 1.83:标了「接地已验证」的模型直接采信,不再多花一次视觉请求做红框复看(那是延迟和 not_confirmed 的主要来源)
+        val confirmed = if (vision.groundingVerified) true else try {
             val framed = vision.ops.drawFrame(second.png, boxArr)
             YES.containsMatchIn(vision.ask(confirmPrompt.replace("{target}", target), "Yes or no?", listOf(framed)).trim())
         } catch (e: CancellationException) { throw e } catch (e: Exception) {
@@ -136,6 +176,10 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
         }
 
         val (ref, sid) = registry.put(x, y, second.hash)
+        // 1.99:同一帧截图 + 框留给离线复核(外部真值必须同帧才可比)
+        runCatching { GroundingStats.shot(second.png, boxArr, target) }
+        // 只缓存有佐证的框(名字核对过或二次复看通过);visionOnly 的"没佐证"结果不缓存,免得错框被复用
+        if (!visionOnly) GroundingCache.put(second.hash, target, boxArr)
         if (visionOnly) return LocateResult.Found(ref, sid, x, y, boxArr, box.seen, "vision", m.visionOnly, unverified = true)
         return LocateResult.Found(ref, sid, x, y, boxArr, box.seen, "vision", m.checkSeen.takeUnless { nameChecked && box.seen != null })
     }
@@ -157,7 +201,7 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
      * 同一张图再框一次:两次的框互相包住对方的中心、看到的字一致(都要有),第二个框画红框复看也确认,才算佐证。
      */
     private suspend fun secondLook(target: String, text: String?, first: Box, png: ByteArray, locatePrompt: String, confirmPrompt: String): Boolean {
-        val box = parseBox(vision.ask(locatePrompt, if (text != null) "$target (label: \"$text\")" else target, listOf(png))) ?: return false
+        val box = parseBox(vision.askGrounding(locatePrompt, if (text != null) "$target (label: \"$text\")" else target, listOf(png))) ?: return false
         val seenA = first.seen ?: return false
         val seenB = box.seen ?: return false
         if (disagree(seenA, seenB) || (text != null && disagree(seenB, text))) return false
@@ -240,13 +284,24 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
         b.size == 4 && x in b[0]..b[2] && y in b[1]..b[3] && area(e) < 999L * 999 / 2
     }.minByOrNull(::area)
 
+    /** 1.87:解析只认 [GroundingBox](可单独测);它判为歧义/非法时这里就是 null,不再退回旧的宽松解析。 */
     private fun parseBox(reply: String): Box? {
-        val t = reply.trim().removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
+        GroundingBox.parse(reply)?.let { b ->
+            val s0 = SEEN.find(reply.trim())?.groupValues?.get(1)?.let(::unescape)?.trim()?.take(MAX_SEEN)?.ifEmpty { null }
+            return Box(b[0], b[1], b[2], b[3], s0)
+        }
+        return null
+    }
+
+    @Suppress("unused")
+    private fun parseBoxLegacy(reply: String): Box? {
+        val t = reply.trim().replace(BOX_TOKENS, " ").removePrefix("```json").removePrefix("```").removeSuffix("```").trim()
         if (t == "null") return null
-        if (Regex("bbox_2d").findAll(t).count() > 1 || FOUR_NUMBERS.findAll(t).count() > 1) return null
-        val m = BBOX_2D.find(t) ?: BARE_BOX.find(t) ?: return null
-        val (x1, y1, x2, y2) = m.groupValues.drop(1).map { it.toDouble() }
-        if (listOf(x1, y1, x2, y2).any { it > 1000 } || x2 <= x1 || y2 <= y1) return null
+        if (Regex("bbox_2d").findAll(t).count() > 1) return null
+        val m = BBOX_2D.find(t) ?: BARE_BOX.find(t) ?: PG_BOX.find(t) ?: PLAIN_BOX.find(t) ?: return null
+        var (x1, y1, x2, y2) = m.groupValues.drop(1).map { it.toDouble() }
+        if (maxOf(x1, y1, x2, y2) <= 1) { x1 *= 1000; y1 *= 1000; x2 *= 1000; y2 *= 1000 }
+        if (minOf(x1, y1) < 0 || maxOf(x1, y1, x2, y2) > 1000 || x2 <= x1 || y2 <= y1) return null
         // 0–1 的小数框是另一种坐标约定,换算不可靠
         if (maxOf(x1, y1, x2, y2) <= 1) return null
         fun scale(v: Double) = (v * 999 / 1000).roundToInt()

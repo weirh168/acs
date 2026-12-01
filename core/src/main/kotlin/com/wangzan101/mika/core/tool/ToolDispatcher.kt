@@ -100,9 +100,23 @@ class ToolDispatcher internal constructor(
      */
     fun preload(task: String, previous: Collection<String>): List<String> =
         capabilities.filter { it.folds && (it.id in previous || it.preload(task)) }.map { it.id }.filter(::expand)
+            .also { lastTask = task.lowercase() }
 
     /** 用户这句话去掉各能力的说明(见 [Capability.userWords]);他这次打的字还要再去掉引用和附件行,见 [com.wangzan101.mika.core.agent.UserWords.typed]。 */
     fun userWords(text: String): String = capabilities.fold(text) { t, c -> c.userWords(t) }
+
+    /** 1.92:最近一次任务原文,用来决定冷门工具发不发。 */
+    private var lastTask: String = ""
+
+    /** 冷门工具:这次的话没提到就先不发(每个几百到几千字符)。提到任一关键词就照常给。 */
+    private fun coldAllowed(name: String): Boolean {
+        val words = COLD[name] ?: return true
+        // 还没拿到任务原文(开局/单测)时不按冷门工具裁剪:没有任何依据判断用户要不要用到它们。
+        if (lastTask.isBlank()) return true
+        return words.any { lastTask.contains(it) }
+    }
+
+
 
     private fun openSet(): Set<String> = expanded.let { e -> if (e.any { it in screenGroups }) e + ToolGroups.SCREENS else e }
 
@@ -113,7 +127,7 @@ class ToolDispatcher internal constructor(
     fun offeredNow(screenExtra: List<ToolSpec> = emptyList(), all: Boolean = false): List<ToolSpec> =
         registry.layered(if (all) folding.toSet() + ToolGroups.SCREENS else openSet(), if (screenGroups.isEmpty()) emptyMap() else mapOf(ToolGroups.SCREENS to screenExtra)).let {
             if (screenGroups.isEmpty()) it + screenExtra else it
-        }
+        }.filter { coldAllowed(it.name) }
 
     /** 改名前的工具名 → 现在的名字;读旧的个人技能、做法时用,调用旧名时提示新名。 */
     val legacy = LegacyNames(ctx.tools, formerPrefix, renamed, retired, moved)
@@ -452,6 +466,53 @@ class ToolDispatcher internal constructor(
     private companion object {
         /** 展开了一组时结果里说明的那个字段。 */
         const val MORE_TOOLS = "moreTools"
+
+        /** 1.92:冷门工具 → 让它出现的关键词(小写)。这次的话没提到就先不发,省几百到几千字符。 */
+        /** 网页类工具的共同触发词:话里没有网页/网址/浏览器之类,就整组不收。 */
+        val WEB_WORDS = listOf("网页", "网址", "网站", "链接", "浏览器", "页面", "搜索页", "http", "www", "url", "site", "page", "browser", "web")
+        val COLD = mapOf(
+            "schedule_task" to listOf("提醒", "闹钟", "定时", "日程", "预约", "每天", "每周", "remind", "alarm", "schedul", "timer", "calendar"),
+            "phone_set_alarm" to listOf("闹钟", "alarm", "起床", "叫醒"),
+            "phone_set_timer" to listOf("计时", "倒计时", "timer", "分钟", "秒"),
+            "phone_show_alarms" to listOf("闹钟", "alarm", "定时"),
+            "phone_add_calendar_event" to listOf("日程", "日历", "会议", "calendar", "event"),
+            "phone_calendar_bulk_insert" to listOf("日程", "日历", "批量", "calendar"),
+            "skill_save" to listOf("技能", "记住做法", "skill"),
+            "memory_save" to listOf("记住", "记一下", "memory"),
+            "memory_edit" to listOf("记住", "改一下记忆", "memory"),
+            "spawn_agent" to listOf("子任务", "并行", "分身", "agent"),
+            "phone_call_dial" to listOf("打电话", "拨号", "呼叫", "call", "电话"),
+            "phone_share_text" to listOf("分享", "share", "转发"),
+            "phone_run" to listOf("脚本", "脚本文件", "python", "bash"),
+            "phone_system_command" to listOf("系统命令", "shell", "adb", "设置里", "开关"),
+            "phone_extract" to listOf("提取", "抽取", "结构化"),
+            "phone_collect" to listOf("收集", "汇总", "采集", "整理"),
+            "view_past_screens" to listOf("刚才", "上一屏", "之前那屏", "回看"),
+            "usage_stats" to listOf("用量", "token", "花了多少", "统计"),
+            "phone_diagnose" to listOf("诊断", "为什么不行", "出错", "失败原因"),
+            "handle_obstacle" to listOf("验证码", "弹窗", "障碍", "挡住"),
+            "phone_app_after_task" to listOf("完成后", "做完之后", "离开前"),
+            "profile_edit" to listOf("资料", "昵称", "头像", "profile", "个人"),
+            "task_memory_search" to listOf("之前", "上次", "以前", "记得", "记忆"),
+            "task_memory_timeline" to listOf("之前", "上次", "以前", "记得", "记忆"),
+            "task_memory_step" to listOf("之前", "上次", "以前", "记得", "记忆"),
+            "web_read_page" to WEB_WORDS,
+            "web_read_all" to WEB_WORDS,
+            "web_downloads" to WEB_WORDS,
+            "web_capture" to WEB_WORDS,
+            "web_wait_for" to WEB_WORDS,
+            "web_navigate" to WEB_WORDS,
+            "web_tabs" to WEB_WORDS,
+            "web_site_mode" to WEB_WORDS,
+            "web_keep_open" to WEB_WORDS,
+            "web_interact" to WEB_WORDS,
+            "web_script" to WEB_WORDS,
+            "web_evaluate_js" to WEB_WORDS,
+            "web_run_site_command" to WEB_WORDS,
+            "web_auth" to WEB_WORDS,
+            "web_upload" to WEB_WORDS,
+            "web_open" to WEB_WORDS,
+        )
     }
 
     /** 测试用:回看记录里有没有留着图。 */

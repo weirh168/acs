@@ -452,6 +452,98 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
 
         super.onCreate()
+        // 1.79:看图定位统计落盘,HONOR 上 logcat 是空的也能看到命中/尝试数
+        // 1.85:把上次跑出来的接地统计读回来,重启后不归零(顺带喂给 UI 的建议文案)
+        runCatching {
+            val f = java.io.File(getExternalFilesDir(null) ?: filesDir, "grounding.txt")
+            if (f.exists()) {
+                val kv = f.readText().split(" ").mapNotNull { p ->
+                    val i = p.indexOf('='); if (i > 0) p.substring(0, i) to p.substring(i + 1) else null
+                }.toMap()
+                fun n(k: String) = kv[k]?.toLongOrNull() ?: 0L
+                com.wangzan101.mika.core.vision.GroundingStats.restore(
+                    com.wangzan101.mika.core.vision.GroundingStats.Counts(n("attempts"), n("hits"), n("misses"), n("bySight")),
+                )
+            }
+        }
+        // 1.89:提示词体积写文件,配合 grounding.txt 一起看
+        // 1.99:接地成功时把「同帧截图 + 框」落盘,方便离线核对位置对不对
+        com.wangzan101.mika.core.vision.GroundingStats.shotSink = { png, box, target ->
+            runCatching {
+                val dir = java.io.File(getExternalFilesDir(null) ?: filesDir, "grounding-shots")
+                dir.mkdirs()
+                val ts = System.currentTimeMillis()
+                val name = ts.toString() + "_" + target.take(12).replace(Regex("[^\\p{L}\\p{N}]"), "_")
+                java.io.File(dir, name + ".png").writeBytes(png)
+                java.io.File(dir, name + ".txt").writeText((box?.joinToString(",") ?: "-") + " " + target)
+            }
+        }
+        com.wangzan101.mika.core.agent.PromptMetrics.sink = { line ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "prompt-size.log").appendText(System.currentTimeMillis().toString() + " " + line + "\n")
+            }
+        }
+        // 微信代接需要通知监听常驻:组件默认 enabled=false,这里在自家 App 内打开并请求重绑
+        runCatching {
+            val cn = android.content.ComponentName(this, com.wangzan101.mika.proactive.NoticeListenerService::class.java)
+            packageManager.setComponentEnabledSetting(
+                cn,
+                android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                android.content.pm.PackageManager.DONT_KILL_APP,
+            )
+            android.service.notification.NotificationListenerService.requestRebind(cn)
+        }
+        // 启动自检:通知使用权/无障碍缺失时提醒恢复(AI 接听依赖这两项)
+        // 无障碍重新绑定要一两秒:启动当下不查(会误报),4 秒和 8 秒各核一次;
+        // 缺通知使用权会提醒,8 秒时若已恢复就撤掉提醒
+        val mainHandler = android.os.Handler(android.os.Looper.getMainLooper())
+        for (delayMs in longArrayOf(4_000, 8_000)) {
+            mainHandler.postDelayed({ runCatching { com.wangzan101.mika.selfcheck.PermissionSelfCheck.run(this) } }, delayMs)
+        }
+        // 首响/分段打点:一行一个 span,PC 侧按 rid 算 P50/P90/P99
+        com.wangzan101.mika.core.agent.LatencyTrace.sink = { line ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "latency.log").appendText(line + "\n")
+            }
+        }
+        // P1:限速状态落盘,App 重启后日配额延续
+        com.wangzan101.mika.core.action.PacingBudget.load = {
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                val f = java.io.File(dir, "pacing.json")
+                if (f.exists()) f.readText() else null
+            }.getOrNull()
+        }
+        com.wangzan101.mika.core.action.PacingBudget.save = { body ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "pacing.json").writeText(body)
+            }
+        }
+        // 2.28:动作审计流。每步一行:时间/工具/危险等级/参数/结果,用户可回看"它为什么这么做"
+        com.wangzan101.mika.core.action.AuditLog.sink = { line ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "audit.log").appendText(line + "\n")
+            }
+        }
+        com.wangzan101.mika.core.vision.GroundingStats.sink = { c ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "grounding.txt").writeText(
+                    "attempts=" + c.attempts + " hits=" + c.hits + " misses=" + c.misses + " bySight=" + c.bySight,
+                )
+            }
+        }
+        // 1.80:每次看屏定位一行明细,写文件;HONOR 没 logcat 也能算命中率和耗时
+        com.wangzan101.mika.core.vision.GroundingStats.logSink = { line ->
+            runCatching {
+                val dir = getExternalFilesDir(null) ?: filesDir
+                java.io.File(dir, "grounding-log.txt").appendText(line + "\n")
+            }
+        }
         // 调试探针：仅调试包允许 phone_tap_ocr 的 _forceWaitMs（用于验证等待循环）
         com.wangzan101.mika.core.cap.phone.PhoneDebug.allowForceWait = BuildConfig.DEBUG
         com.wangzan101.mika.core.cap.phone.PhoneDebug.forceSkipProbe = {

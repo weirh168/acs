@@ -205,6 +205,9 @@ internal class ModelCaller(
                     overflowRewrote = false
                     trace.modelCall(step, using, tools::verb, change, sent.messages) { send() }
                 }
+                runCatching {
+                    if (reply.parts.any { it is Part.ToolCall }) LatencyTrace.markOnce("llm.first_tool") else LatencyTrace.markOnce("llm.first_text")
+                }
                 return reply.also { r ->
                     lastOverhead[using] = overhead
                     r.usage?.let { compressor.calibrate(sent.estimate + overhead, it.inputTokens) }

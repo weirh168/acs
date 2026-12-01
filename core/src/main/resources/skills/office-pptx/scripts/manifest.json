@@ -1,9 +1,9 @@
 [
-{
-"file": "scripts/pptx.py",
-"runnable": true,
-"needs": [
-"apk:python3"
-]
-}
+ {
+  "file": "scripts/pptx.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ }
 ]

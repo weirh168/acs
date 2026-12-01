@@ -719,6 +719,11 @@ private fun CallReceivePage(
         }
     }
 
+    GroupLabel("运行与稳定")
+    GroupCard(Modifier.testTag("call-runtime-health")) {
+        RuntimeHealthSection()
+    }
+
     GroupLabel(stringResource(R.string.calls_rules))
     GroupCard(Modifier.testTag("call-incoming-rules")) {
         val paused = state.autoAnswerStage == CallAutoAnswerStage.PAUSED
@@ -1440,3 +1445,93 @@ private fun callerLabel(context: android.content.Context, number: String?): Stri
 
 
 
+
+
+// 运行与稳定:助手在线 / 开机自启 / 后台保活,一键自检并修复。
+@Composable
+private fun RuntimeHealthSection() {
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var summary by remember { mutableStateOf("检查中…") }
+    var busy by remember { mutableStateOf(false) }
+
+    suspend fun refresh() {
+        summary = withContext(Dispatchers.IO) {
+            val helper = com.wangzan101.mika.cap.phone.PhoneServices.of(ctx).shellControl.restart
+            val helperText = when (helper) {
+                com.wangzan101.mika.core.shell.HelperRestart.Wireless -> "助手在线(无线)"
+                com.wangzan101.mika.core.shell.HelperRestart.UsbCommand -> "助手在线(USB)"
+                com.wangzan101.mika.core.shell.HelperRestart.None -> "助手未就绪"
+            }
+            val boot = runCatching {
+                ctx.packageManager.getComponentEnabledSetting(
+                    android.content.ComponentName(ctx, com.wangzan101.mika.setup.BootRestoreReceiver::class.java),
+                ) != android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+            }.getOrDefault(false)
+            val power = ctx.getSystemService(android.os.PowerManager::class.java)
+                ?.isIgnoringBatteryOptimizations(ctx.packageName) == true
+            val heal = com.wangzan101.mika.cap.phone.setup.HealStats.read(ctx)
+            val healText = if (heal.count == 0) "自愈 0 次" else
+                "自愈 " + heal.count + " 次 · 上次 " +
+                    java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                        .format(java.util.Date(heal.lastAt ?: 0L)) +
+                    "(" + (heal.lastSource ?: "-") + ")"
+            helperText + " · 严格档:微信/支付宝/小红书/抖音(最严节奏,不可修改)" +
+                " · 开机自启" + (if (boot) "已开" else "未开") +
+                " · 后台保活" + (if (power) "已允许" else "未允许") +
+                " · " + healText
+        }
+    }
+
+    LaunchedEffect(Unit) { refresh() }
+
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        IconTile(MikaIcons.Shield, TileTone.Neutral)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Text("运行与稳定", style = MaterialTheme.typography.titleMedium)
+            Text(summary, style = MaterialTheme.typography.bodySmall, color = MikaTheme.colors.ink3)
+        }
+    }
+    HorizontalDivider()
+    ListRow(
+        MikaIcons.Gear, "一键自检并修复",
+        if (busy) "正在修复…" else "开机自启 / 后台保活 / 助手在线",
+        onClick = {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    runCatching {
+                        ctx.packageManager.setComponentEnabledSetting(
+                            android.content.ComponentName(ctx, com.wangzan101.mika.setup.BootRestoreReceiver::class.java),
+                            android.content.pm.PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
+                            android.content.pm.PackageManager.DONT_KILL_APP,
+                        )
+                    }
+                    runCatching {
+                        val pm = ctx.getSystemService(android.os.PowerManager::class.java)
+                        if (pm?.isIgnoringBatteryOptimizations(ctx.packageName) != true) {
+                            ctx.startActivity(
+                                android.content.Intent(
+                                    android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                                    android.net.Uri.parse("package:" + ctx.packageName),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK),
+                            )
+                        }
+                    }
+                    runCatching {
+                        val services = com.wangzan101.mika.cap.phone.PhoneServices.of(ctx)
+                        if (services.shellControl.restart != com.wangzan101.mika.core.shell.HelperRestart.None) {
+                            withContext(Dispatchers.IO) { services.recovery.restoreAfterBoot() }
+                        }
+                    }
+                    runCatching { com.wangzan101.mika.cap.phone.setup.HealStats.record(ctx, "manual") }
+                    busy = false
+                    refresh()
+                }
+            }
+        },
+    ) { RowChevron() }
+}

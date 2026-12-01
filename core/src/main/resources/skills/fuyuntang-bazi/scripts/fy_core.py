@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/fy_core.py [args]
 """福运堂八字命理插件 · fuyuntang-bazi
 
 给 Hermes（或任何加载本目录的智能体）提供三件事：
@@ -23,11 +25,11 @@ logger = logging.getLogger(__name__)
 SCRIPTS_DIR = Path(__file__).resolve().parent
 PLUGIN_DIR = SCRIPTS_DIR.parent
 REFS_DIR = PLUGIN_DIR / "references"
-VENDOR_DIR = SCRIPTS_DIR / "vendor"
+VENDOR_DIR = SCRIPTS_DIR.parent / "vendor"
 
 _TOOLSET = "mingli"
 
-for _p in (str(SCRIPTS_DIR / "vendor"), str(SCRIPTS_DIR)):
+for _p in (str(VENDOR_DIR), str(SCRIPTS_DIR)):
     if os.path.isdir(_p) and _p not in sys.path:
         sys.path.insert(0, _p)
 

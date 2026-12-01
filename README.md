@@ -119,7 +119,7 @@ The names are shown as they appear in the knowledge files.
 |---|---|
 | **Apps** | 阿里巴巴, 支付宝, Android 设置, 百度, 百家号, 哔哩哔哩, BOSS直聘, Chrome, 得到, 大众点评, 抖音, 飞书, Gmail, 京东, 即刻, 快手, 领英, 美团, 美团外卖, 拼多多, QQ, QQ邮箱, QQ音乐, 淘宝, Telegram, 今日头条, Uber, Uber Eats, 微信, 微博, WhatsApp, X, 闲鱼, 小黑盒, 小红书, 知乎 |
 | **Websites** | 铁路12306, 1688, Amazon, 百度搜索, 哔哩哔哩, Google Calendar, 携程旅行, 大众点评, 豆瓣, 抖音, GitHub, Instagram, 京东, Gmail, Google Maps, 美团, 淘宝网, Telegram, 百度贴吧, 百度热搜, 微博, 搜狗微信, WhatsApp, 小红书, 小宇宙, QQ音乐, YouTube, 知乎, BOSS直聘 |
-| **How-to skills** | 改 ACS 自己的设置, 把内容整理成文字, 处理 PDF 文档, 查清一件事, 消息与邮件, 写技能 |
+| **How-to skills** | 改 ACS 自己的设置, 施工方案生成, 把内容整理成文字, 跨境财税核算, 处理 PDF 文档, 电子发票归档, 福运堂八字, 财税合规体检, 查清一件事, 发票台账核对, 发票报销单, 金镖门风水, 新澳六合 23 码, 新澳六合 生肖, 消息与邮件, Word 文档, PPT 演示, Excel 表格, 工资表核对, 三僚风水, 写技能, 形气风水, 个税零申报 |
 <!-- generated:knowledge:end -->
 
 </details>

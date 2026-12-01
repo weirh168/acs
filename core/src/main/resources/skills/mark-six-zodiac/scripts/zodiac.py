@@ -1,4 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/zodiac.py [args]
 """新澳六合 · 生肖分组与配额（规则 ZODIAC-FROZEN-20261120）。
 
 生肖只用来分配覆盖面,不预测。单肖命中约 9%,低于恒押马 10.2%,已被证伪;

@@ -59,10 +59,20 @@ class ConfirmDecision(
     var outwardSite: String? = null
         private set
 
+    /**
+     * 这一次调用是否已经有用户的同意(确认卡片批过、或本任务已授权、或已是自主执行)。
+     * 有同意时,点「发送/提交」这类动作不再要求模型自己带 confirmed=true——避免同一动作问两次。
+     */
+    var cardApproved: Boolean = false
+        private set
+
     /** 判定放在锁屏等待之后:按此刻重新读的一屏判。 */
     suspend fun judge(tool: String, args: JsonObject, origin: Origin): Decision {
         outwardSite = null
+        cardApproved = false
         if (autonomous || approvals.autonomous()) {
+            // 自主执行就是用户已授权全部动作:RiskyActions 不再二次询问
+            cardApproved = true
             val target = tools.gateTarget(tool)
             if (IrreversibleDetector.needsCheck(target, args)) {
                 val aim = tools.interfaces.actionTarget(tools.declared(tool), args)
@@ -131,7 +141,7 @@ class ConfirmDecision(
         val gate = confirmations?.takeIf { policy.usesGrant } ?: return required.also { audit("required") }
         val permit = risk.ask?.let { gate.permitsExactly(it, origin.step) } ?: gate.permits(asked, screen, origin.step, typing, listOfNotNull(seen))
         return when (val p = permit) {
-            Permit.Allowed -> null.also { audit("allowed") }
+            Permit.Allowed -> null.also { cardApproved = true; audit("allowed") }
             Permit.NoGrant -> required.also { audit("required") }
             is Permit.Mismatch -> Decision.Mismatch(asked, p.reason).also { audit("mismatch") }
         }

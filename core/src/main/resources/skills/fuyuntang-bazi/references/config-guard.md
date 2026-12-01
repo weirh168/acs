@@ -79,28 +79,28 @@ scan()
 
 ## 2026-07-24 修复v2: 快照同步遗漏 + 双重脚本加固
 
-**问题**: 20260724_013249 数据采集脚本发现 `SNAPSHOT:default_config 哈希不匹配` — 遗留脚本 `/home/h/.hermes/scripts/config-guard.py` 无智能比对逻辑，仅检测不修复，持续报警2+小时。
+**问题**: 20260724_013249 数据采集脚本发现 `SNAPSHOT:default_config 哈希不匹配` — 遗留脚本 `/home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）` 无智能比对逻辑，仅检测不修复，持续报警2+小时。
 
 **根因**:
-1. 旧版 `config-guard.py` 只有简单 hash 比对，不区分篡改 vs 合法更新
+1. 旧版 `config-guard.md` 只有简单 hash 比对，不区分篡改 vs 合法更新
 2. Mingli 配置更新后（model → agnes-2.5-flash），快照未同步，持续触发误报
 3. 3个脚本中有2个（legacy + cron-runner）缺少智能快照比对逻辑
 4. `固化解冻/` 下部分快照文件未同步（`default_config.yaml` 根目录文件、`seal/mingli_config.yaml` 等）
 
 **修复**:
-1. `/home/h/.hermes/scripts/config-guard.py` → 重写 `check_snapshot()` 为智能比对：live YAML有效→同步快照，无效→从快照还原
+1. `/home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）` → 重写 `check_snapshot()` 为智能比对：live YAML有效→同步快照，无效→从快照还原
 2. `/home/h/.hermes/profiles/mingli/cron/config-guard-runner.py` → 同步智能逻辑
 3. 同步所有快照/密封文件到最新 live config（共11个文件）
 4. 验证修复：3个脚本均通过，exit code = 0
 
 **关键文件**:
-- 遗留脚本: `/home/h/.hermes/scripts/config-guard.py`
+- 遗留脚本: `/home/h/.hermes/references/config-guard.md（原 config-guard.md 已并入）`
 - Cron runner: `/home/h/.hermes/profiles/mingli/cron/config-guard-runner.py`  
-- 技能脚本: `/home/h/.hermes/profiles/mingli/skills/mingli/config-guard/scripts/config-guard.py`
+- 技能脚本: `/home/h/.hermes/profiles/mingli/skills/mingli/config-guard/references/config-guard.md（原 config-guard.md 已并入）`
 
 ## 2026-07-25 修复: 技能脚本快照更新 PermissionError
 
-**问题**: 技能脚本 (`skills/mingli/config-guard/scripts/config-guard.py`) 在 `check_snapshot()` 的"合法更新同步"分支中，`shutil.copy2(lp, sc)` 尝试覆写 444 锁定的快照文件导致 `PermissionError`。另锁定的 `scripts/` 目录 (555) 也阻止 patch 工具创建临时文件。
+**问题**: 技能脚本 (`skills/mingli/config-guard/references/config-guard.md（原 config-guard.md 已并入）`) 在 `check_snapshot()` 的"合法更新同步"分支中，`shutil.copy2(lp, sc)` 尝试覆写 444 锁定的快照文件导致 `PermissionError`。另锁定的 `scripts/` 目录 (555) 也阻止 patch 工具创建临时文件。
 
 **根因**: 2026-07-24 修复已修复 legacy 和 cron-runner 的 `restore()` 函数加入 `os.chmod`，但技能脚本的 `check_snapshot()` 中直接 copy2 到快照文件时缺少事先 chmod 步骤。
 

@@ -1,4 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
 #!/usr/bin/env python3
+# Usage: python3 scripts/engine.py [args]
 """命理分析引擎 — 格局评分 + 案例匹配 + 多维验证 + 预测回测"""
 import json, re, os, sys
 from pathlib import Path
@@ -14,7 +16,7 @@ except Exception:
     PREDICT_AVAILABLE = False
 
 # ===== 加载外部资源 =====
-BASE = os.path.dirname(__file__)
+BASE = os.path.join(os.path.dirname(__file__), "..", "data")
 SHISHEN_TABLE = {}
 SS_PATH = os.path.join(BASE, "shishen.json")
 if os.path.exists(SS_PATH):
@@ -406,7 +408,7 @@ def rate_mingju(bazi_str, age=None):
 
 # ===== 二、相似案例匹配 =====
 _SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-with open(os.path.join(_SCRIPT_DIR, "case_index.json"), encoding="utf-8") as f:
+with open(os.path.join(_SCRIPT_DIR, "..", "data", "case_index.json"), encoding="utf-8") as f:
     case_db = json.load(f)
 
 def check_qingzhuo(bazi_str):
@@ -2589,7 +2591,7 @@ def yingqi_accuracy_test():
     from pathlib import Path
     """快速流年验证：用10条有标签案例测试应期准确率"""
     import json, re
-    case_path = Path(__file__).parent / "case_index.json"
+    case_path = Path(__file__).resolve().parent.parent / "data" / "case_index.json"
     if not case_path.exists(): return "案例库不存在"
     
     data = json.loads(case_path.read_text())
@@ -3213,7 +3215,7 @@ def infer_age_and_dayun(bazi_str, known_age=None, gender="male", birth_lunar=Non
     # 自动查注册表
     if birth_lunar is None:
         import json as _j, os as _o
-        _reg_path = _o.path.join(_o.path.dirname(__file__), "birth_registry.json")
+        _reg_path = _o.path.join(_o.path.dirname(__file__), "..", "data", "birth_registry.json")
         if _o.path.exists(_reg_path):
             try:
                 _reg = _j.load(open(_reg_path, encoding='utf-8'))

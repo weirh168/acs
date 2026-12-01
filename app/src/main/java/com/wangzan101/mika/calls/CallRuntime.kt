@@ -1033,6 +1033,20 @@ class CallRuntime(private val app: MikaApp) {
         scope.launch { records.append(record) }
     }
 
+    /** 1.47:免提代接(没有 InCallService 的机型)挂断后补一条通话记录。 */
+    fun recordAcousticAnswer(
+        number: String?,
+        startedAt: Long,
+        endedAt: Long,
+        result: String,
+        transcript: List<CallTranscriptLine> = emptyList(),
+    ): String {
+        val id = java.util.UUID.randomUUID().toString()
+        val record = CallRecord(id, number, CallDirection.INCOMING, startedAt, endedAt, result, transcript)
+        scope.launch { records.append(record) }
+        return id
+    }
+
     internal fun onCallRemoved(service: MikaInCallService, call: Call) {
         val removed = tracked[call]?.takeIf { it.service === service } ?: return
         tracked.remove(call)

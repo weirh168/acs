@@ -34,6 +34,7 @@ private fun JsonObject.s(k: String) = this[k]!!.jsonPrimitive.content
 private val SANDBOX_NAMES = setOf("run_command", "run_bundled_script", "read_file", "write_file", "search_files", "share_file")
 
 class ToolDispatcherSandboxTest {
+    @org.junit.Before fun onlyOnUnix() = com.wangzan101.mika.core.testutil.skipOnWindows()
     private val sb = FakeSandbox()
     private fun dispatcher(vision: Boolean = false) = toolDispatcher(FakeScreen(), vision, sandbox = sb, workspace = { "conv1" })
     private val ws get() = sb.workspaceDir("conv1")

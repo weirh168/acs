@@ -79,15 +79,15 @@ triggers:
 | 脚本 | 用途 |
 |------|------|
 | `scripts/bazi.py` | 八字排盘引擎 |
-| `scripts/backtest_engine.py` | 回测引擎 |
-| `scripts/case_collector.py` | 案例采集 |
+| `references/config-guard.md` | 回测引擎 |
+| `references/config-guard.md` | 案例采集 |
 | `scripts/predict_record.py` | 预测记录 |
 
 ## 🎯 使用流程
 
 1. 打开知识库 → `read_file /mnt/e/课程/福运堂命理知识库/`
 2. 载入必读 → 法则 + 速查手册 + 格式公约
-3. 加载 skill → `skill_view('bazi-pai-pan')`
+3. 加载 skill → `skill_read('bazi-pai-pan')`
 4. 执行排盘 → `python3 scripts/bazi.py`
 5. 叙事输出 → 遵循格式公约
 6. 合规自查 → 审核规则 + 去AI化铁律

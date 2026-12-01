@@ -13,6 +13,17 @@ import org.junit.Test
  * 样本按实际见过的泄漏输出(双竖线 DSML、调用名 memory_write,一个不存在的工具)。
  */
 class LeakedToolMarkupTest {
+    /** 有的服务商把推理直接拼进正文,结尾的 </think> 会漏到界面上:只留闭合标签之后的话。 */
+    @Test fun thinkingLeakedIntoTextIsDropped() {
+        assertEquals("Calculator is open.", LeakedToolMarkup.stripMarkup("推理:先看屏…<｜end▁of▁thinking｜>Calculator is open."))
+        assertEquals("答案", LeakedToolMarkup.stripMarkup("想了一下。</THINK>答案"))
+        assertEquals("正文", LeakedToolMarkup.stripMarkup("正文"))
+    }
+
+    @Test fun leakedClosingTagAloneDisappears() {
+        assertEquals("只有答案", LeakedToolMarkup.stripMarkup("只有答案</think>").trim())
+    }
+
     private val bars = "｜｜"
     private val dsml = "<${bars}DSML${bars} calls>" +
         "<${bars}DSML${bars} invoke name=\"memory_write\">" +

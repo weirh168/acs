@@ -89,6 +89,19 @@ object RouteRecorder {
         return route.takeIf { RouteCodec.encode(it).toByteArray().size <= MAX_ROUTE_BYTES }
     }
 
+    /** 1.63:这次为什么没记成路线（记成了就是 null）。只按 [record] 同样的条件判断,不改任何东西。 */
+    fun whySkipped(goal: String, events: List<RunEvent>, tools: ToolIndex): String? {
+        val end = events.lastOrNull { it is RunEvent.TaskEnded } as? RunEvent.TaskEnded ?: return "任务没有收尾记录"
+        if (end.outcome != "succeeded") return "结局不是成功（" + end.outcome + "）"
+        if (events.any { spoils(it, tools) }) return "用过需要用户出手、确认或网页/沙箱的能力"
+        if (events.any { it is RunEvent.ActionTarget && it.incomplete }) return "有一步不完整"
+        val acts = events.filterIsInstance<RunEvent.ActionTarget>().filter { it.effective && tools[it.tool]?.routable == true }
+        if (acts.isEmpty()) return "没有可回放的动作"
+        if (acts.size > MAX_ROUTE_STEPS) return "步数超过上限（" + acts.size + "）"
+        if (acts.any { it.protected }) return "有受保护页面"
+        return null
+    }
+
     private fun occurrences(s: String, v: String): Int {
         var n = 0; var i = s.indexOf(v)
         while (i >= 0) { n++; i = s.indexOf(v, i + 1) }

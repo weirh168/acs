@@ -34,6 +34,8 @@ class TaskEnvironment {
     @Volatile var visionModelFactory: (Context, ModelSession) -> ChatModel? = defaultVisionModelFactory
     /** 读图模型(照片、技能插图);为空时退回看图模型。 */
     @Volatile var pictureModelFactory: (Context, ModelSession) -> ChatModel? = defaultPictureModelFactory
+    /** 1.58:定位模型(看屏→元素/坐标);为空时退回看图模型。 */
+    @Volatile var groundingModelFactory: (Context, ModelSession) -> ChatModel? = defaultGroundingModelFactory
 
     /** 评测跑器用的钩子;产品里全是默认值。 */
     val evalHooks = EvalHooks()
@@ -49,6 +51,8 @@ class TaskEnvironment {
         val defaultVisionModelFactory: (Context, ModelSession) -> ChatModel? = { c, s -> ProviderStore.get(c).modelFor(ModelRole.Vision, s) }
         /** 读图模型(照片、技能插图);设置里选「跟看图模型一样」时就是看图模型。 */
         val defaultPictureModelFactory: (Context, ModelSession) -> ChatModel? = { c, s -> ProviderStore.get(c).modelFor(ModelRole.Picture, s) }
+        /** 定位模型;选「跟看图模型一样」时就是看图模型。 */
+        val defaultGroundingModelFactory: (Context, ModelSession) -> ChatModel? = { c, s -> ProviderStore.get(c).modelFor(ModelRole.Grounding, s) }
 
         fun of(context: Context): TaskEnvironment = (context.applicationContext as Owner).tasks
     }

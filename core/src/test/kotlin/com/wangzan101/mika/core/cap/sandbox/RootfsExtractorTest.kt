@@ -20,6 +20,7 @@ import java.nio.file.LinkOption
 import java.nio.file.attribute.PosixFilePermission
 
 class RootfsExtractorTest {
+    @org.junit.Before fun onlyOnUnix() = com.wangzan101.mika.core.testutil.skipOnWindows()
     @get:Rule val tmp = TemporaryFolder()
 
     private sealed interface E { val name: String }

@@ -82,7 +82,11 @@ internal class RouteReplay(
             when (out) {
                 is ReplayOutcome.Diverged -> {
                     val misses = if (r.missStep == out.done) r.consecutiveMisses + 1 else 1
-                    r.copy(consecutiveMisses = misses, missStep = out.done, disabled = r.disabled || misses >= ROUTE_MISSES_TO_DISABLE, lastUsedMs = clock())
+                    r.copy(
+                        consecutiveMisses = misses, missStep = out.done,
+                        missReason = out.expected.take(160), missSeen = out.seen.take(160),
+                        disabled = r.disabled || misses >= ROUTE_MISSES_TO_DISABLE, lastUsedMs = clock(),
+                    )
                 }
                 else -> r.copy(lastUsedMs = clock())
             }

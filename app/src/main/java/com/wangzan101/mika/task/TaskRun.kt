@@ -131,6 +131,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -674,6 +677,7 @@ class TaskRun(
             }
             val vision = env.visionModelFactory(service, session)
             val picture = env.pictureModelFactory(service, session)
+            val grounding = env.groundingModelFactory(service, session)
 
             val (knowledge, skills) = withContext(Dispatchers.IO) {
                 // 用户对某个 App/站点的补充放在私有目录 personal/apps、personal/sites 下
@@ -957,10 +961,16 @@ class TaskRun(
             // 这个对话里用户发来的屏幕(跟着对话存在工作区里)
             val userScreens = (service.application as MikaApp).userScreens.source(conversationId)
             val stepLimit = if (conditionCheck) null else FeatureFlags.get(service).taskStepLimit()
+            // 语音发起的短任务:只带最近 3 轮上下文、只下发手机操作类工具(首 token 更快)
+            val voiceTask = provenance.origin == RunOrigin.Ui &&
+                (com.wangzan101.mika.core.agent.LatencyTrace.isRecentVoice() || goal.startsWith("[语音]"))
+            val voiceTurns = if (voiceTask && priorTurns.size > 3) priorTurns.takeLast(3) else priorTurns
+            // 短指令(语音或打字)共用同一套瘦身工具列表:两套前缀来回切换会互刷缓存
+            val slim = goal.replace("[语音]", "").trim().length <= 16 && provenance.origin == RunOrigin.Ui
             val runSpec = RunSpec(RunId(key), goal, conversationId,
-                priorTurns,
+                voiceTurns,
                 provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
-                stepBudget = stepLimit, tokenBudget = tokenBudget)
+                stepBudget = stepLimit, tokenBudget = tokenBudget, slimTools = slim)
             // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批、影响评测可复现
             if (!conditionCheck) {
                 // 连上的当场归 resources:收尾(含取消、失败、连到一半被停)关作用域时一起关,stdio server 的进程和沙箱租约跟着放掉
@@ -1004,7 +1014,7 @@ class TaskRun(
                 (service.application as? MikaApp)?.let { app -> com.wangzan101.mika.self.AndroidSelfPort(app, conversationId, key) }
             } else null
             val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
-                vision = vision?.let { VisionService(it, BitmapImageOps) },
+                vision = vision?.let { VisionService(it, BitmapImageOps, if (grounding !== vision) grounding else null) },
                 pictureVision = (picture ?: vision)?.let { VisionService(it, BitmapImageOps) },
                 // 生图:acs_draw 的落地实现(取配置、调 API、存相册)
                 imageGen = { prompt -> com.wangzan101.mika.cap.ImageDraw.draw(service.application as MikaApp, conversationId, prompt) },
@@ -1130,7 +1140,9 @@ class TaskRun(
             loop = agent
             liveFeed = agent.events.subscribe(liveEvents)
             mcpExternalId?.let { mcpEvents = (service.application as MikaApp).remoteTasks.attach(it, agent.events) }
-            kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge, model, light, runStore, agent.flags.replay, priorTurns)
+            // 1.62:录路线不再跟着「回放」这个实验开关——回放管「用不用」，录只管「学不学」；
+            // 否则关了回放就永远学不到做法（实测任务成功也 0 条）。
+            kit = LearnKit(switches, memory, utterances, tools, agent, catalog, knowledge, model, light, runStore, true, priorTurns)
             suspend fun <T> io(fallback: T, call: () -> T): T =
                 withContext(Dispatchers.IO) { runCatching(call).getOrDefault(fallback) }
             // 接管期间才订阅主屏的无障碍事件:平时没人订阅,服务不复制事件
@@ -1208,6 +1220,7 @@ class TaskRun(
             takeover = handover
             handoverRef = handover
 
+            if (voiceTask) com.wangzan101.mika.voice.VoiceNarrator.begin()
             side.launch {
                 agent.state.collect {
                     if (it == TaskState.Idle) return@collect
@@ -1221,6 +1234,7 @@ class TaskRun(
                     }
                     handover.onState(it)
                     publish(it)
+                    if (voiceTask && it is TaskState.Running) it.preview?.let(com.wangzan101.mika.voice.VoiceNarrator::preview)
                     env.evalHooks.answerFor(it)?.let { answer -> agent.answerInput(answer) }
                     env.evalHooks.decisionFor(it)?.let { approved -> agent.answerConfirmation(approved) }
                 }
@@ -1233,7 +1247,22 @@ class TaskRun(
                     service.refreshNotifications(this@TaskRun)
                 }
             }
+            // P0.2:语音发起的任务先说一声"收到",填掉模型首 token 前的空白(短提示音,~120ms)
+            if (provenance.origin == RunOrigin.Ui && com.wangzan101.mika.core.agent.LatencyTrace.isRecentVoice()) {
+                runCatching {
+                    android.media.ToneGenerator(android.media.AudioManager.STREAM_MUSIC, 60)
+                        .startTone(android.media.ToneGenerator.TONE_PROP_ACK, 120)
+                }
+            }
+            // P1 快路径:整句就是"打开X / 设闹钟 / 拨号 / 开链接"时直接调系统 API,不进主循环
+            if (!conditionCheck && provenance.origin == RunOrigin.Ui) {
+                QuickActions.tryRun(service, runSpec.goal)?.let { quick ->
+                    com.wangzan101.mika.core.agent.LatencyTrace.mark("fastpath.done")
+                    return TaskState.Succeeded(quick.answer, verified = true, note = "快速路径:" + quick.action)
+                }
+            }
             val end = withContext(tally) { agent.run(runSpec, inbox) }
+            if (voiceTask) com.wangzan101.mika.voice.VoiceNarrator.end((end as? TaskState.Succeeded)?.answer)
             resultReadyAtMs = SystemClock.elapsedRealtime()
             return end.also { usedGroups = agent.usedGroups.toList() }.let(::localizeTaskFailure).let(::withRetestHint)
         } finally {
@@ -1507,6 +1536,15 @@ class TaskRun(
         // 只有办成的才记成路线;从落盘的运行事件里取
         if (runId != null && LearnGate.shouldSaveRoute(k.routesOn, end, judged.outcome, runId, goal)) k.runStore?.let { s ->
             saveRoute(goal, withContext(Dispatchers.IO) { s.events(runId) }, k.dispatcher.index)
+        } else {
+            // 1.64:没走到录路线这一步(被 LearnGate 挡住)也要留一句为什么,做法页能看见
+            val why = when {
+                !k.routesOn -> "录路线开关关着"
+                !LearnGate.done(end, judged.outcome) -> "结局不是成功（" + judged.outcome.wire + "）"
+                runId == null -> "这次没有运行编号"
+                else -> "这条原话里带着你发来的屏幕内容"
+            }
+            noteSkip(why)
         }
         return judged
     }
@@ -1574,10 +1612,25 @@ class TaskRun(
         }
     }
 
+    /** 1.65:没录成路线的原因,顺手写一份到外部存储,方便 adb 直接看(不用 logcat)。 */
+    private fun noteSkip(reason: String) {
+        runCatching { routeStore.noteSkip(reason) }
+        runCatching {
+            val dir = service.getExternalFilesDir(null) ?: service.filesDir
+            File(dir, "routes-last-skip.txt").writeText(reason)
+        }
+    }
+
     /** 办成的运行记成路线;记不成(不该记、写盘失败)不影响任务结局。 */
     private suspend fun saveRoute(goal: String, events: List<RunEvent>, tools: ToolIndex) = withContext(Dispatchers.IO) {
         runCatching {
-            val route = RouteRecorder.record(goal, events, System.currentTimeMillis(), tools) ?: return@runCatching
+            val route = RouteRecorder.record(goal, events, System.currentTimeMillis(), tools)
+            if (route == null) {
+                // 1.63:没记成也留一句话,做法页能看到为什么
+                noteSkip(RouteRecorder.whySkipped(goal, events, tools) ?: "未知原因")
+                return@runCatching
+            }
+            noteSkip("")
             val versions = route.packages.mapNotNull { p ->
                 runCatching { service.packageManager.getPackageInfo(p, 0).versionName }.getOrNull()?.let { p to it }
             }.toMap()

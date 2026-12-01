@@ -71,6 +71,8 @@ internal class LocScreen(
 internal fun says(vararg replies: Any) = FakeModel(*replies.map { if (it is String) ModelReply(listOf(Part.Text(it)), StopReason.EndTurn, null) else it }.toTypedArray())
 
 class LocatorTest {
+    @org.junit.Before fun isolation() = GroundingCache.clear()
+
     private val wlan = uiEl("@e1", "WLAN", listOf(0, 100, 999, 160))
     private fun locator(screen: ScreenPort, model: FakeModel, registry: LocateRegistry = LocateRegistry()) =
         Locator(screen, VisionService(model, JvmTestImageOps), registry, ScreenFamily("phone", "p"))
@@ -98,7 +100,7 @@ class LocatorTest {
 
     @Test fun treePathAmbiguousFallsToVision() = runTest {
         val twice = listOf(wlan, uiEl("@e2", "WLAN", listOf(0, 500, 999, 560)))
-        val m = says("""{"bbox_2d":[0,100,1000,161],"seen":"WLAN"}""", "是")
+        val m = unverified("""{"bbox_2d":[0,100,1000,161],"seen":"WLAN"}""", "是")
         val r = found(locator(LocScreen(twice), m).locate("顶上那个 WLAN", "WLAN"))
         assertEquals("vision", r.source)
         assertEquals("WLAN", r.seen)
@@ -117,7 +119,7 @@ class LocatorTest {
 
     @Test fun rejectsMalformedBoxes() = runTest {
         for (reply in listOf(
-            """{"bbox_2d":[0.1,0.2,0.3,0.4],"seen":"x"}""",
+            // 0–1 比例框从 1.56 起按 ×1000 解析(见 GroundingBoxTest),不再算非法
             """{"bbox_2d":[0,0,100,100]} {"bbox_2d":[200,200,300,300]}""",
             """{"bbox_2d":[300,0,100,100]}""",
             """{"bbox_2d":[0,0,1001,100]}""",
@@ -164,14 +166,14 @@ class LocatorTest {
     @Test fun notConfirmedUnlessYes() = runTest {
         val box = """{"bbox_2d":[0,100,1000,161],"seen":"WLAN"}"""
         for (answer in listOf("否", "不是", "可能是", "No", "yesterday")) {
-            val r = notFound(locator(LocScreen(), says(box, answer)).locate("WLAN", null))
+            val r = notFound(locator(LocScreen(), unverified(box, answer, box, answer)).locate("WLAN", null))
             assertEquals(answer, "not_confirmed", r.reason)
         }
         for (answer in listOf("是", "是的", "Yes", " yes, it is")) {
-            found(locator(LocScreen(), says(box, answer)).locate("WLAN", null))
+            found(locator(LocScreen(), unverified(box, answer, box, answer)).locate("WLAN", null))
         }
-        // 复看用的是画了红框的图,问的是 target
-        val m = says(box, "是")
+        // 复看用的是画了红框的图,问的是 target(1.83 起信任的模型不复看,这里用未验证模型)
+        val m = unverified(box, "是", box, "是")
         found(locator(LocScreen(), m).locate("WLAN 开关", null))
         val confirm = m.requests[1].single()
         assertTrue(m.system!!, "\"WLAN 开关\"" in m.system!!)
@@ -234,7 +236,9 @@ class LocatorTest {
     @Test fun visionErrorIsVisionFailed() = runTest {
         assertEquals("vision_unavailable", notFound(locator(LocScreen(), says(ModelError.Network())).locate("WLAN", null)).reason)
         val box = """{"bbox_2d":[0,100,1000,161],"seen":"WLAN"}"""
-        assertEquals("vision_unavailable", notFound(locator(LocScreen(), says(box, ModelError.Server(500))).locate("WLAN", null)).reason)
+        // 1.83:信任的模型跳过红框复看;要测「复看失败」得用未验证的模型
+        val failConfirm = FakeModel(ModelReply(listOf(Part.Text(box)), StopReason.EndTurn, null), ModelError.Server(500), groundingVerified = false)
+        assertEquals("vision_unavailable", notFound(locator(LocScreen(), failConfirm).locate("WLAN", null)).reason)
     }
 
     @Test fun describeSendsTaskAndScreenshot() = runTest {
@@ -269,6 +273,7 @@ class LocatorTest {
             listOf(box, "否"),
             listOf("null"),
         )) {
+            GroundingCache.clear() // 每个反例都从空缓存开始,测的是模型路径不是缓存
             val bad = notFound(locator(adequate(), unverified(box, "是", *second.toTypedArray())).locate("WLAN 那一行", null))
             assertEquals("$second", "unverified_grounding", bad.reason)
             assertTrue(bad.message, "phone_describe" in bad.message)

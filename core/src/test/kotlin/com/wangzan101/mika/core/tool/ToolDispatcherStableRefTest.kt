@@ -37,7 +37,8 @@ private class ScriptedScreen(private vararg val screens: List<String>) : ScreenP
         UiElement("@e${n + 1}", "button", name, 500, 100 + 200 * name.hashCode().mod(10), listOf(0, 0, 10, 10), null, true, false, false)
     }, 1080, 2400)
     override suspend fun snapshot(): ScreenSnapshot = build(reads++)
-    override suspend fun peek(): ScreenSnapshot = build(maxOf(0, reads - 1))
+    // peek 表示"此刻屏上是什么":脚本屏的下一次读就是此刻,别返回上一屏(否则会被 observe 的去重当成没变)
+    override suspend fun peek(): ScreenSnapshot = build(reads)
     override suspend fun tapRef(ref: String, snapshotId: String): ActionResult { calls += "tapRef $ref $snapshotId"; return result }
     override suspend fun typeText(ref: String?, snapshotId: String?, text: String): ActionResult { calls += "type $ref $snapshotId"; return result }
     override suspend fun clearText(ref: String?, snapshotId: String?): ActionResult { calls += "clear $ref $snapshotId"; return result }

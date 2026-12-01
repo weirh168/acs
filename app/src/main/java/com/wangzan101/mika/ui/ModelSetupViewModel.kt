@@ -315,6 +315,8 @@ class ModelSetupViewModel(
     private val systemSpeech: () -> SystemCapability = { SystemCapability(available = false, onDevice = false) },
     /** 选语音模型时试转用的转写器,和按住说话用的是同一种建法(带客户端标识头)。 */
     private val transcriber: (Provider) -> Transcriber = { p -> Transcriber(ProviderStore.modelHttp, store.clientHeaders(p)) },
+    /** 1.86:「信任建议已提过」的标记放这里;测试不传就不持久化。 */
+    private val appDir: java.io.File? = null,
 ) {
     private val _state = MutableStateFlow(snapshot(ModelSetupUi(AddForm.of(ProviderPresets.all.first()))))
     val state: StateFlow<ModelSetupUi> = _state.asStateFlow()
@@ -1037,6 +1039,34 @@ class ModelSetupViewModel(
     /** 选择页打开时,上次手填试调用的结果作废。 */
     fun clearManualPick() = _state.update { it.copy(manualPick = emptyMap()) }
 
+    /** 1.84:「信任定位模型」——跳过红框复看,更快;设置页把它放在定位模型选择页里。 */
+    fun visionGroundingVerified(): Boolean =
+        runCatching { store.configFor(ModelRole.Vision)?.capabilities?.groundingVerified == true }.getOrDefault(false)
+
+    /** 1.86:接地累计够好时,只在第一次提一次「要不要信任」;提过就不再烦。 */
+    fun shouldSuggestGroundingTrust(): Boolean {
+        if (visionGroundingVerified()) return false
+        val c = com.wangzan101.mika.core.vision.GroundingStats.counts.value
+        if (c.hits < 5L || c.attempts == 0L) return false
+        if (c.hits * 100 / c.attempts < 60L) return false
+        return suggestionFile()?.exists() != true
+    }
+
+    fun dismissGroundingTrustSuggestion() {
+        runCatching { suggestionFile()?.writeText("1") }
+    }
+
+    fun acceptGroundingTrustSuggestion() {
+        runCatching { suggestionFile()?.writeText("1") }
+        setVisionGroundingVerified(true)
+    }
+
+    private fun suggestionFile(): java.io.File? = appDir?.let { java.io.File(it, "grounding-suggested.txt") }
+
+    fun setVisionGroundingVerified(on: Boolean) {
+        runCatching { store.setVisionGroundingVerified(on) }
+    }
+
     /**
      * 「重新测试」:这家在用、没核实过的模型(见 [ModelSetupUi.unverified])逐个试调用,通了记为核实过;
      * 有一个不通就停下说原因。
@@ -1125,7 +1155,8 @@ class ModelSetupViewModel(
 
     companion object {
         /** 「测试并保存」里试调用最多等多久。 */
-        const val PROBE_TIMEOUT_MS = 20_000L
+        // 1.51:20 秒对慢模型(agnes-3.0-flash 实测工具调用可能超过)会误报连接失败,放宽到 45 秒。
+        const val PROBE_TIMEOUT_MS = 45_000L
 
         /** 「测试并保存」有列表时至多试几个模型:先试的那个,加没通过时接着试的 2 个。 */
         const val PROBE_CANDIDATES = 3
