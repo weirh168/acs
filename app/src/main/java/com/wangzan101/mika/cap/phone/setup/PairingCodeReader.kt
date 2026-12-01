@@ -9,23 +9,25 @@ import com.wangzan101.mika.cap.phone.a11y.SystemPickers
 import com.wangzan101.mika.core.shell.BuiltinShellControl
 import com.wangzan101.mika.core.shell.PairingDiscovery
 import com.wangzan101.mika.core.shell.PairingScreen
-import com.wangzan101.mika.core.shell.PhoneSetupFlow
 import com.wangzan101.mika.core.shell.PairingScreenReading
+import com.wangzan101.mika.core.shell.PhoneSetupFlow
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.isActive
 
 /**
  * 配对时借 Mika 的无障碍服务读出系统配对窗口上的配对码,读到就直接配对,用户不用去通知里填。
  * 只在 [PairingCoordinator] 开着的这段时间里跑,只看系统设置的窗口;读到的码不写日志。
  * 无障碍没开就什么也不做,配对照样走通知。
+ *
+ * 这里是**轮询**而不是等无障碍事件:配对码弹窗开在别的进程里,有的机型(比如荣耀)只在弹窗出现时发一次事件,
+ * 而那次事件可能在 Mika 刚打开这一页之前就过去了;窗口内容也可能分几次才刷齐。轮询每 [POLL_MS] 看一眼,
+ * 弹窗开着就一直能读到,不必要求用户重开弹窗。
  */
 internal object PairingCodeReader {
-    /** 窗口内容常常分几次刷出来,等它稳一下再读。 */
-    private const val SETTLE_MS = 300L
+    private const val POLL_MS = 400L
+    /** 无障碍没开时没必要每 400ms 看一次。 */
+    private const val NO_A11Y_POLL_MS = 1_000L
     private const val MAX_NODES = 400
     private const val TAG = "MikaPairing"
 
@@ -35,46 +37,59 @@ internal object PairingCodeReader {
             return
         }
         val tried = mutableSetOf<String>()
-        var last: String? = null
-        ScreenAccessibility.instance.collectLatest { service ->
+        var lastShape: String? = null
+        while (currentCoroutineContext().isActive) {
+            val service = ScreenAccessibility.instance.value
             if (service == null) {
-                Log.i(TAG, "accessibility not running; the code goes through the notification")
-                return@collectLatest
-            }
-            Log.i(TAG, "reading the pairing window of $settings")
-            service.eventsFor(Display.DEFAULT_DISPLAY)
-                .filter { it.packageName?.toString() == settings }
-                .map { }
-                .onStart { emit(Unit) }
-                .conflate()
-                .collect {
-                    delay(SETTLE_MS)
-                    val portFound = control.pairingDiscovery.value is PairingDiscovery.Found
-                    val status = PhoneSetupFlow.effectiveStatus(control.status.value, coordinator.repairing.value)
-                    val readings = readings(service, settings)
-                    // 只在看到的和上次不同时记一句;码本身不记,只记有没有
-                    val seen = "${readings.size} window(s), code ${readings.any { it.code != null }}, port ${readings.firstNotNullOfOrNull { it.port }}, port found $portFound, status $status"
-                    if (seen != last) {
-                        Log.i(TAG, "saw $seen")
-                        last = seen
-                    }
-                    val attempt = readings.firstNotNullOfOrNull {
-                        PairingScreen.attempt(it, portFound, status, tried)
-                    } ?: return@collect
-                    Log.i(TAG, "read a code from the screen; pairing")
-                    tried += attempt.code
-                    coordinator.pair(attempt.code, attempt.port)
+                if (lastShape != "no accessibility") {
+                    Log.i(TAG, "accessibility not running; the code goes through the notification")
+                    lastShape = "no accessibility"
                 }
+                delay(NO_A11Y_POLL_MS)
+                continue
+            }
+            val portFound = control.pairingDiscovery.value is PairingDiscovery.Found
+            val status = PhoneSetupFlow.effectiveStatus(control.status.value, coordinator.repairing.value)
+            val readings = readings(service, settings)
+            // 只在看到的和上次不同时记一句;码本身不记,只记有没有
+            val shape = "${readings.size} window(s), code ${readings.any { it.code != null }}, " +
+                "port ${readings.firstNotNullOfOrNull { it.port }}, port found $portFound, status $status"
+            if (shape != lastShape) {
+                Log.i(TAG, "saw $shape")
+                lastShape = shape
+            }
+            val attempt = readings.firstNotNullOfOrNull {
+                PairingScreen.attempt(it, portFound, status, tried)
+            }
+            if (attempt != null) {
+                Log.i(TAG, "read a code from the screen; pairing")
+                tried += attempt.code
+                coordinator.pair(attempt.code, attempt.port)
+            }
+            delay(POLL_MS)
         }
     }
 
-    /** 每个系统设置窗口各读一次:配对码和端口要在同一个窗口里(配对窗口下面那页也有一个「IP:端口」)。 */
-    private fun readings(service: ScreenAccessibility, settings: String): List<PairingScreenReading> =
-        service.windowsOn(Display.DEFAULT_DISPLAY).mapNotNull { w ->
-            val root = runCatching { w.root }.getOrNull() ?: return@mapNotNull null
-            if (root.packageName?.toString() != settings) return@mapNotNull null
-            PairingScreen.read(texts(root))
+    /**
+     * 系统设置的窗口各读一次:配对码和端口要在同一个窗口里(配对窗口下面那页也有一个「IP:端口」)。
+     * 设置窗口里一个码都没读到时,再去别的进程的窗口里找带「配对码」标题的那扇
+     * (有的机型把配对弹窗挂在系统界面而不是设置里),免得白白退回让用户手填。
+     */
+    private fun readings(service: ScreenAccessibility, settings: String): List<PairingScreenReading> {
+        val official = mutableListOf<PairingScreenReading>()
+        val labeled = mutableListOf<PairingScreenReading>()
+        for (window in service.windowsOn(Display.DEFAULT_DISPLAY)) {
+            val root = runCatching { window.root }.getOrNull() ?: continue
+            val texts = texts(root)
+            val reading = PairingScreen.read(texts)
+            if (root.packageName?.toString() == settings) {
+                official += reading
+            } else if (PairingScreen.looksLikePairing(texts)) {
+                labeled += reading
+            }
         }
+        return if (official.any { it.code != null }) official else official + labeled
+    }
 
     private fun texts(root: AccessibilityNodeInfo): List<String> {
         val out = mutableListOf<String>()

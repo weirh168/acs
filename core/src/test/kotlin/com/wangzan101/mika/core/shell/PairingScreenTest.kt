@@ -1,7 +1,9 @@
 package com.wangzan101.mika.core.shell
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PairingScreenTest {
@@ -68,6 +70,37 @@ class PairingScreenTest {
     fun nothingToRead() {
         assertEquals(PairingScreenReading(null, null), read())
         assertEquals(PairingScreenReading(null, null), read("", "  ", "Wireless debugging"))
+    }
+
+    @Test
+    fun labelPicksTheCodeAndThePortRightBelowIt() {
+        // 荣耀:配对弹窗和它下面那页(也有一个「IP 地址和端口」,是连接端口)被读成一棵树
+        val r = read(
+            "无线调试", "192.168.1.2:42889",
+            "与设备配对", "WLAN 配对码", "941303", "IP 地址和端口", "192.168.1.2:38185", "取消",
+        )
+        assertEquals(PairingScreenReading("941303", 38185), r)
+    }
+
+    @Test
+    fun labelWithThePortAboveTheCode() {
+        // 少数机型把「IP 地址和端口」放在码上面
+        val r = read("Pair with device", "IP address & Port", "192.168.1.23:37145", "Wi-Fi pairing code", "482 913")
+        assertEquals(PairingScreenReading("482913", 37145), r)
+    }
+
+    @Test
+    fun labelWithoutACodeBelowItFallsBackToStrictRules() {
+        // 标题在但下面没有码(标题排在最后):退回老规矩,仍然按「同一窗口两个码算歧义」处理
+        assertNull(read("111111", "222222", "WLAN 配对码").code)
+        assertEquals("111111", read("111111", "WLAN 配对码").code)
+    }
+
+    @Test
+    fun pairingWindowIsRecognisedByItsLabel() {
+        assertTrue(PairingScreen.looksLikePairing(listOf("与设备配对", "WLAN 配对码", "941303")))
+        assertTrue(PairingScreen.looksLikePairing(listOf("Pair with device", "Wi-Fi pairing code")))
+        assertFalse(PairingScreen.looksLikePairing(listOf("无线调试", "192.168.1.2:42889")))
     }
 
     @Test
