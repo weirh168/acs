@@ -78,6 +78,25 @@ object WeChatAnswerer {
     }
 
     /** 现在还有微信通话页吗:延迟等待之后、真要动手之前用它确认一遍。 */
+    /**
+     * 等微信通话页出现再决定要不要代接:来电弹出来到页面渲染完常常要一两秒,只查一次会误判成「没有通话页」而跳过。
+     * 等待期间一旦进了通话态(用户自己接了),立刻停下返回 false,不再去点。
+     */
+    fun waitCallPage(am: android.media.AudioManager?, timeoutMs: Long = 3_500): Boolean {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < end) {
+            val mode = am?.mode ?: -1
+            if (mode == android.media.AudioManager.MODE_IN_CALL ||
+                mode == android.media.AudioManager.MODE_IN_COMMUNICATION
+            ) {
+                return false
+            }
+            if (callPagePresent()) return true
+            Thread.sleep(120)
+        }
+        return callPagePresent()
+    }
+
     fun callPagePresent(): Boolean {
         val svc = ScreenAccessibility.instance.value ?: return false
         for (root in wechatRoots(svc)) {
