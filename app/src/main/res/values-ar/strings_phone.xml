@@ -172,4 +172,16 @@
     <string name="phone_root_note">وجد ACS ملف su على هذا الهاتف. يظل المساعد الذي يبدأ باستخدام root يعمل بالمستخدم المحدود نفسه وبالأذونات نفسها كما عند بدئه عبر تصحيح الأخطاء اللاسلكي.</string>
     <string name="phone_root_entry_on">بدء المساعد تلقائيًا؛ أوامر root مفعّلة</string>
     <string name="phone_root_entry_off">بدء المساعد تلقائيًا؛ أوامر root متوقفة</string>
+    <string name="phone_pair_first_time">أول اقتران يحتاج إلى كتابة الرمز مرة واحدة (لا يملك ACS إذن قراءة الشاشة بعد). بعده يتم الاقتران تلقائيًا ما دامت إمكانية الوصول مفعّلة.</string>
+    <string name="phone_eye">تشخيص الاقتران</string>
+    <string name="phone_eye_title">تشخيص الاقتران</string>
+    <string name="phone_eye_a11y">إمكانية الوصول</string>
+    <string name="phone_eye_windows">نوافذ الإعدادات</string>
+    <string name="phone_eye_code">تمت رؤية الرمز</string>
+    <string name="phone_eye_port">تمت رؤية المنفذ</string>
+    <string name="phone_eye_port_found">تم العثور على نافذة الاقتران</string>
+    <string name="phone_eye_status">الحالة الحالية</string>
+    <string name="phone_eye_none">لم يبدأ بعد</string>
+    <string name="phone_eye_yes">نعم</string>
+    <string name="phone_eye_no">لا</string>
 </resources>

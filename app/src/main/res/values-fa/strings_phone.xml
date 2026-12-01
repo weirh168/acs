@@ -172,4 +172,16 @@
     <string name="phone_root_note">میکا su را در این گوشی پیدا کرد. برنامهٔ کمکی که با روت شروع می‌شود همچنان با همان کاربر محدودشده و مجوزهای نسخهٔ شروع‌شده از طریق اشکال‌زدایی بی‌سیم اجرا می‌شود.</string>
     <string name="phone_root_entry_on">شروع خودکار برنامهٔ کمکی؛ دستورهای روت روشن</string>
     <string name="phone_root_entry_off">شروع خودکار برنامهٔ کمکی؛ دستورهای روت خاموش</string>
+    <string name="phone_pair_first_time">اولین جفت‌شدن به یک‌بار وارد کردن کد نیاز دارد (ACS هنوز اجازه خواندن صفحه را ندارد). بعد از آن، تا وقتی دسترسی‌پذیری روشن است، جفت‌شدن خودکار انجام می‌شود.</string>
+    <string name="phone_eye">تشخیص جفت‌شدن</string>
+    <string name="phone_eye_title">تشخیص جفت‌شدن</string>
+    <string name="phone_eye_a11y">دسترسی‌پذیری</string>
+    <string name="phone_eye_windows">پنجره‌های تنظیمات</string>
+    <string name="phone_eye_code">کد دیده شد</string>
+    <string name="phone_eye_port">پورت دیده شد</string>
+    <string name="phone_eye_port_found">پنجره جفت‌شدن پیدا شد</string>
+    <string name="phone_eye_status">وضعیت فعلی</string>
+    <string name="phone_eye_none">هنوز چیزی دیده نشده</string>
+    <string name="phone_eye_yes">بله</string>
+    <string name="phone_eye_no">خیر</string>
 </resources>

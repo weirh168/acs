@@ -172,4 +172,16 @@
     <string name="phone_root_note">ACS нашла su на этом телефоне. Помощник, запущенный с root, по-прежнему работает от того же ограниченного пользователя и с теми же правами, что при запуске через отладку по Wi-Fi.</string>
     <string name="phone_root_entry_on">Автозапуск помощника; команды root включены</string>
     <string name="phone_root_entry_off">Автозапуск помощника; команды root выключены</string>
+    <string name="phone_pair_first_time">При первом сопряжении код нужно ввести вручную: у ACS ещё нет права читать экран. Дальше сопряжение выполняется автоматически, пока включены спец. возможности.</string>
+    <string name="phone_eye">Диагностика сопряжения</string>
+    <string name="phone_eye_title">Диагностика сопряжения</string>
+    <string name="phone_eye_a11y">Спец. возможности</string>
+    <string name="phone_eye_windows">Окна настроек</string>
+    <string name="phone_eye_code">Код найден</string>
+    <string name="phone_eye_port">Порт найден</string>
+    <string name="phone_eye_port_found">Окно сопряжения найдено</string>
+    <string name="phone_eye_status">Текущее состояние</string>
+    <string name="phone_eye_none">Пока ничего не видел</string>
+    <string name="phone_eye_yes">Да</string>
+    <string name="phone_eye_no">Нет</string>
 </resources>

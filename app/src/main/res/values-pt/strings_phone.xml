@@ -172,4 +172,16 @@
     <string name="phone_root_note">O ACS encontrou o su neste celular. Um assistente iniciado com root ainda é executado como o mesmo usuário limitado, com as mesmas permissões de um iniciado por depuração wireless.</string>
     <string name="phone_root_entry_on">Início automático do assistente; comandos root ativados</string>
     <string name="phone_root_entry_off">Início automático do assistente; comandos root desativados</string>
+    <string name="phone_pair_first_time">O primeiro emparelhamento exige digitar o código uma vez: a ACS ainda não pode ler a tela. Depois disso é automático enquanto a acessibilidade estiver ativa.</string>
+    <string name="phone_eye">Diagnóstico de emparelhamento</string>
+    <string name="phone_eye_title">Diagnóstico de emparelhamento</string>
+    <string name="phone_eye_a11y">Acessibilidade</string>
+    <string name="phone_eye_windows">Janelas das Configurações</string>
+    <string name="phone_eye_code">Código detectado</string>
+    <string name="phone_eye_port">Porta detectada</string>
+    <string name="phone_eye_port_found">Janela de emparelhamento detectada</string>
+    <string name="phone_eye_status">Estado atual</string>
+    <string name="phone_eye_none">Ainda não verificado</string>
+    <string name="phone_eye_yes">Sim</string>
+    <string name="phone_eye_no">Não</string>
 </resources>

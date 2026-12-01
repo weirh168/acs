@@ -93,6 +93,10 @@ object PhoneSetupCopy {
 
     fun goBackTo(s: SetupStep): String = tr(R.string.phone_suspect_go_back, step(s).title)
     val PORT_FOUND: String get() = tr(R.string.phone_port_found)
+    /** 配对这一步的脚注:第一次要手填,之后自动。 */
+    val FIRST_TIME: String get() = tr(R.string.phone_pair_first_time)
+    /** 「配对诊断」入口:只报有没有读到码/端口,不显示码本身。 */
+    val EYE: String get() = tr(R.string.phone_eye)
     val NEED_NOTIFICATIONS: String get() = tr(R.string.phone_need_notif)
     val ALLOW_NOTIFICATIONS: String get() = tr(R.string.explain_notif)
     /** 「配对」通知被关掉:配对码填不了,先打开它。 */

@@ -38,6 +38,8 @@ internal object PairingCodeReader {
         }
         val tried = mutableSetOf<String>()
         var lastShape: String? = null
+        // 这次配对期间见过无障碍服务没有:诊断里显示它,不显示瞬时值
+        var sawService = false
         while (currentCoroutineContext().isActive) {
             val service = ScreenAccessibility.instance.value
             if (service == null) {
@@ -45,9 +47,12 @@ internal object PairingCodeReader {
                     Log.i(TAG, "accessibility not running; the code goes through the notification")
                     lastShape = "no accessibility"
                 }
+                val status = PhoneSetupFlow.effectiveStatus(control.status.value, coordinator.repairing.value)
+                coordinator.reportNoAccessibility(status, sawService)
                 delay(NO_A11Y_POLL_MS)
                 continue
             }
+            sawService = true
             val portFound = control.pairingDiscovery.value is PairingDiscovery.Found
             val status = PhoneSetupFlow.effectiveStatus(control.status.value, coordinator.repairing.value)
             val readings = readings(service, settings)
@@ -58,6 +63,14 @@ internal object PairingCodeReader {
                 Log.i(TAG, "saw $shape")
                 lastShape = shape
             }
+            coordinator.reportEye(
+                windows = readings.size,
+                code = readings.any { it.code != null },
+                port = readings.firstNotNullOfOrNull { it.port },
+                portFound = portFound,
+                status = status,
+                accessibility = sawService,
+            )
             val attempt = readings.firstNotNullOfOrNull {
                 PairingScreen.attempt(it, portFound, status, tried)
             }

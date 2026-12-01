@@ -172,4 +172,16 @@
     <string name="phone_root_note">ACS found su on this phone. A helper started with root still runs as the same limited user, with the same permissions as one started over Wireless debugging.</string>
     <string name="phone_root_entry_on">Automatic helper start; root commands on</string>
     <string name="phone_root_entry_off">Automatic helper start; root commands off</string>
+    <string name="phone_pair_first_time">The first pairing needs the code typed once: ACS has no permission to read the screen yet. After that, re-pairing is automatic while accessibility is on.</string>
+    <string name="phone_eye">Pairing details</string>
+    <string name="phone_eye_title">Pairing details</string>
+    <string name="phone_eye_a11y">Accessibility</string>
+    <string name="phone_eye_windows">Settings windows</string>
+    <string name="phone_eye_code">Pairing code seen</string>
+    <string name="phone_eye_port">Port seen</string>
+    <string name="phone_eye_port_found">Pairing window found</string>
+    <string name="phone_eye_status">Current status</string>
+    <string name="phone_eye_none">Nothing seen yet</string>
+    <string name="phone_eye_yes">Yes</string>
+    <string name="phone_eye_no">No</string>
 </resources>

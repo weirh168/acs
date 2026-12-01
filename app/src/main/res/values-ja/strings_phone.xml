@@ -172,4 +172,16 @@
     <string name="phone_root_note">このスマホで su が見つかりました。root で起動したヘルパーも同じ制限付きユーザーで動作し、権限はワイヤレス デバッグで起動した場合と同じです。</string>
     <string name="phone_root_entry_on">ヘルパーを自動起動;root コマンドはオン</string>
     <string name="phone_root_entry_off">ヘルパーを自動起動;root コマンドはオフ</string>
+    <string name="phone_pair_first_time">最初のペアリングだけはコードを一度手入力します（この時点では ACS に画面を読む権限がありません）。以降はユーザー補助が有効なら自動で完了します。</string>
+    <string name="phone_eye">ペアリングの診断</string>
+    <string name="phone_eye_title">ペアリングの診断</string>
+    <string name="phone_eye_a11y">ユーザー補助</string>
+    <string name="phone_eye_windows">設定のウィンドウ</string>
+    <string name="phone_eye_code">コードを検出</string>
+    <string name="phone_eye_port">ポートを検出</string>
+    <string name="phone_eye_port_found">ペアリング画面を検出</string>
+    <string name="phone_eye_status">現在の状態</string>
+    <string name="phone_eye_none">まだ見ていません</string>
+    <string name="phone_eye_yes">あり</string>
+    <string name="phone_eye_no">なし</string>
 </resources>
