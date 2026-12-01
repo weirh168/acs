@@ -122,7 +122,16 @@ android {
             buildConfigField("boolean", "WECHAT_CALL", "true")
             matchingFallbacks += "releaseCheck"
         }
-        // 本地预览:acs2 的全部能力,但用本机调试签名、包名再挂 .a2dev,
+        // ACS-3:和 acs2 同能力(微信代接),包名挂 .a3,作为第三份可并存的正式应用。
+        // 有发布签名就用发布签名;在没有 keystore 的机器上退回调试钥匙,保证能装能用。
+        create("acs3") {
+            initWith(getByName("acs2"))
+            applicationIdSuffix = ".a3"
+            versionNameSuffix = "-acs3"
+            resValue("string", "app_name", "ACS-3")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
+            matchingFallbacks += "acs2"
+        }        // 本地预览:acs2 的全部能力,但用本机调试签名、包名再挂 .a2dev,
         // 用来在有发布签名之前先看界面(不改动已装的 ACS-2)。./gradlew :app:assembleAcs2dev
         create("acs2dev") {
             initWith(getByName("acs2"))
