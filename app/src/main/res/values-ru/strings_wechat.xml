@@ -56,4 +56,7 @@
     <string name="wechat_later">Позже</string>
     <string name="wechat_footer">У ACS нет промежуточного сервера, но нужен интернет. Сообщения проходят через WeChat; облачные модели используют текущие сетевые настройки. Учётные данные бота зашифрованы Android Keystore и хранятся только на этом телефоне.</string>
     <string name="wechat_image_receive_failed">ACS не удалось получить изображения, поэтому сообщение не было передано задаче. Проверьте соединение и отправьте повторно не более 8 изображений размером до 10 МиБ каждое.</string>
+    <string name="wechat_call_title">Звонки</string>
+    <string name="wechat_call_auto">Автоматически отвечать на звонки WeChat</string>
+    <string name="wechat_call_auto_sub">Если выключено, показывается только уведомление «Пусть ИИ ответит»</string>
 </resources>

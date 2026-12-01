@@ -28,8 +28,8 @@ object WeChatGreeting {
     /** true = 走通话流(更容易被 AEC 当回声消掉);默认走媒体流。 */
     private const val USE_VOICE_USAGE = false
 
-    /** 开场白文案:自动代接和手动「让 AI 接」共用。 */
-    const val TEXT = "您好，我是 AI 助手，这通电话会被记录。机主现在不方便接听，您方便说一句要办的事吗？我会转达。"
+    /** 开场白默认文案;用户在设置里改了之后以 [WeChatCallPrefs.greetingText] 为准。 */
+    const val TEXT = WeChatCallPrefs.DEFAULT_GREETING
 
     /** App 启动时后台预合成,避免来电时 TTS 合成拖十几秒、对方已经挂了。 */
     fun warm(context: Context) {
@@ -40,55 +40,87 @@ object WeChatGreeting {
 
     fun speak(context: Context, text: String): Boolean = runCatching {
         val am = context.getSystemService(AudioManager::class.java)
-        val speakerOn = armSpeaker(context, am)
-        runCatching {
-            am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
-            am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0, 0)
-        }
-        log(context, "arm mode=" + am?.mode + " speaker=" + speakerOn +
-            " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
-            " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
+        // 播报要把音量顶到最大才有机会被对端听到,但播完必须还回去:
+        // 3.25 是不还原的,一次代接之后用户的媒体音量就永久停在最大。
+        val saved = VolumeSnapshot.of(am)
+        try {
+            val speakerOn = armSpeaker(context, am)
+            runCatching {
+                am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
+                am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0, 0)
+            }
+            log(context, "arm mode=" + am?.mode + " speaker=" + speakerOn +
+                " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
+                " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
 
-        val pcm = synthesized(context, text) ?: bundled(context) ?: return false
-        val format = AudioFormat.Builder()
-            .setSampleRate(pcm.rate)
-            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-            .setChannelMask(if (pcm.channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO)
-            .build()
-        // 媒体流:微信的软件 AEC 只参考它自己播的声音;硬件 AEC 一般只参考通话下行。
-        // 媒体流走另一条混音路径,不容易被当成回声消掉;通话流反而容易进 AEC 参考。
-        val usage = if (USE_VOICE_USAGE) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA
-        val track = AudioTrack.Builder()
-            .setAudioAttributes(
-                AudioAttributes.Builder()
-                    .setUsage(usage)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                    .build(),
-            )
-            .setAudioFormat(format)
-            .setTransferMode(AudioTrack.MODE_STREAM)
-            .build()
-        // 显式钉到扬声器:媒体流默认跟媒体路由,通话中可能被带到听筒
-        runCatching {
-            val spk = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                ?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-            if (spk != null) track.setPreferredDevice(spk)
+            val pcm = synthesized(context, text) ?: bundled(context) ?: return false
+            val format = AudioFormat.Builder()
+                .setSampleRate(pcm.rate)
+                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                .setChannelMask(if (pcm.channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO)
+                .build()
+            // 媒体流:微信的软件 AEC 只参考它自己播的声音;硬件 AEC 一般只参考通话下行。
+            // 媒体流走另一条混音路径,不容易被当成回声消掉;通话流反而容易进 AEC 参考。
+            val usage = if (USE_VOICE_USAGE) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA
+            val track = AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(usage)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
+                )
+                .setAudioFormat(format)
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .build()
+            // 显式钉到扬声器:媒体流默认跟媒体路由,通话中可能被带到听筒
+            runCatching {
+                val spk = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                    ?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
+                if (spk != null) track.setPreferredDevice(spk)
+            }
+            track.play()
+            log(context, "track usage=" + usage + " route=" + runCatching { track.routedDevice?.type }.getOrNull())
+            var off = 0
+            while (off < pcm.bytes.size) {
+                val n = track.write(pcm.bytes, off, minOf(3200, pcm.bytes.size - off))
+                if (n <= 0) break
+                off += n
+            }
+            // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
+            Thread.sleep(500)
+            runCatching { track.stop(); track.release() }
+            log(context, "greeting done bytes=" + pcm.bytes.size + " rate=" + pcm.rate +
+                " mode=" + am?.mode + " speaker=" + am?.isSpeakerphoneOn)
+            true
+        } finally {
+            saved.restore(am)
         }
-        track.play()
-        log(context, "track usage=" + usage + " route=" + runCatching { track.routedDevice?.type }.getOrNull())
-        var off = 0
-        while (off < pcm.bytes.size) {
-            val n = track.write(pcm.bytes, off, minOf(3200, pcm.bytes.size - off))
-            if (n <= 0) break
-            off += n
-        }
-        // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
-        Thread.sleep(500)
-        runCatching { track.stop(); track.release() }
-        log(context, "greeting done bytes=" + pcm.bytes.size + " rate=" + pcm.rate +
-            " mode=" + am?.mode + " speaker=" + am?.isSpeakerphoneOn)
-        true
     }.getOrDefault(false)
+
+    /** 播报前的音量快照:只还原「我们改过的那两条流」。 */
+    private class VolumeSnapshot(
+        private val music: Int,
+        private val musicMax: Int,
+        private val voice: Int,
+        private val voiceMax: Int,
+    ) {
+        fun restore(am: AudioManager?) {
+            if (am == null) return
+            runCatching {
+                if (music in 0..musicMax) am.setStreamVolume(AudioManager.STREAM_MUSIC, music, 0)
+                if (voice in 0..voiceMax) am.setStreamVolume(AudioManager.STREAM_VOICE_CALL, voice, 0)
+            }
+        }
+
+        companion object {
+            fun of(am: AudioManager?): VolumeSnapshot = VolumeSnapshot(
+                music = runCatching { am?.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrNull() ?: -1,
+                musicMax = runCatching { am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrNull() ?: -1,
+                voice = runCatching { am?.getStreamVolume(AudioManager.STREAM_VOICE_CALL) }.getOrNull() ?: -1,
+                voiceMax = runCatching { am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) }.getOrNull() ?: -1,
+            )
+        }
+    }
 
     private data class Pcm(val bytes: ByteArray, val rate: Int, val channels: Int)
 

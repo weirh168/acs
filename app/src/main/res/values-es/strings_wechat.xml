@@ -56,4 +56,7 @@
     <string name="wechat_later">Más adelante</string>
     <string name="wechat_footer">ACS no usa un servidor de retransmisión, pero necesita internet. Los mensajes pasan por WeChat; los modelos en la nube usan la configuración de red actual. Las credenciales del bot se cifran con Android Keystore y solo se guardan en este teléfono.</string>
     <string name="wechat_image_receive_failed">ACS no pudo recibir las imágenes, por lo que este mensaje no se envió a una tarea. Comprueba la conexión y vuelve a enviar hasta 8 imágenes, de un máximo de 10 MiB cada una.</string>
+    <string name="wechat_call_title">Llamadas</string>
+    <string name="wechat_call_auto">Responder automáticamente a las llamadas de WeChat</string>
+    <string name="wechat_call_auto_sub">Si está desactivado, solo aparece la notificación «Que la IA responda»</string>
 </resources>

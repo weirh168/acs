@@ -18,10 +18,12 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.CapabilityTag
@@ -44,6 +46,7 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.wechat.WechatConnectionState
 import com.wangzan101.mika.wechat.WechatRuntime
+import com.wangzan101.mika.wechat.WeChatCallPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -261,6 +264,30 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             }
         }
         actionError?.let { FooterNote(it, color = MikaTheme.colors.bad) }
+
+        // 来电代接只在 ACS-2(acs2 变体)有:关掉之后只弹「让 AI 接」的通知,由用户自己决定
+        if (BuildConfig.WECHAT_CALL) {
+            val callContext = LocalContext.current
+            var autoAnswer by remember { mutableStateOf(WeChatCallPrefs.forContext(callContext).autoAnswer) }
+            GroupLabel(stringResource(R.string.wechat_call_title))
+            GroupCard {
+                ListRow(
+                    MikaIcons.Phone,
+                    stringResource(R.string.wechat_call_auto),
+                    stringResource(R.string.wechat_call_auto_sub),
+                    first = true,
+                ) {
+                    MikaSwitch(
+                        autoAnswer,
+                        { on ->
+                            autoAnswer = on
+                            WeChatCallPrefs.forContext(callContext).autoAnswer = on
+                        },
+                        Modifier.testTag("wechat-call-auto"),
+                    )
+                }
+            }
+        }
 
         GroupLabel(stringResource(R.string.wechat_capabilities))
         GroupCard {

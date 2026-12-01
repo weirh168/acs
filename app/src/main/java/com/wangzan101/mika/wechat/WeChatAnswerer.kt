@@ -15,19 +15,27 @@ import kotlinx.coroutines.runBlocking
 /**
  * 微信接听。
  *
- * 实测(3.24,HONOR 70):微信通话页 VideoActivity 基本不暴露无障碍节点——整份 UI dump 里
+ * 实测(3.24/3.25,HONOR 70):微信通话页 VideoActivity 基本不暴露无障碍节点——整份 UI dump 里
  * 「接听」只出现 1 次、「挂断」0 次,根节点是 `null b=0,0,0,0`。所以节点点击只当快路径,
- * 可靠路径是:截屏找底部绿色「接听」圆钮 → 点它 → 用 AudioManager.mode 确认真的接通。
+ * 可靠路径依然是「点屏幕」。
+ *
+ * 3.25 的兜底是写死的 (0.79w,0.83h);这里改成候选序列:截屏认出来的绿钮 → 这台机器上次
+ * 点成功的位置 → 默认相对位置,并记住成功点([WeChatAnswerPlan]/[WeChatCallPrefs])。
  */
 object WeChatAnswerer {
-    data class Result(val ok: Boolean, val code: String, val detail: String = "")
+    data class Result(
+        val ok: Boolean,
+        val code: String,
+        val detail: String = "",
+        val source: TapSource? = null,
+    )
 
     private const val PKG = "com.tencent.mm"
     private val ANSWER = listOf("接听", "接听电话", "接听语音", "接听语音通话", "Answer")
     private val LIVE = listOf("挂断", "静音", "免提", "扬声器", "Hang up")
 
-    /** 只在下 40% 找绿色按钮,避开头像/背景里的绿色。 */
-    private const val BOTTOM_FROM = 0.60f
+    /** 截屏抽样的步长:4 像素一格,1080 宽即 270 列,够认出圆钮又不太慢。 */
+    private const val SAMPLE_STEP = 4
 
     fun answer(context: Context): Result {
         val svc = ScreenAccessibility.instance.value
@@ -44,21 +52,29 @@ object WeChatAnswerer {
             log(context, "node click not confirmed")
         }
 
-        // ② 先点实测可用的固定点
-        val fixed = fixedAnswerPoint(context)
-        log(context, "tap src=fixed x=" + fixed.x + " y=" + fixed.y)
-        if (tap(svc, fixed.x, fixed.y) && waitLive(context, svc, 5_000)) return Result(true, "")
-        log(context, "tap not confirmed src=fixed")
-
-        // ③ 固定点没成,再截屏按微信绿找接听圆钮
-        val vision = greenAnswerPoint(context)
-        if (vision != null) {
-            log(context, "tap src=vision x=" + vision.x + " y=" + vision.y)
-            if (tap(svc, vision.x, vision.y) && waitLive(context, svc, 5_000)) return Result(true, "")
-            log(context, "tap not confirmed src=vision")
+        // ② 按候选顺序点:认出来的绿钮 → 学到的位置 → 默认位置
+        val size = realScreenSize(context)
+        val prefs = WeChatCallPrefs.forContext(context)
+        val vision = greenAnswerPoint(context, size)?.let { TapPoint(it.x, it.y) }
+        val plan = WeChatAnswerPlan.candidates(
+            ScreenSize(size.x, size.y),
+            prefs.learnedPoint,
+            vision,
+        )
+        log(context, "plan size=${size.x}x${size.y} vision=$vision learned=${prefs.learnedPoint} n=${plan.size}")
+        for (candidate in plan) {
+            val p = candidate.point
+            log(context, "tap src=${candidate.source} x=${p.x} y=${p.y}")
+            if (tap(svc, p.x, p.y) && waitLive(context, svc, 5_000)) {
+                // 成功就记住:下次即便截屏被挡也能一次点中
+                prefs.rememberAnswer(ScreenSize(size.x, size.y), p)
+                log(context, "answered src=${candidate.source}")
+                return Result(true, "", source = candidate.source)
+            }
+            log(context, "tap not confirmed src=${candidate.source}")
         }
         dumpWindows(svc, context)
-        return Result(false, "WX_ANSWER_UNCONFIRMED", "点击后没进入通话态")
+        return Result(false, "WX_ANSWER_UNCONFIRMED", "候选点都点过,仍未进入通话态")
     }
 
     /** 轮询等「接听」节点出现;遍历所有微信窗口(全屏通话页 / 聊天里的「等待接听」悬浮条)。 */
@@ -88,10 +104,10 @@ object WeChatAnswerer {
     }
 
     /**
-     * 截一张屏,在下 40% 里找微信绿(#07C160 附近)像素,取质心当接听键中心。
-     * 防截屏窗口或截不到时返回 null,由固定点兜底。
+     * 截一张屏,按连通域找微信绿(#07C160 附近)的接听圆钮,取这一块的中心。
+     * 防截屏窗口或截不到时返回 null,由学到的/默认的点兜底。
      */
-    private fun greenAnswerPoint(context: Context): Point? {
+    private fun greenAnswerPoint(context: Context, size: Point): Point? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
         val svc = ScreenAccessibility.instance.value ?: return null
         val shot = runCatching { runBlocking { svc.takeMainScreenshot() } }.getOrNull()
@@ -101,49 +117,28 @@ object WeChatAnswerer {
         }
         val bmp: Bitmap = shot.bitmap
         return try {
-            val w = bmp.width
-            val h = bmp.height
-            val y0 = (h * BOTTOM_FROM).toInt()
-            var sumX = 0L
-            var sumY = 0L
-            var n = 0
-            var y = y0
-            while (y < h) {
-                var x = 0
-                while (x < w) {
-                    val c = bmp.getPixel(x, y)
-                    val r = (c shr 16) and 0xFF
-                    val g = (c shr 8) and 0xFF
-                    val b = c and 0xFF
-                    if (g >= 140 && g - r >= 55 && g - b >= 40 && r <= 130) {
-                        sumX += x
-                        sumY += y
-                        n++
-                    }
-                    x += 4
-                }
-                y += 4
+            val grid = WeChatGrid(bmp.width / SAMPLE_STEP, bmp.height / SAMPLE_STEP)
+            val blob = WeChatGreenFinder.find(grid) { gx, gy ->
+                isWeChatGreen(bmp.getPixel(gx * SAMPLE_STEP, gy * SAMPLE_STEP))
             }
-            if (n < 120) {
-                log(context, "vision green too few n=" + n)
+            if (blob == null) {
+                log(context, "vision no blob")
                 return null
             }
-            Point((sumX / n).toInt(), (sumY / n).toInt()).also {
-                log(context, "vision green x=" + it.x + " y=" + it.y + " n=" + n)
+            Point(blob.centerX * SAMPLE_STEP, blob.centerY * SAMPLE_STEP).also {
+                log(context, "vision blob x=${it.x} y=${it.y} n=${blob.count} aspect=${blob.aspect} fill=${blob.fill}")
             }
         } finally {
             runCatching { bmp.recycle() }
         }
     }
 
-    /**
-     * 固定兜底点:微信来电「接听」在 HONOR 70 上实测约 (0.79w, 0.83h)。
-     * 必须用「真实屏幕」尺寸:resources.displayMetrics 给的是应用窗口(1080x2195),
-     * 比整屏(1080x2400)矮——按它算会点偏约 180px,这正是以前「手势兜底也失败」的原因。
-     */
-    private fun fixedAnswerPoint(context: Context): Point {
-        val p = realScreenSize(context)
-        return Point((p.x * 0.79f).toInt(), (p.y * 0.83f).toInt())
+    /** 微信绿 #07C160 及其抗锯齿/阴影版本。 */
+    private fun isWeChatGreen(color: Int): Boolean {
+        val r = (color shr 16) and 0xFF
+        val g = (color shr 8) and 0xFF
+        val b = color and 0xFF
+        return g >= 140 && g - r >= 55 && g - b >= 40 && r <= 130
     }
 
     @Suppress("DEPRECATION")
@@ -221,8 +216,7 @@ object WeChatAnswerer {
                 }
                 walk(r, 0)
             }
-            val dir = context.getExternalFilesDir(null) ?: context.filesDir
-            java.io.File(dir, "wechat-ui.log").appendText("=== answer-dump " + System.currentTimeMillis() + " ===\n" + sb + "\n")
+            WeChatCallLog.appendDump(context, "wechat-ui.log", "=== answer-dump " + System.currentTimeMillis() + " ===\n" + sb + "\n")
         }
     }
 
@@ -238,9 +232,6 @@ object WeChatAnswerer {
     }
 
     private fun log(context: Context, line: String) {
-        runCatching {
-            val dir = context.getExternalFilesDir(null) ?: context.filesDir
-            java.io.File(dir, "wechat-call.log").appendText(System.currentTimeMillis().toString() + " " + line + "\n")
-        }
+        WeChatCallLog.append(context, "wechat-call.log", line)
     }
 }

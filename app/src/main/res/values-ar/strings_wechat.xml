@@ -56,4 +56,7 @@
     <string name="wechat_later">لاحقًا</string>
     <string name="wechat_footer">لا تستخدم ACS خادم ترحيل، لكنها تحتاج إلى اتصال بالإنترنت. تمر الرسائل عبر WeChat؛ وتستخدم النماذج السحابية إعدادات الشبكة الحالية. تُشفَّر بيانات اعتماد البوت باستخدام Android Keystore وتُحفظ على هذا الهاتف فقط.</string>
     <string name="wechat_image_receive_failed">تعذر على ACS استقبال الصور، لذا لم تُمرر هذه الرسالة إلى مهمة. تحقق من الاتصال وأعد إرسال 8 صور كحد أقصى، بحجم لا يتجاوز 10 MiB لكل صورة.</string>
+    <string name="wechat_call_title">المكالمات</string>
+    <string name="wechat_call_auto">الرد تلقائيًا على مكالمات WeChat</string>
+    <string name="wechat_call_auto_sub">عند الإيقاف يظهر إشعار «دع الذكاء الاصطناعي يرد» فقط</string>
 </resources>

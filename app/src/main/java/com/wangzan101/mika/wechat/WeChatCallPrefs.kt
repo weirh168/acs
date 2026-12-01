@@ -1,0 +1,85 @@
+package com.wangzan101.mika.wechat
+
+import android.content.Context
+import android.content.SharedPreferences
+
+/** 偏好存储的最小接口:生产用 SharedPreferences,单测用内存实现。 */
+interface WeChatPrefsStore {
+    fun getString(key: String): String?
+
+    fun getBoolean(key: String, def: Boolean): Boolean
+
+    fun putString(key: String, value: String)
+
+    fun putBoolean(key: String, value: Boolean)
+}
+
+/**
+ * 微信代接的用户设置与学习结果。
+ *
+ * 3.25 里「是否自动代接」是编译期常量、接听点是硬编码,用户改不了也换不了机型。这里落成偏好:
+ * - [autoAnswer]:关掉时只弹「让 AI 接」通知,不再自动接管;
+ * - [greetingText]:开场白,空值回落到 [DEFAULT_GREETING];
+ * - [learnedPoint]:上次点成功的接听位置,按相对坐标存。
+ */
+class WeChatCallPrefs(private val store: WeChatPrefsStore) {
+    var autoAnswer: Boolean
+        get() = store.getBoolean(KEY_AUTO, true)
+        set(value) = store.putBoolean(KEY_AUTO, value)
+
+    var greetingText: String
+        get() = store.getString(KEY_GREETING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GREETING
+        set(value) = store.putString(KEY_GREETING, value.trim())
+
+    var learnedPoint: Pair<Float, Float>?
+        get() = store.getString(KEY_POINT)?.let(::parse)
+        set(value) = store.putString(KEY_POINT, value?.let { "${it.first},${it.second}" }.orEmpty())
+
+    /**
+     * 一次成功的接听之后调用:记住这个位置,下次不依赖截屏。
+     * 返回 true 表示真的学进去了(点越界/尺寸异常时不写)。
+     */
+    fun rememberAnswer(size: ScreenSize, point: TapPoint): Boolean {
+        val rel = WeChatAnswerPlan.relativeOf(size, point) ?: return false
+        learnedPoint = rel
+        return true
+    }
+
+    private fun parse(raw: String): Pair<Float, Float>? {
+        val parts = raw.split(',')
+        if (parts.size != 2) return null
+        val x = parts[0].trim().toFloatOrNull() ?: return null
+        val y = parts[1].trim().toFloatOrNull() ?: return null
+        if (x !in 0.02f..0.98f || y !in 0.55f..0.99f) return null
+        return x to y
+    }
+
+    companion object {
+        const val DEFAULT_GREETING =
+            "您好，我是 AI 助手，这通电话会被记录。机主现在不方便接听，您方便说一句要办的事吗？我会转达。"
+
+        private const val PREFS = "wechat_call"
+        private const val KEY_AUTO = "auto_answer"
+        private const val KEY_GREETING = "greeting_text"
+        private const val KEY_POINT = "answer_point"
+
+        fun forContext(context: Context): WeChatCallPrefs {
+            val sp = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            return WeChatCallPrefs(SharedPrefsStore(sp))
+        }
+    }
+}
+
+class SharedPrefsStore(private val prefs: SharedPreferences) : WeChatPrefsStore {
+    override fun getString(key: String): String? = prefs.getString(key, null)
+
+    override fun getBoolean(key: String, def: Boolean): Boolean = prefs.getBoolean(key, def)
+
+    override fun putString(key: String, value: String) {
+        prefs.edit().putString(key, value).apply()
+    }
+
+    override fun putBoolean(key: String, value: Boolean) {
+        prefs.edit().putBoolean(key, value).apply()
+    }
+}

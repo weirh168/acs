@@ -1895,3 +1895,29 @@ AI 能把电话接起来,但之后**双方都没声**或者**AI 说完一句就�
 | 服务已连上，App 仍判定未运行 | 华为的 `AccessibilityManager` 不返回已启用的服务列表 | 状态判断以 `ScreenAccessibility.instance` 在线为准 |
 
 已验证：P40 Pro 上发「打开计算器，算 12×34」，降级模式接管主屏并完成任务。
+
+## 微信代接（acs2）第二轮：接听点自学习 + 判据收敛 + 开关（2026-12-01 19:30）
+
+### 改了什么
+
+| 位置 | 3.25 的做法 | 现在 |
+|---|---|---|
+| 来电判据 | 通知层和无障碍层各写一套正则；正文里出现「通话」就弹入口 | 收敛到 `WeChatCallRules`：消息汇总（`[N条]`）/ 消息 / 来电三分类，只有「通话中 · 邀请你通话 · 通话邀请 · 等待接听」这类**状态**字眼或 `CATEGORY_CALL`、全屏意图才算来电；聊天里提一句「语音通话」不再代接 |
+| 接听点 | 写死 `(0.79w, 0.83h)`，只在 HONOR 70 上验过 | `WeChatAnswerPlan`：截屏认出的绿钮 → 这台机器上次点成功的位置（相对坐标）→ 默认位置；成功一次就写进偏好，换分辨率按比例换算 |
+| 绿钮识别 | 下 40% 所有偏绿像素取质心，两块绿就把点拉到按钮之间 | `WeChatGreenFinder` 连通域：只认够大、接近方形、填充率高、不贴边的块，细长条和碎点不算 |
+| 会话流程 | 半自动（Service）和全自动（线程）各写一遍同样的接听流程，「正在跑」判据各管各的 | `WeChatCallSession` 单飞，两条入口共用；同一次来电不会两边同时接 |
+| 音量 | 播报前把媒体/通话音量顶到最大，之后不还原 | 播完还原（只还原改过的那两条流） |
+| 日志 | 每条微信事件都 append；失败时 dump 整棵 UI 树，没有上限 | `WeChatCallLog`：普通日志 256 KB、UI 树 1 MB 封顶，超了只留后一半 |
+| 设置 | 是否自动代接是编译期常量，用户改不了 | 设置 › 微信 ›「来电代接 › 自动接听微信来电」（仅 `WECHAT_CALL` 构建）；关掉后只弹「让 AI 接」入口 |
+
+### 新增文件
+
+- `wechat/WeChatCallRules.kt`、`WeChatGreenFinder.kt`、`WeChatAnswerPlan.kt`、`WeChatCallPrefs.kt`、`WeChatCallLog.kt`、`WeChatCallSession.kt`
+- 单测：`app/src/test/java/com/wangzan101/mika/wechat/` 下四个测试类，共 28 条
+
+### 验证到哪一步
+
+- `:app:testAcs2UnitTest` 上本轮新增的 4 个测试类全绿；`:app:assembleAcs2` 成功，产物 `app-acs2-unsigned.apk`。
+- 仓库存量失败（与本轮无关，在 tag `v3.25-acs2` 的干净树上同样失败，已复现）：`ToolLabelsTest`、`ModelsCopyTest`、`StatusCopyTest`、`WechatImageChannelTest`、`WechatImageFilesTest`，以及 `StringResourcesTest` 的 3 条——其中 `values-zh/strings_status.xml` 的 `heads_up_body` 少写了一个 `%3$s`。
+- **未做**：真机代接联调。构建机上没有 `acs-release.jks` / `keystore.properties`，只能出 unsigned 包，无法覆盖安装手机上已装的 3.25-acs2（签名 `fffa9ac9`）。拿到 keystore 后用 `assembleAcs2` 出正式包，`adb install -r` 覆盖，再打一通真实微信来电验证「接听 → 播报 → 记录档位」。
+- 换机型首次使用：第一次靠截屏认绿钮，成功即记住该机位置；截屏被防录保护挡住的机型回落到默认相对位置。
