@@ -240,7 +240,11 @@ fun ChatScreen(
     val recommendationStore = recommendations
         ?: (LocalContext.current.applicationContext as? MikaApp)?.recommendedTasks
     val recommendedTasksFlow = remember(recommendationStore) {
-        recommendationStore?.also { it.ensureLoaded { ChatCopy.recommendationSeeds() } }?.tasks
+        recommendationStore?.also {
+            it.ensureLoaded { ChatCopy.recommendationSeeds() }
+            // 本机还是旧默认(快递/关注/群聊/闹钟)就换成定时任务示例;用户自己加过或改过则不动
+            it.replaceIfAllLegacy(ChatCopy.LEGACY_SEED_TEXTS) { ChatCopy.recommendationSeeds() }
+        }?.tasks
             ?: MutableStateFlow<List<RecommendedTask>>(emptyList())
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()

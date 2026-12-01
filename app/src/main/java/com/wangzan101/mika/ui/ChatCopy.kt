@@ -26,11 +26,31 @@ object ChatCopy {
     enum class ExampleKind { App, Web, File, Schedule, Device }
     data class Example(val kind: ExampleKind, val text: String)
 
+    /**
+     * 首页「试试这样说」的四条。现在是**定时任务**示例(提醒/周期总结),
+     * 点一条只把话填进输入框,真正的定时任务仍在「定时任务」页里建和改。
+     * 资源键名沿用旧的(github_star/follow/...),改的是内容。
+     */
     val examples get() = listOf(
-        Example(ExampleKind.Web, tr(R.string.chat_example_github_star)),
-        Example(ExampleKind.App, tr(R.string.chat_example_follow)),
-        Example(ExampleKind.App, tr(R.string.chat_example_group_summary)),
-        Example(ExampleKind.Device, tr(R.string.chat_example_alarms)),
+        Example(ExampleKind.Schedule, tr(R.string.chat_example_github_star)),
+        Example(ExampleKind.Schedule, tr(R.string.chat_example_follow)),
+        Example(ExampleKind.Schedule, tr(R.string.chat_example_group_summary)),
+        Example(ExampleKind.Schedule, tr(R.string.chat_example_alarms)),
+    )
+
+    /**
+     * 上一版内置的推荐原文(中文与英文两种)。本机推荐如果**全部**还是这些旧默认,
+     * 说明用户没动过,启动时换成新默认;只要加过或改过一条就完全不动。
+     */
+    val LEGACY_SEED_TEXTS: Set<String> = setOf(
+        "查我的快递，报取件码",
+        "给妈妈打电话，AI 代拨替我说明白",
+        "总结群聊，今天错过了什么",
+        "订明早闹钟：9:40、9:50、10:00",
+        "Open https://github.com/weirh168/acs and star the project.",
+        "Open X, search for Wang Zan (@wangzan101), and follow the account.",
+        "Open WhatsApp and summarize today's unread messages, highlighting anything that needs my reply.",
+        "Set alarms for 9:40, 9:50 and 10:00 tomorrow morning.",
     )
 
     fun recommendationSeeds(): List<Pair<String, String>> = examples.map { it.text to it.text }

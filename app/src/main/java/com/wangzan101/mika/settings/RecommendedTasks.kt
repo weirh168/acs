@@ -56,6 +56,22 @@ class RecommendedTaskStore(private val file: File, private val ids: () -> String
         }
     }
 
+    /**
+     * 本机推荐如果**全部**还是 [legacy] 里的旧默认,换成新的 [seed];只要有一条是用户自己加/改的就不动。
+     * 返回是否真的替换过。
+     */
+    @Synchronized
+    fun replaceIfAllLegacy(legacy: Set<String>, seed: () -> List<Pair<String, String>>): Boolean {
+        guard()?.let { return false }
+        val current = _tasks.value
+        if (current.isEmpty()) return false
+        if (!current.all { it.title in legacy || it.prompt in legacy }) return false
+        val seeded = seed().mapNotNull { (title, prompt) ->
+            (normalize(title, prompt) as? Normalized.Ok)?.let { RecommendedTask(ids(), it.title, it.prompt) }
+        }
+        return commit(seeded) == null
+    }
+
     @Synchronized
     fun add(title: String, prompt: String): RecommendedTaskError? {
         guard()?.let { return it }

@@ -6,10 +6,10 @@
     <string name="chat_greeting_evening">晚上好</string>
     <string name="chat_greeting_night">夜深了</string>
     <string name="chat_empty_prompt">想讓 ACS 做什麼？</string>
-    <string name="chat_example_github_star">開啟網頁 https://github.com/weirh168/acs，給這個專案點 star</string>
-    <string name="chat_example_follow">開啟小紅書，搜尋博主「王赞不赞」，點擊關注，然後加入群聊</string>
-    <string name="chat_example_group_summary">幫我總結微信群聊，ACS內測體驗群今天都聊了些啥</string>
-    <string name="chat_example_alarms">幫我訂明天早上9:40、9:50、10:00 的鬧鐘</string>
+    <string name="chat_example_github_star">每天早上 8:00 提醒我出門帶傘</string>
+    <string name="chat_example_follow">每週一早上，把上週的群聊總結給我</string>
+    <string name="chat_example_group_summary">今晚 22:00 提醒我給媽媽打電話</string>
+    <string name="chat_example_alarms">明天 9:40 提醒我繳水費</string>
     <string name="chat_example_replace_title">取代目前草稿？</string>
     <string name="chat_example_replace_body">推薦任務會取代你已輸入的內容。</string>
     <string name="chat_example_replace_action">取代草稿</string>

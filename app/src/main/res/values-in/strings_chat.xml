@@ -6,10 +6,10 @@
     <string name="chat_greeting_evening">Selamat malam</string>
     <string name="chat_greeting_night">Belum tidur?</string>
     <string name="chat_empty_prompt">Apa yang harus dikerjakan ACS?</string>
-    <string name="chat_example_github_star">Buka https://github.com/weirh168/acs dan beri bintang pada proyek ini.</string>
-    <string name="chat_example_follow">Buka X, cari Wang Zan (@wangzan101), lalu ikuti akun tersebut.</string>
-    <string name="chat_example_group_summary">Buka WhatsApp dan rangkum pesan yang belum dibaca hari ini, dengan menandai semua yang perlu saya balas.</string>
-    <string name="chat_example_alarms">Pasang alarm pukul 9.40, 9.50, dan 10.00 besok pagi.</string>
+    <string name="chat_example_github_star">Setiap hari pukul 08:00 ingatkan saya membawa payung.</string>
+    <string name="chat_example_follow">Setiap Senin pagi, ringkas chat grup minggu lalu untuk saya.</string>
+    <string name="chat_example_group_summary">Nanti malam pukul 22:00 ingatkan saya menelepon ibu.</string>
+    <string name="chat_example_alarms">Besok pukul 09:40 ingatkan saya membayar tagihan air.</string>
     <string name="chat_example_replace_title">Ganti draf saat ini?</string>
     <string name="chat_example_replace_body">Tugas yang direkomendasikan akan mengganti teks yang sudah Anda ketik.</string>
     <string name="chat_example_replace_action">Ganti draf</string>

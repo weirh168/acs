@@ -6,10 +6,10 @@
     <string name="chat_greeting_evening">Buenas noches</string>
     <string name="chat_greeting_night">Despierto hasta tarde</string>
     <string name="chat_empty_prompt">¿Qué debería hacer ACS?</string>
-    <string name="chat_example_github_star">Abre https://github.com/weirh168/acs y dale una estrella al proyecto.</string>
-    <string name="chat_example_follow">Abre X, busca a Wang Zan (@wangzan101) y sigue la cuenta.</string>
-    <string name="chat_example_group_summary">Abre WhatsApp y resume los mensajes no leídos de hoy, destacando todo lo que necesite mi respuesta.</string>
-    <string name="chat_example_alarms">Pon alarmas mañana por la mañana a las 9:40, 9:50 y 10:00.</string>
+    <string name="chat_example_github_star">Recuérdame todos los días a las 08:00 coger el paraguas.</string>
+    <string name="chat_example_follow">Cada lunes por la mañana, resúmeme los chats de grupo de la semana pasada.</string>
+    <string name="chat_example_group_summary">Esta noche a las 22:00 recuérdame llamar a mi madre.</string>
+    <string name="chat_example_alarms">Mañana a las 09:40 recuérdame pagar el agua.</string>
     <string name="chat_example_replace_title">¿Reemplazar el borrador actual?</string>
     <string name="chat_example_replace_body">La tarea recomendada reemplazará lo que ya escribiste.</string>
     <string name="chat_example_replace_action">Reemplazar borrador</string>
