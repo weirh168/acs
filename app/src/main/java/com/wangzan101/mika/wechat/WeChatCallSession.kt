@@ -87,7 +87,10 @@ object WeChatCallSession {
         if (am == null || before < 0) return
         val max = runCatching { am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(-1)
         val now = runCatching { am.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(-1)
-        if (max <= 0 || now < 0 || before >= max) return
+        // 只在「原值是 1..max-1」时才还原:微信响铃期间会把媒体流压到 0,那时读到的 0 不是用户的音量,
+        // 照着还原会把手机静音(实际踩过一次:volume restored 15->0)。
+        if (max <= 0 || now < 0) return
+        if (before <= 0 || before >= max) return
         if (now < max) return
         runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) }
         WeChatCallLog.append(app, LOG, "volume restored $now->$before")

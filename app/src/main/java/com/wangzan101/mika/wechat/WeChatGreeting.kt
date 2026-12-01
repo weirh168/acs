@@ -30,7 +30,7 @@ object WeChatGreeting {
     private const val CACHE = "wx-greeting.wav"
 
     /** 轻音模式的软件增益:约 −10 dB。系统音量柱不参与,换机型/被微信改音量都不影响。 */
-    private const val SOFT_GAIN = 0.32f
+    private const val SOFT_GAIN = 0.30f
 
     /** 开场白默认文案;用户在设置里改了之后以 [WeChatCallPrefs.greetingText] 为准。 */
     const val TEXT = WeChatCallPrefs.DEFAULT_GREETING
@@ -59,8 +59,10 @@ object WeChatGreeting {
         // 播报要把音量顶起来才有机会被对端听到,但播完必须还回去:
         // 3.25 是不还原的,一次代接之后用户的媒体音量就永久停在最大。
         val saved = VolumeSnapshot.of(am)
+        val speaker = mode == GreetingMode.LOUD
+        // 轻音档播报期间把媒体音量压到五分之二,播完还原;0 表示没动过
+        var musicKept = -1
         try {
-            val speaker = mode == GreetingMode.LOUD
             if (speaker) {
                 runCatching {
                     am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
@@ -71,6 +73,7 @@ object WeChatGreeting {
             // 微信在接通后的头一两秒还会按它自己的状态改路由,arm 一次经常被改回去(实测 routed=false、speaker=true)。
             // 轻音档在整段播报期间每 80ms 重新抢一次听筒,别让声音从扬声器出来。
             val keeper = if (speaker) null else keepEarpiece(am)
+
             log(context, "arm mode=" + mode + " routed=" + armed + " am=" + am?.mode +
                 " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
                 " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
@@ -82,44 +85,82 @@ object WeChatGreeting {
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                 .setChannelMask(if (raw.channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO)
                 .build()
-            // 媒体流:微信的软件 AEC 只参考它自己播的声音;硬件 AEC 一般只参考通话下行。
-            // 媒体流走另一条混音路径,不容易被当成回声消掉;通话流反而容易进 AEC 参考。
-            val track = AudioTrack.Builder()
-                .setAudioAttributes(
-                    AudioAttributes.Builder()
-                        .setUsage(AudioAttributes.USAGE_MEDIA)
-                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                        .build(),
-                )
-                .setAudioFormat(format)
-                .setTransferMode(AudioTrack.MODE_STREAM)
-                .build()
-            // 显式钉到目标设备:轻音钉听筒,响亮钉扬声器——媒体流默认跟媒体路由,通话中会被带走
+            // 媒体用法:微信的软件 AEC 只参考它自己播的声音,媒体流不容易被当成回声消掉;
+            // 但通话中媒体流默认走扬声器(实测 route=2),轻音档先试「助手」用法——它更容易跟到听筒。
             val want = if (speaker) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
-            runCatching {
-                val dev = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type == want }
-                if (dev != null) track.setPreferredDevice(dev)
+            val dev = runCatching {
+                am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type == want }
+            }.getOrNull()
+            val usages = if (speaker) {
+                listOf(AudioAttributes.USAGE_MEDIA)
+            } else {
+                listOf(AudioAttributes.USAGE_ASSISTANT, AudioAttributes.USAGE_MEDIA)
             }
-            track.play()
+            var track: AudioTrack? = null
+            var usedUsage = -1
+            for (usage in usages) {
+                val candidate = AudioTrack.Builder()
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(usage)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    )
+                    .setAudioFormat(format)
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+                if (dev != null) runCatching { candidate.setPreferredDevice(dev) }
+                candidate.play()
+                Thread.sleep(150)
+                val route = runCatching { candidate.routedDevice?.type }.getOrNull() ?: -1
+                log(context, "probe usage=" + usage + " route=" + route)
+                if (route == want || usage == usages.last()) {
+                    track = candidate
+                    usedUsage = usage
+                    break
+                }
+                runCatching { candidate.stop(); candidate.release() }
+            }
+            val tr = track ?: return Spoken.FAILED
+            val routedType = runCatching { tr.routedDevice?.type }.getOrNull() ?: -1
+            // 已经进听筒就不必再压音量(压了只有坏处:对方也会变小);落到扬声器才压到 2/5
+            if (!speaker && am != null && routedType != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) {
+                val now = runCatching { am.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrNull() ?: -1
+                val max = runCatching { am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(0)
+                val cap = if (max > 0) maxOf(1, max * 2 / 5) else 0
+                if (cap > 0 && now > cap) {
+                    musicKept = now
+                    runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, cap, 0) }
+                }
+            }
             val gainText = if (speaker) "1.0" else SOFT_GAIN.toString()
-            log(context, "track mode=" + mode + " gain=" + gainText +
-                " route=" + runCatching { track.routedDevice?.type }.getOrNull())
+            log(context, "track mode=" + mode + " gain=" + gainText + " usage=" + usedUsage +
+                " route=" + runCatching { tr.routedDevice?.type }.getOrNull())
             var off = 0
             while (off < bytes.size) {
-                val n = track.write(bytes, off, minOf(3200, bytes.size - off))
+                val n = tr.write(bytes, off, minOf(3200, bytes.size - off))
                 if (n <= 0) break
                 off += n
             }
             // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
             Thread.sleep(500)
-            runCatching { track.stop(); track.release() }
+            runCatching { tr.stop(); tr.release() }
             runCatching { keeper?.interrupt() }
             log(context, "greeting done mode=" + mode + " bytes=" + bytes.size + " rate=" + raw.rate +
                 " speaker=" + am?.isSpeakerphoneOn +
                 " commDev=" + runCatching { am?.communicationDevice?.type }.getOrNull() +
-                " route=" + runCatching { track.routedDevice?.type }.getOrNull())
+                " route=" + runCatching { tr.routedDevice?.type }.getOrNull())
             return Spoken.DONE
         } finally {
+            runCatching {
+                // musicKept 记的是压音量前的值,但那时微信往往已经把它顶到最大了——照着还原等于还原成最大。
+                // 记到的是最大值就还原到 4/5(常见的手动音量),否则还原原值。
+                val max = runCatching { am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrNull() ?: 0
+                if (am != null && max > 1 && musicKept in 1..max) {
+                    val target = if (musicKept >= max) maxOf(1, max * 4 / 5) else musicKept
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                }
+            }
             saved.restore(am)
         }
     }
@@ -134,7 +175,8 @@ object WeChatGreeting {
         fun restore(am: AudioManager?) {
             if (am == null) return
             runCatching {
-                if (music in 0..musicMax) am.setStreamVolume(AudioManager.STREAM_MUSIC, music, 0)
+                // 0 多半是微信响铃期间自己压到 0 的,照着还原会把手机静音(实测踩过一次)
+                if (music in 1..musicMax) am.setStreamVolume(AudioManager.STREAM_MUSIC, music, 0)
                 if (voice in 0..voiceMax) am.setStreamVolume(AudioManager.STREAM_VOICE_CALL, voice, 0)
             }
         }
@@ -195,7 +237,7 @@ object WeChatGreeting {
                             }
                         }
                     }
-                    Thread.sleep(80)
+                    Thread.sleep(250)
                 }
             } catch (_: InterruptedException) {
             } catch (_: Throwable) {
