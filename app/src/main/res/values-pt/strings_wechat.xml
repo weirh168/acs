@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">Quando desativado, só aparece a notificação «Deixar a IA atender»</string>
     <string name="wechat_call_greeting_mode">Anúncio</string>
     <string name="wechat_call_mode_soft">Suave</string>
-    <string name="wechat_call_mode_soft_sub">Fone com volume baixo, quase inaudível aqui</string>
+    <string name="wechat_call_mode_soft_sub">Alto-falante em volume reduzido: ouve-se aqui e o interlocutor também capta</string>
     <string name="wechat_call_mode_loud">Alto</string>
     <string name="wechat_call_mode_loud_sub">Alto-falante no volume máximo, mais claro para a outra pessoa</string>
     <string name="wechat_call_mode_silent">Silêncio</string>

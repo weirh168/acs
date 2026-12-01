@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">عند الإيقاف يظهر إشعار «دع الذكاء الاصطناعي يرد» فقط</string>
     <string name="wechat_call_greeting_mode">طريقة الإعلان</string>
     <string name="wechat_call_mode_soft">خفيف</string>
-    <string name="wechat_call_mode_soft_sub">سماعة الأذن مع خفض الصوت، يكاد لا يُسمع هنا</string>
+    <string name="wechat_call_mode_soft_sub">مكبر الصوت بمستوى منخفض: مسموع هنا ويلتقطه الطرف الآخر</string>
     <string name="wechat_call_mode_loud">عالٍ</string>
     <string name="wechat_call_mode_loud_sub">مكبر الصوت بأقصى مستوى، أوضح للمتصل</string>
     <string name="wechat_call_mode_silent">صامت</string>

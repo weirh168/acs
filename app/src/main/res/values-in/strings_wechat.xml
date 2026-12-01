@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">Saat nonaktif, hanya muncul notifikasi «Biarkan AI menjawab»</string>
     <string name="wechat_call_greeting_mode">Pengumuman</string>
     <string name="wechat_call_mode_soft">Pelan</string>
-    <string name="wechat_call_mode_soft_sub">Earpiece dengan volume rendah, hampir tak terdengar di sini</string>
+    <string name="wechat_call_mode_soft_sub">Speaker dengan volume rendah: terdengar di sini dan lawan bicara juga menangkapnya</string>
     <string name="wechat_call_mode_loud">Keras</string>
     <string name="wechat_call_mode_loud_sub">Speaker volume maksimal, paling jelas untuk lawan bicara</string>
     <string name="wechat_call_mode_silent">Senyap</string>

@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">When off, only a &quot;Let AI answer&quot; notification appears</string>
     <string name="wechat_call_greeting_mode">Greeting</string>
     <string name="wechat_call_mode_soft">Soft</string>
-    <string name="wechat_call_mode_soft_sub">Earpiece with lower volume, barely audible here</string>
+    <string name="wechat_call_mode_soft_sub">Speaker at reduced volume: audible here, still picked up by the caller</string>
     <string name="wechat_call_mode_loud">Loud</string>
     <string name="wechat_call_mode_loud_sub">Speaker at full volume, clearest for the caller</string>
     <string name="wechat_call_mode_silent">Silent</string>

@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">Si está desactivado, solo aparece la notificación «Que la IA responda»</string>
     <string name="wechat_call_greeting_mode">Anuncio</string>
     <string name="wechat_call_mode_soft">Suave</string>
-    <string name="wechat_call_mode_soft_sub">Auricular con volumen bajo, apenas se oye aquí</string>
+    <string name="wechat_call_mode_soft_sub">Altavoz a volumen reducido: se oye aquí y el interlocutor también lo capta</string>
     <string name="wechat_call_mode_loud">Fuerte</string>
     <string name="wechat_call_mode_loud_sub">Altavoz a volumen máximo, lo más claro para la otra persona</string>
     <string name="wechat_call_mode_silent">Silencio</string>

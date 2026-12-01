@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">オフにすると「AI に応答させる」通知のみ表示</string>
     <string name="wechat_call_greeting_mode">読み上げ</string>
     <string name="wechat_call_mode_soft">小さめ</string>
-    <string name="wechat_call_mode_soft_sub">受話口 + 音量を下げる。こちらにはほぼ聞こえません</string>
+    <string name="wechat_call_mode_soft_sub">スピーカーを小さめの音量で：こちらにも聞こえ、相手にも伝わります</string>
     <string name="wechat_call_mode_loud">大きめ</string>
     <string name="wechat_call_mode_loud_sub">スピーカー + 最大音量。相手に最も聞こえます</string>
     <string name="wechat_call_mode_silent">消音</string>

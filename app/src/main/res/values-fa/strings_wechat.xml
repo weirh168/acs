@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">وقتی خاموش باشد فقط اعلان «بگذار هوش مصنوعی پاسخ دهد» نمایش داده می‌شود</string>
     <string name="wechat_call_greeting_mode">نحوه پخش</string>
     <string name="wechat_call_mode_soft">آهسته</string>
-    <string name="wechat_call_mode_soft_sub">گوشی + کاهش صدا، اینجا تقریباً شنیده نمی‌شود</string>
+    <string name="wechat_call_mode_soft_sub">بلندگو با صدای کم: اینجا شنیده میشود و طرف مقابل هم میشنود</string>
     <string name="wechat_call_mode_loud">بلند</string>
     <string name="wechat_call_mode_loud_sub">بلندگو با حداکثر صدا، واضح‌ترین برای طرف مقابل</string>
     <string name="wechat_call_mode_silent">بی‌صدا</string>

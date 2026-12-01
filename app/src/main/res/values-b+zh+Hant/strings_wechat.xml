@@ -61,7 +61,7 @@
     <string name="wechat_call_auto_sub">關掉後只彈「讓 AI 接」通知，由你決定</string>
     <string name="wechat_call_greeting_mode">播報方式</string>
     <string name="wechat_call_mode_soft">輕音</string>
-    <string name="wechat_call_mode_soft_sub">走聽筒 + 降音量，本地幾乎聽不到</string>
+    <string name="wechat_call_mode_soft_sub">揚聲器壓低音量：本地會聽到，但對方也能聽清</string>
     <string name="wechat_call_mode_loud">響亮</string>
     <string name="wechat_call_mode_loud_sub">揚聲器 + 最大音量，對方最清楚</string>
     <string name="wechat_call_mode_silent">靜音</string>

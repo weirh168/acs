@@ -1945,3 +1945,85 @@ AI 能把电话接起来,但之后**双方都没声**或者**AI 说完一句就�
   - `placeholdersMatch`：`values-zh` 的 `heads_up_body` 少写 %3$s；
   - `traditionalMatchesSimplified` / `otherLanguagesMatchEnglish`：繁体与 8 个外语目录缺 16~17 个较新的键（`role_grounding*`、`routes_*`、`chat_app_subtitle`、`drawer_phone_preparing`、`selfcheck_perms_title`、`settings_phone_ops_degraded*`）。
   - 本轮新增的 10 个键在 11 个目录里都齐全、占位符一致。
+---
+
+## 本轮（3.26 正式化 · 配对流程与微接实机验收）
+
+日期 2026-12-01 晚。全部在荣耀 70（FNE-AN00 / Android 14）上实测，分支 `feat/wechat-call-tuning`，tip `7bee801`。
+
+### 1. 配对流程：从「手填一次」到「自己读码」
+
+实测结论先说：**无障碍开着时 ACS 本来就能自动配对**；真正会退化成手填的是两种情况，已修：
+
+- **只等无障碍事件**：配对弹窗若在打开这一步之前就开着，或机型只发一次事件（荣耀就是这样），事件过去后永远读不到。`PairingCodeReader` 改为**每 400ms 轮询**窗口（无障碍没开时 1s 一次），弹窗开着就一直能读到。
+- **同窗口两个端口就判歧义**：荣耀把配对弹窗和它下面那页读进同一棵树，那页有连接端口（如 `:42889`），弹窗里是配对端口（如 `:38185`）。`PairingScreen.read` 现在有「配对码 / pairing code」标题时**按标题定位**：标题下第一个六位数是码，码下第一个 `IP:端口` 是配对端口（再退到标题与码之间、标题之上）；无标题时才用原来的严格规则。
+- 设置进程里读不到码时，才去别的进程找**带配对标题**的窗口（有些机型把弹窗挂在系统界面）。
+- 提交：`4cfa1d1`(`fix(pairing): read the code by label and poll the window`)。
+
+### 2. 配对这步的文案与诊断
+
+- 配对第 5 步底部加一行：第一次要手填一次码（此时 ACS 还没有权限读屏），之后无障碍开着就自动完成。
+- 新增「配对诊断」入口，弹窗只显示**有没有**：无障碍（本次配对期间是否见过服务，而非瞬时值）、系统设置窗口数、是否读到码/端口、是否找到配对窗口、当前状态。**永不显示配对码本身**。
+- 12 条新文案 × 11 个语言目录（`strings_phone.xml` 各 184 条）。
+- 提交：`f569579`(`feat(pairing): first-time note and a pairing diagnostics sheet`)。
+
+### 3. 微信代接实机验收（关键）
+
+实机五通电话暴露并修掉了三个问题，顺序如下：
+
+| 现象 | 原因 | 修法 | 提交 |
+|---|---|---|---|
+| 来电被跳过 `skip: mode=0 page=false`，等 900ms 只查一次通话页 | 微信通话页常常还没渲染 | `waitCallPage()` 轮询最多 3.5s，期间进通话态就停 | `635c656` |
+| 修完仍 `skip … page=false` | **这台手机的微信通话页根本不暴露「接听」节点**（旧版一直靠盲点 `x=853,y=1992` 接）；拿「认出页面」当前置条件等于把路堵死 | 门控只看音频模式：`mode∈{2,3}` 才不抢，页面只记日志 | `e9d0cd7` |
+| 轻音档本地很响：`routed=false`、`speaker=true` | 微信接通后几秒内会按自己的状态改路由，arm 一次被改回 | 播放期间守护线程持续抢占听筒 | `5c7f19c` |
+| 音量被还原成 0 | 微信响铃期间把媒体流压到 0，快照读到 0 又照着还原 | 快照 0 不还原；记到最大值时还原成 4/5 | `5c7f19c` / `7bee801` |
+| 对方「能听到但小、断续」 | 增益减半 + 无条件压音量 + 80ms 抢占造成抖动 | 增益回 0.30；**只在播报轨落到扬声器时才压音量**；守护间隔 250ms | `7bee801` |
+
+**最终定稿（轻音）**：听筒路由（`probe usage=16 route=1`）+ 软件增益 0.30 + 仅在扬声器时压媒体音量到 2/5 + 播完还原。
+
+验收通过的日志（`wechat-call.log`）：
+
+```
+session start title=… detail=语音通话中
+answer try mode=0 page=false
+vision blob x=856 y=1984 n=1703 fill=0.709
+tap src=VISION x=856 y=1984
+live mode=3 → answered src=VISION
+arm mode=SOFT routed=true am=3 music=6/15 devs=[1, 2]
+probe usage=16 route=1
+track mode=SOFT gain=0.3 usage=16 route=1
+greeting done … speaker=false commDev=1
+媒体音量回到 12（未被顶高、未被静音）
+```
+
+### 4. 装包后必须做的三件事（否则「来电没反应」）
+
+`install -r` 之后系统会把授权重置，实测踩过：微信来电完全不触发（`wechat-detect.log` 无新行）：
+
+```bat
+adb shell cmd notification allow_listener com.wangzan101.mika.mod.a3/com.wangzan101.mika.proactive.NoticeListenerService
+adb shell settings put secure enabled_accessibility_services com.wangzan101.mika.mod.a3/com.wangzan101.mika.a11y.MikaAccessibilityService
+adb shell settings put secure accessibility_enabled 1
+```
+
+- `pm enable` 会被荣耀安全策略拒绝（`Shell cannot change component state`），`cmd notification allow_listener` 有效。
+- 判断是否生效：`dumpsys notification | grep "Live notification listeners"` 里要出现该组件。
+- 「手机操作」的无线调试配对是另一套，装包不影响，但要 `重新配对` 才能重连虚拟屏。
+### 5. 轻音终版实机验收（通过）
+
+```
+session start title=微信来电 detail=窗口检测
+answer try mode=0 page=true → node found, click
+live mode=3 → answered
+arm mode=SOFT routed=true am=3 music=5/15      ← 播报时音量压到 1/3
+track mode=SOFT gain=0.45 usage=1 route=2      ← 媒体用法,扬声器
+greeting done … bytes=411888 spoken=DONE
+媒体音量回到 12                                 ← 还原正确(不静音、不顶满)
+```
+
+用户验收：**对方能听清；本地音量可接受**。
+
+### 6. 「轻音」文案已按实际行为改写
+
+旧文案「走听筒 + 降音量，本地基本听不到」是做不到的承诺（听筒传不到对方），已改为
+**「扬声器压低音量：本地会听到，但对方也能听清」**，11 个语言目录同步（`wechat_call_mode_soft_sub`）。

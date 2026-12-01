@@ -30,7 +30,7 @@ object WeChatGreeting {
     private const val CACHE = "wx-greeting.wav"
 
     /** 轻音模式的软件增益:约 −10 dB。系统音量柱不参与,换机型/被微信改音量都不影响。 */
-    private const val SOFT_GAIN = 0.30f
+    private const val SOFT_GAIN = 0.45f
 
     /** 开场白默认文案;用户在设置里改了之后以 [WeChatCallPrefs.greetingText] 为准。 */
     const val TEXT = WeChatCallPrefs.DEFAULT_GREETING
@@ -59,27 +59,30 @@ object WeChatGreeting {
         // 播报要把音量顶起来才有机会被对端听到,但播完必须还回去:
         // 3.25 是不还原的,一次代接之后用户的媒体音量就永久停在最大。
         val saved = VolumeSnapshot.of(am)
-        val speaker = mode == GreetingMode.LOUD
-        // 轻音档播报期间把媒体音量压到五分之二,播完还原;0 表示没动过
+        // 轻音不再走听筒:实测听筒的声学耦合传不到对方麦克风(对方听到的是静音),而微信语音没有可注入的上行音频,
+        // 只能靠扬声器出声被对方拾音。轻音与响亮的差别只剩"音量多高、增益多大"。
+        val speaker = true
+        val full = mode == GreetingMode.LOUD
+        // 播报期间动过的媒体音量,播完还原;-1 表示没动过
         var musicKept = -1
         try {
-            if (speaker) {
-                runCatching {
-                    am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
-                    am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0, 0)
+            runCatching {
+                if (am != null) {
+                    musicKept = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+                    val max = am.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+                    val target = if (full) max else maxOf(1, max / 3)
+                    am.setStreamVolume(AudioManager.STREAM_MUSIC, target, 0)
+                    if (full) am.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL), 0)
                 }
             }
-            val armed = if (speaker) armSpeaker(context, am) else armEarpiece(am)
-            // 微信在接通后的头一两秒还会按它自己的状态改路由,arm 一次经常被改回去(实测 routed=false、speaker=true)。
-            // 轻音档在整段播报期间每 80ms 重新抢一次听筒,别让声音从扬声器出来。
-            val keeper = if (speaker) null else keepEarpiece(am)
+            val armed = armSpeaker(context, am)
 
             log(context, "arm mode=" + mode + " routed=" + armed + " am=" + am?.mode +
                 " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
                 " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
 
             val raw = synthesized(context, text) ?: bundled(context) ?: return Spoken.FAILED
-            val bytes = if (speaker) raw.bytes else PcmGain.apply(raw.bytes, SOFT_GAIN)
+            val bytes = if (full) raw.bytes else PcmGain.apply(raw.bytes, SOFT_GAIN)
             val format = AudioFormat.Builder()
                 .setSampleRate(raw.rate)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -87,15 +90,11 @@ object WeChatGreeting {
                 .build()
             // 媒体用法:微信的软件 AEC 只参考它自己播的声音,媒体流不容易被当成回声消掉;
             // 但通话中媒体流默认走扬声器(实测 route=2),轻音档先试「助手」用法——它更容易跟到听筒。
-            val want = if (speaker) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+            val want = AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
             val dev = runCatching {
                 am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type == want }
             }.getOrNull()
-            val usages = if (speaker) {
-                listOf(AudioAttributes.USAGE_MEDIA)
-            } else {
-                listOf(AudioAttributes.USAGE_ASSISTANT, AudioAttributes.USAGE_MEDIA)
-            }
+            val usages = listOf(AudioAttributes.USAGE_MEDIA)
             var track: AudioTrack? = null
             var usedUsage = -1
             for (usage in usages) {
@@ -133,7 +132,7 @@ object WeChatGreeting {
                     runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, cap, 0) }
                 }
             }
-            val gainText = if (speaker) "1.0" else SOFT_GAIN.toString()
+            val gainText = if (full) "1.0" else SOFT_GAIN.toString()
             log(context, "track mode=" + mode + " gain=" + gainText + " usage=" + usedUsage +
                 " route=" + runCatching { tr.routedDevice?.type }.getOrNull())
             var off = 0
@@ -145,7 +144,6 @@ object WeChatGreeting {
             // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
             Thread.sleep(500)
             runCatching { tr.stop(); tr.release() }
-            runCatching { keeper?.interrupt() }
             log(context, "greeting done mode=" + mode + " bytes=" + bytes.size + " rate=" + raw.rate +
                 " speaker=" + am?.isSpeakerphoneOn +
                 " commDev=" + runCatching { am?.communicationDevice?.type }.getOrNull() +
