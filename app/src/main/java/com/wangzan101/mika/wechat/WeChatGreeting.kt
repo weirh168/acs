@@ -17,19 +17,25 @@ import java.util.concurrent.TimeUnit
 /**
  * 让微信通话的对端听到开场白。
  *
- * 微信 VoIP 没有可注入的电信上行(那是 AcousticAnswer 走 helper 的路子,普通电话才行),
- * 所以只能走**声学**:开免提 + 最大音量,把开场白 PCM 用 USAGE_VOICE_COMMUNICATION
- * 从扬声器放出来,靠本机麦克风收进微信上行。微信用软件 AEC,参考的是它自己的播放,
- * 我们这条独立 AudioTrack 不在参考里,所以不会被它完全抵消。
+ * 微信 VoIP 没有可注入的电信上行(那是普通电话走 helper 的路子),所以只能走**声学**:
+ * 把开场白 PCM 从手机扬声器/听筒放出来,靠本机麦克风收进微信上行。
+ * 微信用软件 AEC,参考的是它自己的播放,我们这条独立 AudioTrack 不在参考里,不会被完全抵消。
+ *
+ * 播出方式由 [WeChatCallPrefs.greetingMode] 决定:
+ * - [GreetingMode.SOFT](默认):走**听筒** + 软件增益压小声,本地基本听不到,对方多半还能听到;
+ * - [GreetingMode.LOUD]:扬声器 + 音量顶满(3.25 的原有行为),对方最清楚、本地也最响;
+ * - [GreetingMode.SILENT]:完全不发声,只把来电接起来。
  */
 object WeChatGreeting {
     private const val CACHE = "wx-greeting.wav"
 
-    /** true = 走通话流(更容易被 AEC 当回声消掉);默认走媒体流。 */
-    private const val USE_VOICE_USAGE = false
+    /** 轻音模式的软件增益:约 −10 dB。系统音量柱不参与,换机型/被微信改音量都不影响。 */
+    private const val SOFT_GAIN = 0.32f
 
     /** 开场白默认文案;用户在设置里改了之后以 [WeChatCallPrefs.greetingText] 为准。 */
     const val TEXT = WeChatCallPrefs.DEFAULT_GREETING
+
+    enum class Spoken { DONE, SILENT, FAILED }
 
     /** App 启动时后台预合成,避免来电时 TTS 合成拖十几秒、对方已经挂了。 */
     fun warm(context: Context) {
@@ -38,64 +44,79 @@ object WeChatGreeting {
         }.start()
     }
 
-    fun speak(context: Context, text: String): Boolean = runCatching {
+    fun speak(context: Context, text: String): Spoken {
+        val app = context.applicationContext
+        val mode = WeChatCallPrefs.forContext(app).greetingMode
+        if (mode == GreetingMode.SILENT) {
+            log(app, "greeting skipped: mode=silent")
+            return Spoken.SILENT
+        }
+        return runCatching { speakWith(app, text, mode) }.getOrDefault(Spoken.FAILED)
+    }
+
+    private fun speakWith(context: Context, text: String, mode: GreetingMode): Spoken {
         val am = context.getSystemService(AudioManager::class.java)
-        // 播报要把音量顶到最大才有机会被对端听到,但播完必须还回去:
+        // 播报要把音量顶起来才有机会被对端听到,但播完必须还回去:
         // 3.25 是不还原的,一次代接之后用户的媒体音量就永久停在最大。
         val saved = VolumeSnapshot.of(am)
         try {
-            val speakerOn = armSpeaker(context, am)
-            runCatching {
-                am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
-                am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0, 0)
+            val speaker = mode == GreetingMode.LOUD
+            if (speaker) {
+                runCatching {
+                    am?.setStreamVolume(AudioManager.STREAM_MUSIC, am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0, 0)
+                    am?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, am?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0, 0)
+                }
             }
-            log(context, "arm mode=" + am?.mode + " speaker=" + speakerOn +
+            val armed = if (speaker) armSpeaker(context, am) else armEarpiece(am)
+            log(context, "arm mode=" + mode + " routed=" + armed + " am=" + am?.mode +
                 " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
                 " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
 
-            val pcm = synthesized(context, text) ?: bundled(context) ?: return false
+            val raw = synthesized(context, text) ?: bundled(context) ?: return Spoken.FAILED
+            val bytes = if (speaker) raw.bytes else PcmGain.apply(raw.bytes, SOFT_GAIN)
             val format = AudioFormat.Builder()
-                .setSampleRate(pcm.rate)
+                .setSampleRate(raw.rate)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setChannelMask(if (pcm.channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO)
+                .setChannelMask(if (raw.channels >= 2) AudioFormat.CHANNEL_OUT_STEREO else AudioFormat.CHANNEL_OUT_MONO)
                 .build()
             // 媒体流:微信的软件 AEC 只参考它自己播的声音;硬件 AEC 一般只参考通话下行。
             // 媒体流走另一条混音路径,不容易被当成回声消掉;通话流反而容易进 AEC 参考。
-            val usage = if (USE_VOICE_USAGE) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA
             val track = AudioTrack.Builder()
                 .setAudioAttributes(
                     AudioAttributes.Builder()
-                        .setUsage(usage)
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build(),
                 )
                 .setAudioFormat(format)
                 .setTransferMode(AudioTrack.MODE_STREAM)
                 .build()
-            // 显式钉到扬声器:媒体流默认跟媒体路由,通话中可能被带到听筒
+            // 显式钉到目标设备:轻音钉听筒,响亮钉扬声器——媒体流默认跟媒体路由,通话中会被带走
+            val want = if (speaker) AudioDeviceInfo.TYPE_BUILTIN_SPEAKER else AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
             runCatching {
-                val spk = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-                    ?.firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
-                if (spk != null) track.setPreferredDevice(spk)
+                val dev = am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type == want }
+                if (dev != null) track.setPreferredDevice(dev)
             }
             track.play()
-            log(context, "track usage=" + usage + " route=" + runCatching { track.routedDevice?.type }.getOrNull())
+            val gainText = if (speaker) "1.0" else SOFT_GAIN.toString()
+            log(context, "track mode=" + mode + " gain=" + gainText +
+                " route=" + runCatching { track.routedDevice?.type }.getOrNull())
             var off = 0
-            while (off < pcm.bytes.size) {
-                val n = track.write(pcm.bytes, off, minOf(3200, pcm.bytes.size - off))
+            while (off < bytes.size) {
+                val n = track.write(bytes, off, minOf(3200, bytes.size - off))
                 if (n <= 0) break
                 off += n
             }
             // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
             Thread.sleep(500)
             runCatching { track.stop(); track.release() }
-            log(context, "greeting done bytes=" + pcm.bytes.size + " rate=" + pcm.rate +
-                " mode=" + am?.mode + " speaker=" + am?.isSpeakerphoneOn)
-            true
+            log(context, "greeting done mode=" + mode + " bytes=" + bytes.size + " rate=" + raw.rate +
+                " speaker=" + am?.isSpeakerphoneOn)
+            return Spoken.DONE
         } finally {
             saved.restore(am)
         }
-    }.getOrDefault(false)
+    }
 
     /** 播报前的音量快照:只还原「我们改过的那两条流」。 */
     private class VolumeSnapshot(
@@ -122,8 +143,6 @@ object WeChatGreeting {
         }
     }
 
-    private data class Pcm(val bytes: ByteArray, val rate: Int, val channels: Int)
-
     /**
      * 把通话路由切到扬声器。`isSpeakerphoneOn` 在微信通话里经常设了立刻被改回 false
      * (实测 arm 时读回 false,声音走了听筒),所以 API 31+ 再显式 setCommunicationDevice。
@@ -149,6 +168,32 @@ object WeChatGreeting {
             Thread.sleep(120)
         }
         return on
+    }
+
+    /**
+     * 轻音:把通话路由切到听筒。微信会在接听时把路由推到扬声器,所以同样要重试几次,
+     * 并且以 `communicationDevice` 为准(它比 `isSpeakerphoneOn` 可靠)。
+     */
+    private fun armEarpiece(am: AudioManager?): Boolean {
+        if (am == null) return false
+        repeat(8) {
+            runCatching { am.isSpeakerphoneOn = false }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                runCatching {
+                    val ear = am.availableCommunicationDevices
+                        .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
+                    if (ear != null && am.communicationDevice?.type != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) {
+                        am.setCommunicationDevice(ear)
+                    }
+                }
+                if (runCatching { am.communicationDevice?.type }.getOrNull() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) return true
+            } else {
+                if (runCatching { am.isSpeakerphoneOn }.getOrDefault(true).not()) return true
+            }
+            Thread.sleep(120)
+        }
+        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            runCatching { am.communicationDevice?.type }.getOrNull() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
     }
 
     /** 优先用 TTS 合成原本文案并缓存;失败返回 null。 */
@@ -206,6 +251,8 @@ object WeChatGreeting {
         Pcm(bytes.copyOfRange(off, bytes.size), 16000, 1)
     }.getOrNull()
 
+    private data class Pcm(val bytes: ByteArray, val rate: Int, val channels: Int)
+
     private fun readWav(f: File): Pcm? = runCatching {
         val all = f.readBytes()
         if (all.size < 44) return null
@@ -242,15 +289,11 @@ object WeChatGreeting {
     }
 
     private fun le16(b: ByteArray, o: Int) = (b[o].toInt() and 0xFF) or ((b[o + 1].toInt() and 0xFF) shl 8)
+
     private fun le32(b: ByteArray, o: Int) = (b[o].toInt() and 0xFF) or
         ((b[o + 1].toInt() and 0xFF) shl 8) or
         ((b[o + 2].toInt() and 0xFF) shl 16) or
         ((b[o + 3].toInt() and 0xFF) shl 24)
 
-    private fun log(context: Context, line: String) {
-        runCatching {
-            val dir = context.getExternalFilesDir(null) ?: context.filesDir
-            java.io.File(dir, "wechat-call.log").appendText(System.currentTimeMillis().toString() + " " + line + "\n")
-        }
-    }
+    private fun log(context: Context, line: String) = WeChatCallLog.append(context, "wechat-call.log", line)
 }

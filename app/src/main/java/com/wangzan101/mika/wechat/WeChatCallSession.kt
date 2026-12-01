@@ -16,7 +16,7 @@ object WeChatCallSession {
         val ok: Boolean,
         val code: String,
         val detail: String,
-        val spoke: Boolean,
+        val spoken: WeChatGreeting.Spoken,
         val tier: String,
         val modeBefore: Int,
         val modeAfter: Int,
@@ -36,7 +36,7 @@ object WeChatCallSession {
             run(app)
         } catch (t: Throwable) {
             WeChatCallLog.append(app, LOG, "session error ${t.javaClass.simpleName}:${t.message}")
-            Outcome(false, "WX_SESSION_ERROR", t.javaClass.simpleName, false, "C", -1, -1)
+            Outcome(false, "WX_SESSION_ERROR", t.javaClass.simpleName, WeChatGreeting.Spoken.FAILED, "C", -1, -1)
         } finally {
             running.set(false)
         }
@@ -54,15 +54,15 @@ object WeChatCallSession {
         val modeAfter = am?.mode ?: -1
         if (!answer.ok) {
             WeChatCallLog.append(app, LOG, "answer failed code=${answer.code} ${answer.detail}")
-            return Outcome(false, answer.code, answer.detail, false, "C", modeBefore, modeAfter)
+            return Outcome(false, answer.code, answer.detail, WeChatGreeting.Spoken.FAILED, "C", modeBefore, modeAfter)
         }
         LatencyTrace.mark("wechat.answered")
         val prefs = WeChatCallPrefs.forContext(app)
-        val spoke = WeChatGreeting.speak(app, prefs.greetingText)
+        val spoken = WeChatGreeting.speak(app, prefs.greetingText)
         LatencyTrace.mark("wechat.spoke")
         val tier = runCatching { WeChatCapability.probe(app) }.getOrDefault("C")
-        WeChatCallLog.append(app, LOG, "answered mode=$modeAfter spoke=$spoke tier=$tier")
-        return Outcome(true, "", "", spoke, tier, modeBefore, modeAfter)
+        WeChatCallLog.append(app, LOG, "answered mode=$modeAfter spoken=$spoken tier=$tier")
+        return Outcome(true, "", "", spoken, tier, modeBefore, modeAfter)
     }
 
     private const val LOG = "wechat-call.log"

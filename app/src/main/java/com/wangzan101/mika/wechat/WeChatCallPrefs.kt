@@ -14,18 +14,37 @@ interface WeChatPrefsStore {
     fun putBoolean(key: String, value: Boolean)
 }
 
+/** 开场白的播出方式。 */
+enum class GreetingMode {
+    /** 轻音:走听筒 + 软件增益压小声,本地基本听不到,对方多半还能听到。 */
+    SOFT,
+
+    /** 扬声器 + 音量顶满:对方最清楚,本地也最响(3.25 的原有行为)。 */
+    LOUD,
+
+    /** 静默:完全不发声;对方也听不到 AI 的开场白,只把来电接起来。 */
+    SILENT,
+}
+
 /**
  * 微信代接的用户设置与学习结果。
  *
  * 3.25 里「是否自动代接」是编译期常量、接听点是硬编码,用户改不了也换不了机型。这里落成偏好:
  * - [autoAnswer]:关掉时只弹「让 AI 接」通知,不再自动接管;
  * - [greetingText]:开场白,空值回落到 [DEFAULT_GREETING];
+ * - [greetingMode]:开场白怎么放(默认轻音);
  * - [learnedPoint]:上次点成功的接听位置,按相对坐标存。
  */
 class WeChatCallPrefs(private val store: WeChatPrefsStore) {
     var autoAnswer: Boolean
         get() = store.getBoolean(KEY_AUTO, true)
         set(value) = store.putBoolean(KEY_AUTO, value)
+
+    var greetingMode: GreetingMode
+        get() = store.getString(KEY_MODE)
+            ?.let { raw -> GreetingMode.entries.firstOrNull { it.name == raw } }
+            ?: GreetingMode.SOFT
+        set(value) = store.putString(KEY_MODE, value.name)
 
     var greetingText: String
         get() = store.getString(KEY_GREETING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GREETING
@@ -61,6 +80,7 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         private const val PREFS = "wechat_call"
         private const val KEY_AUTO = "auto_answer"
         private const val KEY_GREETING = "greeting_text"
+        private const val KEY_MODE = "greeting_mode"
         private const val KEY_POINT = "answer_point"
 
         fun forContext(context: Context): WeChatCallPrefs {

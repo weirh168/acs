@@ -52,7 +52,13 @@ class WeChatCallService : Service() {
         result(
             "已代接微信来电",
             buildString {
-                append(if (outcome.spoke) "已向对方播报 AI 告知。" else "播报失败（可查原因）。")
+                append(
+                    when (outcome.spoken) {
+                        WeChatGreeting.Spoken.DONE -> "已向对方播报 AI 告知（轻音）。"
+                        WeChatGreeting.Spoken.SILENT -> "静音代接：没有播报，对方只听到接通。"
+                        WeChatGreeting.Spoken.FAILED -> "播报失败（可查原因）。"
+                    },
+                )
                 append(" 本机记录档位：")
                 append(
                     when (outcome.tier) {

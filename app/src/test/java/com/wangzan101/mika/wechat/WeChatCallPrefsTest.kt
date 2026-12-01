@@ -36,6 +36,27 @@ class WeChatCallPrefsTest {
     }
 
     @Test
+    fun `默认播报方式是轻音`() {
+        assertEquals(GreetingMode.SOFT, WeChatCallPrefs(FakeStore()).greetingMode)
+    }
+
+    @Test
+    fun `播报方式可改成响亮或静默`() {
+        val prefs = WeChatCallPrefs(FakeStore())
+        prefs.greetingMode = GreetingMode.SILENT
+        assertEquals(GreetingMode.SILENT, prefs.greetingMode)
+        prefs.greetingMode = GreetingMode.LOUD
+        assertEquals(GreetingMode.LOUD, prefs.greetingMode)
+    }
+
+    @Test
+    fun `存坏的播报方式回落到轻音`() {
+        val store = FakeStore()
+        store.map["greeting_mode"] = "SUPER_LOUD"
+        assertEquals(GreetingMode.SOFT, WeChatCallPrefs(store).greetingMode)
+    }
+
+    @Test
     fun `开场白留空回落默认文案`() {
         val prefs = WeChatCallPrefs(FakeStore())
         assertEquals(WeChatCallPrefs.DEFAULT_GREETING, prefs.greetingText)
