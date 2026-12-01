@@ -46,6 +46,11 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
             ?: GreetingMode.SOFT
         set(value) = store.putString(KEY_MODE, value.name)
 
+    /** AI 代接前等几秒(0 = 立即)。只接受 [DELAY_OPTIONS] 里的值,给自己接电话留机会。 */
+    var answerDelaySeconds: Int
+        get() = store.getString(KEY_DELAY)?.toIntOrNull()?.takeIf { it in DELAY_OPTIONS } ?: 0
+        set(value) = store.putString(KEY_DELAY, (if (value in DELAY_OPTIONS) value else 0).toString())
+
     var greetingText: String
         get() = store.getString(KEY_GREETING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GREETING
         set(value) = store.putString(KEY_GREETING, value.trim())
@@ -74,6 +79,9 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
     }
 
     companion object {
+        /** 可选的代接延迟(秒):0 立即,其余给用户自己接的机会。 */
+        val DELAY_OPTIONS = listOf(0, 2, 5, 10)
+
         const val DEFAULT_GREETING =
             "您好，我是 AI 助手，这通电话会被记录。机主现在不方便接听，您方便说一句要办的事吗？我会转达。"
 
@@ -81,6 +89,7 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         private const val KEY_AUTO = "auto_answer"
         private const val KEY_GREETING = "greeting_text"
         private const val KEY_MODE = "greeting_mode"
+        private const val KEY_DELAY = "answer_delay_seconds"
         private const val KEY_POINT = "answer_point"
 
         fun forContext(context: Context): WeChatCallPrefs {

@@ -1921,3 +1921,27 @@ AI 能把电话接起来,但之后**双方都没声**或者**AI 说完一句就�
 - 仓库存量失败（与本轮无关，在 tag `v3.25-acs2` 的干净树上同样失败，已复现）：`ToolLabelsTest`、`ModelsCopyTest`、`StatusCopyTest`、`WechatImageChannelTest`、`WechatImageFilesTest`，以及 `StringResourcesTest` 的 3 条——其中 `values-zh/strings_status.xml` 的 `heads_up_body` 少写了一个 `%3$s`。
 - **未做**：真机代接联调。构建机上没有 `acs-release.jks` / `keystore.properties`，只能出 unsigned 包，无法覆盖安装手机上已装的 3.25-acs2（签名 `fffa9ac9`）。拿到 keystore 后用 `assembleAcs2` 出正式包，`adb install -r` 覆盖，再打一通真实微信来电验证「接听 → 播报 → 记录档位」。
 - 换机型首次使用：第一次靠截屏认绿钮，成功即记住该机位置；截屏被防录保护挡住的机型回落到默认相对位置。
+
+## 微信代接（acs2）第三轮：设置页可选播报方式与代接延迟（2026-12-01 20:20）
+
+### 新增设置（设置 › 微信 › 来电代接）
+
+| 项 | 取值 | 默认 |
+|---|---|---|
+| 播报方式 | 轻音（走听筒 + −10 dB 软件增益）/ 响亮（扬声器 + 最大音量）/ 静音（不播报） | 轻音 |
+| 多久后由 AI 代接 | 立即 / 2 秒 / 5 秒 / 10 秒 | 立即 |
+
+- 轻音档**不改系统音量**，只对播报 PCM 做软件增益（`PcmGain`，0.32 ≈ −10 dB），所以不会出现 3.25 那种「代接后媒体音量被顶到最大」。
+- 延迟结束前会重新检查：通话页还在吗（`WeChatAnswerer.callPagePresent`）、AudioManager 是否已进入通话态（`WeChatAnswerGate`）。用户自己接了或对方已挂断就安静退出，**不弹失败通知**（码 `WX_SKIPPED`）。
+- 静音档只接起、不发声，结果通知写「静音代接：对方只听到接通」。
+
+### 文案
+10 条新文案 × 11 个语言目录（en / zh / zh-Hant / ja / ko / ar / fa / es / pt / ru / in），每份 `strings_wechat.xml` 现在是 69 条。
+
+### 验证
+- 新增 `WeChatAnswerGateTest` 4 条、`WeChatCallPrefsTest` 增 3 条（默认立即、四档可存、越界回落）、`PcmGainTest` 6 条。
+- `:app:testAcs2UnitTest` 上本轮 6 个测试类全绿；`assembleAcs2` 成功。
+- `StringResourcesTest` 的 3 条失败是仓库既有问题（与 tag 基线一致）：
+  - `placeholdersMatch`：`values-zh` 的 `heads_up_body` 少写 %3$s；
+  - `traditionalMatchesSimplified` / `otherLanguagesMatchEnglish`：繁体与 8 个外语目录缺 16~17 个较新的键（`role_grounding*`、`routes_*`、`chat_app_subtitle`、`drawer_phone_preparing`、`selfcheck_perms_title`、`settings_phone_ops_degraded*`）。
+  - 本轮新增的 10 个键在 11 个目录里都齐全、占位符一致。

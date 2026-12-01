@@ -77,6 +77,15 @@ object WeChatAnswerer {
         return Result(false, "WX_ANSWER_UNCONFIRMED", "候选点都点过,仍未进入通话态")
     }
 
+    /** 现在还有微信通话页吗:延迟等待之后、真要动手之前用它确认一遍。 */
+    fun callPagePresent(): Boolean {
+        val svc = ScreenAccessibility.instance.value ?: return false
+        for (root in wechatRoots(svc)) {
+            if (find(root, ANSWER) != null || find(root, LIVE) != null) return true
+        }
+        return false
+    }
+
     /** 轮询等「接听」节点出现;遍历所有微信窗口(全屏通话页 / 聊天里的「等待接听」悬浮条)。 */
     private fun waitAnswerNode(svc: AccessibilityService, timeoutMs: Long): AccessibilityNodeInfo? {
         val end = System.currentTimeMillis() + timeoutMs

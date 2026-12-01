@@ -59,4 +59,14 @@
     <string name="wechat_call_title">통화</string>
     <string name="wechat_call_auto">WeChat 전화 자동 받기</string>
     <string name="wechat_call_auto_sub">끄면 &quot;AI가 받기&quot; 알림만 표시됩니다</string>
+    <string name="wechat_call_greeting_mode">낭독 방식</string>
+    <string name="wechat_call_mode_soft">작게</string>
+    <string name="wechat_call_mode_soft_sub">수화부 + 볼륨 낮춤, 이쪽에서는 거의 들리지 않음</string>
+    <string name="wechat_call_mode_loud">크게</string>
+    <string name="wechat_call_mode_loud_sub">스피커 + 최대 볼륨, 상대방이 가장 잘 들음</string>
+    <string name="wechat_call_mode_silent">무음</string>
+    <string name="wechat_call_mode_silent_sub">낭독 없음, 상대방은 연결음만</string>
+    <string name="wechat_call_delay">AI가 받기까지</string>
+    <string name="wechat_call_delay_now">즉시</string>
+    <string name="wechat_call_delay_seconds">%1$d초 후</string>
 </resources>

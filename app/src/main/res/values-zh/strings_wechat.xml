@@ -59,4 +59,14 @@
     <string name="wechat_call_title">来电代接</string>
     <string name="wechat_call_auto">自动接听微信来电</string>
     <string name="wechat_call_auto_sub">关掉后只弹「让 AI 接」通知，由你决定</string>
+    <string name="wechat_call_greeting_mode">播报方式</string>
+    <string name="wechat_call_mode_soft">轻音</string>
+    <string name="wechat_call_mode_soft_sub">走听筒 + 降音量，本地基本听不到</string>
+    <string name="wechat_call_mode_loud">响亮</string>
+    <string name="wechat_call_mode_loud_sub">扬声器 + 最大音量，对方最清楚</string>
+    <string name="wechat_call_mode_silent">静音</string>
+    <string name="wechat_call_mode_silent_sub">不播报，对方只听到接通</string>
+    <string name="wechat_call_delay">多久后由 AI 代接</string>
+    <string name="wechat_call_delay_now">立即</string>
+    <string name="wechat_call_delay_seconds">%1$d 秒后</string>
 </resources>

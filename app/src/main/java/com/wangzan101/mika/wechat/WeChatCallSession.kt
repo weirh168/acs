@@ -44,11 +44,24 @@ object WeChatCallSession {
 
     private fun run(app: Context): Outcome {
         val am = app.getSystemService(AudioManager::class.java)
+        val prefs = WeChatCallPrefs.forContext(app)
         LatencyTrace.mark("wechat.armed")
         // 来电可能只挂在通知上,先把微信通话页拉到前台再点
         runCatching { WeChatLaunch.send() }
         Thread.sleep(900)
+        // 用户设了「多久后由 AI 代接」就先等一会儿,把机会留给他自己接
+        val delaySeconds = prefs.answerDelaySeconds
+        if (delaySeconds > 0) {
+            WeChatCallLog.append(app, LOG, "delay ${delaySeconds}s before answering")
+            Thread.sleep(delaySeconds * 1000L)
+        }
         val modeBefore = am?.mode ?: -1
+        val pagePresent = WeChatAnswerer.callPagePresent()
+        if (!WeChatAnswerGate.shouldAnswer(modeBefore, pagePresent)) {
+            // 等待期间用户自己接了、或对方已经挂断:不再顶上去
+            WeChatCallLog.append(app, LOG, "skip: mode=$modeBefore page=$pagePresent")
+            return Outcome(false, WeChatAnswerGate.SKIPPED, "已由用户接听或通话已结束", WeChatGreeting.Spoken.SILENT, "C", modeBefore, modeBefore)
+        }
         WeChatCallLog.append(app, LOG, "answer try mode=$modeBefore")
         val answer = WeChatAnswerer.answer(app)
         val modeAfter = am?.mode ?: -1
@@ -57,7 +70,6 @@ object WeChatCallSession {
             return Outcome(false, answer.code, answer.detail, WeChatGreeting.Spoken.FAILED, "C", modeBefore, modeAfter)
         }
         LatencyTrace.mark("wechat.answered")
-        val prefs = WeChatCallPrefs.forContext(app)
         val spoken = WeChatGreeting.speak(app, prefs.greetingText)
         LatencyTrace.mark("wechat.spoke")
         val tier = runCatching { WeChatCapability.probe(app) }.getOrDefault("C")

@@ -46,6 +46,11 @@ class WeChatCallService : Service() {
             return
         }
         if (!outcome.ok) {
+            // 延迟期间用户自己接了、或对方已挂断:不是失败,不用弹通知打扰
+            if (outcome.code == WeChatAnswerGate.SKIPPED) {
+                log("skipped: " + outcome.detail)
+                return
+            }
             result("AI 没能自动接听", "原因：" + outcome.code + "，请手动接听")
             return
         }

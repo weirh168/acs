@@ -59,4 +59,14 @@
     <string name="wechat_call_title">المكالمات</string>
     <string name="wechat_call_auto">الرد تلقائيًا على مكالمات WeChat</string>
     <string name="wechat_call_auto_sub">عند الإيقاف يظهر إشعار «دع الذكاء الاصطناعي يرد» فقط</string>
+    <string name="wechat_call_greeting_mode">طريقة الإعلان</string>
+    <string name="wechat_call_mode_soft">خفيف</string>
+    <string name="wechat_call_mode_soft_sub">سماعة الأذن مع خفض الصوت، يكاد لا يُسمع هنا</string>
+    <string name="wechat_call_mode_loud">عالٍ</string>
+    <string name="wechat_call_mode_loud_sub">مكبر الصوت بأقصى مستوى، أوضح للمتصل</string>
+    <string name="wechat_call_mode_silent">صامت</string>
+    <string name="wechat_call_mode_silent_sub">بلا إعلان، يسمع المتصل الاتصال فقط</string>
+    <string name="wechat_call_delay">الرد بعد</string>
+    <string name="wechat_call_delay_now">فورًا</string>
+    <string name="wechat_call_delay_seconds">بعد %1$d ثانية</string>
 </resources>

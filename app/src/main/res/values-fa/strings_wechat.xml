@@ -59,4 +59,14 @@
     <string name="wechat_call_title">تماس‌ها</string>
     <string name="wechat_call_auto">پاسخ خودکار به تماس‌های WeChat</string>
     <string name="wechat_call_auto_sub">وقتی خاموش باشد فقط اعلان «بگذار هوش مصنوعی پاسخ دهد» نمایش داده می‌شود</string>
+    <string name="wechat_call_greeting_mode">نحوه پخش</string>
+    <string name="wechat_call_mode_soft">آهسته</string>
+    <string name="wechat_call_mode_soft_sub">گوشی + کاهش صدا، اینجا تقریباً شنیده نمی‌شود</string>
+    <string name="wechat_call_mode_loud">بلند</string>
+    <string name="wechat_call_mode_loud_sub">بلندگو با حداکثر صدا، واضح‌ترین برای طرف مقابل</string>
+    <string name="wechat_call_mode_silent">بی‌صدا</string>
+    <string name="wechat_call_mode_silent_sub">بدون پخش، طرف مقابل فقط اتصال را می‌شنود</string>
+    <string name="wechat_call_delay">پاسخ پس از</string>
+    <string name="wechat_call_delay_now">فوراً</string>
+    <string name="wechat_call_delay_seconds">%1$d ثانیه بعد</string>
 </resources>

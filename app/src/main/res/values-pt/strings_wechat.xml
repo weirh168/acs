@@ -59,4 +59,14 @@
     <string name="wechat_call_title">Chamadas</string>
     <string name="wechat_call_auto">Atender chamadas do WeChat automaticamente</string>
     <string name="wechat_call_auto_sub">Quando desativado, só aparece a notificação «Deixar a IA atender»</string>
+    <string name="wechat_call_greeting_mode">Anúncio</string>
+    <string name="wechat_call_mode_soft">Suave</string>
+    <string name="wechat_call_mode_soft_sub">Fone com volume baixo, quase inaudível aqui</string>
+    <string name="wechat_call_mode_loud">Alto</string>
+    <string name="wechat_call_mode_loud_sub">Alto-falante no volume máximo, mais claro para a outra pessoa</string>
+    <string name="wechat_call_mode_silent">Silêncio</string>
+    <string name="wechat_call_mode_silent_sub">Sem anúncio, a outra pessoa só ouve a chamada conectar</string>
+    <string name="wechat_call_delay">Atender após</string>
+    <string name="wechat_call_delay_now">Agora</string>
+    <string name="wechat_call_delay_seconds">%1$d s depois</string>
 </resources>

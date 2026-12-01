@@ -36,6 +36,30 @@ class WeChatCallPrefsTest {
     }
 
     @Test
+    fun `默认立即代接`() {
+        assertEquals(0, WeChatCallPrefs(FakeStore()).answerDelaySeconds)
+    }
+
+    @Test
+    fun `代接延迟可选 0 2 5 10 秒`() {
+        val prefs = WeChatCallPrefs(FakeStore())
+        for (s in WeChatCallPrefs.DELAY_OPTIONS) {
+            prefs.answerDelaySeconds = s
+            assertEquals(s, prefs.answerDelaySeconds)
+        }
+    }
+
+    @Test
+    fun `不在选项里的延迟按立即处理`() {
+        val prefs = WeChatCallPrefs(FakeStore())
+        prefs.answerDelaySeconds = 7
+        assertEquals(0, prefs.answerDelaySeconds)
+        val store = FakeStore()
+        store.map["answer_delay_seconds"] = "不是数字"
+        assertEquals(0, WeChatCallPrefs(store).answerDelaySeconds)
+    }
+
+    @Test
     fun `默认播报方式是轻音`() {
         assertEquals(GreetingMode.SOFT, WeChatCallPrefs(FakeStore()).greetingMode)
     }

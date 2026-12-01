@@ -59,4 +59,14 @@
     <string name="wechat_call_title">Звонки</string>
     <string name="wechat_call_auto">Автоматически отвечать на звонки WeChat</string>
     <string name="wechat_call_auto_sub">Если выключено, показывается только уведомление «Пусть ИИ ответит»</string>
+    <string name="wechat_call_greeting_mode">Объявление</string>
+    <string name="wechat_call_mode_soft">Тихо</string>
+    <string name="wechat_call_mode_soft_sub">Динамик у уха со сниженной громкостью, здесь почти не слышно</string>
+    <string name="wechat_call_mode_loud">Громко</string>
+    <string name="wechat_call_mode_loud_sub">Динамик на максимуме, вызывающему слышно лучше всего</string>
+    <string name="wechat_call_mode_silent">Без звука</string>
+    <string name="wechat_call_mode_silent_sub">Без объявления, вызывающий слышит только соединение</string>
+    <string name="wechat_call_delay">Ответить через</string>
+    <string name="wechat_call_delay_now">Сразу</string>
+    <string name="wechat_call_delay_seconds">через %1$d с</string>
 </resources>

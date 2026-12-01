@@ -59,4 +59,14 @@
     <string name="wechat_call_title">Panggilan</string>
     <string name="wechat_call_auto">Jawab panggilan WeChat secara otomatis</string>
     <string name="wechat_call_auto_sub">Saat nonaktif, hanya muncul notifikasi «Biarkan AI menjawab»</string>
+    <string name="wechat_call_greeting_mode">Pengumuman</string>
+    <string name="wechat_call_mode_soft">Pelan</string>
+    <string name="wechat_call_mode_soft_sub">Earpiece dengan volume rendah, hampir tak terdengar di sini</string>
+    <string name="wechat_call_mode_loud">Keras</string>
+    <string name="wechat_call_mode_loud_sub">Speaker volume maksimal, paling jelas untuk lawan bicara</string>
+    <string name="wechat_call_mode_silent">Senyap</string>
+    <string name="wechat_call_mode_silent_sub">Tanpa pengumuman, lawan bicara hanya mendengar tersambung</string>
+    <string name="wechat_call_delay">Jawab setelah</string>
+    <string name="wechat_call_delay_now">Sekarang</string>
+    <string name="wechat_call_delay_seconds">%1$d detik kemudian</string>
 </resources>
