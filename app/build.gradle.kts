@@ -122,7 +122,17 @@ android {
             buildConfigField("boolean", "WECHAT_CALL", "true")
             matchingFallbacks += "releaseCheck"
         }
-        // 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
+        // 本地预览:acs2 的全部能力,但用本机调试签名、包名再挂 .a2dev,
+        // 用来在有发布签名之前先看界面(不改动已装的 ACS-2)。./gradlew :app:assembleAcs2dev
+        create("acs2dev") {
+            initWith(getByName("acs2"))
+            applicationIdSuffix = ".a2dev"
+            versionNameSuffix = "-preview"
+            signingConfig = signingConfigs.getByName("debug")
+            isDebuggable = true
+            resValue("string", "app_name", "ACS-2 预览")
+            matchingFallbacks += "acs2"
+        }// 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
         // 用本机调试签名,能直接覆盖调试包、保留数据;可被性能工具采样。./gradlew :app:assemblePerf
         create("perf") {
             initWith(getByName("release"))
