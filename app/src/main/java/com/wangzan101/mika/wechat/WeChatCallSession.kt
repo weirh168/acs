@@ -45,6 +45,8 @@ object WeChatCallSession {
     private fun run(app: Context): Outcome {
         val am = app.getSystemService(AudioManager::class.java)
         val prefs = WeChatCallPrefs.forContext(app)
+        // 接通前记下媒体音量:微信接通时会把媒体音量顶到最大,结束后要还原回去
+        val musicBefore = runCatching { am?.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrNull() ?: -1
         LatencyTrace.mark("wechat.armed")
         // 来电可能只挂在通知上,先把微信通话页拉到前台再点
         runCatching { WeChatLaunch.send() }
@@ -73,10 +75,22 @@ object WeChatCallSession {
         }
         LatencyTrace.mark("wechat.answered")
         val spoken = WeChatGreeting.speak(app, prefs.greetingText)
+        restoreMusicVolume(app, am, musicBefore)
         LatencyTrace.mark("wechat.spoke")
         val tier = runCatching { WeChatCapability.probe(app) }.getOrDefault("C")
         WeChatCallLog.append(app, LOG, "answered mode=$modeAfter spoken=$spoken tier=$tier")
         return Outcome(true, "", "", spoken, tier, modeBefore, modeAfter)
+    }
+
+    /** 微信接通会把媒体音量顶到最大;只在「现在等于最大、原来更小」时还原,不去覆盖用户自己调的音量。 */
+    private fun restoreMusicVolume(app: Context, am: AudioManager?, before: Int) {
+        if (am == null || before < 0) return
+        val max = runCatching { am.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(-1)
+        val now = runCatching { am.getStreamVolume(AudioManager.STREAM_MUSIC) }.getOrDefault(-1)
+        if (max <= 0 || now < 0 || before >= max) return
+        if (now < max) return
+        runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, before, 0) }
+        WeChatCallLog.append(app, LOG, "volume restored $now->$before")
     }
 
     private const val LOG = "wechat-call.log"

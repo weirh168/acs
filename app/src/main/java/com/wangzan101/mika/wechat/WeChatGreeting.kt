@@ -68,6 +68,9 @@ object WeChatGreeting {
                 }
             }
             val armed = if (speaker) armSpeaker(context, am) else armEarpiece(am)
+            // 微信在接通后的头一两秒还会按它自己的状态改路由,arm 一次经常被改回去(实测 routed=false、speaker=true)。
+            // 轻音档在整段播报期间每 80ms 重新抢一次听筒,别让声音从扬声器出来。
+            val keeper = if (speaker) null else keepEarpiece(am)
             log(context, "arm mode=" + mode + " routed=" + armed + " am=" + am?.mode +
                 " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
                 " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
@@ -110,8 +113,11 @@ object WeChatGreeting {
             // write 是阻塞的,已经按播放速率走完;只留一点尾巴,别再整个时长睡一遍
             Thread.sleep(500)
             runCatching { track.stop(); track.release() }
+            runCatching { keeper?.interrupt() }
             log(context, "greeting done mode=" + mode + " bytes=" + bytes.size + " rate=" + raw.rate +
-                " speaker=" + am?.isSpeakerphoneOn)
+                " speaker=" + am?.isSpeakerphoneOn +
+                " commDev=" + runCatching { am?.communicationDevice?.type }.getOrNull() +
+                " route=" + runCatching { track.routedDevice?.type }.getOrNull())
             return Spoken.DONE
         } finally {
             saved.restore(am)
@@ -168,6 +174,36 @@ object WeChatGreeting {
             Thread.sleep(120)
         }
         return on
+    }
+
+    /**
+     * 播报期间每 80ms 抢一次听筒:微信会按它自己的扬声器状态把路由改回去,只 arm 一次不够。
+     * 返回的线程由调用方在播报结束时 interrupt。
+     */
+    private fun keepEarpiece(am: AudioManager?): Thread? {
+        if (am == null) return null
+        val thread = Thread {
+            try {
+                while (!Thread.currentThread().isInterrupted) {
+                    runCatching { am.isSpeakerphoneOn = false }
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        runCatching {
+                            if (am.communicationDevice?.type != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) {
+                                am.availableCommunicationDevices
+                                    .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
+                                    ?.let { am.setCommunicationDevice(it) }
+                            }
+                        }
+                    }
+                    Thread.sleep(80)
+                }
+            } catch (_: InterruptedException) {
+            } catch (_: Throwable) {
+            }
+        }
+        thread.isDaemon = true
+        thread.start()
+        return thread
     }
 
     /**
