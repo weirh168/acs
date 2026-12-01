@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">Pausar</string>
     <string name="personal_replay_play">Reproducir</string>
     <string name="personal_replay_return_live">Volver al directo</string>
+    <string name="plans_all">Todas</string>
+    <string name="plans_home_empty">Aún no hay tareas programadas · toca para crear</string>
 </resources>

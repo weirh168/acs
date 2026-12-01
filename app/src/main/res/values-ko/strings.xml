@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">일시정지</string>
     <string name="personal_replay_play">재생</string>
     <string name="personal_replay_return_live">실시간으로 돌아가기</string>
+    <string name="plans_all">전체</string>
+    <string name="plans_home_empty">예약 작업이 없습니다 · 눌러서 만들기</string>
 </resources>

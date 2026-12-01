@@ -1,5 +1,8 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.i18n.trPlural
+import com.wangzan101.mika.i18n.uiLocale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -220,6 +223,8 @@ fun ChatScreen(
     onOpenTeach: (String) -> Unit = {},
     /** 首页推荐任务。不传时用本机保存的那一份;测试传入单独的存储,避免改到用户的数据。 */
     recommendations: RecommendedTaskStore? = null,
+    /** 首页「定时任务」那一节的「全部」:打开定时任务页。 */
+    onOpenPlans: () -> Unit = {},
 ) {
     // 授权到期或从未激活:一进首页就把会员申请摆出来(每个进程只弹一次,关掉可继续看页面)
     val licCtx = androidx.compose.ui.platform.LocalContext.current
@@ -417,9 +422,14 @@ fun ChatScreen(
             ) {
                 if (ui.exchanges.isEmpty() && ui.blocked == null) {
                     item("empty") {
-                        EmptyState(ui.conversationId, recommendedTasks, onPick = { prompt ->
-                            if (input.isEmpty()) vm.input(prompt) else pendingExample = prompt
-                        }, onOpen = { id -> vm.openConversation(id) })
+                        EmptyState(
+                           ui.conversationId, recommendedTasks,
+                           onPick = { prompt ->
+                               if (input.isEmpty()) vm.input(prompt) else pendingExample = prompt
+                           },
+                           onOpen = { id -> vm.openConversation(id) },
+                           onOpenPlans = onOpenPlans,
+                       )
                     }
                 }
                 ui.exchanges.forEachIndexed { i, ex ->
@@ -757,6 +767,8 @@ private fun EmptyState(
     tasks: List<RecommendedTask>,
     onPick: (String) -> Unit,
     onOpen: (String) -> Unit = {},
+    /** 这一节的「全部」:打开定时任务页。 */
+    onOpenPlans: () -> Unit = {},
 ) {
     val c = MikaTheme.colors
     val hour = remember(conversation) { LocalTime.now().hour }
@@ -1016,78 +1028,81 @@ private fun EmptyState(
                     }
                 }
         }
-        val editCtx = LocalContext.current
-        var editingTask by remember { mutableStateOf<com.wangzan101.mika.settings.RecommendedTask?>(null) }
-        var draft by remember { mutableStateOf("") }
-        if (tasks.isNotEmpty()) {
-            // 点得多的排前面;点一次记一次
-            val statsCtx = LocalContext.current
-            var statsTick by remember { mutableStateOf(0) }
-            val ordered = remember(tasks, statsTick) {
-                val map = tasks.associateBy { it.title }
-                com.wangzan101.mika.settings.ExampleStats.order(statsCtx, tasks.map { it.title })
-                    .mapNotNull { map[it] }
-            }
-            var examplePage by remember { mutableStateOf(0) }
-            val pageSize = 3
-            val pages = (tasks.size + pageSize - 1) / pageSize
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().padding(top = 14.dp, start = 8.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                // 这一节现在是定时任务示例,标题跟着叫「定时任务」(复用抽屉里的同一个资源键,11 种语言都有)
-                Text(stringResource(R.string.drawer_plans), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
-                if (pages > 1) {
-                    Text("换一批", Modifier.clickable(role = Role.Button) { examplePage++ },
-                        style = ExampleText, color = c.accent)
-                }
-            }
-            val start = (examplePage * pageSize) % ordered.size
-            val shown = ordered.drop(start).plus(ordered.take(start)).take(pageSize)
-            MikaCard(Modifier.padding(top = 10.dp)) {
-                shown.forEachIndexed { i, task ->
-                    ExampleRow(MikaIcons.Message, task.title, first = i == 0, onLongClick = {
-                        editingTask = task
-                        draft = task.title
-                    }) {
-                        com.wangzan101.mika.settings.ExampleStats.hit(statsCtx, task.title)
-                        statsTick++
-                        onPick(task.prompt)
-                    }
-                }
-            }
+        // 这一节是本机真实的定时任务:显示本机在跑的(最多三条),点一条去定时任务页改。
+        // 原来那套「示例话术 + 长按改句子」不再出现在首页。
+        val plansCtx = LocalContext.current
+        val homePlans = remember {
+            runCatching {
+                com.wangzan101.mika.task.TriggerRuntime.list(plansCtx.applicationContext)
+                    .filter { it.enabled }
+                    .sortedBy { it.nextAtMs }
+                    .take(3)
+            }.getOrDefault(emptyList())
         }
-        editingTask?.let { task ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { editingTask = null },
-                title = { Text("改这句话") },
-                text = {
-                    androidx.compose.material3.OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
-                        singleLine = false,
-                        label = { Text("填进输入框的那句话") },
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            val text = draft.trim()
-                            if (text.isNotEmpty()) {
-                                val store = (editCtx.applicationContext as? MikaApp)?.recommendedTasks
-                                store?.update(task.id, text, text)
-                            }
-                            editingTask = null
-                        },
-                    ) { Text("保存") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { editingTask = null }) { Text("取消") }
-                },
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().padding(top = 14.dp, start = 8.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.drawer_plans), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+            Text(
+                stringResource(R.string.plans_all),
+                Modifier.clickable(role = Role.Button) { onOpenPlans() },
+                style = ExampleText, color = c.accent,
             )
+        }
+        MikaCard(Modifier.padding(top = 10.dp)) {
+            if (homePlans.isEmpty()) {
+                // 还没有定时任务:给一行入口,别让这一块空着
+                ExampleRow(MikaIcons.Clock, stringResource(R.string.plans_home_empty), first = true) { onOpenPlans() }
+            } else {
+                homePlans.forEachIndexed { i, plan ->
+                    HomePlanRow(plan, first = i == 0) { onOpenPlans() }
+                }
+            }
         }
     }
 }
+/** 首页上的一条真实定时任务:标题 + 什么时候跑;点一下去定时任务页。 */
+@Composable
+private fun HomePlanRow(plan: com.wangzan101.mika.core.trigger.TriggerDefinition, first: Boolean, onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (first) Modifier else Modifier.drawBehind {
+                val y = 0.25.dp.toPx()
+                drawLine(c.hair, Offset(52.dp.toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+            })
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(MikaIcons.Clock, null, Modifier.size(MikaSize.Icon), tint = c.ink2)
+        Column(Modifier.weight(1f)) {
+            Text(plan.reminderText ?: plan.goal, style = ExampleText, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(homePlanWhen(plan), fontSize = 12.sp, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** 「每天 08:00」「每 30 分钟」这样的短说明,末尾附下一次时间。 */
+private fun homePlanWhen(plan: com.wangzan101.mika.core.trigger.TriggerDefinition): String {
+    val repeat = when {
+        plan.calendarTime != null -> {
+            val days = if (plan.calendarDays.isEmpty()) tr(R.string.plans_every_day)
+            else plan.calendarDays.joinToString(tr(R.string.list_sep)) {
+                if (it in 1..7) java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()) else "?"
+            }
+            "$days ${plan.calendarClocks().joinToString(tr(R.string.list_sep))}"
+        }
+        plan.intervalMs != null -> trPlural(R.plurals.plans_every_minutes, (plan.intervalMs!! / 60_000).toInt())
+        else -> tr(R.string.plans_once)
+    }
+    val next = java.time.Instant.ofEpochMilli(plan.nextAtMs).atZone(java.time.ZoneId.systemDefault())
+    return tr(R.string.plans_next, repeat, next.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")))
+}
+
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)

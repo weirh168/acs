@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">إيقاف مؤقت</string>
     <string name="personal_replay_play">تشغيل</string>
     <string name="personal_replay_return_live">العودة إلى البث المباشر</string>
+    <string name="plans_all">الكل</string>
+    <string name="plans_home_empty">لا توجد مهام مجدولة بعد · اضغط للإنشاء</string>
 </resources>

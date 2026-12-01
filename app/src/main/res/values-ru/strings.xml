@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">Пауза</string>
     <string name="personal_replay_play">Воспроизвести</string>
     <string name="personal_replay_return_live">Вернуться к прямому эфиру</string>
+    <string name="plans_all">Все</string>
+    <string name="plans_home_empty">Запланированных задач пока нет · нажмите, чтобы создать</string>
 </resources>

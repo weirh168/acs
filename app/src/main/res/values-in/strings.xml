@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">Jeda</string>
     <string name="personal_replay_play">Putar</string>
     <string name="personal_replay_return_live">Kembali ke siaran langsung</string>
+    <string name="plans_all">Semua</string>
+    <string name="plans_home_empty">Belum ada tugas terjadwal · ketuk untuk membuat</string>
 </resources>

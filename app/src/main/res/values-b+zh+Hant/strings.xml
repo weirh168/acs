@@ -140,4 +140,6 @@
     <string name="personal_replay_pause">暫停</string>
     <string name="personal_replay_play">播放</string>
     <string name="personal_replay_return_live">回到即時</string>
+    <string name="plans_all">全部</string>
+    <string name="plans_home_empty">還沒有定時任務 · 點這裡新增</string>
 </resources>

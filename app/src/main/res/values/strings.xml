@@ -158,4 +158,6 @@
     <string name="personal_replay_pause">Pause</string>
     <string name="personal_replay_play">Play</string>
     <string name="personal_replay_return_live">Return to live</string>
+    <string name="plans_all">All</string>
+    <string name="plans_home_empty">No scheduled tasks yet · tap to create</string>
 </resources>
