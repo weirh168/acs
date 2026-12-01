@@ -48,6 +48,7 @@ import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.wechat.WechatConnectionState
 import com.wangzan101.mika.wechat.WechatRuntime
 import com.wangzan101.mika.wechat.GreetingMode
+import com.wangzan101.mika.wechat.WeChatGreetingPresets
 import com.wangzan101.mika.wechat.WeChatCallPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -159,6 +160,12 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
 
     DisposableEffect(Unit) { onDispose { loginJob?.cancel() } }
 
+    // 播报内容子页面:预设 + 自定义(只在 ACS-2 构建里有;状态放在函数顶部,页面内的行才能改它)
+    var greetingOpen by remember { mutableStateOf(false) }
+    if (BuildConfig.WECHAT_CALL && greetingOpen) {
+        WechatGreetingScreen(WeChatCallPrefs.forContext(LocalContext.current)) { greetingOpen = false }
+        return
+    }
     PageScaffold(stringResource(R.string.wechat_title), { cancelLogin(); onBack() }) {
         val status = when {
             loginContent != null -> Triple(
@@ -306,6 +313,17 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                     onClick = { pickDelay = true },
                 ) {
                     RowValue(answerDelayLabel(answerDelay))
+                }
+                ListRow(
+                    MikaIcons.Message,
+                    stringResource(R.string.wechat_greeting_title),
+                    stringResource(R.string.wechat_greeting_row_sub),
+                    onClick = { greetingOpen = true },
+                ) {
+                    RowValue(
+                        WeChatGreetingPresets.match(callPrefs.greetingText)?.title
+                            ?: stringResource(R.string.wechat_greeting_custom_tag),
+                    )
                 }
             }
             if (pickMode) {

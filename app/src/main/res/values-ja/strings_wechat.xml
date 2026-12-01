@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">AI が応答するまで</string>
     <string name="wechat_call_delay_now">すぐ</string>
     <string name="wechat_call_delay_seconds">%1$d 秒後</string>
+    <string name="wechat_greeting_title">読み上げ内容</string>
+    <string name="wechat_greeting_row_sub">AI が出た後に相手へ読み上げる内容</string>
+    <string name="wechat_greeting_current">現在の読み上げ内容</string>
+    <string name="wechat_greeting_presets">プリセット</string>
+    <string name="wechat_greeting_custom">カスタム</string>
+    <string name="wechat_greeting_custom_tag">カスタム</string>
+    <string name="wechat_greeting_custom_label">内容</string>
+    <string name="wechat_greeting_custom_hint">応答時に読み上げる文</string>
+    <string name="wechat_greeting_save">保存</string>
+    <string name="wechat_greeting_saved">保存しました</string>
+    <string name="wechat_greeting_footer">この文はそのまま相手に読み上げられます。身分と用件を一文で。</string>
 </resources>

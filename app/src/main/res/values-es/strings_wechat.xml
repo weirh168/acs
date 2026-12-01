@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">Responder tras</string>
     <string name="wechat_call_delay_now">Ahora</string>
     <string name="wechat_call_delay_seconds">%1$d s después</string>
+    <string name="wechat_greeting_title">Texto del anuncio</string>
+    <string name="wechat_greeting_row_sub">Lo que oye la otra persona tras responder la IA</string>
+    <string name="wechat_greeting_current">Texto actual</string>
+    <string name="wechat_greeting_presets">Preajustes</string>
+    <string name="wechat_greeting_custom">Personalizado</string>
+    <string name="wechat_greeting_custom_tag">Personalizado</string>
+    <string name="wechat_greeting_custom_label">Texto</string>
+    <string name="wechat_greeting_custom_hint">Lo que dice la IA al responder</string>
+    <string name="wechat_greeting_save">Guardar</string>
+    <string name="wechat_greeting_saved">Guardado</string>
+    <string name="wechat_greeting_footer">Este texto se lee en voz alta a la otra persona; basta una frase con quién eres y para qué llamas.</string>
 </resources>

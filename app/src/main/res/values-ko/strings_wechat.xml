@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">AI가 받기까지</string>
     <string name="wechat_call_delay_now">즉시</string>
     <string name="wechat_call_delay_seconds">%1$d초 후</string>
+    <string name="wechat_greeting_title">낭독 내용</string>
+    <string name="wechat_greeting_row_sub">AI가 받은 뒤 상대에게 읽어 주는 내용</string>
+    <string name="wechat_greeting_current">현재 낭독 내용</string>
+    <string name="wechat_greeting_presets">프리셋</string>
+    <string name="wechat_greeting_custom">사용자 지정</string>
+    <string name="wechat_greeting_custom_tag">사용자 지정</string>
+    <string name="wechat_greeting_custom_label">내용</string>
+    <string name="wechat_greeting_custom_hint">응답할 때 읽어 줄 문장</string>
+    <string name="wechat_greeting_save">저장</string>
+    <string name="wechat_greeting_saved">저장됨</string>
+    <string name="wechat_greeting_footer">이 문장은 그대로 상대에게 읽힙니다. 신분과 용건을 한 문장으로.</string>
 </resources>

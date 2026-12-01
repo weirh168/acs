@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">多久後由 AI 代接</string>
     <string name="wechat_call_delay_now">立即</string>
     <string name="wechat_call_delay_seconds">%1$d 秒後</string>
+    <string name="wechat_greeting_title">播報內容</string>
+    <string name="wechat_greeting_row_sub">AI 接起後念給對方聽</string>
+    <string name="wechat_greeting_current">目前播報內容</string>
+    <string name="wechat_greeting_presets">預設</string>
+    <string name="wechat_greeting_custom">自訂</string>
+    <string name="wechat_greeting_custom_tag">自訂</string>
+    <string name="wechat_greeting_custom_label">內容</string>
+    <string name="wechat_greeting_custom_hint">寫一段接起後要說的話</string>
+    <string name="wechat_greeting_save">儲存</string>
+    <string name="wechat_greeting_saved">已儲存</string>
+    <string name="wechat_greeting_footer">這段文字會被直接念給對方聽，一句話說清身分和來意就夠。</string>
 </resources>

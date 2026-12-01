@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">پاسخ پس از</string>
     <string name="wechat_call_delay_now">فوراً</string>
     <string name="wechat_call_delay_seconds">%1$d ثانیه بعد</string>
+    <string name="wechat_greeting_title">متن پخش</string>
+    <string name="wechat_greeting_row_sub">آنچه پس از پاسخ هوش مصنوعی به طرف مقابل گفته می‌شود</string>
+    <string name="wechat_greeting_current">متن فعلی</string>
+    <string name="wechat_greeting_presets">قالب‌های آماده</string>
+    <string name="wechat_greeting_custom">سفارشی</string>
+    <string name="wechat_greeting_custom_tag">سفارشی</string>
+    <string name="wechat_greeting_custom_label">متن</string>
+    <string name="wechat_greeting_custom_hint">آنچه هوش مصنوعی هنگام پاسخ می‌گوید</string>
+    <string name="wechat_greeting_save">ذخیره</string>
+    <string name="wechat_greeting_saved">ذخیره شد</string>
+    <string name="wechat_greeting_footer">این متن مستقیماً برای طرف مقابل خوانده می‌شود؛ یک جمله برای معرفی و هدف کافی است.</string>
 </resources>

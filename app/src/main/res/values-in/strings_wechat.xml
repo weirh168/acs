@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">Jawab setelah</string>
     <string name="wechat_call_delay_now">Sekarang</string>
     <string name="wechat_call_delay_seconds">%1$d detik kemudian</string>
+    <string name="wechat_greeting_title">Teks pengumuman</string>
+    <string name="wechat_greeting_row_sub">Yang didengar lawan bicara setelah AI menjawab</string>
+    <string name="wechat_greeting_current">Teks saat ini</string>
+    <string name="wechat_greeting_presets">Preset</string>
+    <string name="wechat_greeting_custom">Kustom</string>
+    <string name="wechat_greeting_custom_tag">Kustom</string>
+    <string name="wechat_greeting_custom_label">Teks</string>
+    <string name="wechat_greeting_custom_hint">Yang diucapkan AI saat menjawab</string>
+    <string name="wechat_greeting_save">Simpan</string>
+    <string name="wechat_greeting_saved">Tersimpan</string>
+    <string name="wechat_greeting_footer">Teks ini dibacakan langsung ke lawan bicara; satu kalimat tentang siapa dan tujuannya cukup.</string>
 </resources>

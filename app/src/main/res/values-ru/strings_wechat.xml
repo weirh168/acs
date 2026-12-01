@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">Ответить через</string>
     <string name="wechat_call_delay_now">Сразу</string>
     <string name="wechat_call_delay_seconds">через %1$d с</string>
+    <string name="wechat_greeting_title">Текст объявления</string>
+    <string name="wechat_greeting_row_sub">Что услышит вызывающий после ответа ИИ</string>
+    <string name="wechat_greeting_current">Текущий текст</string>
+    <string name="wechat_greeting_presets">Шаблоны</string>
+    <string name="wechat_greeting_custom">Свой текст</string>
+    <string name="wechat_greeting_custom_tag">Свой текст</string>
+    <string name="wechat_greeting_custom_label">Текст</string>
+    <string name="wechat_greeting_custom_hint">Что ИИ говорит при ответе</string>
+    <string name="wechat_greeting_save">Сохранить</string>
+    <string name="wechat_greeting_saved">Сохранено</string>
+    <string name="wechat_greeting_footer">Этот текст читается вызывающему вслух; одной фразы о том, кто вы и зачем, достаточно.</string>
 </resources>

@@ -69,4 +69,15 @@
     <string name="wechat_call_delay">الرد بعد</string>
     <string name="wechat_call_delay_now">فورًا</string>
     <string name="wechat_call_delay_seconds">بعد %1$d ثانية</string>
+    <string name="wechat_greeting_title">نص الإعلان</string>
+    <string name="wechat_greeting_row_sub">ما يسمعه المتصل بعد رد الذكاء الاصطناعي</string>
+    <string name="wechat_greeting_current">النص الحالي</string>
+    <string name="wechat_greeting_presets">قوالب جاهزة</string>
+    <string name="wechat_greeting_custom">مخصص</string>
+    <string name="wechat_greeting_custom_tag">مخصص</string>
+    <string name="wechat_greeting_custom_label">النص</string>
+    <string name="wechat_greeting_custom_hint">ما سيقوله الذكاء الاصطناعي عند الرد</string>
+    <string name="wechat_greeting_save">حفظ</string>
+    <string name="wechat_greeting_saved">تم الحفظ</string>
+    <string name="wechat_greeting_footer">يُقرأ هذا النص على المتصل مباشرة؛ جملة واحدة تكفي للتعريف والغرض.</string>
 </resources>
