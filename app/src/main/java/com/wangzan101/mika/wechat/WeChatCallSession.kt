@@ -55,15 +55,16 @@ object WeChatCallSession {
             WeChatCallLog.append(app, LOG, "delay ${delaySeconds}s before answering")
             Thread.sleep(delaySeconds * 1000L)
         }
-        // 等通话页出现(来电到渲染完常要一两秒);期间用户自己接了就不再等
+        // 等通话页出现(来电到渲染完常要一两秒);期间用户自己接了就不再等。
+        // 但认出通话页只用于日志:这台机器的微信用盲点接,拿它当前置条件会把来电全挡掉。
         val modeBefore = am?.mode ?: -1
         val pagePresent = WeChatAnswerer.waitCallPage(am)
-        if (!WeChatAnswerGate.shouldAnswer(modeBefore, pagePresent)) {
-            // 等待期间用户自己接了、或对方已经挂断:不再顶上去
-            WeChatCallLog.append(app, LOG, "skip: mode=$modeBefore page=$pagePresent a11y=${com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value != null}")
-            return Outcome(false, WeChatAnswerGate.SKIPPED, "已由用户接听或通话已结束", WeChatGreeting.Spoken.SILENT, "C", modeBefore, modeBefore)
+        if (!WeChatAnswerGate.shouldAnswer(modeBefore)) {
+            // 等待期间用户自己接了:不再顶上去
+            WeChatCallLog.append(app, LOG, "skip: ${WeChatAnswerGate.skipReason(modeBefore)} page=$pagePresent")
+            return Outcome(false, WeChatAnswerGate.SKIPPED, "已由用户接听", WeChatGreeting.Spoken.SILENT, "C", modeBefore, modeBefore)
         }
-        WeChatCallLog.append(app, LOG, "answer try mode=$modeBefore")
+        WeChatCallLog.append(app, LOG, "answer try mode=$modeBefore page=$pagePresent")
         val answer = WeChatAnswerer.answer(app)
         val modeAfter = am?.mode ?: -1
         if (!answer.ok) {
