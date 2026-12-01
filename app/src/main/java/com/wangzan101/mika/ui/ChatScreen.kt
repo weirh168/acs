@@ -1035,7 +1035,8 @@ private fun EmptyState(
                 Modifier.fillMaxWidth().padding(top = 14.dp, start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("试试这样说", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+                // 这一节现在是定时任务示例,标题跟着叫「定时任务」(复用抽屉里的同一个资源键,11 种语言都有)
+                Text(stringResource(R.string.drawer_plans), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
                 if (pages > 1) {
                     Text("换一批", Modifier.clickable(role = Role.Button) { examplePage++ },
                         style = ExampleText, color = c.accent)
