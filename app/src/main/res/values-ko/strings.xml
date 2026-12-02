@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">알림을 읽는 중…</string>
     <string name="reminder_voice_ack">확인</string>
     <string name="reminder_voice_round">알림 %1$d/%2$d회 · 확인을 누르면 중지</string>
+    <string name="plans_ringtone_title">알림 벨소리</string>
+    <string name="plans_ringtone_follow">시스템 알람 벨소리 따르기</string>
+    <string name="plans_ringtone_silent">울리지 않고 읽기만</string>
+    <string name="plans_ringtone_pick">벨소리 선택</string>
 </resources>

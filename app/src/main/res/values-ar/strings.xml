@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">جارٍ قراءة التذكير…</string>
     <string name="reminder_voice_ack">تم</string>
     <string name="reminder_voice_round">تذكير %1$d/%2$d · اضغط تم للإيقاف</string>
+    <string name="plans_ringtone_title">نغمة التذكير</string>
+    <string name="plans_ringtone_follow">اتّباع نغمة المنبه</string>
+    <string name="plans_ringtone_silent">بلا رنين، قراءة فقط</string>
+    <string name="plans_ringtone_pick">اختر نغمة</string>
 </resources>

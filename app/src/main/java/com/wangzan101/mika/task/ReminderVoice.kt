@@ -14,6 +14,10 @@ object ReminderVoice {
     private const val PREFS = "reminder_voice"
     private const val KEY_ENABLED = "speak_enabled"
     private const val EXTRA_TEXT = "text"
+    private const val KEY_RINGTONE = "ringtone_uri"
+
+    /** 指定「不响铃」时的取值。 */
+    const val SILENT = "silent"
 
     /** 默认开:用户要的就是「到点念出来」,不念就只是个通知。 */
     fun enabled(context: Context): Boolean =
@@ -21,6 +25,16 @@ object ReminderVoice {
 
     fun setEnabled(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, on).apply()
+    }
+
+    /** 提醒铃声:null=跟随系统闹钟铃声;[SILENT]=不响铃,直接念。 */
+    fun ringtoneUri(context: Context): String? =
+        prefs(context).getString(KEY_RINGTONE, null)
+
+    fun setRingtoneUri(context: Context, uri: String?) {
+        prefs(context).edit().apply {
+            if (uri == null) remove(KEY_RINGTONE) else putString(KEY_RINGTONE, uri)
+        }.apply()
     }
 
     /** 念一遍;失败会在服务里退回系统 TTS。 */

@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">Читаю напоминание…</string>
     <string name="reminder_voice_ack">Понятно</string>
     <string name="reminder_voice_round">Напоминание %1$d/%2$d · нажмите, чтобы остановить</string>
+    <string name="plans_ringtone_title">Рингтон напоминания</string>
+    <string name="plans_ringtone_follow">Как у будильника</string>
+    <string name="plans_ringtone_silent">Без звука, только речь</string>
+    <string name="plans_ringtone_pick">Выбрать рингтон</string>
 </resources>

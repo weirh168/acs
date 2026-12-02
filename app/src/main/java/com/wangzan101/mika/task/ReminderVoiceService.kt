@@ -200,12 +200,19 @@ class ReminderVoiceService : Service() {
     }
 
     /** 每轮开头响 5 秒手机自带的铃声;取不到铃声就静默跳过,不影响后面的朗读。 */
+    /** 每轮开头响 15 秒手机自带的铃声;用户可在定时任务页换铃声或关掉。 */
     private suspend fun playChime() = withContext(Dispatchers.IO) {
-        val manager = RingtoneManager(applicationContext)
-        val uri = manager.getRingtoneUri(RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_ALARM)
-            ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_RINGTONE)
-            ?: return@withContext
+        val chosen = ReminderVoice.ringtoneUri(applicationContext)
+        if (chosen == ReminderVoice.SILENT) return@withContext
+        val uri = when {
+            chosen != null -> runCatching { android.net.Uri.parse(chosen) }.getOrNull()
+            else -> {
+                val manager = RingtoneManager(applicationContext)
+                manager.getRingtoneUri(RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_ALARM)
+                    ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_RINGTONE)
+            }
+        } ?: return@withContext
         var player: MediaPlayer? = null
         try {
             player = MediaPlayer().apply {
@@ -220,7 +227,7 @@ class ReminderVoiceService : Service() {
                 prepare()
                 start()
             }
-            ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${CHIME_MS}ms ${uri.lastPathSegment}")
+            ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${CHIME_MS}ms ${uri.lastPathSegment} chosen=$chosen")
             delay(CHIME_MS)
         } catch (e: Exception) {
             Log.w(TAG, "chime failed: ${e.javaClass.simpleName}")

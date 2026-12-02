@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">Membacakan pengingat…</string>
     <string name="reminder_voice_ack">Mengerti</string>
     <string name="reminder_voice_round">Pengingat %1$d/%2$d · ketuk Mengerti untuk berhenti</string>
+    <string name="plans_ringtone_title">Nada pengingat</string>
+    <string name="plans_ringtone_follow">Ikuti nada alarm</string>
+    <string name="plans_ringtone_silent">Tanpa nada, baca saja</string>
+    <string name="plans_ringtone_pick">Pilih nada</string>
 </resources>

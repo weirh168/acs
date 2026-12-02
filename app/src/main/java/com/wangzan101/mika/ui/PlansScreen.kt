@@ -1,5 +1,9 @@
 package com.wangzan101.mika.ui
 
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.compose.foundation.layout.heightIn
+import com.wangzan101.mika.ui.components.RowChevron
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
@@ -107,6 +111,17 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             ) { MikaButton(tr(R.string.turn_on_go), { act { context.startActivity(TriggerRuntime.exactAlarmSettings(context)) } }, kind = ButtonKind.Primary, size = ButtonSize.Small) }
         }
         // 仅提醒的语音播报开关:默认开,和 AI 通话用同一个音色
+        var ringtone by remember { mutableStateOf(ReminderVoice.ringtoneUri(context)) }
+        var pickingRingtone by remember { mutableStateOf(false) }
+        val ringtoneLabel = remember(ringtone) {
+            when (ringtone) {
+                null -> tr(R.string.plans_ringtone_follow)
+                ReminderVoice.SILENT -> tr(R.string.plans_ringtone_silent)
+                else -> runCatching {
+                    RingtoneManager.getRingtone(context, Uri.parse(ringtone))?.getTitle(context)
+                }.getOrNull() ?: tr(R.string.plans_ringtone_follow)
+            }
+        }
         var voiceEnabled by remember { mutableStateOf(ReminderVoice.enabled(context)) }
         GroupCard {
             ListRow(
@@ -120,6 +135,46 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     Modifier.testTag("plans-voice-switch"),
                 )
             }
+            ListRow(
+                null, tr(R.string.plans_ringtone_title), ringtoneLabel,
+                onClick = { pickingRingtone = true },
+            ) { RowChevron() }
+        }
+        if (pickingRingtone) {
+            val options = remember {
+                val list = mutableListOf<Pair<String, String?>>(
+                    tr(R.string.plans_ringtone_follow) to null,
+                    tr(R.string.plans_ringtone_silent) to ReminderVoice.SILENT,
+                )
+                val seen = mutableSetOf<String>()
+                for (type in intArrayOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE)) {
+                    val manager = RingtoneManager(context).apply { setType(type) }
+                    val cursor = manager.cursor
+                    while (cursor.moveToNext()) {
+                        val uri = manager.getRingtoneUri(cursor.position)?.toString() ?: continue
+                        if (!seen.add(uri)) continue
+                        val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
+                        list += title to uri
+                    }
+                    cursor.close()
+                }
+                list.take(24)
+            }
+            MikaDialog(
+                onDismissRequest = { pickingRingtone = false },
+                title = { Text(tr(R.string.plans_ringtone_pick)) },
+                text = {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        options.forEachIndexed { i, option ->
+                            ListRow(null, option.first, first = i == 0, onClick = {
+                                ReminderVoice.setRingtoneUri(context, option.second)
+                                ringtone = option.second
+                                pickingRingtone = false
+                            })
+                        }
+                    }
+                },
+            )
         }
         SegmentedControl(
             listOf(tr(R.string.plans_running_n, running.size), tr(R.string.plans_stopped_n, stopped.size)), segment, { segment = it },

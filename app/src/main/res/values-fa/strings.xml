@@ -149,4 +149,8 @@
     <string name="reminder_voice_running">در حال خواندن یادآور…</string>
     <string name="reminder_voice_ack">فهمیدم</string>
     <string name="reminder_voice_round">یادآور %1$d/%2$d · برای توقف بزنید</string>
+    <string name="plans_ringtone_title">زنگ یادآور</string>
+    <string name="plans_ringtone_follow">پیروی از زنگ هشدار</string>
+    <string name="plans_ringtone_silent">بی‌صدا، فقط خواندن</string>
+    <string name="plans_ringtone_pick">انتخاب زنگ</string>
 </resources>

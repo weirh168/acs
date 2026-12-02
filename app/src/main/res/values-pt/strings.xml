@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">Lendo o lembrete…</string>
     <string name="reminder_voice_ack">Entendi</string>
     <string name="reminder_voice_round">Lembrete %1$d/%2$d · toque Entendi para parar</string>
+    <string name="plans_ringtone_title">Toque do lembrete</string>
+    <string name="plans_ringtone_follow">Seguir o toque de alarme</string>
+    <string name="plans_ringtone_silent">Sem toque, só voz</string>
+    <string name="plans_ringtone_pick">Escolher toque</string>
 </resources>

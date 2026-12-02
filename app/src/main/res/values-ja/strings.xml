@@ -148,4 +148,8 @@
     <string name="reminder_voice_running">読み上げ中…</string>
     <string name="reminder_voice_ack">了解</string>
     <string name="reminder_voice_round">リマインダー %1$d/%2$d 回目 · 「了解」で停止</string>
+    <string name="plans_ringtone_title">リマインダー着信音</string>
+    <string name="plans_ringtone_follow">端末のアラーム音に従う</string>
+    <string name="plans_ringtone_silent">鳴らさず読み上げのみ</string>
+    <string name="plans_ringtone_pick">着信音を選択</string>
 </resources>
