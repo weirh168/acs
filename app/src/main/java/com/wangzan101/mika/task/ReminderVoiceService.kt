@@ -9,6 +9,8 @@ import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFormat
 import android.media.AudioTrack
+import android.media.MediaPlayer
+import android.media.RingtoneManager
 import android.os.Build
 import android.os.IBinder
 import android.speech.tts.TextToSpeech
@@ -93,6 +95,8 @@ class ReminderVoiceService : Service() {
             round++
             notifyRound(round)
             ReminderVoiceTestReceiver.probe(applicationContext, "round=$round")
+            // 先响 5 秒系统铃声(闹钟铃声优先),再念具体内容
+            playChime()
             val spoken = runCatching { speakRealtime(text) }.getOrElse {
                 Log.w(TAG, "realtime reminder voice failed: ${it.javaClass.simpleName}")
                 false
@@ -195,6 +199,38 @@ class ReminderVoiceService : Service() {
         }
     }
 
+    /** 每轮开头响 5 秒手机自带的铃声;取不到铃声就静默跳过,不影响后面的朗读。 */
+    private suspend fun playChime() = withContext(Dispatchers.IO) {
+        val manager = RingtoneManager(applicationContext)
+        val uri = manager.getRingtoneUri(RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_ALARM)
+            ?: RingtoneManager.getActualDefaultRingtoneUri(applicationContext, RingtoneManager.TYPE_RINGTONE)
+            ?: return@withContext
+        var player: MediaPlayer? = null
+        try {
+            player = MediaPlayer().apply {
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build(),
+                )
+                setDataSource(applicationContext, uri)
+                isLooping = true
+                prepare()
+                start()
+            }
+            ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${CHIME_MS}ms ${uri.lastPathSegment}")
+            delay(CHIME_MS)
+        } catch (e: Exception) {
+            Log.w(TAG, "chime failed: ${e.javaClass.simpleName}")
+            ReminderVoiceTestReceiver.probe(applicationContext, "chime failed: ${e.javaClass.simpleName}")
+        } finally {
+            runCatching { player?.stop() }
+            runCatching { player?.release() }
+        }
+    }
+
     /** 系统 TTS 兜底。这台荣耀 `tts_default_synth` 是 null:直接 new TextToSpeech 会初始化失败,
      *  所以先按已知引擎名逐个试,最后才用默认引擎(和 AcousticAnswer 的做法一致)。 */
     private suspend fun speakSystemTts(text: String): Boolean = withContext(Dispatchers.IO) {
@@ -288,7 +324,7 @@ class ReminderVoiceService : Service() {
         private const val UTTERANCE_ID = "mika-reminder"
         private const val PLAY_TIMEOUT_MS = 20_000L
         private const val TTS_TIMEOUT_MS = 20_000L
-        /** 两轮之间隔多久再念。 */
+        private const val CHIME_MS = 5_000L
         private const val REPEAT_INTERVAL_MS = 30_000L
         /** 最多念几轮,念完不再打扰(机主一直没确认时)。 */
         private const val MAX_ROUNDS = 5
