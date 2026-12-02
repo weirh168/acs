@@ -152,4 +152,5 @@
     <string name="plans_ringtone_follow">Как у будильника</string>
     <string name="plans_ringtone_silent">Без звука, только речь</string>
     <string name="plans_ringtone_pick">Выбрать рингтон</string>
+    <string name="plans_ringtone_preview">Прослушать</string>
 </resources>

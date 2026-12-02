@@ -170,4 +170,5 @@
     <string name="plans_ringtone_follow">Follow the alarm ringtone</string>
     <string name="plans_ringtone_silent">Silent, speak only</string>
     <string name="plans_ringtone_pick">Choose a ringtone</string>
+    <string name="plans_ringtone_preview">Preview</string>
 </resources>

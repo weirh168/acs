@@ -4,6 +4,11 @@ import android.media.RingtoneManager
 import android.net.Uri
 import androidx.compose.foundation.layout.heightIn
 import com.wangzan101.mika.ui.components.RowChevron
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
+import com.wangzan101.mika.ui.theme.MikaSize
+import com.wangzan101.mika.task.RingtonePreview
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
@@ -18,6 +23,7 @@ import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -140,6 +146,10 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 onClick = { pickingRingtone = true },
             ) { RowChevron() }
         }
+        // 关掉选择器后别让试听继续响
+        DisposableEffect(pickingRingtone) {
+            onDispose { RingtonePreview.stop() }
+        }
         if (pickingRingtone) {
             val options = remember {
                 val list = mutableListOf<Pair<String, String?>>(
@@ -166,11 +176,24 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 text = {
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                         options.forEachIndexed { i, option ->
+                            val uri = option.second
                             ListRow(null, option.first, first = i == 0, onClick = {
-                                ReminderVoice.setRingtoneUri(context, option.second)
-                                ringtone = option.second
+                                ReminderVoice.setRingtoneUri(context, uri)
+                                ringtone = uri
                                 pickingRingtone = false
-                            })
+                            }) {
+                                // 试听:只在有具体铃声文件时给按钮(「跟随系统」和「不响铃」没有)
+                                if (uri != null && uri != ReminderVoice.SILENT) {
+                                    IconButton(onClick = { RingtonePreview.play(context, Uri.parse(uri)) }) {
+                                        Icon(
+                                            MikaIcons.Sound,
+                                            contentDescription = tr(R.string.plans_ringtone_preview),
+                                            tint = MikaTheme.colors.accent,
+                                            modifier = Modifier.size(MikaSize.Icon),
+                                        )
+                                    }
+                                }
+                            }
                         }
                     }
                 },

@@ -152,4 +152,5 @@
     <string name="plans_ringtone_follow">Ikuti nada alarm</string>
     <string name="plans_ringtone_silent">Tanpa nada, baca saja</string>
     <string name="plans_ringtone_pick">Pilih nada</string>
+    <string name="plans_ringtone_preview">Dengarkan</string>
 </resources>

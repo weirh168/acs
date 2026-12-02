@@ -153,4 +153,5 @@
     <string name="plans_ringtone_follow">پیروی از زنگ هشدار</string>
     <string name="plans_ringtone_silent">بی‌صدا، فقط خواندن</string>
     <string name="plans_ringtone_pick">انتخاب زنگ</string>
+    <string name="plans_ringtone_preview">پیش‌شنود</string>
 </resources>

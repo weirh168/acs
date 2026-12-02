@@ -152,4 +152,5 @@
     <string name="plans_ringtone_follow">Seguir o toque de alarme</string>
     <string name="plans_ringtone_silent">Sem toque, só voz</string>
     <string name="plans_ringtone_pick">Escolher toque</string>
+    <string name="plans_ringtone_preview">Ouvir</string>
 </resources>

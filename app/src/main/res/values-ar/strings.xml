@@ -152,4 +152,5 @@
     <string name="plans_ringtone_follow">اتّباع نغمة المنبه</string>
     <string name="plans_ringtone_silent">بلا رنين، قراءة فقط</string>
     <string name="plans_ringtone_pick">اختر نغمة</string>
+    <string name="plans_ringtone_preview">معاينة</string>
 </resources>

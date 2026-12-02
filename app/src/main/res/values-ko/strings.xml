@@ -152,4 +152,5 @@
     <string name="plans_ringtone_follow">시스템 알람 벨소리 따르기</string>
     <string name="plans_ringtone_silent">울리지 않고 읽기만</string>
     <string name="plans_ringtone_pick">벨소리 선택</string>
+    <string name="plans_ringtone_preview">미리듣기</string>
 </resources>
