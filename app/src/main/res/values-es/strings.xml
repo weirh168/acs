@@ -153,4 +153,6 @@
     <string name="plans_ringtone_silent">Sin tono, solo voz</string>
     <string name="plans_ringtone_pick">Elegir tono</string>
     <string name="plans_ringtone_preview">Escuchar</string>
+    <string name="wechat_qr_saved">QR guardado en el álbum: WeChat › + › Escanear › Álbum</string>
+    <string name="wechat_qr_save_failed">No se pudo guardar el QR</string>
 </resources>

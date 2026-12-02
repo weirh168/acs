@@ -171,4 +171,6 @@
     <string name="plans_ringtone_silent">Silent, speak only</string>
     <string name="plans_ringtone_pick">Choose a ringtone</string>
     <string name="plans_ringtone_preview">Preview</string>
+    <string name="wechat_qr_saved">QR saved. Open WeChat › + › Scan, then pick it from your album.</string>
+    <string name="wechat_qr_save_failed">Could not save the QR image</string>
 </resources>

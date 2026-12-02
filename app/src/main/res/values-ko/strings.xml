@@ -153,4 +153,6 @@
     <string name="plans_ringtone_silent">울리지 않고 읽기만</string>
     <string name="plans_ringtone_pick">벨소리 선택</string>
     <string name="plans_ringtone_preview">미리듣기</string>
+    <string name="wechat_qr_saved">QR을 앨범에 저장했습니다: WeChat「＋ › 스캔 › 앨범」에서 선택하세요</string>
+    <string name="wechat_qr_save_failed">QR 저장 실패</string>
 </resources>

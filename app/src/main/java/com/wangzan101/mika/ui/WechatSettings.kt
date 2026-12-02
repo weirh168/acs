@@ -17,6 +17,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -200,9 +203,19 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             MikaCard(Modifier.padding(bottom = 12.dp).testTag("wechat-login")) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.wechat_qr_title), style = MikaType.BodyStrong, color = MikaTheme.colors.ink)
+                    // 长按二维码存到相册:同一台手机可用「微信 › 扫一扫 › 相册」扫它
+                    val qrCtx = LocalContext.current
+                    val qrSavedText = stringResource(R.string.wechat_qr_saved)
+                    val qrFailedText = stringResource(R.string.wechat_qr_save_failed)
                     QrCodeImage(
                         content, stringResource(R.string.wechat_qr_title),
-                        Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr"),
+                        Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr")
+    .pointerInput(content) {
+        detectTapGestures(onLongPress = {
+            val ok = QrExport.saveToGallery(qrCtx, content)
+            Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
+        })
+    },
                     )
                     Text(
                         stringResource(R.string.wechat_qr_help), style = MikaType.Caption,

@@ -154,4 +154,6 @@
     <string name="plans_ringtone_silent">بی‌صدا، فقط خواندن</string>
     <string name="plans_ringtone_pick">انتخاب زنگ</string>
     <string name="plans_ringtone_preview">پیش‌شنود</string>
+    <string name="wechat_qr_saved">QR در آلبوم ذخیره شد: در WeChat به + › اسکن › آلبوم بروید</string>
+    <string name="wechat_qr_save_failed">ذخیره QR ناموفق بود</string>
 </resources>

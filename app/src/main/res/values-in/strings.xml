@@ -153,4 +153,6 @@
     <string name="plans_ringtone_silent">Tanpa nada, baca saja</string>
     <string name="plans_ringtone_pick">Pilih nada</string>
     <string name="plans_ringtone_preview">Dengarkan</string>
+    <string name="wechat_qr_saved">QR tersimpan di album: WeChat › + › Pindai › Album</string>
+    <string name="wechat_qr_save_failed">Gagal menyimpan QR</string>
 </resources>

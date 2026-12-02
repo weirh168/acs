@@ -153,4 +153,6 @@
     <string name="plans_ringtone_silent">不響鈴，直接唸</string>
     <string name="plans_ringtone_pick">選擇鈴聲</string>
     <string name="plans_ringtone_preview">試聽</string>
+    <string name="wechat_qr_saved">二維碼已存到相簿：微信「＋ › 掃一掃 › 相簿」選中它即可</string>
+    <string name="wechat_qr_save_failed">二維碼儲存失敗</string>
 </resources>
