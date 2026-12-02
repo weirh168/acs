@@ -155,4 +155,7 @@
     <string name="plans_ringtone_preview">試聽</string>
     <string name="wechat_qr_saved">二維碼已存到相簿：微信「＋ › 掃一掃 › 相簿」選中它即可</string>
     <string name="wechat_qr_save_failed">二維碼儲存失敗</string>
+    <string name="wechat_qr_save">儲存到相簿</string>
+    <string name="wechat_qr_copy">複製內容</string>
+    <string name="wechat_qr_copied">二維碼內容已複製</string>
 </resources>

@@ -155,4 +155,7 @@
     <string name="plans_ringtone_preview">معاينة</string>
     <string name="wechat_qr_saved">تم حفظ رمز QR في الألبوم: افتح WeChat ثم + › مسح › الألبوم</string>
     <string name="wechat_qr_save_failed">تعذّر حفظ رمز QR</string>
+    <string name="wechat_qr_save">حفظ في الألبوم</string>
+    <string name="wechat_qr_copy">نسخ المحتوى</string>
+    <string name="wechat_qr_copied">تم نسخ محتوى QR</string>
 </resources>

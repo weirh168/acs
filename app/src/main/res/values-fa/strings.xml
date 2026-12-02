@@ -156,4 +156,7 @@
     <string name="plans_ringtone_preview">پیش‌شنود</string>
     <string name="wechat_qr_saved">QR در آلبوم ذخیره شد: در WeChat به + › اسکن › آلبوم بروید</string>
     <string name="wechat_qr_save_failed">ذخیره QR ناموفق بود</string>
+    <string name="wechat_qr_save">ذخیره در آلبوم</string>
+    <string name="wechat_qr_copy">کپی محتوا</string>
+    <string name="wechat_qr_copied">محتوای QR کپی شد</string>
 </resources>

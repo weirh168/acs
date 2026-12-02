@@ -155,4 +155,7 @@
     <string name="plans_ringtone_preview">試聴</string>
     <string name="wechat_qr_saved">QR をアルバムに保存しました：WeChat「＋ › スキャン › アルバム」で選べます</string>
     <string name="wechat_qr_save_failed">QR の保存に失敗しました</string>
+    <string name="wechat_qr_save">アルバムに保存</string>
+    <string name="wechat_qr_copy">内容をコピー</string>
+    <string name="wechat_qr_copied">QR の内容をコピーしました</string>
 </resources>

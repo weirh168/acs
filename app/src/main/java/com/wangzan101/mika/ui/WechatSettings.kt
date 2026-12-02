@@ -20,6 +20,10 @@ import androidx.compose.ui.Alignment
 import android.widget.Toast
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -203,26 +207,45 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             MikaCard(Modifier.padding(bottom = 12.dp).testTag("wechat-login")) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.wechat_qr_title), style = MikaType.BodyStrong, color = MikaTheme.colors.ink)
-                    // 长按二维码存到相册:同一台手机可用「微信 › 扫一扫 › 相册」扫它
                     val qrCtx = LocalContext.current
                     val qrSavedText = stringResource(R.string.wechat_qr_saved)
                     val qrFailedText = stringResource(R.string.wechat_qr_save_failed)
+                    val qrCopiedText = stringResource(R.string.wechat_qr_copied)
+                    val clipboard = LocalClipboardManager.current
+                    // 长按二维码存到相册:同一台手机可用「微信 › 扫一扫 › 相册」扫它
                     QrCodeImage(
                         content, stringResource(R.string.wechat_qr_title),
                         Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr")
-    .pointerInput(content) {
-        detectTapGestures(onLongPress = {
-            val ok = QrExport.saveToGallery(qrCtx, content)
-            Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
-        })
-    },
+                            .pointerInput(content) {
+                                detectTapGestures(onLongPress = {
+                                    val ok = QrExport.saveToGallery(qrCtx, content)
+                                    Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
+                                })
+                            },
                     )
                     Text(
                         stringResource(R.string.wechat_qr_help), style = MikaType.Caption,
                         color = MikaTheme.colors.ink2, textAlign = TextAlign.Center,
                     )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.wechat_qr_save), {
+                                val ok = QrExport.saveToGallery(qrCtx, content)
+                                Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
+                            }, Modifier.weight(1f), kind = ButtonKind.Text,
+                        )
+                        MikaButton(
+                            stringResource(R.string.wechat_qr_copy), {
+                                clipboard.setText(AnnotatedString(content))
+                                Toast.makeText(qrCtx, qrCopiedText, Toast.LENGTH_SHORT).show()
+                            }, Modifier.weight(1f), kind = ButtonKind.Text,
+                        )
+                    }
                     MikaButton(
-                        stringResource(R.string.cancel), ::cancelLogin, Modifier.fillMaxWidth().padding(top = 8.dp),
+                        stringResource(R.string.cancel), ::cancelLogin, Modifier.fillMaxWidth().padding(top = 4.dp),
                         kind = ButtonKind.Text,
                     )
                 }

@@ -173,4 +173,7 @@
     <string name="plans_ringtone_preview">Preview</string>
     <string name="wechat_qr_saved">QR saved. Open WeChat › + › Scan, then pick it from your album.</string>
     <string name="wechat_qr_save_failed">Could not save the QR image</string>
+    <string name="wechat_qr_save">Save to album</string>
+    <string name="wechat_qr_copy">Copy QR content</string>
+    <string name="wechat_qr_copied">QR content copied</string>
 </resources>

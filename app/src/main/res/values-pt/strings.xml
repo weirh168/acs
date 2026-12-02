@@ -155,4 +155,7 @@
     <string name="plans_ringtone_preview">Ouvir</string>
     <string name="wechat_qr_saved">QR salvo no álbum: WeChat › + › Digitalizar › Álbum</string>
     <string name="wechat_qr_save_failed">Não foi possível salvar o QR</string>
+    <string name="wechat_qr_save">Salvar no álbum</string>
+    <string name="wechat_qr_copy">Copiar conteúdo</string>
+    <string name="wechat_qr_copied">Conteúdo do QR copiado</string>
 </resources>
