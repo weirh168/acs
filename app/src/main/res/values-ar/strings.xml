@@ -189,4 +189,6 @@
     <string name="plans_last_none">لم يُطلق بعد</string>
     <string name="plans_last_acked">تم التأكيد %1$s (%2$d جولات)</string>
     <string name="plans_last_unacked">لم يتم التأكيد %1$s (%2$d جولات)</string>
+    <string name="plans_preview_reminder">تجربة التذكير</string>
+    <string name="plans_preview_reminder_sub">تشغيل السلسلة فعليًا: نغمة، قراءة، إشعار (٢٠ ثانية)</string>
 </resources>

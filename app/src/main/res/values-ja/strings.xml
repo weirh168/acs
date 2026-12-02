@@ -189,4 +189,6 @@
     <string name="plans_last_none">まだありません</string>
     <string name="plans_last_acked">%1$s に確認（%2$d 回）</string>
     <string name="plans_last_unacked">%1$s は未確認（%2$d 回）</string>
+    <string name="plans_preview_reminder">リマインダーを試走</string>
+    <string name="plans_preview_reminder_sub">着信音 → 読み上げ → 通知を実際に一度だけ実行（約20秒）</string>
 </resources>

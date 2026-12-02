@@ -189,4 +189,6 @@
     <string name="plans_last_none">还没有触发过</string>
     <string name="plans_last_acked">上次 %1$s 已确认（%2$d 轮）</string>
     <string name="plans_last_unacked">上次 %1$s 未确认（%2$d 轮）</string>
+    <string name="plans_preview_reminder">试跑提醒</string>
+    <string name="plans_preview_reminder_sub">真跑一遍:铃声 → 播报 → 通知,约 20 秒</string>
 </resources>

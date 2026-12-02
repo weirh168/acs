@@ -189,4 +189,6 @@
     <string name="plans_last_none">아직 없음</string>
     <string name="plans_last_acked">%1$s 확인됨(%2$d회)</string>
     <string name="plans_last_unacked">%1$s 미확인(%2$d회)</string>
+    <string name="plans_preview_reminder">알림 시험 실행</string>
+    <string name="plans_preview_reminder_sub">벨소리 → 읽기 → 알림을 한 번 실제로 실행(약 20초)</string>
 </resources>

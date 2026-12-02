@@ -189,4 +189,6 @@
     <string name="plans_last_none">Ainda não disparou</string>
     <string name="plans_last_acked">Confirmado %1$s (%2$d rodadas)</string>
     <string name="plans_last_unacked">Não confirmado %1$s (%2$d rodadas)</string>
+    <string name="plans_preview_reminder">Testar lembrete</string>
+    <string name="plans_preview_reminder_sub">Executa a cadeia real: toque, voz e notificação (~20 s)</string>
 </resources>

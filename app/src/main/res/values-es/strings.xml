@@ -189,4 +189,6 @@
     <string name="plans_last_none">Aún no se activó</string>
     <string name="plans_last_acked">Confirmado %1$s (%2$d rondas)</string>
     <string name="plans_last_unacked">Sin confirmar %1$s (%2$d rondas)</string>
+    <string name="plans_preview_reminder">Probar recordatorio</string>
+    <string name="plans_preview_reminder_sub">Ejecuta la cadena real: tono, voz y notificación (~20 s)</string>
 </resources>

@@ -245,6 +245,10 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     if (act()) viewingHistory = plan.id
                 },
                 SheetAction(tr(R.string.plans_run_now)) { act { TriggerRuntime.runNow(context, plan.id) } },
+            // 试跑:真走一遍铃声 → 播报 → 通知,只念一轮,20 秒内确认明早会不会响
+            SheetAction(tr(R.string.plans_preview_reminder)) {
+                act { ReminderVoice.speak(context, plan.reminderText ?: plan.goal, preview = true) }
+            },
                 SheetAction(tr(R.string.plans_edit_time)) { editing = plan },
                 SheetAction(tr(R.string.plans_copy)) { copying = plan },
                 SheetAction(tr(R.string.confirm_delete), destructive = true) { deleting = plan },

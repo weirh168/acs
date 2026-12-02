@@ -87,15 +87,16 @@ class ReminderVoiceService : Service() {
             acked = false
             currentText = text
         }
-        scope.launch { runRounds(text, startId) }
+        scope.launch { runRounds(text, startId, preview = intent?.let { ReminderVoice.previewOf(it) } == true) }
         return START_NOT_STICKY
     }
 
-    /** 重复播报:念一轮 → 等一轮 → 再念,直到机主确认、次数用完或服务被停。 */
-    private suspend fun runRounds(text: String, startId: Int) {
-        ReminderVoiceTestReceiver.probe(applicationContext, "speak text=$text")
+    /** 重复播报:念一轮 → 等一轮 → 再念,直到机主确认、次数用完或服务被停。[preview] 只念一轮。 */
+    private suspend fun runRounds(text: String, startId: Int, preview: Boolean = false) {
+        ReminderVoiceTestReceiver.probe(applicationContext, if (preview) "preview text=$text" else "speak text=$text")
         var round = 0
-        while (!acked && round < MAX_ROUNDS) {
+        val limit = if (preview) 1 else MAX_ROUNDS
+        while (!acked && round < limit) {
             round++
             currentRound = round
             notifyRound(round)
@@ -110,7 +111,7 @@ class ReminderVoiceService : Service() {
                 ReminderVoiceTestReceiver.probe(applicationContext, "round=$round fallback tts")
                 runCatching { speakSystemTts(text) }
             }
-            if (acked || round >= MAX_ROUNDS) break
+            if (acked || round >= limit) break
             // 等下一轮,期间随时可以被打断
             val until = System.currentTimeMillis() + REPEAT_INTERVAL_MS
             while (System.currentTimeMillis() < until && !acked) delay(200)

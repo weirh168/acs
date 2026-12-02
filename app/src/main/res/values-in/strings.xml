@@ -189,4 +189,6 @@
     <string name="plans_last_none">Belum pernah</string>
     <string name="plans_last_acked">Dikonfirmasi %1$s (%2$d putaran)</string>
     <string name="plans_last_unacked">Belum dikonfirmasi %1$s (%2$d putaran)</string>
+    <string name="plans_preview_reminder">Uji pengingat</string>
+    <string name="plans_preview_reminder_sub">Menjalankan rantai nyata: nada, suara, notifikasi (~20 dtk)</string>
 </resources>

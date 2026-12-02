@@ -190,4 +190,6 @@
     <string name="plans_last_none">هنوز اجرا نشده</string>
     <string name="plans_last_acked">تأیید شد %1$s (%2$d دور)</string>
     <string name="plans_last_unacked">تأیید نشد %1$s (%2$d دور)</string>
+    <string name="plans_preview_reminder">آزمایش یادآور</string>
+    <string name="plans_preview_reminder_sub">اجرای واقعی زنجیره: زنگ، خواندن، اعلان (حدود ۲۰ ثانیه)</string>
 </resources>

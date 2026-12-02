@@ -207,4 +207,6 @@
     <string name="plans_last_none">Not fired yet</string>
     <string name="plans_last_acked">Confirmed at %1$s (%2$d rounds)</string>
     <string name="plans_last_unacked">Not confirmed at %1$s (%2$d rounds)</string>
+    <string name="plans_preview_reminder">Preview reminder</string>
+    <string name="plans_preview_reminder_sub">Runs the real chain: chime, speech, notification (~20 s)</string>
 </resources>

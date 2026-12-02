@@ -14,6 +14,7 @@ object ReminderVoice {
     private const val PREFS = "reminder_voice"
     private const val KEY_ENABLED = "speak_enabled"
     private const val EXTRA_TEXT = "text"
+    private const val EXTRA_PREVIEW = "preview"
     private const val KEY_RINGTONE = "ringtone_uri"
 
     /** 指定「不响铃」时的取值。 */
@@ -37,11 +38,12 @@ object ReminderVoice {
         }.apply()
     }
 
-    /** 念一遍;失败会在服务里退回系统 TTS。 */
-    fun speak(context: Context, text: String) {
+    /** 念一遍;失败会在服务里退回系统 TTS。[preview] 只播一轮,用来试跑链路。 */
+    fun speak(context: Context, text: String, preview: Boolean = false) {
         if (text.isBlank()) return
         val intent = Intent(context.applicationContext, ReminderVoiceService::class.java)
             .putExtra(EXTRA_TEXT, text)
+            .putExtra(EXTRA_PREVIEW, preview)
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.applicationContext.startForegroundService(intent)
@@ -52,6 +54,9 @@ object ReminderVoice {
     }
 
     internal fun textOf(intent: Intent): String? = intent.getStringExtra(EXTRA_TEXT)
+
+    /** 是不是「试跑」:只播一轮、不等确认,播完自己停。 */
+    internal fun previewOf(intent: Intent): Boolean = intent.getBooleanExtra(EXTRA_PREVIEW, false)
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

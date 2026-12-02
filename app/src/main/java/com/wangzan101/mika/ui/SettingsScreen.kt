@@ -97,6 +97,7 @@ fun SettingsScreen(
     onFix: (Fix) -> Unit,
     onBack: () -> Unit,
     onOpenModels: () -> Unit,
+    onOpenPlans: () -> Unit = {},
     onOpenMemory: (() -> Unit)? = null,
     /** 任务运行里的「自主模式」:当前值和换它的办法。 */
     autonomous: Boolean = false,
@@ -265,6 +266,7 @@ fun SettingsScreen(
             onOpenMemory = { page = SettingsPage.MyData },
         callsEnabled = callsEnabled,
             onOpenRecommendations = { page = SettingsPage.Recommendations },
+            onOpenPlans = onOpenPlans,
             onOpenAdvanced = { page = SettingsPage.Advanced },
             versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
         )
@@ -451,6 +453,7 @@ fun SettingsContent(
     onOpenMemory: (() -> Unit)? = null,
     callsEnabled: Boolean? = null,
     onOpenRecommendations: () -> Unit = {},
+    onOpenPlans: () -> Unit = {},
     onOpenAdvanced: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
@@ -521,6 +524,19 @@ fun SettingsContent(
         val handyShown = hit(tCapsule, "悬浮", "胶囊") || hit(tLanguage, "字体", "深浅色") || hit(tPersonalStart, "启动", "首屏")
         val connShown = hit(tModel, "大模型", "服务商", "Token") || hit(tWechat, "微信") || hit(tNotif, "弹窗", "通知")
         // 三组按「我想干什么」排,不按模块名排;AI 接打电话是核心能力,放第一行
+        // 自检卡:搜索时藏起来,免得挡结果
+        if (q.isEmpty()) {
+            SelfCheckCard(
+                status = status,
+                mainModel = mainModel,
+                wechatBound = wechatBound,
+                onOpenPhoneOps = onOpenPhoneOps,
+                onOpenNotifications = onOpenNotifications,
+                onOpenModels = onOpenModels,
+                onOpenPlans = onOpenPlans,
+                onOpenWechat = onOpenWechat,
+            )
+        }
         if (aiShown) GroupLabel(stringResource(R.string.settings_group_ai))
         GroupCard {
             if (hit(tCalls, "打电话", "接电话")) {

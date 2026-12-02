@@ -31,8 +31,9 @@ class ReminderVoiceTestReceiver : BroadcastReceiver() {
         val text = intent.getStringExtra("text")?.takeIf { it.isNotBlank() } ?: return
         armed = true
         probe(context, "test: sentFromUid=${senderUid()} action=${intent.action}")
-        // 权限层级已经由清单里的 android.permission.DUMP 保证(只有 shell/root 能发过来)
-        runCatching { ReminderVoice.speak(context, text) }
+        // --ez preview true 走「试跑」:只播一轮,和计划页那个按钮同一条路径
+        val preview = intent.getBooleanExtra("preview", false)
+        runCatching { ReminderVoice.speak(context, text, preview = preview) }
             .onFailure { probe(context, "speak threw: ${it.javaClass.simpleName}: ${it.message}") }
     }
 
