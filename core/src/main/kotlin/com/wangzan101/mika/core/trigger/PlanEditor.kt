@@ -45,6 +45,10 @@ data class PlanDraft(
 private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
     .withResolverStyle(ResolverStyle.STRICT)
 
+/** 用户手输时放宽:月、日、小时允许一位数(9:03 / 2026-12-2 9:03 都收),存盘仍统一成 EDIT_TIME 的补零写法。 */
+private val EDIT_TIME_INPUT: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-M-d H:mm")
+    .withResolverStyle(ResolverStyle.STRICT)
+
 fun formatPlanEditorTime(atMs: Long, zone: String): String =
     EDIT_TIME.format(Instant.ofEpochMilli(atMs).atZone(ZoneId.of(zone)))
 
@@ -124,8 +128,11 @@ fun editedTrigger(
         PlanRepeat.Once, PlanRepeat.Interval -> {
             nextAt = try {
                 // 模型沿用 ISO 时间以保留秒和偏移；页面继续使用当地 yyyy-MM-dd HH:mm。
-                runCatching { Instant.parse(draft.firstAt.trim()).toEpochMilli() }.getOrElse {
-                    LocalDateTime.parse(draft.firstAt.trim(), EDIT_TIME).atZone(zone).toInstant().toEpochMilli()
+                val raw = draft.firstAt.trim()
+                runCatching { Instant.parse(raw).toEpochMilli() }.getOrElse {
+                    runCatching { LocalDateTime.parse(raw, EDIT_TIME) }
+                        .getOrElse { LocalDateTime.parse(raw, EDIT_TIME_INPUT) }
+                        .atZone(zone).toInstant().toEpochMilli()
                 }
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidFirstTime)

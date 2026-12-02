@@ -188,6 +188,19 @@ class PlanEditorTest {
         assertNull(edited.lastValue)
     }
 
+    @Test
+    fun `手输时间允许不补零`() {
+        // 用户在弹窗里打 9:03(而不是 09:03)不该被判成格式错误
+        val plan = editedTrigger(draft().copy(firstAt = "2026-11-07 8:30"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(plan.nextAtMs, plan.calendarZone ?: "Asia/Shanghai"))
+    }
+
+    @Test
+    fun `当地时刻允许不补零`() {
+        val plan = editedTrigger(draft().copy(repeat = PlanRepeat.Daily, clock = "9:15"), null, "id", "thread", now)
+        assertEquals("09:15", plan.calendarTime)
+    }
+
     private fun assertInvalid(input: PlanDraft, expected: PlanValidation) {
         val error = runCatching { editedTrigger(input, null, "id", "thread", now) }.exceptionOrNull()
         assertTrue("expected $expected but got $error", error is PlanValidationException)

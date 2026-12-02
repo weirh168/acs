@@ -220,7 +220,10 @@ private val CALENDAR_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:
 fun normalizedCalendarTimes(times: List<String>): List<String> {
     require(times.isNotEmpty())
     return times.map { raw ->
-        val time = LocalTime.parse(raw.trim())
+        val text = raw.trim()
+        // 手输时允许一位小时(9:00);ISO 解析器只认 09:00
+        val time = runCatching { LocalTime.parse(text) }
+            .getOrElse { LocalTime.parse(text, DateTimeFormatter.ofPattern("H:mm")) }
         require(time.second == 0 && time.nano == 0)
         CALENDAR_CLOCK.format(time)
     }.distinct().sorted()
