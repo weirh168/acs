@@ -2,6 +2,7 @@ package com.wangzan101.mika.task
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Intent
 import android.content.pm.ServiceInfo
@@ -25,6 +26,7 @@ import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.takeWhile
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,11 +35,17 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 把一条「仅提醒」念出来:优先火山实时语音(和 AI 通话同一个音色),连不上或超时退回系统 TTS。
  *
- * 为什么是前台服务:闹钟由广播唤起,在广播里连 WebSocket 再播十秒会被判 ANR;
- * 前台服务带一条低优先级通知,播完立刻 stopSelf。
+ * 像闹钟一样**重复**:每 [REPEAT_INTERVAL_MS] 念一次,最多 [MAX_ROUNDS] 次,
+ * 通知上的「已收到」按下就停(机主确认)。走 USAGE_ALARM,通知流被静音也能听见。
  */
 class ReminderVoiceService : Service() {
     private val scope = kotlinx.coroutines.CoroutineScope(Dispatchers.Main.immediate + kotlinx.coroutines.SupervisorJob())
+
+    @Volatile
+    private var acked = false
+
+    @Volatile
+    private var currentText: String = ""
 
     override fun onCreate() {
         super.onCreate()
@@ -48,6 +56,7 @@ class ReminderVoiceService : Service() {
             .setContentText(getString(R.string.reminder_voice_running))
             .setOngoing(true)
             .setSilent(true)
+            .addAction(0, getString(R.string.reminder_voice_ack), ackIntent())
             .build()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
@@ -57,38 +66,81 @@ class ReminderVoiceService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_ACK) {
+            acked = true
+            ReminderVoiceTestReceiver.probe(applicationContext, "acked by user")
+            stopSelf()
+            return START_NOT_STICKY
+        }
         val text = intent?.let { ReminderVoice.textOf(it) }?.let { ReminderSpeech.normalize(it) }
         if (text.isNullOrBlank()) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
-        scope.launch {
-            Log.i(TAG, "reminder voice begin: ${text.length} chars")
-            ReminderVoiceTestReceiver.probe(applicationContext, "speak text=$text")
-            ReminderVoiceTestReceiver.probe(applicationContext, "service begin")
+        if (text != currentText) {
+            acked = false
+            currentText = text
+        }
+        scope.launch { runRounds(text, startId) }
+        return START_NOT_STICKY
+    }
+
+    /** 重复播报:念一轮 → 等一轮 → 再念,直到机主确认、次数用完或服务被停。 */
+    private suspend fun runRounds(text: String, startId: Int) {
+        ReminderVoiceTestReceiver.probe(applicationContext, "speak text=$text")
+        var round = 0
+        while (!acked && round < MAX_ROUNDS) {
+            round++
+            notifyRound(round)
+            ReminderVoiceTestReceiver.probe(applicationContext, "round=$round")
             val spoken = runCatching { speakRealtime(text) }.getOrElse {
                 Log.w(TAG, "realtime reminder voice failed: ${it.javaClass.simpleName}")
                 false
             }
-            Log.i(TAG, "realtime spoken=$spoken")
-            ReminderVoiceTestReceiver.probe(applicationContext, "realtime spoken=$spoken")
-            if (!spoken) Log.i(TAG, "falling back to system tts")
-            ReminderVoiceTestReceiver.probe(applicationContext, "spoken=$spoken")
-            if (!spoken) runCatching { speakSystemTts(text) }
-            ReminderVoiceTestReceiver.disarm()
-            stopSelf(startId)
+            if (!spoken) {
+                ReminderVoiceTestReceiver.probe(applicationContext, "round=$round fallback tts")
+                runCatching { speakSystemTts(text) }
+            }
+            if (acked || round >= MAX_ROUNDS) break
+            // 等下一轮,期间随时可以被打断
+            val until = System.currentTimeMillis() + REPEAT_INTERVAL_MS
+            while (System.currentTimeMillis() < until && !acked) delay(200)
         }
-        return START_NOT_STICKY
+        ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=${round} acked=$acked")
+        ReminderVoiceTestReceiver.disarm()
+        stopSelf(startId)
     }
 
-    override fun onBind(intent: Intent?): IBinder? = null
+    private fun ackIntent(): PendingIntent {
+        val intent = Intent(this, ReminderVoiceService::class.java).setAction(ACTION_ACK)
+        return PendingIntent.getService(
+            this, ACK_REQUEST_CODE, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+        )
+    }
+
+    private fun notifyRound(round: Int) {
+        val manager = getSystemService(NotificationManager::class.java) ?: return
+        val notification = NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setContentTitle(currentText.ifBlank { getString(R.string.reminder_voice_channel) })
+            .setContentText(getString(R.string.reminder_voice_round, round, MAX_ROUNDS))
+            .setOngoing(true)
+            .setSilent(true)
+            .setOnlyAlertOnce(true)
+            .addAction(0, getString(R.string.reminder_voice_ack), ackIntent())
+            .build()
+        runCatching { manager.notify(NOTIFICATION_ID, notification) }
+    }
 
     override fun onDestroy() {
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
         super.onDestroy()
     }
 
-    /** 复用通话那套实时语音:同一份凭证、同一个音色;只为播一句,播完就关。 */
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    /** 复用通话那套实时语音:同一份凭证、同一个音色;播一轮就关。 */
     private suspend fun speakRealtime(text: String): Boolean = withContext(Dispatchers.IO) {
         val activeId = CallSettings.create(this@ReminderVoiceService).state.value.activeVoiceProfileId
         val store = CallVoiceProfileStore.create(this@ReminderVoiceService)
@@ -101,8 +153,8 @@ class ReminderVoiceService : Service() {
             val rate = session.outputSampleRate
             val built = buildTrack(rate)
             track = built
-            built.play()
             ReminderVoiceTestReceiver.probe(applicationContext, "track state=${built.state} play=${built.playState} buf=${built.bufferSizeInFrames}f rate=$rate")
+            built.play()
             var bytes = 0
             withTimeoutOrNull(PLAY_TIMEOUT_MS) {
                 session.events
@@ -110,17 +162,15 @@ class ReminderVoiceService : Service() {
                     .collect { event ->
                         when (event) {
                             is VolcRealtimeEvent.Audio -> {
-                            val wrote = built.write(event.pcm, 0, event.pcm.size)
-                            if (wrote > 0) bytes += wrote
-                            if (wrote < 0) ReminderVoiceTestReceiver.probe(applicationContext, "track write failed=$wrote")
+                                val wrote = built.write(event.pcm, 0, event.pcm.size)
+                                if (wrote > 0) bytes += wrote
+                                if (wrote < 0) ReminderVoiceTestReceiver.probe(applicationContext, "track write failed=$wrote")
                             }
                             is VolcRealtimeEvent.Failed -> throw event.error
                             else -> Unit
                         }
                     }
             }
-            // 等最后一段播完,别把尾巴截掉
-            // 等扬声器把缓冲里的音频真正放完(24kHz/16bit 单声道,一帧两字节),否则会截尾,也读不到表头
             // 补一小段静音把缓冲推满:这台 ROM 上短音频(不足 1 秒缓冲)不补就会一直不出声
             val padFrames = rate * 3 / 10
             val silence = ByteArray(padFrames * 2)
@@ -137,7 +187,6 @@ class ReminderVoiceService : Service() {
             }
             ReminderVoiceTestReceiver.probe(applicationContext, "played frames=${runCatching { built.playbackHeadPosition }.getOrDefault(0)} of $totalFrames waited=${expectedMs}ms")
             runCatching { built.stop(); built.flush() }
-            Log.i(TAG, "realtime audio bytes=$bytes")
             ReminderVoiceTestReceiver.probe(applicationContext, "realtime bytes=$bytes")
             bytes > 0
         } finally {
@@ -146,7 +195,6 @@ class ReminderVoiceService : Service() {
         }
     }
 
-    /** 系统 TTS:音色一般,但离线、零成本,实时语音失败时兜底。 */
     /** 系统 TTS 兜底。这台荣耀 `tts_default_synth` 是 null:直接 new TextToSpeech 会初始化失败,
      *  所以先按已知引擎名逐个试,最后才用默认引擎(和 AcousticAnswer 的做法一致)。 */
     private suspend fun speakSystemTts(text: String): Boolean = withContext(Dispatchers.IO) {
@@ -186,7 +234,7 @@ class ReminderVoiceService : Service() {
                 override fun onError(utteranceId: String?, errorCode: Int) = done.countDown()
             })
             Log.i(TAG, "system tts engine=${engine ?: "default"}")
-            ReminderVoiceTestReceiver.probe(applicationContext, "tts engine=${engine ?: "default"}")
+            ReminderVoiceTestReceiver.probe(theContext, "tts engine=${engine ?: "default"}")
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
             done.await(TTS_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             true
@@ -231,15 +279,21 @@ class ReminderVoiceService : Service() {
         )
     }
 
-    private companion object {
-        const val TAG = "MikaReminderVoice"
-        const val CHANNEL = "reminder_voice"
-        const val NOTIFICATION_ID = 0x52454D
-        const val UTTERANCE_ID = "mika-reminder"
-        const val PLAY_TIMEOUT_MS = 20_000L
-        const val TTS_TIMEOUT_MS = 20_000L
-        const val SYSTEM_PROMPT = "你是一个提醒播报员。只把用户给你的那一条提醒原样读出来,不要寒暄、不要解释、不要追问。"
-        val KNOWN_TTS_ENGINES = listOf(
+    companion object {
+        const val ACTION_ACK = "com.wangzan101.mika.action.REMINDER_ACK"
+        private const val TAG = "MikaReminderVoice"
+        private const val CHANNEL = "reminder_voice"
+        private const val NOTIFICATION_ID = 0x52454D
+        private const val ACK_REQUEST_CODE = 0x5245
+        private const val UTTERANCE_ID = "mika-reminder"
+        private const val PLAY_TIMEOUT_MS = 20_000L
+        private const val TTS_TIMEOUT_MS = 20_000L
+        /** 两轮之间隔多久再念。 */
+        private const val REPEAT_INTERVAL_MS = 30_000L
+        /** 最多念几轮,念完不再打扰(机主一直没确认时)。 */
+        private const val MAX_ROUNDS = 5
+        private const val SYSTEM_PROMPT = "你是一个提醒播报员。只把用户给你的那一条提醒原样读出来,不要寒暄、不要解释、不要追问。"
+        private val KNOWN_TTS_ENGINES = listOf(
             // 这台荣耀的引擎(tts_default_synth 为 null,必须点名);其余是常见机型
             "com.hihonor.voiceengine",
             "com.hihonor.aipluginengine",

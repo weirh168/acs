@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">알림을 먼저 띄운 뒤 Volcengine 실시간 음성(AI 통화와 같은 목소리)으로 읽어 줍니다. 연결되지 않으면 기기 음성 합성으로 전환합니다.</string>
     <string name="reminder_voice_channel">알림 읽기</string>
     <string name="reminder_voice_running">알림을 읽는 중…</string>
+    <string name="reminder_voice_ack">확인</string>
+    <string name="reminder_voice_round">알림 %1$d/%2$d회 · 확인을 누르면 중지</string>
 </resources>

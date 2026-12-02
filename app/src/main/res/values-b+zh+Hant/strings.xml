@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">到點先發通知，再用火山即時語音唸一遍（和 AI 通話同一個聲音）；連不上就改用系統語音。</string>
     <string name="reminder_voice_channel">提醒播報</string>
     <string name="reminder_voice_running">正在唸提醒…</string>
+    <string name="reminder_voice_ack">已收到</string>
+    <string name="reminder_voice_round">第 %1$d/%2$d 次提醒 · 點「已收到」停止</string>
 </resources>

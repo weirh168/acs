@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">Mostra a notificação e depois lê em voz alta com a voz em tempo real da Volcengine (a mesma das chamadas de IA). Se não conectar, usa a voz do sistema.</string>
     <string name="reminder_voice_channel">Leitura de lembretes</string>
     <string name="reminder_voice_running">Lendo o lembrete…</string>
+    <string name="reminder_voice_ack">Entendi</string>
+    <string name="reminder_voice_round">Lembrete %1$d/%2$d · toque Entendi para parar</string>
 </resources>

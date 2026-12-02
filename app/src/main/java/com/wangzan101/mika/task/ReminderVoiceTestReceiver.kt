@@ -22,6 +22,12 @@ import java.io.File
  */
 class ReminderVoiceTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        if (intent.getStringExtra("ack") == "true") {
+            // 模拟机主点「已收到」:停掉正在重复的服务
+            // 和通知上的「已收到」完全同一条路径
+            context.startService(android.content.Intent(context, ReminderVoiceService::class.java).setAction(ReminderVoiceService.ACTION_ACK))
+            return
+        }
         val text = intent.getStringExtra("text")?.takeIf { it.isNotBlank() } ?: return
         armed = true
         probe(context, "test: sentFromUid=${senderUid()} action=${intent.action}")

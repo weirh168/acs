@@ -147,4 +147,6 @@
     <string name="plans_voice_sub">ابتدا اعلان نمایش داده می‌شود، سپس با صدای بی‌درنگ Volcengine (همان صدای تماس‌های AI) خوانده می‌شود. اگر اتصال نباشد از صدای سیستم استفاده می‌کند.</string>
     <string name="reminder_voice_channel">خواندن یادآور</string>
     <string name="reminder_voice_running">در حال خواندن یادآور…</string>
+    <string name="reminder_voice_ack">فهمیدم</string>
+    <string name="reminder_voice_round">یادآور %1$d/%2$d · برای توقف بزنید</string>
 </resources>

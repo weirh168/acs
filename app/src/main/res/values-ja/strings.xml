@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">通知を出したあと、Volcengine リアルタイム音声（AI 通話と同じ声）で読み上げます。接続できないときは端末の音声合成に切り替えます。</string>
     <string name="reminder_voice_channel">リマインダー読み上げ</string>
     <string name="reminder_voice_running">読み上げ中…</string>
+    <string name="reminder_voice_ack">了解</string>
+    <string name="reminder_voice_round">リマインダー %1$d/%2$d 回目 · 「了解」で停止</string>
 </resources>

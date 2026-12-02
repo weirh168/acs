@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">يُظهر الإشعار أولاً ثم يقرأه بصوت Volcengine الفوري (نفس صوت مكالمات AI). وعند تعذّر الاتصال يستخدم صوت النظام.</string>
     <string name="reminder_voice_channel">قراءة التذكيرات</string>
     <string name="reminder_voice_running">جارٍ قراءة التذكير…</string>
+    <string name="reminder_voice_ack">تم</string>
+    <string name="reminder_voice_round">تذكير %1$d/%2$d · اضغط تم للإيقاف</string>
 </resources>

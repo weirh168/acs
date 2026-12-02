@@ -146,4 +146,6 @@
     <string name="plans_voice_sub">Сначала приходит уведомление, затем напоминание читается голосом Volcengine в реальном времени (тем же, что в ИИ-звонках). Если связи нет — используется системный синтез.</string>
     <string name="reminder_voice_channel">Озвучивание напоминаний</string>
     <string name="reminder_voice_running">Читаю напоминание…</string>
+    <string name="reminder_voice_ack">Понятно</string>
+    <string name="reminder_voice_round">Напоминание %1$d/%2$d · нажмите, чтобы остановить</string>
 </resources>
