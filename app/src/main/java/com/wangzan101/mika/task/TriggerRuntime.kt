@@ -118,7 +118,19 @@ object TriggerRuntime {
 
     @Synchronized fun actionFailed(context: Context, key: String, reason: String) {
         val store = store(context)
-        if (store.windows().none { it.key == key }) return
+        val window = store.windows().firstOrNull { it.key == key } ?: return
+        // 任务失败也要有交代:这条计划本来就是提醒的话,改用提醒播报兜底,
+        // 而不是干脆标成「没成功」——用户要的是被叫醒,不是看日志。
+        val trigger = store.get(window.triggerId)
+        val reminder = trigger?.reminderText?.takeIf { it.isNotBlank() }
+        if (reminder != null) {
+            runCatching { ReminderVoice.speak(context, reminder) }
+            ReminderLog.append(context, "task failed, fell back to reminder: " + reason.take(80))
+            store.mark(key, TriggerWindowState.Delivered, "任务失败,已按提醒兜底")
+            store.retireDeliveredOneShots()
+            engine(context, store).rearm(System.currentTimeMillis())
+            return
+        }
         store.mark(key, TriggerWindowState.Failed, reason.take(160))
         engine(context, store).rearm(System.currentTimeMillis())
     }
