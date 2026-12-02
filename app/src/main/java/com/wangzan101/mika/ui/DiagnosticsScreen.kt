@@ -1,0 +1,146 @@
+package com.wangzan101.mika.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.wangzan101.mika.ui.components.GroupCard
+import com.wangzan101.mika.ui.components.PageScaffold
+import com.wangzan101.mika.ui.theme.MikaTheme
+import java.io.File
+
+/**
+ * 诊断日志页:把 files/ 下几个探针文件直接摊在 App 里看。
+ *
+ * 以前「没响」「没接」只能连电脑 `adb shell tail`,用户自己看不到,也没法截图给客服。
+ * 这里按文件分页,只读最后 200 行,可一键复制。
+ */
+private val LOG_FILES = listOf(
+    "reminder.log" to "提醒链路",
+    "wechat-call.log" to "微信代接",
+    "wechat-detect.log" to "微信检测",
+    "wechat-window.log" to "微信窗口",
+    "selfcheck.log" to "自检",
+    "service.log" to "服务",
+)
+
+@Composable
+fun DiagnosticsScreen(onBack: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var picked by remember { mutableStateOf(LOG_FILES.first().first) }
+    var reload by remember { mutableStateOf(0) }
+    val text = remember(picked, reload) { readTail(context, picked, 200) }
+
+    PageScaffold("诊断日志", onBack) {
+        GroupCard {
+            Column(
+                Modifier.fillMaxWidth().padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                Text("这些文件在手机上，出问题可以直接看", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "只显示最后 200 行；需要完整文件的话用「连接电脑」导出",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MikaTheme.colors.ink3,
+                )
+            }
+        }
+        GroupCard {
+            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    for ((file, label) in LOG_FILES) {
+                        val active = picked == file
+                        Text(
+                            label,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (active) MikaTheme.colors.onAccent else MikaTheme.colors.ink2,
+                            modifier = Modifier
+                                .background(
+                                    if (active) MikaTheme.colors.accent else MikaTheme.colors.fill,
+                                    RoundedCornerShape(999.dp),
+                                )
+                                .padding(horizontal = 12.dp, vertical = 6.dp)
+                                .then(
+                                    Modifier.clickable {
+                                        picked = file
+                                    },
+                                ),
+                        )
+                    }
+                }
+                androidx.compose.foundation.layout.Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(
+                        "刷新",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MikaTheme.colors.accent,
+                        modifier = Modifier.clickable { reload++ },
+                    )
+                    Text(
+                        "复制",
+                        style = MaterialTheme.typography.labelLarge,
+                        color = MikaTheme.colors.accent,
+                        modifier = Modifier.clickable {
+                            if (text.isNotBlank()) clipboard.setText(AnnotatedString(text))
+                        },
+                    )
+                }
+            }
+        }
+        GroupCard {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(12.dp)
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                Text(
+                    if (text.isBlank()) "这个文件还没有内容" else text,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                    ),
+                    color = MikaTheme.colors.ink2,
+                )
+            }
+        }
+    }
+}
+
+/** 读某个探针文件最后 n 行。文件不存在时返回空串，界面上会说明还没内容。 */
+private fun readTail(context: android.content.Context, name: String, n: Int): String {
+    val dir = context.getExternalFilesDir(null) ?: context.filesDir
+    val file = File(dir, name)
+    if (!file.exists()) return ""
+    return runCatching {
+        file.useLines { lines -> lines.toList().takeLast(n).joinToString("\n") }
+    }.getOrDefault("")
+}

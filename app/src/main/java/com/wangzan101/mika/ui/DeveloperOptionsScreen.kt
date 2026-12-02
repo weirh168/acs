@@ -98,6 +98,7 @@ fun DeveloperOptionsScreen(
     grounding: GroundingSetting? = null,
     onGrounding: (Boolean) -> Unit = {},
     onOpenRunStats: (() -> Unit)? = null,
+    onOpenDiagnostics: (() -> Unit)? = null,
     onOpenProactive: (() -> Unit)? = null,
 ) {
     PageScaffold("进阶设置", onBack) {
@@ -181,6 +182,9 @@ fun DeveloperOptionsScreen(
             TraceSettingsRows()
             if (onOpenRunStats != null) {
                 ListRow(null, RunMetricsCopy.STATS_TITLE, RunMetricsCopy.STATS_SUBTITLE, onClick = onOpenRunStats) { RowChevron() }
+            }
+            if (onOpenDiagnostics != null) {
+                ListRow(null, "诊断日志", "提醒、代接、自检的最近记录，出问题先看这里", onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
         FooterNote(DEVELOPER_NOTE)
