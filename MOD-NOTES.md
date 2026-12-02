@@ -2027,3 +2027,36 @@ greeting done … bytes=411888 spoken=DONE
 
 旧文案「走听筒 + 降音量，本地基本听不到」是做不到的承诺（听筒传不到对方），已改为
 **「扬声器压低音量：本地会听到，但对方也能听清」**，11 个语言目录同步（`wechat_call_mode_soft_sub`）。
+---
+
+## 开发辅助工具：`tools/adb-ime`（2026-12-02）
+
+**问题**：自动化要给 ACS 自己的弹窗填中文时无路可走——
+
+- `adb shell input text` 对非 ASCII 直接抛 NPE（`InputShellCommand.sendText`，系统实现只走 KeyCharacterMap）；
+- 拼音又被绕过（`input text` 不经过输入法组合）；
+- ACS 的无障碍服务**看不到自己的界面**，让手机上的 agent 代填也不行；
+- 应用为非 debuggable，`run-as` 也写不进 `triggers-v3.json`。
+
+**办法**：一个 60 行的极简输入法，没有键盘界面，只接收广播把 UTF-8 文本 `commitText` 进当前输入框。
+
+```bat
+adb shell ime set --user 0 com.wangzan101.adbime/.AdbIme
+adb shell am broadcast -a ADB_INPUT_TEXT --es msg '用语音朗读通知主人吃药了！'
+adb shell ime set --user 0 com.baidu.input_hihonor/com.baidu.input_honor.ImeService   :: 用完切回
+```
+
+- `--user 0` 不能省：这台荣耀有工作资料/分身用户，省掉会报 `Unknown input method`。
+- 独立 Gradle 工程，**不在根 settings 里 include**，不影响 ACS 打包；用同一个 wrapper 在 `tools/adb-ime` 下构建。
+
+**顺带修掉的四个输入坑**（产品侧，均已推送）：
+
+| 提交 | 内容 |
+|---|---|
+| `2c1f04d` | 首次执行时间接受一位数月/日/小时（`2026-12-2 9:03`） |
+| `1661b44` | 全角数字与符号归一（`０８：００`、`９：15，21：00`） |
+| — | 「当地时刻」同样接受 `9:00`，存盘统一补零 |
+
+**实机结论**：ACS 的定时任务里，`执行任务` 才是让 ACS 真的做事/开口的模式，`仅提醒` 只是到点发一条通知；用户在弹窗里写「用语音朗读…」时必须选 **执行任务**，否则不会念。
+
+**本轮建的定时任务**（荣耀 70，ACS-3）：每天 08:00「用语音朗读通知主人吃药了！」、每天 22:00「提醒我给妈妈打电话」、周一 09:00「总结上周的群聊」。
