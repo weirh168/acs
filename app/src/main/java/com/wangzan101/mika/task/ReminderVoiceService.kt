@@ -63,12 +63,15 @@ class ReminderVoiceService : Service() {
         }
         scope.launch {
             Log.i(TAG, "reminder voice begin: ${text.length} chars")
+            ReminderVoiceTestReceiver.probe(applicationContext, "service begin")
             val spoken = runCatching { speakRealtime(text) }.getOrElse {
                 Log.w(TAG, "realtime reminder voice failed: ${it.javaClass.simpleName}")
                 false
             }
             Log.i(TAG, "realtime spoken=$spoken")
+            ReminderVoiceTestReceiver.probe(applicationContext, "realtime spoken=$spoken")
             if (!spoken) Log.i(TAG, "falling back to system tts")
+            ReminderVoiceTestReceiver.probe(applicationContext, "spoken=$spoken")
             if (!spoken) runCatching { speakSystemTts(text) }
             stopSelf(startId)
         }
@@ -114,6 +117,7 @@ class ReminderVoiceService : Service() {
             // 等最后一段播完,别把尾巴截掉
             runCatching { built.stop(); built.flush() }
             Log.i(TAG, "realtime audio bytes=$bytes")
+            ReminderVoiceTestReceiver.probe(applicationContext, "realtime bytes=$bytes")
             bytes > 0
         } finally {
             runCatching { track?.release() }
@@ -133,6 +137,7 @@ class ReminderVoiceService : Service() {
     }
 
     private fun trySystemTts(text: String, engine: String?): Boolean = runCatching {
+        val theContext = applicationContext
         val ready = CountDownLatch(1)
         var ok = false
         val tts = if (engine == null) {
@@ -154,12 +159,13 @@ class ReminderVoiceService : Service() {
             )
             val done = CountDownLatch(1)
             tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                override fun onStart(utteranceId: String?) = Unit
-                override fun onDone(utteranceId: String?) = done.countDown()
+                override fun onStart(utteranceId: String?) { ReminderVoiceTestReceiver.probe(theContext, "tts start") }
+                override fun onDone(utteranceId: String?) { ReminderVoiceTestReceiver.probe(theContext, "tts done"); done.countDown() }
                 @Deprecated("legacy signature") override fun onError(utteranceId: String?) = done.countDown()
                 override fun onError(utteranceId: String?, errorCode: Int) = done.countDown()
             })
             Log.i(TAG, "system tts engine=${engine ?: "default"}")
+            ReminderVoiceTestReceiver.probe(applicationContext, "tts engine=${engine ?: "default"}")
             tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, UTTERANCE_ID)
             done.await(TTS_TIMEOUT_MS, TimeUnit.MILLISECONDS)
             true

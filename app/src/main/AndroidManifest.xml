@@ -224,6 +224,16 @@
             android:windowSoftInputMode="stateHidden" />
 
         <!-- 仅提醒的语音播报:闹钟广播唤起,前台服务里连实时语音或退回系统 TTS -->
+        <!-- 只给 shell/系统用的测试入口(见 ReminderVoiceTestReceiver):验证提醒播报用 -->
+        <receiver
+            android:name=".task.ReminderVoiceTestReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.wangzan101.mika.action.TEST_REMINDER_VOICE" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".task.ReminderVoiceService"
             android:exported="false"

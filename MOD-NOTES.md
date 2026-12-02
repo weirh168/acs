@@ -2060,3 +2060,39 @@ adb shell ime set --user 0 com.baidu.input_hihonor/com.baidu.input_honor.ImeServ
 **实机结论**：ACS 的定时任务里，`执行任务` 才是让 ACS 真的做事/开口的模式，`仅提醒` 只是到点发一条通知；用户在弹窗里写「用语音朗读…」时必须选 **执行任务**，否则不会念。
 
 **本轮建的定时任务**（荣耀 70，ACS-3）：每天 08:00「用语音朗读通知主人吃药了！」、每天 22:00「提醒我给妈妈打电话」、周一 09:00「总结上周的群聊」。
+## 仅提醒的语音播报（2026-12-02）
+
+`仅提醒` 原来只发通知，现在到点会念一遍：**先通知 → 火山实时语音（通话同一个音色）→ 失败退系统 TTS**。
+
+- `ReminderVoice`：偏好（默认开）+ 入口；`ReminderVoiceService`：前台服务，连实时语音、`sendGreeting(文字)`、`AudioTrack` 播放返回的 PCM，播完关闭；失败退系统 TTS。
+- 系统 TTS **必须点名引擎**：这台荣耀 `tts_default_synth` 是 null，直接 `TextToSpeech()` 初始化必失败。实测可用引擎 `com.hihonor.voiceengine`（另有 `com.hihonor.aipluginengine` 备用）。
+- 定时任务页顶部加了「用语音念出提醒」开关（11 语言）。
+
+### 实机验证（2026-12-02 11:2x）
+
+这台 ROM 把 logcat 对 shell 关了（`logcat -g` 显示 `0 B readable`），所以加了探针写到
+`Android/data/com.wangzan101.mika.mod.a3/files/voice-probe.txt`：
+
+```
+test: sentFromUid=-1
+service begin
+realtime spoken=false          ← 火山凭证尚未配置
+spoken=false
+tts engine=com.hihonor.voiceengine
+tts start
+tts done                      ← 真的念完了
+```
+
+测试入口（清单里要求发送方持有 `android.permission.DUMP`，只有 shell/root 能发）：
+
+```bat
+adb shell am broadcast -a com.wangzan101.mika.action.TEST_REMINDER_VOICE -f 0x00000020 --es text '吃药提醒'
+adb shell cat /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/voice-probe.txt
+```
+
+注意两点：**必须带 `-f 0x00000020`**（带上 stopped 包，否则前台退出的 App 收不到）；用 `-n` 指组件发不到，
+要用 action。`sentFromUid` 在这台机返回 -1，不能当权限判断用。
+
+### 待办
+
+火山实时语音要求 `通话设置 › 设置 › AI 声音` 里填 AppID+AccessToken（或 API Key）；没填时一律走系统语音。
