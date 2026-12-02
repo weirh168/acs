@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">Hanya suara, pemanggil tidak melihat gambar</string>
     <string name="wechat_call_video_sub2">Mati: tolak panggilan video dan balas Sibuk, tinggalkan pesan</string>
     <string name="wechat_call_video_reply">Sibuk, tinggalkan pesan</string>
+    <string name="wx_last_ok">Dijawab</string>
+    <string name="wx_msg_answer_unconfirmed">Sudah ditekan jawab tetapi panggilan tidak masuk: WeChat mungkin berubah. Jawab manual sekali, berikutnya memakai titik itu.</string>
+    <string name="wx_msg_unknown">Gagal menjawab (%1$s). Periksa tautan dan izin di Setelan › WeChat.</string>
+    <string name="wx_last_none">Belum ada</string>
+    <string name="wx_msg_skipped_title">Kali ini tidak dijawab</string>
+    <string name="wx_msg_tier_a">Tingkat A (rekaman sistem terbaca)</string>
+    <string name="wx_msg_skipped">Anda menjawab sendiri, ACS tidak ikut.</string>
+    <string name="wx_msg_video_declined_title">Panggilan video ditolak</string>
+    <string name="wx_msg_spoken_failed">Sudah dijawab, tetapi sapaan gagal: uji koneksi di Setelan panggilan › Suara AI.</string>
+    <string name="wx_msg_answered_title">Panggilan WeChat dijawab</string>
+    <string name="wx_last_title">Panggilan terakhir</string>
+    <string name="wx_msg_video_declined">Panggilan video tidak dijawab: sudah ditolak dan teks Sibuk sudah disalin, tinggal tempel.</string>
+    <string name="wx_msg_session_error">Gagal saat menjawab (%1$s). Coba lagi nanti.</string>
+    <string name="wx_msg_spoken_silent">Dijawab senyap: tanpa sapaan, hanya suara tersambung.</string>
+    <string name="wx_msg_no_a11y">Aksesibilitas mati: buka Setelan › Aksesibilitas, aktifkan ACS, lalu coba lagi.</string>
+    <string name="wx_msg_tier_b">Tingkat B (mikrofon perangkat)</string>
+    <string name="wx_last_failed">Gagal</string>
+    <string name="wx_msg_failed_title">AI tidak bisa menjawab</string>
+    <string name="wx_msg_tier_c">Tingkat C (tanpa rekaman, hanya metadata)</string>
+    <string name="wx_msg_spoken_done">Sapaan AI diputar ke penelepon (pelan).</string>
+    <string name="wx_msg_video_skipped">Panggilan video dibiarkan untuk Anda sesuai setelan (tidak ditolak).</string>
 </resources>

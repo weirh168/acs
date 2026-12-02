@@ -182,4 +182,25 @@
     <string name="wechat_call_camera_off_sub">Answer as audio only, the caller sees no picture</string>
     <string name="wechat_call_video_sub2">Off: hang up video calls and reply Busy, leave a message</string>
     <string name="wechat_call_video_reply">Busy, leave a message</string>
+    <string name="wx_last_ok">Answered</string>
+    <string name="wx_msg_answer_unconfirmed">Tapped answer but the call never started: WeChat may have changed its layout. Answer once manually and the next call will reuse that spot.</string>
+    <string name="wx_msg_unknown">Answering failed (%1$s). Check binding and permissions in Settings > WeChat.</string>
+    <string name="wx_last_none">No calls answered yet</string>
+    <string name="wx_msg_skipped_title">Not answered this time</string>
+    <string name="wx_msg_tier_a">Audio tier A (system call recording readable)</string>
+    <string name="wx_msg_skipped">You took the call yourself, ACS stayed out of it.</string>
+    <string name="wx_msg_video_declined_title">Video call declined</string>
+    <string name="wx_msg_spoken_failed">Answered, but the greeting failed: test the connection in Call settings > AI voice.</string>
+    <string name="wx_msg_answered_title">WeChat call answered</string>
+    <string name="wx_last_title">Last call</string>
+    <string name="wx_msg_video_declined">Video calls are not answered: the call was declined and Busy, leave a message is on your clipboard, ready to paste.</string>
+    <string name="wx_msg_session_error">Something failed during answering (%1$s). You can retry later.</string>
+    <string name="wx_msg_spoken_silent">Answered silently: no greeting, the caller only hears the call connect.</string>
+    <string name="wx_msg_no_a11y">Accessibility is off: open Settings > Accessibility and turn ACS back on, then retry.</string>
+    <string name="wx_msg_tier_b">Audio tier B (this device mic only)</string>
+    <string name="wx_last_failed">Failed</string>
+    <string name="wx_msg_failed_title">AI could not answer</string>
+    <string name="wx_msg_tier_c">Audio tier C (no recording, metadata only)</string>
+    <string name="wx_msg_spoken_done">The AI greeting was played to the caller (soft).</string>
+    <string name="wx_msg_video_skipped">Video call left to you by setting (not declined).</string>
 </resources>

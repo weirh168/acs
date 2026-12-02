@@ -46,35 +46,34 @@ class WeChatCallService : Service() {
             return
         }
         if (!outcome.ok) {
-            // 延迟期间用户自己接了、或对方已挂断:不是失败,不用弹通知打扰
+            // 用户自己接了 / 对方已挂断:不算失败,不用弹通知打扰
             if (outcome.code == WeChatAnswerGate.SKIPPED) {
                 log("skipped: " + outcome.detail)
                 return
             }
-            result("AI 没能自动接听", "原因：" + outcome.code + "，请手动接听")
+            // 失败也要说人话:发生了什么 + 下一步做什么
+            result(
+                WeChatCallMessages.title(this, outcome.code),
+                WeChatCallMessages.explain(this, outcome.code, outcome.detail),
+            )
+            remember("failed", outcome.code)
             return
         }
-        result(
-            "已代接微信来电",
-            buildString {
-                append(
-                    when (outcome.spoken) {
-                        WeChatGreeting.Spoken.DONE -> "已向对方播报 AI 告知（轻音）。"
-                        WeChatGreeting.Spoken.SILENT -> "静音代接：没有播报，对方只听到接通。"
-                        WeChatGreeting.Spoken.FAILED -> "播报失败（可查原因）。"
-                    },
-                )
-                append(" 本机记录档位：")
-                append(
-                    when (outcome.tier) {
-                        "A" -> "A（可读系统通话录音）"
-                        "B" -> "B（仅本端麦克风）"
-                        else -> "C（不录音，只记元数据）"
-                    },
-                )
-                if (text.isNotBlank()) append(" · ").append(text)
-            },
-        )
+        val body = buildString {
+            append(WeChatCallMessages.spoken(this@WeChatCallService, outcome.spoken))
+            append(" ")
+            append(WeChatCallMessages.tier(this@WeChatCallService, outcome.tier))
+            if (text.isNotBlank()) append(" · ").append(text)
+        }
+        result(getString(R.string.wx_msg_answered_title), body)
+        remember("ok", outcome.code)
+    }
+
+    /** 记下这次结果,设置页里能回看,不用去翻日志。 */
+    private fun remember(kind: String, code: String) {
+        runCatching {
+            WeChatCallPrefs.forContext(this).lastResult = kind + "|" + code + "|" + System.currentTimeMillis()
+        }
     }
 
     private fun result(title: String, body: String) {

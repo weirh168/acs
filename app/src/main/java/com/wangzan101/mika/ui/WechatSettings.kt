@@ -56,6 +56,7 @@ import com.wangzan101.mika.wechat.WechatConnectionState
 import com.wangzan101.mika.wechat.WechatRuntime
 import com.wangzan101.mika.wechat.GreetingMode
 import com.wangzan101.mika.wechat.WeChatGreetingPresets
+import com.wangzan101.mika.wechat.WeChatCallMessages
 import com.wangzan101.mika.wechat.WeChatCallPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -320,6 +321,19 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             var greetingMode by remember { mutableStateOf(callPrefs.greetingMode) }
             var answerDelay by remember { mutableIntStateOf(callPrefs.answerDelaySeconds) }
             var pickMode by remember { mutableStateOf(false) }
+            // 上次代接结果:失败也要说人话,不用去翻日志
+            val lastRaw = callPrefs.lastResult
+            val lastCallText = if (lastRaw.isBlank()) {
+                stringResource(R.string.wx_last_none)
+            } else {
+                val parts = lastRaw.split("|")
+                if (parts[0] == "ok") {
+                    stringResource(R.string.wx_last_ok)
+                } else {
+                    stringResource(R.string.wx_last_failed) + " · " +
+                        WeChatCallMessages.explain(callContext, parts.getOrElse(1) { "" })
+                }
+            }
             var pickDelay by remember { mutableStateOf(false) }
             GroupLabel(stringResource(R.string.wechat_call_title))
             GroupCard {
@@ -366,6 +380,11 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                         Modifier.testTag("wechat-call-camera-off"),
                     )
                 }
+                ListRow(
+                    MikaIcons.Info,
+                    stringResource(R.string.wx_last_title),
+                    lastCallText,
+                ) {}
                 ListRow(
                     MikaIcons.Sound,
                     stringResource(R.string.wechat_call_greeting_mode),

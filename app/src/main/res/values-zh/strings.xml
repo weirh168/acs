@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">只传声音，对方看不到画面</string>
     <string name="wechat_call_video_sub2">关掉后：视频来电自动挂断，并回复「在忙，请留言」</string>
     <string name="wechat_call_video_reply">在忙，请留言</string>
+    <string name="wx_last_ok">上次已代接</string>
+    <string name="wx_msg_answer_unconfirmed">点了接听却没进入通话：微信界面可能改版。先手动接一次，下次会沿用上次成功的接听位置。</string>
+    <string name="wx_msg_unknown">代接失败（%1$s）。到「设置 › 微信」检查绑定与权限。</string>
+    <string name="wx_last_none">还没有代接过</string>
+    <string name="wx_msg_skipped_title">这次没有代接</string>
+    <string name="wx_msg_tier_a">记录档位 A（可读系统通话录音）</string>
+    <string name="wx_msg_skipped">你已自己接听，ACS 没有插手。</string>
+    <string name="wx_msg_video_declined_title">视频来电已挂断</string>
+    <string name="wx_msg_spoken_failed">接起来了，但播报失败：到「通话设置 › AI 声音」测一次连接。</string>
+    <string name="wx_msg_answered_title">已代接微信来电</string>
+    <string name="wx_last_title">上次代接</string>
+    <string name="wx_msg_video_declined">视频通话不代接：已挂断，并把「在忙，请留言」复制好了，直接粘贴发送即可。</string>
+    <string name="wx_msg_session_error">代接过程出错（%1$s），稍后可以重试。</string>
+    <string name="wx_msg_spoken_silent">静音代接：没有播报，对方只听到接通。</string>
+    <string name="wx_msg_no_a11y">无障碍服务没连上：到「设置 › 无障碍」重新打开 ACS，再试一次。</string>
+    <string name="wx_msg_tier_b">记录档位 B（仅本端麦克风）</string>
+    <string name="wx_last_failed">上次未成功</string>
+    <string name="wx_msg_failed_title">AI 这次没能代接</string>
+    <string name="wx_msg_tier_c">记录档位 C（不录音，只记元数据）</string>
+    <string name="wx_msg_spoken_done">已向对方播报 AI 开场白（轻音）。</string>
+    <string name="wx_msg_video_skipped">视频来电按设置没有代接（没有挂断，交给你了）。</string>
 </resources>

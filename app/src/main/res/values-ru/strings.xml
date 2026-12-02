@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">Только звук, видео не отправляется</string>
     <string name="wechat_call_video_sub2">Выкл: сброс видеозвонка и ответ Занят, оставьте сообщение</string>
     <string name="wechat_call_video_reply">Занят, оставьте сообщение</string>
+    <string name="wx_last_ok">Принят</string>
+    <string name="wx_msg_answer_unconfirmed">Нажали ответ, но звонок не начался: WeChat мог измениться. Примите вручную один раз — дальше используем ту же точку.</string>
+    <string name="wx_msg_unknown">Не удалось ответить (%1$s). Проверьте привязку и права в Настройки › WeChat.</string>
+    <string name="wx_last_none">Пока не было</string>
+    <string name="wx_msg_skipped_title">На этот раз не отвечали</string>
+    <string name="wx_msg_tier_a">Уровень A (читается запись системы)</string>
+    <string name="wx_msg_skipped">Вы ответили сами, ACS не вмешивался.</string>
+    <string name="wx_msg_video_declined_title">Видеозвонок отклонён</string>
+    <string name="wx_msg_spoken_failed">Ответили, но приветствие не проигралось: проверьте связь в Настройки звонков › Голос AI.</string>
+    <string name="wx_msg_answered_title">Звонок WeChat принят</string>
+    <string name="wx_last_title">Последний звонок</string>
+    <string name="wx_msg_video_declined">Видеозвонки не принимаются: отклонено, текст Занят уже скопирован — вставьте и отправьте.</string>
+    <string name="wx_msg_session_error">Ошибка при ответе (%1$s). Можно повторить позже.</string>
+    <string name="wx_msg_spoken_silent">Тихий ответ: без приветствия, слышно только соединение.</string>
+    <string name="wx_msg_no_a11y">Спец. возможности выключены: Настройки › Спец. возможности, включите ACS и повторите.</string>
+    <string name="wx_msg_tier_b">Уровень B (только микрофон)</string>
+    <string name="wx_last_failed">Ошибка</string>
+    <string name="wx_msg_failed_title">AI не смог ответить</string>
+    <string name="wx_msg_tier_c">Уровень C (без записи, метаданные)</string>
+    <string name="wx_msg_spoken_done">Приветствие AI проиграно собеседнику (тихо).</string>
+    <string name="wx_msg_video_skipped">Видеозвонок оставлен вам по настройке (не отклонён).</string>
 </resources>

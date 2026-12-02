@@ -80,7 +80,12 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         get() = store.getString(KEY_GREETING)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_GREETING
         set(value) = store.putString(KEY_GREETING, value.trim())
 
-    var learnedPoint: Pair<Float, Float>?
+    /** 上一次代接的结果:`ok|failed|<code>|<时间戳>`,设置页回看用。 */
+    var lastResult: String
+        get() = store.getString(KEY_LAST).orEmpty()
+        set(value) = store.putString(KEY_LAST, value)
+
+    var learnedPoint
         get() = store.getString(KEY_POINT)?.let(::parse)
         set(value) = store.putString(KEY_POINT, value?.let { "${it.first},${it.second}" }.orEmpty())
 
@@ -122,6 +127,7 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
     private const val KEY_VIDEO_REPLY = "video_reply_text"
         private const val KEY_DELAY = "answer_delay_seconds"
         private const val KEY_POINT = "answer_point"
+    private const val KEY_LAST = "last_result"
 
         fun forContext(context: Context): WeChatCallPrefs {
             val sp = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

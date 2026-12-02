@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">صوت فقط، لا يرى المتصل صورة</string>
     <string name="wechat_call_video_sub2">عند الإيقاف يتم إنهاء مكالمات الفيديو والرد بجملة مشغول، اترك رسالة</string>
     <string name="wechat_call_video_reply">مشغول، اترك رسالة</string>
+    <string name="wx_last_ok">تم الرد</string>
+    <string name="wx_msg_answer_unconfirmed">تم الضغط على الرد لكن المكالمة لم تبدأ: قد تغيّرت واجهة WeChat. اقبل يدويًا مرة وسيُستخدم ذلك الموضع لاحقًا.</string>
+    <string name="wx_msg_unknown">فشل الرد (%1$s). تحقق من الربط والأذونات في الإعدادات › WeChat.</string>
+    <string name="wx_last_none">لا يوجد بعد</string>
+    <string name="wx_msg_skipped_title">لم يتم الرد هذه المرة</string>
+    <string name="wx_msg_tier_a">مستوى التسجيل A (يمكن قراءة تسجيل النظام)</string>
+    <string name="wx_msg_skipped">أنت من رد، ولم يتدخل ACS.</string>
+    <string name="wx_msg_video_declined_title">تم رفض مكالمة الفيديو</string>
+    <string name="wx_msg_spoken_failed">تم الرد لكن الترحيب فشل: اختبر الاتصال في إعدادات المكالمات › صوت الذكاء.</string>
+    <string name="wx_msg_answered_title">تم الرد على مكالمة WeChat</string>
+    <string name="wx_last_title">آخر مكالمة</string>
+    <string name="wx_msg_video_declined">مكالمات الفيديو لا تُرد: تم الرفض ونص مشغول منسوخ بالفعل، الصقه وأرسله.</string>
+    <string name="wx_msg_session_error">خطأ أثناء الرد (%1$s). يمكنك المحاولة لاحقًا.</string>
+    <string name="wx_msg_spoken_silent">رد صامت: بلا ترحيب، يُسمع الاتصال فقط.</string>
+    <string name="wx_msg_no_a11y">خدمة الوصول معطلة: افتح الإعدادات › إمكانية الوصول وشغّل ACS ثم أعد المحاولة.</string>
+    <string name="wx_msg_tier_b">مستوى B (ميكروفون الجهاز فقط)</string>
+    <string name="wx_last_failed">فشل</string>
+    <string name="wx_msg_failed_title">لم يتمكن الذكاء من الرد</string>
+    <string name="wx_msg_tier_c">مستوى C (بلا تسجيل، بيانات وصفية فقط)</string>
+    <string name="wx_msg_spoken_done">تم تشغيل ترحيب الذكاء للمتصل (هادئ).</string>
+    <string name="wx_msg_video_skipped">تُركت مكالمة الفيديو لك حسب الإعداد (دون رفض).</string>
 </resources>

@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">音声のみ、相手に映像は届きません</string>
     <string name="wechat_call_video_sub2">オフ：ビデオ着信を切って、取り込み中ですので伝言をお願いしますと返信</string>
     <string name="wechat_call_video_reply">取り込み中です。伝言をお願いします</string>
+    <string name="wx_last_ok">応答済み</string>
+    <string name="wx_msg_answer_unconfirmed">応答を押しましたが通話に入れません：WeChat の画面が変わった可能性。一度手動で応答すると次回はその位置を使います。</string>
+    <string name="wx_msg_unknown">応答に失敗（%1$s）。設定 › 微信で連携と権限を確認してください。</string>
+    <string name="wx_last_none">まだ応答していません</string>
+    <string name="wx_msg_skipped_title">今回は応答しませんでした</string>
+    <string name="wx_msg_tier_a">記録モード A（通話録音を読める）</string>
+    <string name="wx_msg_skipped">ご自身で応答されたため ACS は介入していません。</string>
+    <string name="wx_msg_video_declined_title">ビデオ着信を拒否しました</string>
+    <string name="wx_msg_spoken_failed">応答はできましたが挨拶に失敗：通話設定 › AI 音声 で接続テストを。</string>
+    <string name="wx_msg_answered_title">WeChat 着信に応答しました</string>
+    <string name="wx_last_title">前回の応答</string>
+    <string name="wx_msg_video_declined">ビデオ通話は応答しません：拒否し、取り込み中の返事をコピー済みです。貼り付けて送信してください。</string>
+    <string name="wx_msg_session_error">応答処理でエラー（%1$s）。後で再試行できます。</string>
+    <string name="wx_msg_spoken_silent">無音応答：挨拶なし、相手には接続音だけ。</string>
+    <string name="wx_msg_no_a11y">アクセシビリティが切れています：設定 › アクセシビリティで ACS を入れ直してから再試行してください。</string>
+    <string name="wx_msg_tier_b">記録モード B（本端末マイクのみ）</string>
+    <string name="wx_last_failed">失敗</string>
+    <string name="wx_msg_failed_title">AI が応答できませんでした</string>
+    <string name="wx_msg_tier_c">記録モード C（録音せずメタのみ）</string>
+    <string name="wx_msg_spoken_done">AI の挨拶を相手に再生しました（小さめ）。</string>
+    <string name="wx_msg_video_skipped">設定によりビデオ着信は応答していません（拒否もしていません）。</string>
 </resources>

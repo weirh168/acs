@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">Solo audio, quien llama no ve imagen</string>
     <string name="wechat_call_video_sub2">Apagado: cuelga videollamadas y responde Ocupado, deja un mensaje</string>
     <string name="wechat_call_video_reply">Ocupado, deja un mensaje</string>
+    <string name="wx_last_ok">Atendida</string>
+    <string name="wx_msg_answer_unconfirmed">Se pulsó atender pero la llamada no empezó: WeChat pudo cambiar. Atiende una vez a mano y la próxima usará ese punto.</string>
+    <string name="wx_msg_unknown">No se pudo atender (%1$s). Revisa vínculo y permisos en Ajustes > WeChat.</string>
+    <string name="wx_last_none">Aún ninguna</string>
+    <string name="wx_msg_skipped_title">Esta vez no se atendió</string>
+    <string name="wx_msg_tier_a">Nivel A (grabación del sistema legible)</string>
+    <string name="wx_msg_skipped">La atendiste tú; ACS no intervino.</string>
+    <string name="wx_msg_video_declined_title">Videollamada rechazada</string>
+    <string name="wx_msg_spoken_failed">Atendida, pero el saludo falló: prueba la conexión en Ajustes de llamada > Voz IA.</string>
+    <string name="wx_msg_answered_title">Llamada de WeChat atendida</string>
+    <string name="wx_last_title">Última llamada</string>
+    <string name="wx_msg_video_declined">Las videollamadas no se atienden: se rechazó y el mensaje Ocupado ya está copiado, solo pégalo.</string>
+    <string name="wx_msg_session_error">Falló el proceso (%1$s). Puedes reintentar luego.</string>
+    <string name="wx_msg_spoken_silent">Atendida en silencio: sin saludo, solo se oye conectar.</string>
+    <string name="wx_msg_no_a11y">Accesibilidad desactivada: abre Ajustes > Accesibilidad, activa ACS y reintenta.</string>
+    <string name="wx_msg_tier_b">Nivel B (solo micro del equipo)</string>
+    <string name="wx_last_failed">Fallida</string>
+    <string name="wx_msg_failed_title">La IA no pudo atender</string>
+    <string name="wx_msg_tier_c">Nivel C (sin grabación, solo metadatos)</string>
+    <string name="wx_msg_spoken_done">Se reprodujo el saludo de la IA al interlocutor (suave).</string>
+    <string name="wx_msg_video_skipped">Videollamada no atendida por ajuste (no se rechazó).</string>
 </resources>

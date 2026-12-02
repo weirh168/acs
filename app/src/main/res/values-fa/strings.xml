@@ -165,4 +165,25 @@
     <string name="wechat_call_camera_off_sub">فقط صدا؛ تصویری ارسال نمی‌شود</string>
     <string name="wechat_call_video_sub2">در حالت خاموش تماس تصویری قطع می‌شود و پیام مشغولم، پیام بگذارید ارسال می‌شود</string>
     <string name="wechat_call_video_reply">مشغولم، پیام بگذارید</string>
+    <string name="wx_last_ok">پاسخ داده شد</string>
+    <string name="wx_msg_answer_unconfirmed">دکمه پاسخ زده شد اما تماس شروع نشد: احتمالاً WeChat تغییر کرده. یک‌بار دستی پاسخ دهید تا دفعه بعد همان نقطه استفاده شود.</string>
+    <string name="wx_msg_unknown">پاسخ ناموفق (%1$s). در تنظیمات › WeChat اتصال و دسترسی‌ها را بررسی کنید.</string>
+    <string name="wx_last_none">هنوز نیست</string>
+    <string name="wx_msg_skipped_title">این بار پاسخ داده نشد</string>
+    <string name="wx_msg_tier_a">سطح ضبط A (خواندن ضبط سیستم)</string>
+    <string name="wx_msg_skipped">خودتان پاسخ دادید و ACS دخالت نکرد.</string>
+    <string name="wx_msg_video_declined_title">تماس تصویری رد شد</string>
+    <string name="wx_msg_spoken_failed">پاسخ داده شد اما سلام پخش نشد: در تنظیمات تماس › صدای هوش مصنوعی اتصال را تست کنید.</string>
+    <string name="wx_msg_answered_title">تماس WeChat پاسخ داده شد</string>
+    <string name="wx_last_title">آخرین تماس</string>
+    <string name="wx_msg_video_declined">تماس تصویری پاسخ داده نمی‌شود: رد شد و متن مشغولم کپی شده است، فقط بچسبانید.</string>
+    <string name="wx_msg_session_error">خطا در پاسخ دادن (%1$s). بعداً دوباره تلاش کنید.</string>
+    <string name="wx_msg_spoken_silent">پاسخ بی‌صدا: بدون سلام، فقط صدای اتصال.</string>
+    <string name="wx_msg_no_a11y">دسترس‌پذیری خاموش است: تنظیمات › دسترس‌پذیری را باز کنید، ACS را روشن و دوباره تلاش کنید.</string>
+    <string name="wx_msg_tier_b">سطح B (فقط میکروفون دستگاه)</string>
+    <string name="wx_last_failed">ناموفق</string>
+    <string name="wx_msg_failed_title">هوش مصنوعی نتوانست پاسخ دهد</string>
+    <string name="wx_msg_tier_c">سطح C (بدون ضبط، فقط فراداده)</string>
+    <string name="wx_msg_spoken_done">سلام هوش مصنوعی برای تماس‌گیرنده پخش شد (آرام).</string>
+    <string name="wx_msg_video_skipped">تماس تصویری طبق تنظیم به شما واگذار شد (رد نشد).</string>
 </resources>

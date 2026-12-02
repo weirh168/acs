@@ -164,4 +164,25 @@
     <string name="wechat_call_camera_off_sub">소리만 전달되고 상대는 화면을 못 봅니다</string>
     <string name="wechat_call_video_sub2">끄면 영상 통화를 끊고 바빠서요 메시지 남겨주세요 라고 답장</string>
     <string name="wechat_call_video_reply">바빠서요, 메시지 남겨주세요</string>
+    <string name="wx_last_ok">대신 받음</string>
+    <string name="wx_msg_answer_unconfirmed">받기를 눌렀지만 통화에 들어가지 못했습니다: 위챗 화면이 바뀌었을 수 있습니다. 한 번 직접 받으면 다음부터 그 위치를 씁니다.</string>
+    <string name="wx_msg_unknown">받기 실패(%1$s). 설정 › 위챗에서 연동과 권한을 확인하세요.</string>
+    <string name="wx_last_none">아직 없음</string>
+    <string name="wx_msg_skipped_title">이번에는 받지 않았습니다</string>
+    <string name="wx_msg_tier_a">기록 등급 A(통화 녹음 읽기 가능)</string>
+    <string name="wx_msg_skipped">직접 받으셨으므로 ACS는 개입하지 않았습니다.</string>
+    <string name="wx_msg_video_declined_title">영상 통화를 거절했습니다</string>
+    <string name="wx_msg_spoken_failed">받았지만 인사말 실패: 통화 설정 › AI 음성에서 연결을 테스트하세요.</string>
+    <string name="wx_msg_answered_title">위챗 통화를 대신 받았습니다</string>
+    <string name="wx_last_title">지난 대신 받기</string>
+    <string name="wx_msg_video_declined">영상 통화는 받지 않습니다: 거절했고 바빠서요 메시지를 복사해 두었습니다. 붙여넣어 보내세요.</string>
+    <string name="wx_msg_session_error">받는 중 오류(%1$s). 나중에 다시 시도하세요.</string>
+    <string name="wx_msg_spoken_silent">무음 대신 받기: 인사말 없이 연결음만.</string>
+    <string name="wx_msg_no_a11y">접근성 서비스가 꺼져 있습니다: 설정 › 접근성에서 ACS를 다시 켜고 재시도하세요.</string>
+    <string name="wx_msg_tier_b">기록 등급 B(이 기기 마이크만)</string>
+    <string name="wx_last_failed">실패</string>
+    <string name="wx_msg_failed_title">AI가 받지 못했습니다</string>
+    <string name="wx_msg_tier_c">기록 등급 C(녹음 없이 메타만)</string>
+    <string name="wx_msg_spoken_done">AI 인사말을 상대에게 재생했습니다(작게).</string>
+    <string name="wx_msg_video_skipped">설정에 따라 영상 통화를 받지 않았습니다(거절도 하지 않음).</string>
 </resources>
