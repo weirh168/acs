@@ -48,6 +48,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import androidx.compose.ui.platform.LocalContext
+import com.wangzan101.mika.settings.ChannelSettingsJump
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.cap.web.WebHandover
 import com.wangzan101.mika.cap.web.WebSites
@@ -310,13 +311,26 @@ private var requestedModels by mutableStateOf(false)
     private fun openNotificationSettings() = open(appNotificationSettings())
 
     /** 直接打开某个通知频道的设置页;系统没有这个页面时退回应用通知总页。 */
+    /**
+     * 跳到某个通知类别。
+     *
+     * 国产 ROM 多数不认通道 id,只会打开「通知管理」的类别列表;所以先发深链,
+     * 再让 [ChannelSettingsJump] 用无障碍把同名类别行点开,真正落到那一类通知上。
+     */
     private fun openChannelSettings(channelId: String) {
-        val channelPage = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
-        firstThatStarts(listOf(channelPage, appNotificationSettings())) { intent ->
-            if (intent.resolveActivity(packageManager) == null) false
-            else try { startActivity(intent); true } catch (e: ActivityNotFoundException) { false }
+        val page = lifecycleScope
+        page.launch {
+            val ok = ChannelSettingsJump.open(this@MainActivity, channelId, channelTitle(channelId))
+            if (!ok) Log.i(TAG, "channel jump stopped at list for $channelId")
         }
+    }
+
+    /** 通道 id 对应的类别名,和建通道时用的是同一份字符串。 */
+    private fun channelTitle(channelId: String): String = when (channelId) {
+        TaskService.CHANNEL_ATTENTION -> getString(R.string.channel_attention)
+        TaskService.CHANNEL_RESULT -> getString(R.string.channel_result)
+        TaskService.CHANNEL_PROGRESS -> getString(R.string.channel_progress)
+        else -> "" // 配对通道的名字来自 PhoneSetupCopy,交给列表页即可
     }
 
     /** 依次试,第一个能打开的就用:各家设置页不一定都认同一个入口。 */
