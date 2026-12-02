@@ -116,6 +116,15 @@ class ReminderVoiceService : Service() {
                     }
             }
             // 等最后一段播完,别把尾巴截掉
+            // 等扬声器把缓冲里的音频真正放完(24kHz/16bit 单声道,一帧两字节),否则会截尾,也读不到表头
+            val totalFrames = bytes / 2
+            val drainUntil = System.currentTimeMillis() + 8_000L
+            while (System.currentTimeMillis() < drainUntil) {
+                val played = runCatching { built.playbackHeadPosition }.getOrDefault(0)
+                if (played >= totalFrames) break
+                Thread.sleep(40)
+            }
+            ReminderVoiceTestReceiver.probe(applicationContext, "played frames=${runCatching { built.playbackHeadPosition }.getOrDefault(0)} of $totalFrames")
             runCatching { built.stop(); built.flush() }
             Log.i(TAG, "realtime audio bytes=$bytes")
             ReminderVoiceTestReceiver.probe(applicationContext, "realtime bytes=$bytes")
