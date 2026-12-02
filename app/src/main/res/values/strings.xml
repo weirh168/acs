@@ -203,4 +203,8 @@
     <string name="wx_msg_tier_c">Audio tier C (no recording, metadata only)</string>
     <string name="wx_msg_spoken_done">The AI greeting was played to the caller (soft).</string>
     <string name="wx_msg_video_skipped">Video call left to you by setting (not declined).</string>
+    <string name="plans_last_title">Last reminder</string>
+    <string name="plans_last_none">Not fired yet</string>
+    <string name="plans_last_acked">Confirmed at %1$s (%2$d rounds)</string>
+    <string name="plans_last_unacked">Not confirmed at %1$s (%2$d rounds)</string>
 </resources>

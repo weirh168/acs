@@ -52,6 +52,7 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.FooterNote
+import com.wangzan101.mika.task.ReminderRun
 import com.wangzan101.mika.task.ReminderVoice
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
@@ -128,6 +129,15 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 }.getOrNull() ?: tr(R.string.plans_ringtone_follow)
             }
         }
+        // 上次提醒的摘要:没有记录就说没有,不要留空白让人以为坏了
+        val lastReminderText = remember {
+            val last = ReminderRun.last(context)
+            when {
+                last == null -> tr(R.string.plans_last_none)
+                last.acked -> tr(R.string.plans_last_acked, formatTime(last.at), last.rounds)
+                else -> tr(R.string.plans_last_unacked, formatTime(last.at), last.rounds)
+            }
+        }
         var voiceEnabled by remember { mutableStateOf(ReminderVoice.enabled(context)) }
         GroupCard {
             ListRow(
@@ -145,6 +155,10 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 null, tr(R.string.plans_ringtone_title), ringtoneLabel,
                 onClick = { pickingRingtone = true },
             ) { RowChevron() }
+            // 上次提醒:响没响、几轮、有没有被确认,一眼能看到
+            ListRow(
+                null, tr(R.string.plans_last_title), lastReminderText,
+            ) {}
         }
         // 关掉选择器后别让试听继续响
         DisposableEffect(pickingRingtone) {
@@ -379,4 +393,14 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
     TriggerWindowState.Failed -> tr(R.string.step_failed)
     TriggerWindowState.Unknown -> tr(R.string.plans_result_pending)
     TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
+}
+
+/** 「上次提醒」里用的短时间:今天只显示时分,更早显示月日时分。 */
+private fun formatTime(at: Long): String {
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = at }
+    val now = java.util.Calendar.getInstance()
+    val sameDay = then.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR) &&
+        then.get(java.util.Calendar.DAY_OF_YEAR) == now.get(java.util.Calendar.DAY_OF_YEAR)
+    val pattern = if (sameDay) "HH:mm" else "M月d日 HH:mm"
+    return java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(java.util.Date(at))
 }

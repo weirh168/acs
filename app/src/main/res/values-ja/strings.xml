@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">記録モード C（録音せずメタのみ）</string>
     <string name="wx_msg_spoken_done">AI の挨拶を相手に再生しました（小さめ）。</string>
     <string name="wx_msg_video_skipped">設定によりビデオ着信は応答していません（拒否もしていません）。</string>
+    <string name="plans_last_title">前回のリマインダー</string>
+    <string name="plans_last_none">まだありません</string>
+    <string name="plans_last_acked">%1$s に確認（%2$d 回）</string>
+    <string name="plans_last_unacked">%1$s は未確認（%2$d 回）</string>
 </resources>

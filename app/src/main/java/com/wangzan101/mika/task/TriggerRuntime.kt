@@ -94,7 +94,9 @@ object TriggerRuntime {
             arm(context, null)
             return
         }
-        engine(context, store(context)).fire(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        ReminderLog.append(context, "fire at=" + now)
+        engine(context, store(context)).fire(now)
     }
 
     /** 设备时区变化后,跟随旧设备时区的当地时间计划重算到新时区;显式钉了其他时区的不动。没有基线(首次使用)就只记下当前时区。 */

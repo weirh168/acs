@@ -46,6 +46,8 @@ class ReminderVoiceTestReceiver : BroadcastReceiver() {
         @Volatile var armed: Boolean = false
 
         fun probe(context: Context, line: String) {
+            // 先无条件写进常开日志:正常提醒也要留痕,否则事后无法解释「没响」
+            ReminderLog.append(context, line)
             if (!armed) return
             runCatching {
                 val dir = context.getExternalFilesDir(null) ?: context.filesDir

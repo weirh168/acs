@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">记录档位 C（不录音，只记元数据）</string>
     <string name="wx_msg_spoken_done">已向对方播报 AI 开场白（轻音）。</string>
     <string name="wx_msg_video_skipped">视频来电按设置没有代接（没有挂断，交给你了）。</string>
+    <string name="plans_last_title">上次提醒</string>
+    <string name="plans_last_none">还没有触发过</string>
+    <string name="plans_last_acked">上次 %1$s 已确认（%2$d 轮）</string>
+    <string name="plans_last_unacked">上次 %1$s 未确认（%2$d 轮）</string>
 </resources>

@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">Уровень C (без записи, метаданные)</string>
     <string name="wx_msg_spoken_done">Приветствие AI проиграно собеседнику (тихо).</string>
     <string name="wx_msg_video_skipped">Видеозвонок оставлен вам по настройке (не отклонён).</string>
+    <string name="plans_last_title">Последнее напоминание</string>
+    <string name="plans_last_none">Пока не срабатывало</string>
+    <string name="plans_last_acked">Подтверждено %1$s (%2$d кругов)</string>
+    <string name="plans_last_unacked">Не подтверждено %1$s (%2$d кругов)</string>
 </resources>

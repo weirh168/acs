@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">Nivel C (sin grabación, solo metadatos)</string>
     <string name="wx_msg_spoken_done">Se reprodujo el saludo de la IA al interlocutor (suave).</string>
     <string name="wx_msg_video_skipped">Videollamada no atendida por ajuste (no se rechazó).</string>
+    <string name="plans_last_title">Último recordatorio</string>
+    <string name="plans_last_none">Aún no se activó</string>
+    <string name="plans_last_acked">Confirmado %1$s (%2$d rondas)</string>
+    <string name="plans_last_unacked">Sin confirmar %1$s (%2$d rondas)</string>
 </resources>

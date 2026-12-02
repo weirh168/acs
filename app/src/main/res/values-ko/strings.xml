@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">기록 등급 C(녹음 없이 메타만)</string>
     <string name="wx_msg_spoken_done">AI 인사말을 상대에게 재생했습니다(작게).</string>
     <string name="wx_msg_video_skipped">설정에 따라 영상 통화를 받지 않았습니다(거절도 하지 않음).</string>
+    <string name="plans_last_title">지난 알림</string>
+    <string name="plans_last_none">아직 없음</string>
+    <string name="plans_last_acked">%1$s 확인됨(%2$d회)</string>
+    <string name="plans_last_unacked">%1$s 미확인(%2$d회)</string>
 </resources>

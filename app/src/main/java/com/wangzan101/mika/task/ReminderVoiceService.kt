@@ -45,6 +45,7 @@ class ReminderVoiceService : Service() {
 
     @Volatile
     private var acked = false
+    @Volatile private var currentRound = 0
 
     @Volatile
     private var currentText: String = ""
@@ -71,6 +72,9 @@ class ReminderVoiceService : Service() {
         if (intent?.action == ACTION_ACK) {
             acked = true
             ReminderVoiceTestReceiver.probe(applicationContext, "acked by user")
+            // 提前确认也要留下摘要:这条路径以前直接 stopSelf,设置页就看不出「上次提醒」
+            ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=$currentRound acked=true")
+            runCatching { ReminderRun.remember(applicationContext, currentRound, true, currentText) }
             stopSelf()
             return START_NOT_STICKY
         }
@@ -93,6 +97,7 @@ class ReminderVoiceService : Service() {
         var round = 0
         while (!acked && round < MAX_ROUNDS) {
             round++
+            currentRound = round
             notifyRound(round)
             ReminderVoiceTestReceiver.probe(applicationContext, "round=$round")
             // 先响 5 秒系统铃声(闹钟铃声优先),再念具体内容
@@ -111,6 +116,10 @@ class ReminderVoiceService : Service() {
             while (System.currentTimeMillis() < until && !acked) delay(200)
         }
         ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=${round} acked=$acked")
+        // 给设置页「上次提醒」留一句摘要:响了几轮、有没有被确认
+        runCatching {
+            com.wangzan101.mika.task.ReminderRun.remember(applicationContext, round, acked, currentText)
+        }
         ReminderVoiceTestReceiver.disarm()
         stopSelf(startId)
     }
@@ -315,9 +324,16 @@ class ReminderVoiceService : Service() {
     private fun ensureChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java)
-        if (manager.getNotificationChannel(CHANNEL) != null) return
+        val existing = manager.getNotificationChannel(CHANNEL)
+        if (existing != null) {
+            // 老版本建的是 LOW(不弹横幅),系统不会自动升级,这里主动改一次
+            if (existing.importance < NotificationManager.IMPORTANCE_HIGH) {
+                existing.importance = NotificationManager.IMPORTANCE_HIGH
+            }
+            return
+        }
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, getString(R.string.reminder_voice_channel), NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL, getString(R.string.reminder_voice_channel), NotificationManager.IMPORTANCE_HIGH)
                 .apply { setShowBadge(false) },
         )
     }

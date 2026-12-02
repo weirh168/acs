@@ -185,4 +185,8 @@
     <string name="wx_msg_tier_c">記錄檔位 C（不錄音，只記中繼資料）</string>
     <string name="wx_msg_spoken_done">已向對方播報 AI 開場白（輕音）。</string>
     <string name="wx_msg_video_skipped">視訊來電依設定沒有代接（沒有掛斷，交給你）。</string>
+    <string name="plans_last_title">上次提醒</string>
+    <string name="plans_last_none">還沒有觸發過</string>
+    <string name="plans_last_acked">上次 %1$s 已確認（%2$d 輪）</string>
+    <string name="plans_last_unacked">上次 %1$s 未確認（%2$d 輪）</string>
 </resources>
