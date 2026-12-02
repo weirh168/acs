@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">保存到相册</string>
     <string name="wechat_qr_copy">复制内容</string>
     <string name="wechat_qr_copied">二维码内容已复制</string>
+    <string name="wechat_call_video">视频通话也代接</string>
+    <string name="wechat_call_video_sub">关掉后视频来电照常响铃，由你接</string>
+    <string name="wechat_call_camera_off">代接时关闭摄像头</string>
+    <string name="wechat_call_camera_off_sub">只传声音，对方看不到画面</string>
 </resources>

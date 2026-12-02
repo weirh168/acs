@@ -159,4 +159,8 @@
     <string name="wechat_qr_save">ذخیره در آلبوم</string>
     <string name="wechat_qr_copy">کپی محتوا</string>
     <string name="wechat_qr_copied">محتوای QR کپی شد</string>
+    <string name="wechat_call_video">پاسخ به تماس تصویری</string>
+    <string name="wechat_call_video_sub">در حالت خاموش، تماس تصویری عادی زنگ می‌خورد</string>
+    <string name="wechat_call_camera_off">خاموش کردن دوربین هنگام پاسخ</string>
+    <string name="wechat_call_camera_off_sub">فقط صدا؛ تصویری ارسال نمی‌شود</string>
 </resources>

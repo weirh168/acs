@@ -34,12 +34,30 @@ object WeChatAnswerer {
     private val ANSWER = listOf("接听", "接听电话", "接听语音", "接听语音通话", "Answer")
     private val LIVE = listOf("挂断", "静音", "免提", "扬声器", "Hang up")
 
+    /** 来电页出现这些字,基本可以认定是视频来电。 */
+    private val VIDEO_INVITE = listOf("视频通话", "视频来电", "邀请你视频")
+
+    /** 视频通话页上的摄像头控件(真机没实测过,先按常见文案认,认不到就把节点落盘再改)。 */
+    private val CAMERA_OFF = listOf("关闭摄像头", "关闭视频", "关摄像头", "关闭相机", "摄像头关闭", "视频已关闭")
+
+    /** 可能是摄像头开关的按钮文案(点一下会切换状态)。 */
+    private val CAMERA_TOGGLE = listOf("摄像头", "切换摄像头", "相机")
+
+    /** 这些绝不能点:挂断、接听、静音、免提之类。 */
+    private val CALL_DENY = listOf("挂断", "接听", "静音", "免提", "扬声器", "结束", "退出", "Answer", "Hang up")
+
     /** 截屏抽样的步长:4 像素一格,1080 宽即 270 列,够认出圆钮又不太慢。 */
     private const val SAMPLE_STEP = 4
 
     fun answer(context: Context): Result {
         val svc = ScreenAccessibility.instance.value
             ?: return Result(false, "WX_A11Y_TREE_EMPTY", "无障碍服务未连接")
+        // 视频来电:用户关掉「视频也代接」时原样响铃,不去碰它
+        val prefs = WeChatCallPrefs.forContext(context)
+        if (!prefs.answerVideo && videoInvitePresent(svc)) {
+            log(context, "video invite skipped")
+            return Result(false, "WX_VIDEO_SKIPPED", "视频来电不代接")
+        }
 
         // ① 快路径:等通话窗口就绪,能点到「接听」节点就直接点
         //    注意来电可能只显示左下角「等待接听」悬浮条(独立窗口),所以要遍历所有微信窗口
@@ -48,13 +66,15 @@ object WeChatAnswerer {
             log(context, "node found, click")
             val target = clickableAncestor(node) ?: node
             val clicked = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)
-            if (clicked && waitLive(context, svc, 5_000)) return Result(true, "")
+            if (clicked && waitLive(context, svc, 5_000)) {
+                afterAnswered(context, svc)
+                return Result(true, "")
+            }
             log(context, "node click not confirmed")
         }
 
         // ② 按候选顺序点:认出来的绿钮 → 学到的位置 → 默认位置
         val size = realScreenSize(context)
-        val prefs = WeChatCallPrefs.forContext(context)
         val vision = greenAnswerPoint(context, size)?.let { TapPoint(it.x, it.y) }
         val plan = WeChatAnswerPlan.candidates(
             ScreenSize(size.x, size.y),
@@ -69,6 +89,7 @@ object WeChatAnswerer {
                 // 成功就记住:下次即便截屏被挡也能一次点中
                 prefs.rememberAnswer(ScreenSize(size.x, size.y), p)
                 log(context, "answered src=${candidate.source}")
+                afterAnswered(context, svc)
                 return Result(true, "", source = candidate.source)
             }
             log(context, "tap not confirmed src=${candidate.source}")
@@ -221,6 +242,95 @@ object WeChatAnswerer {
             for (i in 0 until n.childCount) n.getChild(i)?.let { queue.add(it) }
         }
         return null
+    }
+
+    /** 来电页是不是视频:视频来电页会有「视频通话」这类字。 */
+    private fun videoInvitePresent(svc: AccessibilityService): Boolean {
+        for (root in wechatRoots(svc)) {
+            if (find(root, VIDEO_INVITE) != null) return true
+        }
+        return false
+    }
+
+    /**
+     * 接起来之后:如果是视频通话,把摄像头关掉。
+     *
+     * 判定靠「通话页上有没有摄像头控件」——语音通话页没有,所以不会误伤。
+     * 微信的控件文案会随版本变,认不到就只落盘节点(wechat-ui.log),下次照着改候选词,
+     * 绝不瞎点:挂断/接听/静音/免提这些词一律跳过。
+     */
+    private fun afterAnswered(context: Context, svc: AccessibilityService) {
+        val prefs = WeChatCallPrefs.forContext(context)
+        val roots = wechatRoots(svc)
+        val camera = ArrayList<Pair<String, AccessibilityNodeInfo>>()
+        for (root in roots) collectCameraCandidates(root, camera, 0)
+        log(context, "after answer camera-candidates=${camera.size}")
+        if (camera.isEmpty()) return
+        for ((label, _) in camera) log(context, "camera candidate=$label")
+        if (!prefs.cameraOffOnVideo) {
+            log(context, "camera off disabled by user")
+            return
+        }
+        // 先找「已经是关闭态」的,再找可切换的;每次点完都复查一遍文案
+        val ordered = camera.sortedBy { (label, _) ->
+            when {
+                CAMERA_OFF.any { label.contains(it) } -> 0
+                CAMERA_TOGGLE.any { label.contains(it) } -> 1
+                else -> 2
+            }
+        }
+        for ((label, node) in ordered) {
+            if (CALL_DENY.any { label.contains(it) }) continue
+            if (CAMERA_OFF.any { label.contains(it) }) {
+                // 已经是「已关闭」状态,不用再点
+                log(context, "camera already off ($label)")
+                return
+            }
+            val target = clickableAncestor(node) ?: node
+            val clicked = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)
+            log(context, "camera tap label=$label clicked=$clicked")
+            if (clicked && cameraLooksOff(svc)) {
+                log(context, "camera off confirmed")
+                return
+            }
+        }
+        // 点不中就落盘整棵树,下次按真实文案改
+        log(context, "camera off unconfirmed, dumping ui")
+        dumpWindows(svc, context)
+    }
+
+    /** 把像摄像头开关的节点收集起来(label, node),label = text 或 desc。 */
+    private fun collectCameraCandidates(n: AccessibilityNodeInfo, out: MutableList<Pair<String, AccessibilityNodeInfo>>, depth: Int) {
+        if (depth > 20 || out.size >= 24) return
+        val text = n.text?.toString()?.trim().orEmpty()
+        val desc = n.contentDescription?.toString()?.trim().orEmpty()
+        val label = text.ifEmpty { desc }
+        if (label.isNotEmpty() && (CAMERA_OFF.any { label.contains(it) } || CAMERA_TOGGLE.any { label.contains(it) })) {
+            out.add(label to n)
+        }
+        for (i in 0 until n.childCount) {
+            val child = runCatching { n.getChild(i) }.getOrNull() ?: continue
+            collectCameraCandidates(child, out, depth + 1)
+        }
+    }
+
+    /** 复查:通话页上出现「已关闭」类文案,或摄像头控件消失,就算关掉了。 */
+    private fun cameraLooksOff(svc: AccessibilityService): Boolean {
+        val end = System.currentTimeMillis() + 1_200
+        while (System.currentTimeMillis() < end) {
+            var off = false
+            var any = false
+            for (root in wechatRoots(svc)) {
+                val list = ArrayList<Pair<String, AccessibilityNodeInfo>>()
+                collectCameraCandidates(root, list, 0)
+                if (list.isNotEmpty()) any = true
+                if (list.any { (label, _) -> CAMERA_OFF.any { label.contains(it) } }) off = true
+            }
+            if (off) return true
+            if (!any) return false
+            Thread.sleep(150)
+        }
+        return false
     }
 
     /** 失败时把无障碍能看到的所有窗口树落盘,便于按真实节点改规则。 */

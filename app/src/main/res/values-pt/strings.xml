@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">Salvar no álbum</string>
     <string name="wechat_qr_copy">Copiar conteúdo</string>
     <string name="wechat_qr_copied">Conteúdo do QR copiado</string>
+    <string name="wechat_call_video">Atender videochamadas</string>
+    <string name="wechat_call_video_sub">Desligado, tocam normalmente</string>
+    <string name="wechat_call_camera_off">Desligar a câmera ao atender</string>
+    <string name="wechat_call_camera_off_sub">Só áudio, quem liga não vê imagem</string>
 </resources>

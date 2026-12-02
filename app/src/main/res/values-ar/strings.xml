@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">حفظ في الألبوم</string>
     <string name="wechat_qr_copy">نسخ المحتوى</string>
     <string name="wechat_qr_copied">تم نسخ محتوى QR</string>
+    <string name="wechat_call_video">الرد على مكالمات الفيديو</string>
+    <string name="wechat_call_video_sub">عند الإيقاف ترن مكالمات الفيديو كالمعتاد</string>
+    <string name="wechat_call_camera_off">إيقاف الكاميرا عند الرد</string>
+    <string name="wechat_call_camera_off_sub">صوت فقط، لا يرى المتصل صورة</string>
 </resources>

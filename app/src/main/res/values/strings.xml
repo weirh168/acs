@@ -176,4 +176,8 @@
     <string name="wechat_qr_save">Save to album</string>
     <string name="wechat_qr_copy">Copy QR content</string>
     <string name="wechat_qr_copied">QR content copied</string>
+    <string name="wechat_call_video">Answer video calls</string>
+    <string name="wechat_call_video_sub">Off: video calls ring as usual</string>
+    <string name="wechat_call_camera_off">Turn the camera off</string>
+    <string name="wechat_call_camera_off_sub">Answer as audio only, the caller sees no picture</string>
 </resources>

@@ -40,6 +40,26 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         get() = store.getBoolean(KEY_AUTO, true)
         set(value) = store.putBoolean(KEY_AUTO, value)
 
+    /**
+     * 视频通话要不要也交给 AI 代接。
+     *
+     * 关掉时只代接语音通话,视频来电原样响铃交给用户——有些人只接受文字/语音被代接,
+     * 视频一旦接起来会露出画面。
+     */
+    var answerVideo: Boolean
+        get() = store.getBoolean(KEY_VIDEO_ANSWER, true)
+        set(value) = store.putBoolean(KEY_VIDEO_ANSWER, value)
+
+    /**
+     * 代接视频通话后立刻关掉摄像头。
+     *
+     * 默认开:AI 代接是为了「听见」,不是为了把手机放哪儿都给对方看;接起来后马上把摄像头关掉,
+     * 对方听到声音、看不到画面。
+     */
+    var cameraOffOnVideo: Boolean
+        get() = store.getBoolean(KEY_VIDEO_CAMERA_OFF, true)
+        set(value) = store.putBoolean(KEY_VIDEO_CAMERA_OFF, value)
+
     var greetingMode: GreetingMode
         get() = store.getString(KEY_MODE)
             ?.let { raw -> GreetingMode.entries.firstOrNull { it.name == raw } }
@@ -89,6 +109,8 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         private const val KEY_AUTO = "auto_answer"
         private const val KEY_GREETING = "greeting_text"
         private const val KEY_MODE = "greeting_mode"
+    private const val KEY_VIDEO_ANSWER = "video_answer"
+    private const val KEY_VIDEO_CAMERA_OFF = "video_camera_off"
         private const val KEY_DELAY = "answer_delay_seconds"
         private const val KEY_POINT = "answer_point"
 

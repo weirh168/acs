@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">アルバムに保存</string>
     <string name="wechat_qr_copy">内容をコピー</string>
     <string name="wechat_qr_copied">QR の内容をコピーしました</string>
+    <string name="wechat_call_video">ビデオ通話も代行</string>
+    <string name="wechat_call_video_sub">オフならビデオ着信は通常どおり</string>
+    <string name="wechat_call_camera_off">カメラをオフにする</string>
+    <string name="wechat_call_camera_off_sub">音声のみ、相手に映像は届きません</string>
 </resources>

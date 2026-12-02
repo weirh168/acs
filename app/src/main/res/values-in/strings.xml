@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">Simpan ke album</string>
     <string name="wechat_qr_copy">Salin isi</string>
     <string name="wechat_qr_copied">Isi QR disalin</string>
+    <string name="wechat_call_video">Jawab panggilan video</string>
+    <string name="wechat_call_video_sub">Jika mati, berdering seperti biasa</string>
+    <string name="wechat_call_camera_off">Matikan kamera saat menjawab</string>
+    <string name="wechat_call_camera_off_sub">Hanya suara, pemanggil tidak melihat gambar</string>
 </resources>

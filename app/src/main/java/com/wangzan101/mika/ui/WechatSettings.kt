@@ -315,6 +315,8 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             val callContext = LocalContext.current
             val callPrefs = remember(callContext) { WeChatCallPrefs.forContext(callContext) }
             var autoAnswer by remember { mutableStateOf(callPrefs.autoAnswer) }
+            var answerVideo by remember { mutableStateOf(callPrefs.answerVideo) }
+            var cameraOffOnVideo by remember { mutableStateOf(callPrefs.cameraOffOnVideo) }
             var greetingMode by remember { mutableStateOf(callPrefs.greetingMode) }
             var answerDelay by remember { mutableIntStateOf(callPrefs.answerDelaySeconds) }
             var pickMode by remember { mutableStateOf(false) }
@@ -334,6 +336,34 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                             callPrefs.autoAnswer = on
                         },
                         Modifier.testTag("wechat-call-auto"),
+                    )
+                }
+                ListRow(
+                    MikaIcons.Camera,
+                    stringResource(R.string.wechat_call_video),
+                    stringResource(R.string.wechat_call_video_sub),
+                ) {
+                    MikaSwitch(
+                        answerVideo,
+                        { on ->
+                            answerVideo = on
+                            callPrefs.answerVideo = on
+                        },
+                        Modifier.testTag("wechat-call-video"),
+                    )
+                }
+                ListRow(
+                    MikaIcons.Camera,
+                    stringResource(R.string.wechat_call_camera_off),
+                    stringResource(R.string.wechat_call_camera_off_sub),
+                ) {
+                    MikaSwitch(
+                        cameraOffOnVideo,
+                        { on ->
+                            cameraOffOnVideo = on
+                            callPrefs.cameraOffOnVideo = on
+                        },
+                        Modifier.testTag("wechat-call-camera-off"),
                     )
                 }
                 ListRow(

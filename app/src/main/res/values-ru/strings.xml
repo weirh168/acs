@@ -158,4 +158,8 @@
     <string name="wechat_qr_save">Сохранить в галерею</string>
     <string name="wechat_qr_copy">Копировать</string>
     <string name="wechat_qr_copied">Содержимое QR скопировано</string>
+    <string name="wechat_call_video">Отвечать на видеозвонки</string>
+    <string name="wechat_call_video_sub">Если выкл., звонят как обычно</string>
+    <string name="wechat_call_camera_off">Выключать камеру при ответе</string>
+    <string name="wechat_call_camera_off_sub">Только звук, видео не отправляется</string>
 </resources>
