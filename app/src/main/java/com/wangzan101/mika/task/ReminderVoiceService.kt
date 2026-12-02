@@ -324,8 +324,8 @@ class ReminderVoiceService : Service() {
         private const val UTTERANCE_ID = "mika-reminder"
         private const val PLAY_TIMEOUT_MS = 20_000L
         private const val TTS_TIMEOUT_MS = 20_000L
-        private const val CHIME_MS = 10_000L
-        private const val REPEAT_INTERVAL_MS = 30_000L
+        private const val CHIME_MS = 15_000L
+        private const val REPEAT_INTERVAL_MS = 20_000L
         /** 最多念几轮,念完不再打扰(机主一直没确认时)。 */
         private const val MAX_ROUNDS = 5
         private const val SYSTEM_PROMPT = "你是一个提醒播报员。只把用户给你的那一条提醒原样读出来,不要寒暄、不要解释、不要追问。"
