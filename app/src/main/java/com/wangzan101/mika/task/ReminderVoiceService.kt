@@ -73,6 +73,7 @@ class ReminderVoiceService : Service() {
             if (!spoken) Log.i(TAG, "falling back to system tts")
             ReminderVoiceTestReceiver.probe(applicationContext, "spoken=$spoken")
             if (!spoken) runCatching { speakSystemTts(text) }
+            ReminderVoiceTestReceiver.disarm()
             stopSelf(startId)
         }
         return START_NOT_STICKY
