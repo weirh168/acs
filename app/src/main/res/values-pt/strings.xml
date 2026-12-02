@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">Voltar ao vivo</string>
     <string name="plans_all">Todas</string>
     <string name="plans_home_empty">Ainda não há tarefas agendadas · toque para criar</string>
+    <string name="plans_voice_title">Ler os lembretes em voz alta</string>
+    <string name="plans_voice_sub">Mostra a notificação e depois lê em voz alta com a voz em tempo real da Volcengine (a mesma das chamadas de IA). Se não conectar, usa a voz do sistema.</string>
+    <string name="reminder_voice_channel">Leitura de lembretes</string>
+    <string name="reminder_voice_running">Lendo o lembrete…</string>
 </resources>

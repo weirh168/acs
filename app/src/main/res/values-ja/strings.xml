@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">ライブに戻る</string>
     <string name="plans_all">すべて</string>
     <string name="plans_home_empty">スケジュールはまだありません · タップして作成</string>
+    <string name="plans_voice_title">リマインダーを読み上げる</string>
+    <string name="plans_voice_sub">通知を出したあと、Volcengine リアルタイム音声（AI 通話と同じ声）で読み上げます。接続できないときは端末の音声合成に切り替えます。</string>
+    <string name="reminder_voice_channel">リマインダー読み上げ</string>
+    <string name="reminder_voice_running">読み上げ中…</string>
 </resources>

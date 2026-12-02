@@ -160,4 +160,8 @@
     <string name="personal_replay_return_live">Return to live</string>
     <string name="plans_all">All</string>
     <string name="plans_home_empty">No scheduled tasks yet · tap to create</string>
+    <string name="plans_voice_title">Speak reminders aloud</string>
+    <string name="plans_voice_sub">Posts the notification first, then reads it aloud with Volcengine realtime voice (the same voice as AI calls). Falls back to system speech when it cannot connect.</string>
+    <string name="reminder_voice_channel">Reminder speech</string>
+    <string name="reminder_voice_running">Reading the reminder…</string>
 </resources>

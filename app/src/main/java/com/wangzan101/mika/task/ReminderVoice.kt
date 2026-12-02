@@ -1,0 +1,44 @@
+package com.wangzan101.mika.task
+
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+
+/**
+ * 「仅提醒」类定时任务的语音播报。
+ *
+ * 开关存在本机偏好里;真正的播放在 [ReminderVoiceService] 里做——闹钟是广播唤起的,
+ * 在广播里直接连实时语音再播八秒会 ANR,所以要起一个前台服务把这段活接过去。
+ */
+object ReminderVoice {
+    private const val PREFS = "reminder_voice"
+    private const val KEY_ENABLED = "speak_enabled"
+    private const val EXTRA_TEXT = "text"
+
+    /** 默认开:用户要的就是「到点念出来」,不念就只是个通知。 */
+    fun enabled(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ENABLED, true)
+
+    fun setEnabled(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ENABLED, on).apply()
+    }
+
+    /** 念一遍;失败会在服务里退回系统 TTS。 */
+    fun speak(context: Context, text: String) {
+        if (text.isBlank()) return
+        val intent = Intent(context.applicationContext, ReminderVoiceService::class.java)
+            .putExtra(EXTRA_TEXT, text)
+        runCatching {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                context.applicationContext.startForegroundService(intent)
+            } else {
+                context.applicationContext.startService(intent)
+            }
+        }
+    }
+
+    internal fun textOf(intent: Intent): String? = intent.getStringExtra(EXTRA_TEXT)
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+}

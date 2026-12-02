@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">回到实时</string>
     <string name="plans_all">全部</string>
     <string name="plans_home_empty">还没有定时任务 · 点这里新建</string>
+    <string name="plans_voice_title">用语音念出提醒</string>
+    <string name="plans_voice_sub">到点先发通知，再用火山实时语音念一遍（和 AI 通话同一个声音）；连不上就改用系统语音。</string>
+    <string name="reminder_voice_channel">提醒播报</string>
+    <string name="reminder_voice_running">正在念提醒…</string>
 </resources>

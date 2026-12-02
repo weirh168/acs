@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.core.trigger.CONDITION_COOLDOWN
@@ -41,6 +42,7 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.FooterNote
+import com.wangzan101.mika.task.ReminderVoice
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
@@ -103,6 +105,21 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 MikaIcons.Alarm, ExactAlarmGuide.TITLE, tr(R.string.plans_alarm_body),
                 tone = TileTone.Warn,
             ) { MikaButton(tr(R.string.turn_on_go), { act { context.startActivity(TriggerRuntime.exactAlarmSettings(context)) } }, kind = ButtonKind.Primary, size = ButtonSize.Small) }
+        }
+        // 仅提醒的语音播报开关:默认开,和 AI 通话用同一个音色
+        var voiceEnabled by remember { mutableStateOf(ReminderVoice.enabled(context)) }
+        GroupCard {
+            ListRow(
+                null, tr(R.string.plans_voice_title), tr(R.string.plans_voice_sub),
+                first = true,
+                onClick = { voiceEnabled = !voiceEnabled; ReminderVoice.setEnabled(context, voiceEnabled) },
+            ) {
+                MikaSwitch(
+                    voiceEnabled,
+                    { on -> voiceEnabled = on; ReminderVoice.setEnabled(context, on) },
+                    Modifier.testTag("plans-voice-switch"),
+                )
+            }
         }
         SegmentedControl(
             listOf(tr(R.string.plans_running_n, running.size), tr(R.string.plans_stopped_n, stopped.size)), segment, { segment = it },

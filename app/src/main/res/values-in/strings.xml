@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">Kembali ke siaran langsung</string>
     <string name="plans_all">Semua</string>
     <string name="plans_home_empty">Belum ada tugas terjadwal · ketuk untuk membuat</string>
+    <string name="plans_voice_title">Bacakan pengingat</string>
+    <string name="plans_voice_sub">Notifikasi muncul lebih dulu, lalu dibacakan dengan suara real-time Volcengine (suara yang sama dengan panggilan AI). Jika gagal terhubung, memakai suara sistem.</string>
+    <string name="reminder_voice_channel">Bacaan pengingat</string>
+    <string name="reminder_voice_running">Membacakan pengingat…</string>
 </resources>

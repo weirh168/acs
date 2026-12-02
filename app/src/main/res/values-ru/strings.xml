@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">Вернуться к прямому эфиру</string>
     <string name="plans_all">Все</string>
     <string name="plans_home_empty">Запланированных задач пока нет · нажмите, чтобы создать</string>
+    <string name="plans_voice_title">Озвучивать напоминания</string>
+    <string name="plans_voice_sub">Сначала приходит уведомление, затем напоминание читается голосом Volcengine в реальном времени (тем же, что в ИИ-звонках). Если связи нет — используется системный синтез.</string>
+    <string name="reminder_voice_channel">Озвучивание напоминаний</string>
+    <string name="reminder_voice_running">Читаю напоминание…</string>
 </resources>

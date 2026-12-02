@@ -49,6 +49,10 @@ private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-
 private val EDIT_TIME_INPUT: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-M-d H:mm")
     .withResolverStyle(ResolverStyle.STRICT)
 
+/** 弹窗有时会带秒(2026-12-02 10:42:40),同样接受。 */
+private val EDIT_TIME_INPUT_SECONDS: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-M-d H:mm:ss")
+    .withResolverStyle(ResolverStyle.STRICT)
+
 fun formatPlanEditorTime(atMs: Long, zone: String): String =
     EDIT_TIME.format(Instant.ofEpochMilli(atMs).atZone(ZoneId.of(zone)))
 
@@ -131,7 +135,8 @@ fun editedTrigger(
                 val raw = normalizeTimeInput(draft.firstAt.trim())
                 runCatching { Instant.parse(raw).toEpochMilli() }.getOrElse {
                     runCatching { LocalDateTime.parse(raw, EDIT_TIME) }
-                        .getOrElse { LocalDateTime.parse(raw, EDIT_TIME_INPUT) }
+                        .getOrElse { runCatching { LocalDateTime.parse(raw, EDIT_TIME_INPUT) }
+                            .getOrElse { LocalDateTime.parse(raw, EDIT_TIME_INPUT_SECONDS) } }
                         .atZone(zone).toInstant().toEpochMilli()
                 }
             } catch (e: Exception) {

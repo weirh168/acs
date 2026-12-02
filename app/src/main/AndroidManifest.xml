@@ -223,6 +223,16 @@
             android:taskAffinity=""
             android:windowSoftInputMode="stateHidden" />
 
+        <!-- 仅提醒的语音播报:闹钟广播唤起,前台服务里连实时语音或退回系统 TTS -->
+        <service
+            android:name=".task.ReminderVoiceService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="reminder voice playback" />
+        </service>
+
         <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
         <service android:name=".capsule.CapsuleTileService"
             android:enabled="false"

@@ -143,4 +143,8 @@
     <string name="personal_replay_return_live">بازگشت به پخش زنده</string>
     <string name="plans_all">همه</string>
     <string name="plans_home_empty">هنوز کار زمان‌بندی‌شده‌ای نیست · برای ساخت بزنید</string>
+    <string name="plans_voice_title">خواندن یادآورها با صدا</string>
+    <string name="plans_voice_sub">ابتدا اعلان نمایش داده می‌شود، سپس با صدای بی‌درنگ Volcengine (همان صدای تماس‌های AI) خوانده می‌شود. اگر اتصال نباشد از صدای سیستم استفاده می‌کند.</string>
+    <string name="reminder_voice_channel">خواندن یادآور</string>
+    <string name="reminder_voice_running">در حال خواندن یادآور…</string>
 </resources>

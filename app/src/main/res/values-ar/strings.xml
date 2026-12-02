@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">العودة إلى البث المباشر</string>
     <string name="plans_all">الكل</string>
     <string name="plans_home_empty">لا توجد مهام مجدولة بعد · اضغط للإنشاء</string>
+    <string name="plans_voice_title">قراءة التذكيرات بصوت مسموع</string>
+    <string name="plans_voice_sub">يُظهر الإشعار أولاً ثم يقرأه بصوت Volcengine الفوري (نفس صوت مكالمات AI). وعند تعذّر الاتصال يستخدم صوت النظام.</string>
+    <string name="reminder_voice_channel">قراءة التذكيرات</string>
+    <string name="reminder_voice_running">جارٍ قراءة التذكير…</string>
 </resources>

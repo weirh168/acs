@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">실시간으로 돌아가기</string>
     <string name="plans_all">전체</string>
     <string name="plans_home_empty">예약 작업이 없습니다 · 눌러서 만들기</string>
+    <string name="plans_voice_title">알림을 소리 내어 읽기</string>
+    <string name="plans_voice_sub">알림을 먼저 띄운 뒤 Volcengine 실시간 음성(AI 통화와 같은 목소리)으로 읽어 줍니다. 연결되지 않으면 기기 음성 합성으로 전환합니다.</string>
+    <string name="reminder_voice_channel">알림 읽기</string>
+    <string name="reminder_voice_running">알림을 읽는 중…</string>
 </resources>

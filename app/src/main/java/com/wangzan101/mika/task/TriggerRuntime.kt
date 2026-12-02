@@ -234,6 +234,8 @@ object TriggerRuntime {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
+        // 仅提醒也要念出来:默认用火山实时语音(和通话同一个音色),失败退回系统 TTS
+        if (ReminderVoice.enabled(context)) ReminderVoice.speak(context, text)
         store.mark(key, TriggerWindowState.Delivered)
         store.retireDeliveredOneShots()
     }

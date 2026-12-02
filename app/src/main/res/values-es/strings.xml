@@ -142,4 +142,8 @@
     <string name="personal_replay_return_live">Volver al directo</string>
     <string name="plans_all">Todas</string>
     <string name="plans_home_empty">Aún no hay tareas programadas · toca para crear</string>
+    <string name="plans_voice_title">Leer los recordatorios en voz alta</string>
+    <string name="plans_voice_sub">Primero muestra la notificación y luego la lee con la voz en tiempo real de Volcengine (la misma de las llamadas con IA). Si no conecta, usa la voz del sistema.</string>
+    <string name="reminder_voice_channel">Lectura de recordatorios</string>
+    <string name="reminder_voice_running">Leyendo el recordatorio…</string>
 </resources>

@@ -213,6 +213,12 @@ class PlanEditorTest {
         assertEquals("2026-11-07 08:30", formatPlanEditorTime(wide.nextAtMs, "Asia/Shanghai"))
     }
 
+    @Test
+    fun `带秒的时间也能解析`() {
+        val plan = editedTrigger(draft().copy(firstAt = "2026-11-07 08:30:45"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(plan.nextAtMs, "Asia/Shanghai"))
+    }
+
     private fun assertInvalid(input: PlanDraft, expected: PlanValidation) {
         val error = runCatching { editedTrigger(input, null, "id", "thread", now) }.exceptionOrNull()
         assertTrue("expected $expected but got $error", error is PlanValidationException)
