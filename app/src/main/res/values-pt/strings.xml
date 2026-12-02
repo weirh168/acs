@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">Desligado, tocam normalmente</string>
     <string name="wechat_call_camera_off">Desligar a câmera ao atender</string>
     <string name="wechat_call_camera_off_sub">Só áudio, quem liga não vê imagem</string>
+    <string name="wechat_call_video_sub2">Desligado: encerra videochamadas e responde Ocupado, deixe recado</string>
+    <string name="wechat_call_video_reply">Ocupado, deixe recado</string>
 </resources>

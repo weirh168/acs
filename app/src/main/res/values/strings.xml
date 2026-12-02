@@ -180,4 +180,6 @@
     <string name="wechat_call_video_sub">Off: video calls ring as usual</string>
     <string name="wechat_call_camera_off">Turn the camera off</string>
     <string name="wechat_call_camera_off_sub">Answer as audio only, the caller sees no picture</string>
+    <string name="wechat_call_video_sub2">Off: hang up video calls and reply Busy, leave a message</string>
+    <string name="wechat_call_video_reply">Busy, leave a message</string>
 </resources>

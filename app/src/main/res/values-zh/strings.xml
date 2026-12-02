@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">关掉后视频来电照常响铃，由你接</string>
     <string name="wechat_call_camera_off">代接时关闭摄像头</string>
     <string name="wechat_call_camera_off_sub">只传声音，对方看不到画面</string>
+    <string name="wechat_call_video_sub2">关掉后：视频来电自动挂断，并回复「在忙，请留言」</string>
+    <string name="wechat_call_video_reply">在忙，请留言</string>
 </resources>

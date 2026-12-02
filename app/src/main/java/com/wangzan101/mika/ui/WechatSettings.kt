@@ -341,7 +341,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                 ListRow(
                     MikaIcons.Camera,
                     stringResource(R.string.wechat_call_video),
-                    stringResource(R.string.wechat_call_video_sub),
+                    stringResource(R.string.wechat_call_video_sub2),
                 ) {
                     MikaSwitch(
                         answerVideo,

@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">끄면 영상 통화는 그대로 벨이 울립니다</string>
     <string name="wechat_call_camera_off">대신 받을 때 카메라 끄기</string>
     <string name="wechat_call_camera_off_sub">소리만 전달되고 상대는 화면을 못 봅니다</string>
+    <string name="wechat_call_video_sub2">끄면 영상 통화를 끊고 바빠서요 메시지 남겨주세요 라고 답장</string>
+    <string name="wechat_call_video_reply">바빠서요, 메시지 남겨주세요</string>
 </resources>

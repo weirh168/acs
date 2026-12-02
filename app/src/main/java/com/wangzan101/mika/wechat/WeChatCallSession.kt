@@ -33,7 +33,7 @@ object WeChatCallSession {
         }
         return try {
             WeChatCallLog.append(app, LOG, "session start title=$title detail=$detail")
-            run(app)
+            run(app, video = detail.contains("视频"), title = title)
         } catch (t: Throwable) {
             WeChatCallLog.append(app, LOG, "session error ${t.javaClass.simpleName}:${t.message}")
             Outcome(false, "WX_SESSION_ERROR", t.javaClass.simpleName, WeChatGreeting.Spoken.FAILED, "C", -1, -1)
@@ -42,7 +42,7 @@ object WeChatCallSession {
         }
     }
 
-    private fun run(app: Context): Outcome {
+    private fun run(app: Context, video: Boolean = false, title: String = ""): Outcome {
         val am = app.getSystemService(AudioManager::class.java)
         val prefs = WeChatCallPrefs.forContext(app)
         // 接通前记下媒体音量:微信接通时会把媒体音量顶到最大,结束后要还原回去
@@ -66,6 +66,12 @@ object WeChatCallSession {
             WeChatCallLog.append(app, LOG, "skip: ${WeChatAnswerGate.skipReason(modeBefore)} page=$pagePresent")
             return Outcome(false, WeChatAnswerGate.SKIPPED, "已由用户接听", WeChatGreeting.Spoken.SILENT, "C", modeBefore, modeBefore)
         }
+        // 视频不代接:直接挂断 + 回一句,再让 ACS 自己去微信发(微信界面读不到节点)
+        val videoCall = video || WeChatAnswerer.videoInviteNow()
+        if (videoCall && !prefs.answerVideo) {
+            val r = WeChatVideoDecline.handle(app, prefs.videoReplyText, title)
+            return Outcome(false, "WX_VIDEO_DECLINED", "已挂断:" + r.replied, WeChatGreeting.Spoken.SILENT, "C", modeBefore, am?.mode ?: -1)
+        }
         WeChatCallLog.append(app, LOG, "answer try mode=$modeBefore page=$pagePresent")
         val answer = WeChatAnswerer.answer(app)
         val modeAfter = am?.mode ?: -1
@@ -74,7 +80,7 @@ object WeChatCallSession {
             return Outcome(false, answer.code, answer.detail, WeChatGreeting.Spoken.FAILED, "C", modeBefore, modeAfter)
         }
         LatencyTrace.mark("wechat.answered")
-        val spoken = WeChatGreeting.speak(app, prefs.greetingText)
+        val spoken = WeChatGreeting.speak(app, prefs.greetingText, video = videoCall || answer.video)
         restoreMusicVolume(app, am, musicBefore)
         LatencyTrace.mark("wechat.spoke")
         val tier = runCatching { WeChatCapability.probe(app) }.getOrDefault("C")

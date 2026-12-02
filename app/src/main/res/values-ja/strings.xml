@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">オフならビデオ着信は通常どおり</string>
     <string name="wechat_call_camera_off">カメラをオフにする</string>
     <string name="wechat_call_camera_off_sub">音声のみ、相手に映像は届きません</string>
+    <string name="wechat_call_video_sub2">オフ：ビデオ着信を切って、取り込み中ですので伝言をお願いしますと返信</string>
+    <string name="wechat_call_video_reply">取り込み中です。伝言をお願いします</string>
 </resources>

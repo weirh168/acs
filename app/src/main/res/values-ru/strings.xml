@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">Если выкл., звонят как обычно</string>
     <string name="wechat_call_camera_off">Выключать камеру при ответе</string>
     <string name="wechat_call_camera_off_sub">Только звук, видео не отправляется</string>
+    <string name="wechat_call_video_sub2">Выкл: сброс видеозвонка и ответ Занят, оставьте сообщение</string>
+    <string name="wechat_call_video_reply">Занят, оставьте сообщение</string>
 </resources>

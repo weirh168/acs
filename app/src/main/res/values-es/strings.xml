@@ -162,4 +162,6 @@
     <string name="wechat_call_video_sub">Si está apagado, suenan como siempre</string>
     <string name="wechat_call_camera_off">Apagar la cámara al responder</string>
     <string name="wechat_call_camera_off_sub">Solo audio, quien llama no ve imagen</string>
+    <string name="wechat_call_video_sub2">Apagado: cuelga videollamadas y responde Ocupado, deja un mensaje</string>
+    <string name="wechat_call_video_reply">Ocupado, deja un mensaje</string>
 </resources>

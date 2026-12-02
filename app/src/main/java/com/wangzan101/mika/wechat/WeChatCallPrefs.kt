@@ -43,11 +43,11 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
     /**
      * 视频通话要不要也交给 AI 代接。
      *
-     * 关掉时只代接语音通话,视频来电原样响铃交给用户——有些人只接受文字/语音被代接,
-     * 视频一旦接起来会露出画面。
+     * 默认关:视频通话里微信的回声消除会把手机扬声器放出的 AI 声音从上行扣掉(实测对方听不到),
+     * 所以视频来电改成「自动挂断 + 回一句在忙,请留言」。想让 AI 接视频音乐可以打开这个开关。
      */
     var answerVideo: Boolean
-        get() = store.getBoolean(KEY_VIDEO_ANSWER, true)
+        get() = store.getBoolean(KEY_VIDEO_ANSWER, false)
         set(value) = store.putBoolean(KEY_VIDEO_ANSWER, value)
 
     /**
@@ -59,6 +59,11 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
     var cameraOffOnVideo: Boolean
         get() = store.getBoolean(KEY_VIDEO_CAMERA_OFF, true)
         set(value) = store.putBoolean(KEY_VIDEO_CAMERA_OFF, value)
+
+    /** 视频来电不代接时回给对方的文字。 */
+    var videoReplyText: String
+        get() = store.getString(KEY_VIDEO_REPLY)?.trim()?.takeIf { it.isNotEmpty() } ?: DEFAULT_VIDEO_REPLY
+        set(value) = store.putString(KEY_VIDEO_REPLY, value.trim())
 
     var greetingMode: GreetingMode
         get() = store.getString(KEY_MODE)
@@ -102,6 +107,9 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         /** 可选的代接延迟(秒):0 立即,其余给用户自己接的机会。 */
         val DELAY_OPTIONS = listOf(0, 2, 5, 10)
 
+    /** 视频来电不代接时默认回的话。 */
+    const val DEFAULT_VIDEO_REPLY = "在忙，请留言"
+
         const val DEFAULT_GREETING =
             "您好，我是 AI 助手，这通电话会被记录。机主现在不方便接听，您方便说一句要办的事吗？我会转达。"
 
@@ -111,6 +119,7 @@ class WeChatCallPrefs(private val store: WeChatPrefsStore) {
         private const val KEY_MODE = "greeting_mode"
     private const val KEY_VIDEO_ANSWER = "video_answer"
     private const val KEY_VIDEO_CAMERA_OFF = "video_camera_off"
+    private const val KEY_VIDEO_REPLY = "video_reply_text"
         private const val KEY_DELAY = "answer_delay_seconds"
         private const val KEY_POINT = "answer_point"
 

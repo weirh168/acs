@@ -28,6 +28,8 @@ object WeChatAnswerer {
         val code: String,
         val detail: String = "",
         val source: TapSource? = null,
+        /** 这通是不是视频来电:视频要用听筒播报,否则扬声器会被微信的 AEC 抹掉。 */
+        val video: Boolean = false,
     )
 
     private const val PKG = "com.tencent.mm"
@@ -54,9 +56,11 @@ object WeChatAnswerer {
             ?: return Result(false, "WX_A11Y_TREE_EMPTY", "无障碍服务未连接")
         // 视频来电:用户关掉「视频也代接」时原样响铃,不去碰它
         val prefs = WeChatCallPrefs.forContext(context)
-        if (!prefs.answerVideo && videoInvitePresent(svc)) {
-            log(context, "video invite skipped")
-            return Result(false, "WX_VIDEO_SKIPPED", "视频来电不代接")
+        val videoInvite = videoInvitePresent(svc)
+        if (!prefs.answerVideo && videoInvite) {
+            // 视频不代接:直接挂断,并按设置回一句文字(见 WeChatVideoDecline)
+            val result = WeChatVideoDecline.handle(context, prefs.videoReplyText)
+            return Result(false, "WX_VIDEO_DECLINED", "已挂断：" + result.replied)
         }
 
         // ① 快路径:等通话窗口就绪,能点到「接听」节点就直接点
@@ -67,8 +71,8 @@ object WeChatAnswerer {
             val target = clickableAncestor(node) ?: node
             val clicked = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)
             if (clicked && waitLive(context, svc, 5_000)) {
-                afterAnswered(context, svc)
-                return Result(true, "")
+                val videoSeen = videoInvite || afterAnswered(context, svc)
+                return Result(true, "", video = videoSeen)
             }
             log(context, "node click not confirmed")
         }
@@ -89,8 +93,8 @@ object WeChatAnswerer {
                 // 成功就记住:下次即便截屏被挡也能一次点中
                 prefs.rememberAnswer(ScreenSize(size.x, size.y), p)
                 log(context, "answered src=${candidate.source}")
-                afterAnswered(context, svc)
-                return Result(true, "", source = candidate.source)
+                val videoSeen = videoInvite || afterAnswered(context, svc)
+                return Result(true, "", source = candidate.source, video = videoSeen)
             }
             log(context, "tap not confirmed src=${candidate.source}")
         }
@@ -244,6 +248,142 @@ object WeChatAnswerer {
         return null
     }
 
+    /**
+     * 按像素关摄像头:截屏 → 在按钮那一排找最右边的白色圆钮 → 点它 → 再截屏复查自拍画面是不是黑掉了。
+     *
+     * 只点这一排的白色圆钮,红色挂断在更下面一行,不会误触;三颗钮(麦克风/扬声器/摄像头)里
+     * 就算猜错也是把麦克风或扬声器切了,不会挂断。
+     */
+    private fun turnCameraOffByPixels(context: Context, svc: AccessibilityService): Boolean {
+        val a11y = ScreenAccessibility.instance.value ?: return false
+
+        fun shot(): android.graphics.Bitmap? {
+            val s = runCatching { runBlocking { a11y.takeMainScreenshot() } }.getOrNull()
+            return (s as? ScreenAccessibility.MainShot.Ok)?.bitmap
+        }
+
+        fun bright(bmp: android.graphics.Bitmap, x: Int, y: Int): Float {
+            val p = bmp.getPixel(x, y)
+            return (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p)) / (3f * 255f)
+        }
+
+        // ① 等响铃页过去(底部不再有绿色接听)
+        var frame = shot()
+        val waitUntil = System.currentTimeMillis() + 4_000
+        while (System.currentTimeMillis() < waitUntil) {
+            val f = frame
+            if (f != null && !hasAnswerButton(f)) break
+            Thread.sleep(250)
+            frame = shot()
+        }
+        val settled = frame
+        if (settled == null) {
+            log(context, "camera vision: no frame")
+            return false
+        }
+
+        // ② 接通后是全屏视频、控件条是隐藏的:先点屏幕中间把控件唤出来
+        log(context, "camera vision: reveal controls")
+        tap(svc, settled.width / 2, (settled.height * 0.45f).toInt())
+        Thread.sleep(600)
+        var shown = shot() ?: return false
+
+        // ③ 控件出来后在按钮那一排找最右侧的白圆钮(摄像头),找不到就用实测固定点
+        val hit = WeChatVideoControls.cameraPoint(shown.width, shown.height) { x, y ->
+            val p = shown.getPixel(x, y)
+            WeChatVideoControls.isButtonWhite(
+                android.graphics.Color.red(p),
+                android.graphics.Color.green(p),
+                android.graphics.Color.blue(p),
+            )
+        } ?: WeChatVideoControls.cameraPointFixed(shown.width, shown.height)
+        val circleBefore = WeChatVideoControls.circleBrightness(shown.width, shown.height) { x, y -> bright(shown, x, y) }
+        log(context, "camera vision src=" + hit.source + " x=" + hit.x.toInt() + " y=" + hit.y.toInt() + " circle-before=" + circleBefore)
+
+        repeat(2) { attempt ->
+            if (!tap(svc, hit.x.toInt(), hit.y.toInt())) {
+                log(context, "camera vision: tap failed attempt=" + (attempt + 1))
+                return false
+            }
+            Thread.sleep(900)
+            val after = shot() ?: return true
+            val circleAfter = WeChatVideoControls.circleBrightness(after.width, after.height) { x, y -> bright(after, x, y) }
+            val off = circleAfter < circleBefore - 0.12f
+            log(context, "camera vision circle-after=" + circleAfter + " off=" + off + " attempt=" + (attempt + 1))
+            if (off) return true
+            // 控件可能又被自动收起了,再唤一次
+            tap(svc, after.width / 2, (after.height * 0.45f).toInt())
+            Thread.sleep(400)
+        }
+        captureCallScreen(context)
+        return false
+    }
+
+    /** 还在响铃页吗:底部有微信绿(接听键)。 */
+    private fun hasAnswerButton(bmp: android.graphics.Bitmap): Boolean {
+        val top = (bmp.height * 0.63f).toInt()
+        val bottom = (bmp.height * 0.72f).toInt()
+        var y = top
+        while (y < bottom) {
+            var x = 0
+            while (x < bmp.width) {
+                if (isWeChatGreen(bmp.getPixel(x, y))) return true
+                x += 10
+            }
+            y += 10
+        }
+        return false
+    }
+
+    /** 右上角自拍预览区里「亮点」占比:关摄像头后应明显下降。 */
+
+    /** 右上角自拍预览区里「亮点」占比:关摄像头后应明显下降。 */
+    private fun brightRatio(bmp: android.graphics.Bitmap, width: Int, height: Int): Float {
+        val left = (width * 0.66f).toInt()
+        val right = (width * 0.99f).toInt()
+        val top = (height * 0.10f).toInt()
+        val bottom = (height * 0.28f).toInt()
+        var bright = 0
+        var total = 0
+        var x = left
+        while (x < right) {
+            var y = top
+            while (y < bottom) {
+                val p = bmp.getPixel(x, y)
+                if (android.graphics.Color.red(p) + android.graphics.Color.green(p) + android.graphics.Color.blue(p) > 360) bright++
+                total++
+                y += 8
+            }
+            x += 8
+        }
+        return if (total == 0) 0f else bright.toFloat() / total
+    }
+
+    /** 把当前通话页截图存到 files 目录,给「按像素定位摄像头按钮」做依据。 */
+    private fun captureCallScreen(context: Context) {
+        runCatching {
+            val svc = ScreenAccessibility.instance.value ?: return
+            val a11y = ScreenAccessibility.instance.value ?: return
+            val shot = runBlocking { a11y.takeMainScreenshot() }
+            if (shot !is ScreenAccessibility.MainShot.Ok) {
+                log(context, "screen capture unavailable: " + shot.javaClass.simpleName)
+                return
+            }
+            val dir = context.getExternalFilesDir(null) ?: context.filesDir
+            val file = java.io.File(dir, "videocall-" + System.currentTimeMillis() + ".png")
+            java.io.FileOutputStream(file).use { out ->
+                shot.bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, out)
+            }
+            log(context, "screen saved=" + file.name + " " + shot.bitmap.width + "x" + shot.bitmap.height)
+        }.onFailure { log(context, "screen capture failed: " + it.javaClass.simpleName) }
+    }
+
+    /** 给会话层用:现在响铃页是不是视频来电(视频要走「挂断+回复」)。 */
+    fun videoInviteNow(): Boolean {
+        val svc = ScreenAccessibility.instance.value ?: return false
+        return videoInvitePresent(svc)
+    }
+
     /** 来电页是不是视频:视频来电页会有「视频通话」这类字。 */
     private fun videoInvitePresent(svc: AccessibilityService): Boolean {
         for (root in wechatRoots(svc)) {
@@ -259,44 +399,57 @@ object WeChatAnswerer {
      * 微信的控件文案会随版本变,认不到就只落盘节点(wechat-ui.log),下次照着改候选词,
      * 绝不瞎点:挂断/接听/静音/免提这些词一律跳过。
      */
-    private fun afterAnswered(context: Context, svc: AccessibilityService) {
+    /**
+     * 接起来之后:如果是视频通话,把摄像头关掉;顺便告诉调用方这通是不是视频。
+     *
+     * 判定不靠通知文字(有时只拿到「窗口检测」),而是看**通话页上那颗摄像头圆钮亮不亮**:
+     * 视频页在这一排有白底圆钮,语音页没有。认不到就当语音处理,不乱点。
+     */
+    private fun afterAnswered(context: Context, svc: AccessibilityService): Boolean {
         val prefs = WeChatCallPrefs.forContext(context)
         val roots = wechatRoots(svc)
         val camera = ArrayList<Pair<String, AccessibilityNodeInfo>>()
         for (root in roots) collectCameraCandidates(root, camera, 0)
-        log(context, "after answer camera-candidates=${camera.size}")
-        if (camera.isEmpty()) return
-        for ((label, _) in camera) log(context, "camera candidate=$label")
-        if (!prefs.cameraOffOnVideo) {
-            log(context, "camera off disabled by user")
-            return
-        }
-        // 先找「已经是关闭态」的,再找可切换的;每次点完都复查一遍文案
-        val ordered = camera.sortedBy { (label, _) ->
-            when {
-                CAMERA_OFF.any { label.contains(it) } -> 0
-                CAMERA_TOGGLE.any { label.contains(it) } -> 1
-                else -> 2
+        val byNodes = camera.isNotEmpty()
+        log(context, "after answer camera-candidates=" + camera.size)
+        if (byNodes) for ((label, _) in camera) log(context, "camera candidate=" + label)
+        val offByPixels = when {
+            !prefs.cameraOffOnVideo -> {
+                log(context, "camera off disabled by user")
+                byNodes
             }
-        }
-        for ((label, node) in ordered) {
-            if (CALL_DENY.any { label.contains(it) }) continue
-            if (CAMERA_OFF.any { label.contains(it) }) {
-                // 已经是「已关闭」状态,不用再点
-                log(context, "camera already off ($label)")
-                return
+            byNodes -> {
+                // 无障碍能读到摄像头控件时按文案点(个别机型/版本会暴露)
+                val ordered = camera.sortedBy { (label, _) ->
+                    when {
+                        CAMERA_OFF.any { label.contains(it) } -> 0
+                        CAMERA_TOGGLE.any { label.contains(it) } -> 1
+                        else -> 2
+                    }
+                }
+                var handled = false
+                for ((label, node) in ordered) {
+                    if (CALL_DENY.any { label.contains(it) }) continue
+                    if (CAMERA_OFF.any { label.contains(it) }) {
+                        log(context, "camera already off (" + label + ")")
+                        handled = true
+                        break
+                    }
+                    val target = clickableAncestor(node) ?: node
+                    val clicked = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)
+                    log(context, "camera tap label=" + label + " clicked=" + clicked)
+                    if (clicked && cameraLooksOff(svc)) {
+                        log(context, "camera off confirmed")
+                        handled = true
+                        break
+                    }
+                }
+                handled
             }
-            val target = clickableAncestor(node) ?: node
-            val clicked = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)
-            log(context, "camera tap label=$label clicked=$clicked")
-            if (clicked && cameraLooksOff(svc)) {
-                log(context, "camera off confirmed")
-                return
-            }
+            else -> turnCameraOffByPixels(context, svc)
         }
-        // 点不中就落盘整棵树,下次按真实文案改
-        log(context, "camera off unconfirmed, dumping ui")
-        dumpWindows(svc, context)
+        if (!byNodes && !offByPixels) captureCallScreen(context)
+        return byNodes || offByPixels
     }
 
     /** 把像摄像头开关的节点收集起来(label, node),label = text 或 desc。 */

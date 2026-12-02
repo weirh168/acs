@@ -163,4 +163,6 @@
     <string name="wechat_call_video_sub">در حالت خاموش، تماس تصویری عادی زنگ می‌خورد</string>
     <string name="wechat_call_camera_off">خاموش کردن دوربین هنگام پاسخ</string>
     <string name="wechat_call_camera_off_sub">فقط صدا؛ تصویری ارسال نمی‌شود</string>
+    <string name="wechat_call_video_sub2">در حالت خاموش تماس تصویری قطع می‌شود و پیام مشغولم، پیام بگذارید ارسال می‌شود</string>
+    <string name="wechat_call_video_reply">مشغولم، پیام بگذارید</string>
 </resources>

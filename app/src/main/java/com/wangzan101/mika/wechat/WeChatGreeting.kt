@@ -32,6 +32,9 @@ object WeChatGreeting {
     /** 轻音模式的软件增益:约 −10 dB。系统音量柱不参与,换机型/被微信改音量都不影响。 */
     private const val SOFT_GAIN = 0.45f
 
+    /** 视频通话走听筒时用大一点的增益:听筒音量本来就小,要靠麦克风把声音收进去。 */
+    private const val VIDEO_GAIN = 0.8f
+
     /** 开场白默认文案;用户在设置里改了之后以 [WeChatCallPrefs.greetingText] 为准。 */
     const val TEXT = WeChatCallPrefs.DEFAULT_GREETING
 
@@ -44,17 +47,17 @@ object WeChatGreeting {
         }.start()
     }
 
-    fun speak(context: Context, text: String): Spoken {
+    fun speak(context: Context, text: String, video: Boolean = false): Spoken {
         val app = context.applicationContext
         val mode = WeChatCallPrefs.forContext(app).greetingMode
         if (mode == GreetingMode.SILENT) {
             log(app, "greeting skipped: mode=silent")
             return Spoken.SILENT
         }
-        return runCatching { speakWith(app, text, mode) }.getOrDefault(Spoken.FAILED)
+        return runCatching { speakWith(app, text, mode, video) }.getOrDefault(Spoken.FAILED)
     }
 
-    private fun speakWith(context: Context, text: String, mode: GreetingMode): Spoken {
+    private fun speakWith(context: Context, text: String, mode: GreetingMode, video: Boolean = false): Spoken {
         val am = context.getSystemService(AudioManager::class.java)
         // 播报要把音量顶起来才有机会被对端听到,但播完必须还回去:
         // 3.25 是不还原的,一次代接之后用户的媒体音量就永久停在最大。
@@ -82,7 +85,8 @@ object WeChatGreeting {
                 " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
 
             val raw = synthesized(context, text) ?: bundled(context) ?: return Spoken.FAILED
-            val bytes = if (full) raw.bytes else PcmGain.apply(raw.bytes, SOFT_GAIN)
+            val gain = if (full) 1.0f else if (video) VIDEO_GAIN else SOFT_GAIN
+            val bytes = if (full) raw.bytes else PcmGain.apply(raw.bytes, gain)
             val format = AudioFormat.Builder()
                 .setSampleRate(raw.rate)
                 .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
@@ -90,7 +94,20 @@ object WeChatGreeting {
                 .build()
             // 媒体用法:微信的软件 AEC 只参考它自己播的声音,媒体流不容易被当成回声消掉;
             // 但通话中媒体流默认走扬声器(实测 route=2),轻音档先试「助手」用法——它更容易跟到听筒。
-            val want = AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+            // 视频通话:微信的视频 AEC 会把扬声器里我们播的声音当成回声消掉,对方就听不到 AI。
+        // 视频时改走听筒(离麦克风最近的出声口),并对端才不会听到一片安静。
+        // 语音通话能跑通的组合是「通话走听筒 + 播报走扬声器」:扬声器漏出来的声音被麦克风收进去。
+        // 视频通话默认把通话放在扬声器上,微信的 AEC 会把我们播的声音当回声消掉,所以视频时先把通话切回听筒。
+        val want = AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+        if (video && am != null) {
+            // 微信在视频通话里会把通话放在扬声器上,反复把它关掉并回读确认(AEC 只看扬声器输出)
+            repeat(3) {
+                runCatching { am.isSpeakerphoneOn = false }
+                Thread.sleep(120)
+                if (!am.isSpeakerphoneOn) return@repeat
+            }
+            log(context, "video speakerphone=" + am.isSpeakerphoneOn)
+        }
             val dev = runCatching {
                 am?.getDevices(AudioManager.GET_DEVICES_OUTPUTS)?.firstOrNull { it.type == want }
             }.getOrNull()
@@ -132,7 +149,7 @@ object WeChatGreeting {
                     runCatching { am.setStreamVolume(AudioManager.STREAM_MUSIC, cap, 0) }
                 }
             }
-            val gainText = if (full) "1.0" else SOFT_GAIN.toString()
+            val gainText = gain.toString()
             log(context, "track mode=" + mode + " gain=" + gainText + " usage=" + usedUsage +
                 " route=" + runCatching { tr.routedDevice?.type }.getOrNull())
             var off = 0
