@@ -217,10 +217,29 @@ fun nextCalendarAt(times: List<String>, zone: String, days: List<Int>, afterMs: 
 private val CALENDAR_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
 /** UI 和模型共用的分钟钟点校验、去重与排序。 */
+/**
+ * 用户可能用中文输入法打出全角符号(冒号、逗号、数字、破折号),解析前统一成半角。
+ * 例:2026-12-02 9：05 / 9：00，21：00 / 全角数字。
+ */
+fun normalizeTimeInput(raw: String): String = buildString {
+    for (ch in raw) {
+        append(
+            when {
+                ch in '０'..'９' -> '0' + (ch - '０')
+                ch == '：' -> ':'
+                ch == '，' || ch == '、' || ch == '；' -> ','
+                ch == '－' || ch == '—' || ch == '–' || ch == '﹣' -> '-'
+                ch == '　' -> ' '
+                else -> ch
+            },
+        )
+    }
+}
+
 fun normalizedCalendarTimes(times: List<String>): List<String> {
     require(times.isNotEmpty())
     return times.map { raw ->
-        val text = raw.trim()
+        val text = normalizeTimeInput(raw.trim())
         // 手输时允许一位小时(9:00);ISO 解析器只认 09:00
         val time = runCatching { LocalTime.parse(text) }
             .getOrElse { LocalTime.parse(text, DateTimeFormatter.ofPattern("H:mm")) }

@@ -201,6 +201,18 @@ class PlanEditorTest {
         assertEquals("09:15", plan.calendarTime)
     }
 
+    @Test
+    fun `全角符号也能解析`() {
+        // 中文输入法打出来的冒号、逗号、全角数字
+        val one = editedTrigger(draft().copy(firstAt = "2026-11-07 8：30"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(one.nextAtMs, "Asia/Shanghai"))
+        val daily = editedTrigger(draft().copy(repeat = PlanRepeat.Daily, clock = "9：15，21：00"), null, "id", "thread", now)
+        assertEquals("09:15", daily.calendarTime)
+        assertEquals(listOf("09:15", "21:00"), daily.calendarTimes)
+        val wide = editedTrigger(draft().copy(firstAt = "２０２６-１１-０７ ０８：３０"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(wide.nextAtMs, "Asia/Shanghai"))
+    }
+
     private fun assertInvalid(input: PlanDraft, expected: PlanValidation) {
         val error = runCatching { editedTrigger(input, null, "id", "thread", now) }.exceptionOrNull()
         assertTrue("expected $expected but got $error", error is PlanValidationException)

@@ -128,7 +128,7 @@ fun editedTrigger(
         PlanRepeat.Once, PlanRepeat.Interval -> {
             nextAt = try {
                 // 模型沿用 ISO 时间以保留秒和偏移；页面继续使用当地 yyyy-MM-dd HH:mm。
-                val raw = draft.firstAt.trim()
+                val raw = normalizeTimeInput(draft.firstAt.trim())
                 runCatching { Instant.parse(raw).toEpochMilli() }.getOrElse {
                     runCatching { LocalDateTime.parse(raw, EDIT_TIME) }
                         .getOrElse { LocalDateTime.parse(raw, EDIT_TIME_INPUT) }
@@ -153,7 +153,7 @@ fun editedTrigger(
                 invalid(PlanValidation.InvalidWeekdays)
             }
             val clocks = try {
-                normalizedCalendarTimes(draft.clock.split(',', '，', '、', ';', '；', '،', '\n'))
+                normalizedCalendarTimes(normalizeTimeInput(draft.clock).split(",", "\n"))
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidClock)
             }
