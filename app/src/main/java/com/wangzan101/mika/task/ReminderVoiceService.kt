@@ -20,6 +20,7 @@ import com.wangzan101.mika.calls.CallVoiceProfile
 import com.wangzan101.mika.calls.CallVoiceProfileStore
 import com.wangzan101.mika.calls.VolcRealtimeEvent
 import com.wangzan101.mika.calls.VolcRealtimeProvider
+import com.wangzan101.mika.core.trigger.ReminderSpeech
 import java.util.Locale
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -56,13 +57,14 @@ class ReminderVoiceService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        val text = intent?.let { ReminderVoice.textOf(it) }
+        val text = intent?.let { ReminderVoice.textOf(it) }?.let { ReminderSpeech.normalize(it) }
         if (text.isNullOrBlank()) {
             stopSelf(startId)
             return START_NOT_STICKY
         }
         scope.launch {
             Log.i(TAG, "reminder voice begin: ${text.length} chars")
+            ReminderVoiceTestReceiver.probe(applicationContext, "speak text=$text")
             ReminderVoiceTestReceiver.probe(applicationContext, "service begin")
             val spoken = runCatching { speakRealtime(text) }.getOrElse {
                 Log.w(TAG, "realtime reminder voice failed: ${it.javaClass.simpleName}")
@@ -100,6 +102,7 @@ class ReminderVoiceService : Service() {
             val built = buildTrack(rate)
             track = built
             built.play()
+            ReminderVoiceTestReceiver.probe(applicationContext, "track state=${built.state} play=${built.playState} buf=${built.bufferSizeInFrames}f rate=$rate")
             var bytes = 0
             withTimeoutOrNull(PLAY_TIMEOUT_MS) {
                 session.events
@@ -107,8 +110,9 @@ class ReminderVoiceService : Service() {
                     .collect { event ->
                         when (event) {
                             is VolcRealtimeEvent.Audio -> {
-                                built.write(event.pcm, 0, event.pcm.size)
-                                bytes += event.pcm.size
+                            val wrote = built.write(event.pcm, 0, event.pcm.size)
+                            if (wrote > 0) bytes += wrote
+                            if (wrote < 0) ReminderVoiceTestReceiver.probe(applicationContext, "track write failed=$wrote")
                             }
                             is VolcRealtimeEvent.Failed -> throw event.error
                             else -> Unit
@@ -117,14 +121,21 @@ class ReminderVoiceService : Service() {
             }
             // 等最后一段播完,别把尾巴截掉
             // 等扬声器把缓冲里的音频真正放完(24kHz/16bit 单声道,一帧两字节),否则会截尾,也读不到表头
+            // 补一小段静音把缓冲推满:这台 ROM 上短音频(不足 1 秒缓冲)不补就会一直不出声
+            val padFrames = rate * 3 / 10
+            val silence = ByteArray(padFrames * 2)
+            val padded = runCatching { built.write(silence, 0, silence.size) }.getOrDefault(0)
+            ReminderVoiceTestReceiver.probe(applicationContext, "pad written=$padded")
+            // 按音频长度等它放完(短音频的表头在这台机上不可靠,只能当优化条件);24kHz/16bit 单声道
             val totalFrames = bytes / 2
-            val drainUntil = System.currentTimeMillis() + 8_000L
-            while (System.currentTimeMillis() < drainUntil) {
+            val expectedMs = if (rate > 0) totalFrames.toLong() * 1000L / rate else 1000L
+            val deadline = System.currentTimeMillis() + expectedMs + 400L
+            while (System.currentTimeMillis() < deadline) {
                 val played = runCatching { built.playbackHeadPosition }.getOrDefault(0)
                 if (played >= totalFrames) break
                 Thread.sleep(40)
             }
-            ReminderVoiceTestReceiver.probe(applicationContext, "played frames=${runCatching { built.playbackHeadPosition }.getOrDefault(0)} of $totalFrames")
+            ReminderVoiceTestReceiver.probe(applicationContext, "played frames=${runCatching { built.playbackHeadPosition }.getOrDefault(0)} of $totalFrames waited=${expectedMs}ms")
             runCatching { built.stop(); built.flush() }
             Log.i(TAG, "realtime audio bytes=$bytes")
             ReminderVoiceTestReceiver.probe(applicationContext, "realtime bytes=$bytes")
