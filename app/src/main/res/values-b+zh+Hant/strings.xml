@@ -191,4 +191,6 @@
     <string name="plans_last_unacked">上次 %1$s 未確認（%2$d 輪）</string>
     <string name="plans_preview_reminder">試跑提醒</string>
     <string name="plans_preview_reminder_sub">真跑一遍:鈴聲 → 播報 → 通知,約 20 秒</string>
+    <string name="plans_ack_unlock_title">解鎖就算已收到</string>
+    <string name="plans_ack_unlock_sub">響的時候拿起手機解鎖，就不再重複（不點也行）</string>
 </resources>

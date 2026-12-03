@@ -16,6 +16,7 @@ object ReminderVoice {
     private const val EXTRA_TEXT = "text"
     private const val EXTRA_PREVIEW = "preview"
     private const val KEY_RINGTONE = "ringtone_uri"
+    private const val KEY_ACK_UNLOCK = "ack_on_unlock"
 
     /** 指定「不响铃」时的取值。 */
     const val SILENT = "silent"
@@ -26,6 +27,14 @@ object ReminderVoice {
 
     fun setEnabled(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_ENABLED, on).apply()
+    }
+
+    /** 解锁手机就算「已收到」:闹钟式提醒里这是最顺手的确认方式,默认开。 */
+    fun ackOnUnlock(context: Context): Boolean =
+        prefs(context).getBoolean(KEY_ACK_UNLOCK, true)
+
+    fun setAckOnUnlock(context: Context, on: Boolean) {
+        prefs(context).edit().putBoolean(KEY_ACK_UNLOCK, on).apply()
     }
 
     /** 提醒铃声:null=跟随系统闹钟铃声;[SILENT]=不响铃,直接念。 */

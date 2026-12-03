@@ -191,4 +191,6 @@
     <string name="plans_last_unacked">Не подтверждено %1$s (%2$d кругов)</string>
     <string name="plans_preview_reminder">Проверить напоминание</string>
     <string name="plans_preview_reminder_sub">Прогон всей цепочки: сигнал, озвучка, уведомление (~20 с)</string>
+    <string name="plans_ack_unlock_title">Разблокировка = подтверждение</string>
+    <string name="plans_ack_unlock_sub">Разблокируйте телефон во время сигнала, чтобы остановить повторы</string>
 </resources>

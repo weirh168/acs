@@ -191,4 +191,6 @@
     <string name="plans_last_unacked">%1$s は未確認（%2$d 回）</string>
     <string name="plans_preview_reminder">リマインダーを試走</string>
     <string name="plans_preview_reminder_sub">着信音 → 読み上げ → 通知を実際に一度だけ実行（約20秒）</string>
+    <string name="plans_ack_unlock_title">ロック解除で確認扱い</string>
+    <string name="plans_ack_unlock_sub">鳴っている間にロックを解除すれば繰り返しを停止します(タップ不要)</string>
 </resources>

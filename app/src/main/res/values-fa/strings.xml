@@ -192,4 +192,6 @@
     <string name="plans_last_unacked">تأیید نشد %1$s (%2$d دور)</string>
     <string name="plans_preview_reminder">آزمایش یادآور</string>
     <string name="plans_preview_reminder_sub">اجرای واقعی زنجیره: زنگ، خواندن، اعلان (حدود ۲۰ ثانیه)</string>
+    <string name="plans_ack_unlock_title">باز کردن قفل یعنی تأیید</string>
+    <string name="plans_ack_unlock_sub">هنگام زنگ زدن قفل را باز کنید تا تکرار متوقف شود</string>
 </resources>

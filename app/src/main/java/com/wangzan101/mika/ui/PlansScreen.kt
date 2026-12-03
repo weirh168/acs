@@ -155,6 +155,21 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 null, tr(R.string.plans_ringtone_title), ringtoneLabel,
                 onClick = { pickingRingtone = true },
             ) { RowChevron() }
+            // 解锁即确认:闹钟式提醒里,拿起手机解锁就不用再去点通知
+            var ackOnUnlock by remember { mutableStateOf(ReminderVoice.ackOnUnlock(context)) }
+            ListRow(
+                null, tr(R.string.plans_ack_unlock_title), tr(R.string.plans_ack_unlock_sub),
+                onClick = {
+                    ackOnUnlock = !ackOnUnlock
+                    ReminderVoice.setAckOnUnlock(context, ackOnUnlock)
+                },
+            ) {
+                MikaSwitch(
+                    ackOnUnlock,
+                    { on -> ackOnUnlock = on; ReminderVoice.setAckOnUnlock(context, on) },
+                    Modifier.testTag("plans-ack-unlock"),
+                )
+            }
             // 上次提醒:响没响、几轮、有没有被确认,一眼能看到
             ListRow(
                 null, tr(R.string.plans_last_title), lastReminderText,

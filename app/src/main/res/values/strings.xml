@@ -209,4 +209,6 @@
     <string name="plans_last_unacked">Not confirmed at %1$s (%2$d rounds)</string>
     <string name="plans_preview_reminder">Preview reminder</string>
     <string name="plans_preview_reminder_sub">Runs the real chain: chime, speech, notification (~20 s)</string>
+    <string name="plans_ack_unlock_title">Unlocking counts as confirmed</string>
+    <string name="plans_ack_unlock_sub">Pick up and unlock while it rings to stop the repeats; no tapping needed</string>
 </resources>

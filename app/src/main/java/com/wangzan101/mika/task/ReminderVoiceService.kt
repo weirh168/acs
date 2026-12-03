@@ -4,7 +4,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFormat
@@ -50,6 +53,20 @@ class ReminderVoiceService : Service() {
     @Volatile
     private var currentText: String = ""
 
+    /** 正在响的铃声/正在念的音频:确认时当场掐断,不用等这一轮播完。 */
+    @Volatile private var chimePlayer: MediaPlayer? = null
+    @Volatile private var speechTrack: AudioTrack? = null
+
+    /** 解锁就算「已收到」:闹钟式提醒里,拿起手机解锁本身就是确认。 */
+    private val unlockReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != Intent.ACTION_USER_PRESENT) return
+            if (currentText.isBlank() || acked) return
+            if (!ReminderVoice.ackOnUnlock(this@ReminderVoiceService)) return
+            acknowledge("unlock")
+        }
+    }
+    private var unlockRegistered = false
     override fun onCreate() {
         super.onCreate()
         ensureChannel()
@@ -66,15 +83,32 @@ class ReminderVoiceService : Service() {
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
+        // 解锁监听:闹钟式提醒里,机主拿起手机解锁就等于确认
+        runCatching {
+            registerReceiver(unlockReceiver, IntentFilter(Intent.ACTION_USER_PRESENT))
+            unlockRegistered = true
+        }.onFailure { Log.w(TAG, "could not listen for unlock: ${it.javaClass.simpleName}") }
+    }
+
+    /**
+     * 记为「已收到」:停掉正在响的铃声和正在念的语音,并把通知撤掉。
+     * 三个来源共用同一条路径:通知上的「已收到」、解锁手机、以及服务被再次通知确认。
+     */
+    private fun acknowledge(source: String) {
+        if (acked) return
+        acked = true
+        ReminderVoiceTestReceiver.probe(applicationContext, "acked by $source")
+        runCatching { chimePlayer?.stop() }
+        runCatching { speechTrack?.stop() }
+        runCatching {
+            runCatching { ReminderRun.remember(applicationContext, currentRound, true, currentText) }
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_ACK) {
-            acked = true
-            ReminderVoiceTestReceiver.probe(applicationContext, "acked by user")
-            // 提前确认也要留下摘要:这条路径以前直接 stopSelf,设置页就看不出「上次提醒」
-            ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=$currentRound acked=true")
-            runCatching { ReminderRun.remember(applicationContext, currentRound, true, currentText) }
+            // 通知上的「已收到」:和解锁确认走同一条路径
+            acknowledge("user")
             stopSelf()
             return START_NOT_STICKY
         }
@@ -149,6 +183,7 @@ class ReminderVoiceService : Service() {
 
     override fun onDestroy() {
         scope.coroutineContext[kotlinx.coroutines.Job]?.cancel()
+        if (unlockRegistered) runCatching { unregisterReceiver(unlockReceiver) }
         super.onDestroy()
     }
 
@@ -167,12 +202,13 @@ class ReminderVoiceService : Service() {
             val rate = session.outputSampleRate
             val built = buildTrack(rate)
             track = built
+            speechTrack = built
             ReminderVoiceTestReceiver.probe(applicationContext, "track state=${built.state} play=${built.playState} buf=${built.bufferSizeInFrames}f rate=$rate")
             built.play()
             var bytes = 0
             withTimeoutOrNull(PLAY_TIMEOUT_MS) {
                 session.events
-                    .takeWhile { it !is VolcRealtimeEvent.AssistantAudioEnded && it !is VolcRealtimeEvent.Closed }
+                    .takeWhile { !acked && it !is VolcRealtimeEvent.AssistantAudioEnded && it !is VolcRealtimeEvent.Closed }
                     .collect { event ->
                         when (event) {
                             is VolcRealtimeEvent.Audio -> {
@@ -226,6 +262,7 @@ class ReminderVoiceService : Service() {
         var player: MediaPlayer? = null
         try {
             player = MediaPlayer().apply {
+                chimePlayer = this
                 setAudioAttributes(
                     AudioAttributes.Builder()
                         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -238,11 +275,17 @@ class ReminderVoiceService : Service() {
                 start()
             }
             ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${CHIME_MS}ms ${uri.lastPathSegment} chosen=$chosen")
-            delay(CHIME_MS)
+            // 分小段等,机主一确认就立刻停(不用等满 15 秒)
+            var waited = 0L
+            while (waited < CHIME_MS && !acked) {
+                delay(100)
+                waited += 100
+            }
         } catch (e: Exception) {
             Log.w(TAG, "chime failed: ${e.javaClass.simpleName}")
             ReminderVoiceTestReceiver.probe(applicationContext, "chime failed: ${e.javaClass.simpleName}")
         } finally {
+            chimePlayer = null
             runCatching { player?.stop() }
             runCatching { player?.release() }
         }

@@ -191,4 +191,6 @@
     <string name="plans_last_unacked">%1$s 미확인(%2$d회)</string>
     <string name="plans_preview_reminder">알림 시험 실행</string>
     <string name="plans_preview_reminder_sub">벨소리 → 읽기 → 알림을 한 번 실제로 실행(약 20초)</string>
+    <string name="plans_ack_unlock_title">잠금 해제를 확인으로 처리</string>
+    <string name="plans_ack_unlock_sub">울릴 때 잠금을 풀면 반복이 멈춥니다(탭 불필요)</string>
 </resources>
