@@ -208,4 +208,5 @@
     <string name="plans_history_title">リマインダー履歴</string>
     <string name="plans_history_acked">確認済み（%1$d 回）</string>
     <string name="plans_history_unacked">未確認（%1$d 回）</string>
+    <string name="settings_diagnostics">診断ログ</string>
 </resources>

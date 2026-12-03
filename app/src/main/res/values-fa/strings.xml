@@ -209,4 +209,5 @@
     <string name="plans_history_title">تاریخچه یادآور</string>
     <string name="plans_history_acked">تأیید شد (%1$d)</string>
     <string name="plans_history_unacked">تأیید نشد (%1$d)</string>
+    <string name="settings_diagnostics">گزارش‌های عیب‌یابی</string>
 </resources>

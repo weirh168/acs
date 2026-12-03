@@ -286,6 +286,7 @@ fun SettingsScreen(
             mcpServersCount = mcpServers?.servers?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
+            onOpenDiagnostics = { page = SettingsPage.Diagnostics },
             onBack = toHome,
             onQuit = { confirmingQuit = true },
         )
@@ -689,6 +690,7 @@ fun AdvancedSettingsContent(
     onOpenRoot: () -> Unit = {},
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {},
     onQuit: () -> Unit = {},
 ) {
     PageScaffold(stringResource(R.string.settings_advanced), onBack) {
@@ -824,6 +826,7 @@ fun AdvancedSettingsContent(
             GroupLabel(stringResource(R.string.settings_maintenance))
             GroupCard {
                 ListRow(MikaIcons.Wrench, stringResource(R.string.settings_recovery), first = true, onClick = onOpenRecovery) { RowChevron() }
+                ListRow(MikaIcons.Code, stringResource(R.string.settings_diagnostics), onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
         if (showDeveloper) {

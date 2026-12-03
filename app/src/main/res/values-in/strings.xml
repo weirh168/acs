@@ -208,4 +208,5 @@
     <string name="plans_history_title">Riwayat pengingat</string>
     <string name="plans_history_acked">Dikonfirmasi (%1$d)</string>
     <string name="plans_history_unacked">Belum dikonfirmasi (%1$d)</string>
+    <string name="settings_diagnostics">Log diagnostik</string>
 </resources>

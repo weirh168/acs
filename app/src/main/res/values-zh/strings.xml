@@ -208,4 +208,5 @@
     <string name="plans_history_title">提醒历史</string>
     <string name="plans_history_acked">已确认（%1$d 轮）</string>
     <string name="plans_history_unacked">未确认（%1$d 轮）</string>
+    <string name="settings_diagnostics">诊断日志</string>
 </resources>

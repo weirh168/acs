@@ -226,4 +226,5 @@
     <string name="plans_history_title">Reminder history</string>
     <string name="plans_history_acked">Confirmed (%1$d rounds)</string>
     <string name="plans_history_unacked">Not confirmed (%1$d rounds)</string>
+    <string name="settings_diagnostics">Diagnostics</string>
 </resources>

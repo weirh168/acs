@@ -208,4 +208,5 @@
     <string name="plans_history_title">سجل التذكير</string>
     <string name="plans_history_acked">مؤكد (%1$d)</string>
     <string name="plans_history_unacked">غير مؤكد (%1$d)</string>
+    <string name="settings_diagnostics">سجلات التشخيص</string>
 </resources>

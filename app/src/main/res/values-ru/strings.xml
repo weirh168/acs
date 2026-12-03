@@ -208,4 +208,5 @@
     <string name="plans_history_title">История</string>
     <string name="plans_history_acked">Подтверждено (%1$d)</string>
     <string name="plans_history_unacked">Не подтверждено (%1$d)</string>
+    <string name="settings_diagnostics">Диагностические логи</string>
 </resources>
