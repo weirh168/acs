@@ -198,4 +198,9 @@
     <string name="plans_skip_next">تخطي المرة القادمة</string>
     <string name="plans_skip_done">نُقل الموعد إلى %1$s</string>
     <string name="plans_skip_once_off">تم تخطي التذكير لمرة واحدة وتعطيله</string>
+    <string name="plans_tuning_chime">طول النغمة</string>
+    <string name="plans_tuning_gap">فاصل التكرار</string>
+    <string name="plans_tuning_rounds">عدد التكرارات</string>
+    <string name="plans_seconds">%1$d ثانية</string>
+    <string name="plans_rounds">%1$d مرات</string>
 </resources>

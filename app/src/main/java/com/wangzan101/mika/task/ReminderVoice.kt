@@ -18,6 +18,9 @@ object ReminderVoice {
     private const val EXTRA_FOLLOW_UP = "follow_up"
     private const val KEY_RINGTONE = "ringtone_uri"
     private const val KEY_ACK_UNLOCK = "ack_on_unlock"
+    private const val KEY_CHIME = "chime_seconds"
+    private const val KEY_GAP = "gap_seconds"
+    private const val KEY_ROUNDS = "rounds"
     private const val KEY_FOLLOW_UP = "follow_up_minutes"
 
     /** 指定「不响铃」时的取值。 */
@@ -25,6 +28,9 @@ object ReminderVoice {
 
     /** 默认 10 分钟后再补一次。 */
     const val DEFAULT_FOLLOW_UP_MINUTES = 10
+    const val DEFAULT_CHIME_SECONDS = 15
+    const val DEFAULT_GAP_SECONDS = 20
+    const val DEFAULT_ROUNDS = 5
 
     /** 默认开:用户要的就是「到点念出来」,不念就只是个通知。 */
     fun enabled(context: Context): Boolean =
@@ -40,6 +46,27 @@ object ReminderVoice {
 
     fun setAckOnUnlock(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_ACK_UNLOCK, on).apply()
+    }
+
+    /** 每轮开头响多久铃声(秒)。 */
+    fun chimeSeconds(context: Context): Int = prefs(context).getInt(KEY_CHIME, DEFAULT_CHIME_SECONDS)
+
+    fun setChimeSeconds(context: Context, seconds: Int) {
+        prefs(context).edit().putInt(KEY_CHIME, seconds.coerceIn(1, 60)).apply()
+    }
+
+    /** 两轮之间隔多久(秒)。 */
+    fun gapSeconds(context: Context): Int = prefs(context).getInt(KEY_GAP, DEFAULT_GAP_SECONDS)
+
+    fun setGapSeconds(context: Context, seconds: Int) {
+        prefs(context).edit().putInt(KEY_GAP, seconds.coerceIn(5, 300)).apply()
+    }
+
+    /** 最多重复几轮。 */
+    fun rounds(context: Context): Int = prefs(context).getInt(KEY_ROUNDS, DEFAULT_ROUNDS)
+
+    fun setRounds(context: Context, rounds: Int) {
+        prefs(context).edit().putInt(KEY_ROUNDS, rounds.coerceIn(1, 10)).apply()
     }
 
     /** 提醒铃声:null=跟随系统闹钟铃声;[SILENT]=不响铃,直接念。 */

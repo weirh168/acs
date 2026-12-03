@@ -216,4 +216,9 @@
     <string name="plans_skip_next">Skip next</string>
     <string name="plans_skip_done">Next moved to %1$s</string>
     <string name="plans_skip_once_off">One-off reminder skipped and disabled</string>
+    <string name="plans_tuning_chime">Ring length</string>
+    <string name="plans_tuning_gap">Repeat gap</string>
+    <string name="plans_tuning_rounds">Repeat rounds</string>
+    <string name="plans_seconds">%1$d s</string>
+    <string name="plans_rounds">%1$d rounds</string>
 </resources>

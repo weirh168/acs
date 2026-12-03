@@ -198,4 +198,9 @@
     <string name="plans_skip_next">Пропустить следующий</string>
     <string name="plans_skip_done">Следующий перенесён на %1$s</string>
     <string name="plans_skip_once_off">Разовое напоминание пропущено и отключено</string>
+    <string name="plans_tuning_chime">Длительность сигнала</string>
+    <string name="plans_tuning_gap">Интервал</string>
+    <string name="plans_tuning_rounds">Повторы</string>
+    <string name="plans_seconds">%1$d с</string>
+    <string name="plans_rounds">%1$d раз</string>
 </resources>

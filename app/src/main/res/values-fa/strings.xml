@@ -199,4 +199,9 @@
     <string name="plans_skip_next">رد کردن نوبت بعد</string>
     <string name="plans_skip_done">نوبت بعدی به %1$s منتقل شد</string>
     <string name="plans_skip_once_off">یادآور یک‌باره رد و غیرفعال شد</string>
+    <string name="plans_tuning_chime">مدت زنگ</string>
+    <string name="plans_tuning_gap">فاصله تکرار</string>
+    <string name="plans_tuning_rounds">تعداد تکرار</string>
+    <string name="plans_seconds">%1$d ثانیه</string>
+    <string name="plans_rounds">%1$d بار</string>
 </resources>

@@ -198,4 +198,9 @@
     <string name="plans_skip_next">Saltar la próxima</string>
     <string name="plans_skip_done">La próxima pasa a %1$s</string>
     <string name="plans_skip_once_off">Recordatorio único omitido y desactivado</string>
+    <string name="plans_tuning_chime">Duración del tono</string>
+    <string name="plans_tuning_gap">Intervalo</string>
+    <string name="plans_tuning_rounds">Repeticiones</string>
+    <string name="plans_seconds">%1$d s</string>
+    <string name="plans_rounds">%1$d veces</string>
 </resources>

@@ -40,7 +40,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 把一条「仅提醒」念出来:优先火山实时语音(和 AI 通话同一个音色),连不上或超时退回系统 TTS。
  *
- * 像闹钟一样**重复**:每 [REPEAT_INTERVAL_MS] 念一次,最多 [MAX_ROUNDS] 次,
+ * 像闹钟一样**重复**:按「定时任务」页设定的间隔念,最多到设定的轮数,
  * 通知上的「已收到」按下就停(机主确认)。走 USAGE_ALARM,通知流被静音也能听见。
  */
 class ReminderVoiceService : Service() {
@@ -131,7 +131,7 @@ class ReminderVoiceService : Service() {
     private suspend fun runRounds(text: String, startId: Int, preview: Boolean = false, followUp: Boolean = false) {
         ReminderVoiceTestReceiver.probe(applicationContext, if (preview) "preview text=$text" else "speak text=$text")
         var round = 0
-        val limit = if (preview) 1 else MAX_ROUNDS
+        val limit = if (preview) 1 else ReminderVoice.rounds(applicationContext)
         while (!acked && round < limit) {
             round++
             currentRound = round
@@ -149,7 +149,7 @@ class ReminderVoiceService : Service() {
             }
             if (acked || round >= limit) break
             // 等下一轮,期间随时可以被打断
-            val until = System.currentTimeMillis() + REPEAT_INTERVAL_MS
+            val until = System.currentTimeMillis() + ReminderVoice.gapSeconds(applicationContext) * 1000L
             while (System.currentTimeMillis() < until && !acked) delay(200)
         }
         ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=${round} acked=$acked")
@@ -179,7 +179,7 @@ class ReminderVoiceService : Service() {
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(currentText.ifBlank { getString(R.string.reminder_voice_channel) })
-            .setContentText(getString(R.string.reminder_voice_round, round, MAX_ROUNDS))
+            .setContentText(getString(R.string.reminder_voice_round, round, ReminderVoice.rounds(applicationContext)))
             .setOngoing(true)
             .setSilent(true)
             .setOnlyAlertOnce(true)
@@ -255,6 +255,7 @@ class ReminderVoiceService : Service() {
     /** 每轮开头响 5 秒手机自带的铃声;取不到铃声就静默跳过,不影响后面的朗读。 */
     /** 每轮开头响 15 秒手机自带的铃声;用户可在定时任务页换铃声或关掉。 */
     private suspend fun playChime() = withContext(Dispatchers.IO) {
+        val chimeMs = ReminderVoice.chimeSeconds(applicationContext) * 1000L
         val chosen = ReminderVoice.ringtoneUri(applicationContext)
         if (chosen == ReminderVoice.SILENT) return@withContext
         val uri = when {
@@ -281,10 +282,10 @@ class ReminderVoiceService : Service() {
                 prepare()
                 start()
             }
-            ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${CHIME_MS}ms ${uri.lastPathSegment} chosen=$chosen")
+            ReminderVoiceTestReceiver.probe(applicationContext, "chime start ${chimeMs}ms ${uri.lastPathSegment} chosen=$chosen")
             // 分小段等,机主一确认就立刻停(不用等满 15 秒)
             var waited = 0L
-            while (waited < CHIME_MS && !acked) {
+            while (waited < chimeMs && !acked) {
                 delay(100)
                 waited += 100
             }
@@ -398,10 +399,10 @@ class ReminderVoiceService : Service() {
         private const val UTTERANCE_ID = "mika-reminder"
         private const val PLAY_TIMEOUT_MS = 20_000L
         private const val TTS_TIMEOUT_MS = 20_000L
-        private const val CHIME_MS = 15_000L
-        private const val REPEAT_INTERVAL_MS = 20_000L
+        // 响铃时长、间隔、轮数都改成可在「定时任务」页调,默认见 ReminderVoice
+
         /** 最多念几轮,念完不再打扰(机主一直没确认时)。 */
-        private const val MAX_ROUNDS = 5
+
         private const val SYSTEM_PROMPT = "你是一个提醒播报员。只把用户给你的那一条提醒原样读出来,不要寒暄、不要解释、不要追问。"
         private val KNOWN_TTS_ENGINES = listOf(
             // 这台荣耀的引擎(tts_default_synth 为 null,必须点名);其余是常见机型

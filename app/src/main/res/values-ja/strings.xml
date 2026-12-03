@@ -198,4 +198,9 @@
     <string name="plans_skip_next">次回をスキップ</string>
     <string name="plans_skip_done">次回は %1$s に変更</string>
     <string name="plans_skip_once_off">1回だけのリマインダーをスキップして無効化しました</string>
+    <string name="plans_tuning_chime">着信音の長さ</string>
+    <string name="plans_tuning_gap">繰り返し間隔</string>
+    <string name="plans_tuning_rounds">繰り返し回数</string>
+    <string name="plans_seconds">%1$d 秒</string>
+    <string name="plans_rounds">%1$d 回</string>
 </resources>

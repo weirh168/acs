@@ -119,6 +119,11 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         // 仅提醒的语音播报开关:默认开,和 AI 通话用同一个音色
         var ringtone by remember { mutableStateOf(ReminderVoice.ringtoneUri(context)) }
         var pickingRingtone by remember { mutableStateOf(false) }
+        // 提醒参数:响多久、隔多久、响几轮
+        var tuning by remember { mutableStateOf<String?>(null) }
+        var chimeSeconds by remember { mutableIntStateOf(ReminderVoice.chimeSeconds(context)) }
+        var gapSeconds by remember { mutableIntStateOf(ReminderVoice.gapSeconds(context)) }
+        var rounds by remember { mutableIntStateOf(ReminderVoice.rounds(context)) }
         val ringtoneLabel = remember(ringtone) {
             when (ringtone) {
                 null -> tr(R.string.plans_ringtone_follow)
@@ -153,6 +158,22 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             ListRow(
                 null, tr(R.string.plans_ringtone_title), ringtoneLabel,
                 onClick = { pickingRingtone = true },
+            ) { RowChevron() }
+            // 提醒参数:响多久、隔多久、响几轮,都能按自己的作息调
+            ListRow(
+                null, tr(R.string.plans_tuning_chime),
+                tr(R.string.plans_seconds, chimeSeconds),
+                onClick = { tuning = "chime" },
+            ) { RowChevron() }
+            ListRow(
+                null, tr(R.string.plans_tuning_gap),
+                tr(R.string.plans_seconds, gapSeconds),
+                onClick = { tuning = "gap" },
+            ) { RowChevron() }
+            ListRow(
+                null, tr(R.string.plans_tuning_rounds),
+                tr(R.string.plans_rounds, rounds),
+                onClick = { tuning = "rounds" },
             ) { RowChevron() }
             // 解锁即确认:闹钟式提醒里,拿起手机解锁就不用再去点通知
             var ackOnUnlock by remember { mutableStateOf(ReminderVoice.ackOnUnlock(context)) }
@@ -192,6 +213,55 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         // 关掉选择器后别让试听继续响
         DisposableEffect(pickingRingtone) {
             onDispose { RingtonePreview.stop() }
+        }
+        // 参数选择:三行共用一个对话框,按 tuning 区分
+        tuning?.let { which ->
+            val options = when (which) {
+                "chime" -> listOf(5, 10, 15, 30)
+                "gap" -> listOf(20, 30, 60, 120)
+                else -> listOf(1, 2, 3, 5)
+            }
+            val current = when (which) {
+                "chime" -> chimeSeconds
+                "gap" -> gapSeconds
+                else -> rounds
+            }
+            MikaDialog(
+                onDismissRequest = { tuning = null },
+                title = {
+                    Text(
+                        when (which) {
+                            "chime" -> tr(R.string.plans_tuning_chime)
+                            "gap" -> tr(R.string.plans_tuning_gap)
+                            else -> tr(R.string.plans_tuning_rounds)
+                        },
+                    )
+                },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        options.forEachIndexed { i, value ->
+                            val label = if (which == "rounds") {
+                                tr(R.string.plans_rounds, value)
+                            } else {
+                                tr(R.string.plans_seconds, value)
+                            }
+                            ListRow(
+                                null,
+                                if (value == current) "✓ " + label else label,
+                                first = i == 0,
+                                onClick = {
+                                    when (which) {
+                                        "chime" -> { chimeSeconds = value; ReminderVoice.setChimeSeconds(context, value) }
+                                        "gap" -> { gapSeconds = value; ReminderVoice.setGapSeconds(context, value) }
+                                        else -> { rounds = value; ReminderVoice.setRounds(context, value) }
+                                    }
+                                    tuning = null
+                                },
+                            ) {}
+                        }
+                    }
+                },
+            )
         }
         if (pickingRingtone) {
             val options = remember {

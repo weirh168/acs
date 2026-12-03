@@ -198,4 +198,9 @@
     <string name="plans_skip_next">Pular a próxima</string>
     <string name="plans_skip_done">A próxima passa para %1$s</string>
     <string name="plans_skip_once_off">Lembrete único ignorado e desativado</string>
+    <string name="plans_tuning_chime">Duração do toque</string>
+    <string name="plans_tuning_gap">Intervalo</string>
+    <string name="plans_tuning_rounds">Repetições</string>
+    <string name="plans_seconds">%1$d s</string>
+    <string name="plans_rounds">%1$d vezes</string>
 </resources>

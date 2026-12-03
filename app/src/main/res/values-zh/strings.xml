@@ -198,4 +198,9 @@
     <string name="plans_skip_next">跳过下一次</string>
     <string name="plans_skip_done">下次改到 %1$s</string>
     <string name="plans_skip_once_off">一次性提醒已跳过并停用</string>
+    <string name="plans_tuning_chime">响铃时长</string>
+    <string name="plans_tuning_gap">重复间隔</string>
+    <string name="plans_tuning_rounds">重复轮数</string>
+    <string name="plans_seconds">%1$d 秒</string>
+    <string name="plans_rounds">%1$d 轮</string>
 </resources>
