@@ -203,4 +203,6 @@
     <string name="plans_tuning_rounds">繰り返し回数</string>
     <string name="plans_seconds">%1$d 秒</string>
     <string name="plans_rounds">%1$d 回</string>
+    <string name="plans_followup_off">追加なし</string>
+    <string name="plans_minutes">%1$d 分</string>
 </resources>

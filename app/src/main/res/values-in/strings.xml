@@ -203,4 +203,6 @@
     <string name="plans_tuning_rounds">Jumlah ulangan</string>
     <string name="plans_seconds">%1$d dtk</string>
     <string name="plans_rounds">%1$d kali</string>
+    <string name="plans_followup_off">Tanpa ulangan</string>
+    <string name="plans_minutes">%1$d mnt</string>
 </resources>

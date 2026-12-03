@@ -203,4 +203,6 @@
     <string name="plans_tuning_rounds">重複輪數</string>
     <string name="plans_seconds">%1$d 秒</string>
     <string name="plans_rounds">%1$d 輪</string>
+    <string name="plans_followup_off">不補響</string>
+    <string name="plans_minutes">%1$d 分鐘</string>
 </resources>

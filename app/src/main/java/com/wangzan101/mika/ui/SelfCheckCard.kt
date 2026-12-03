@@ -72,6 +72,18 @@ fun SelfCheckCard(
                 ),
             )
         }
+        // 静音/震动时才报警:提醒的音量再大也可能被系统按住。
+        // 没开「允许打扰」不算故障(多数手机默认如此),等真静音了再说。
+        if (status.silentMode) {
+            add(
+                Check(
+                    false,
+                    "",
+                    "手机在静音/震动：提醒可能不响，去把「提醒播报」设为允许打扰",
+                    onOpenNotifications,
+                ),
+            )
+        }
         add(Check(modelOk, mainModel?.let { "主模型：$it" } ?: "没有主模型", "还没配主模型：AI 没法对话和跑任务", onOpenModels))
         // 无 Wi-Fi 时手机操作退回主屏:这不是故障,但要让用户知道还能用
         if (wechatBound) {

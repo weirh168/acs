@@ -109,7 +109,21 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         helperRestart = shell.restart,
         rootStart = shell.rootStart,
         wifiAvailable = wifiAvailable(),
+        silentMode = silentMode(),
+        reminderBypassDnd = reminderBypassDnd(),
     )
+
+    /** 静音/震动:这两种模式下提醒的音量再大也可能被系统按住。 */
+    private fun silentMode(): Boolean = runCatching {
+        val am = app.getSystemService(android.media.AudioManager::class.java)
+        am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+    }.getOrDefault(false)
+
+    /** 提醒通道能不能穿透勿扰(需要用户在系统里给「允许打扰」)。 */
+    private fun reminderBypassDnd(): Boolean = runCatching {
+        val nm = app.getSystemService(NotificationManager::class.java)
+        nm.getNotificationChannel(com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID)?.canBypassDnd() == true
+    }.getOrDefault(false)
 
     /** 现在有没有 Wi-Fi。没有时内置助手连不上,手机操作改走无障碍直读主屏。 */
     private fun wifiAvailable(): Boolean = com.wangzan101.mika.task.WifiProbe.available(app)

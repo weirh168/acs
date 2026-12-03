@@ -47,6 +47,10 @@ data class SystemStatus(
     val userLocked: Boolean = false,
     /** 现在有没有 Wi-Fi:没有时内置助手连不上,手机操作自动退回「读主屏」这条路。 */
     val wifiAvailable: Boolean = true,
+    /** 系统处于静音/震动(勿扰的一种表现):提醒可能听得见但屏幕不亮、或者干脆不响。 */
+    val silentMode: Boolean = false,
+    /** 「提醒播报」通道有没有「允许打扰」:有才能在勿扰时照样响。 */
+    val reminderBypassDnd: Boolean = false,
 )
 
 fun SystemStatus.notificationOverview() = NotificationOverview.of(

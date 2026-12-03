@@ -124,6 +124,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         var chimeSeconds by remember { mutableIntStateOf(ReminderVoice.chimeSeconds(context)) }
         var gapSeconds by remember { mutableIntStateOf(ReminderVoice.gapSeconds(context)) }
         var rounds by remember { mutableIntStateOf(ReminderVoice.rounds(context)) }
+        var followUpMinutes by remember { mutableIntStateOf(ReminderVoice.followUpMinutes(context)) }
         val ringtoneLabel = remember(ringtone) {
             when (ringtone) {
                 null -> tr(R.string.plans_ringtone_follow)
@@ -190,21 +191,12 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     Modifier.testTag("plans-ack-unlock"),
                 )
             }
-            // 没确认就再提醒一次:闹钟的贪睡语义,避免响完就彻底没声音
-            var followUp by remember { mutableStateOf(ReminderVoice.followUpMinutes(context) > 0) }
+            // 没确认就再提醒一次:0 表示不补;点进去选几分钟
             ListRow(
-                null, tr(R.string.plans_followup_title), tr(R.string.plans_followup_sub),
-                onClick = {
-                    followUp = !followUp
-                    ReminderVoice.setFollowUpMinutes(context, if (followUp) ReminderVoice.DEFAULT_FOLLOW_UP_MINUTES else 0)
-                },
-            ) {
-                MikaSwitch(
-                    followUp,
-                    { on -> followUp = on; ReminderVoice.setFollowUpMinutes(context, if (on) ReminderVoice.DEFAULT_FOLLOW_UP_MINUTES else 0) },
-                    Modifier.testTag("plans-followup"),
-                )
-            }
+                null, tr(R.string.plans_followup_title),
+                if (followUpMinutes <= 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, followUpMinutes),
+                onClick = { tuning = "followup" },
+            ) { RowChevron() }
             // 上次提醒:响没响、几轮、有没有被确认,一眼能看到
             ListRow(
                 null, tr(R.string.plans_last_title), lastReminderText,
@@ -219,11 +211,13 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             val options = when (which) {
                 "chime" -> listOf(5, 10, 15, 30)
                 "gap" -> listOf(20, 30, 60, 120)
+                "followup" -> listOf(0, 5, 10, 15, 30)
                 else -> listOf(1, 2, 3, 5)
             }
             val current = when (which) {
                 "chime" -> chimeSeconds
                 "gap" -> gapSeconds
+                "followup" -> followUpMinutes
                 else -> rounds
             }
             MikaDialog(
@@ -233,6 +227,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                         when (which) {
                             "chime" -> tr(R.string.plans_tuning_chime)
                             "gap" -> tr(R.string.plans_tuning_gap)
+                            "followup" -> tr(R.string.plans_followup_title)
                             else -> tr(R.string.plans_tuning_rounds)
                         },
                     )
@@ -240,10 +235,10 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         options.forEachIndexed { i, value ->
-                            val label = if (which == "rounds") {
-                                tr(R.string.plans_rounds, value)
-                            } else {
-                                tr(R.string.plans_seconds, value)
+                            val label = when (which) {
+                                "rounds" -> tr(R.string.plans_rounds, value)
+                                "followup" -> if (value == 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, value)
+                                else -> tr(R.string.plans_seconds, value)
                             }
                             ListRow(
                                 null,
@@ -253,6 +248,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                                     when (which) {
                                         "chime" -> { chimeSeconds = value; ReminderVoice.setChimeSeconds(context, value) }
                                         "gap" -> { gapSeconds = value; ReminderVoice.setGapSeconds(context, value) }
+                                        "followup" -> { followUpMinutes = value; ReminderVoice.setFollowUpMinutes(context, value) }
                                         else -> { rounds = value; ReminderVoice.setRounds(context, value) }
                                     }
                                     tuning = null

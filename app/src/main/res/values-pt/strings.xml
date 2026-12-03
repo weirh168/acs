@@ -203,4 +203,6 @@
     <string name="plans_tuning_rounds">Repetições</string>
     <string name="plans_seconds">%1$d s</string>
     <string name="plans_rounds">%1$d vezes</string>
+    <string name="plans_followup_off">Sem repeticao</string>
+    <string name="plans_minutes">%1$d min</string>
 </resources>

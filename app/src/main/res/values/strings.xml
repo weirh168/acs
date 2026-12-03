@@ -221,4 +221,6 @@
     <string name="plans_tuning_rounds">Repeat rounds</string>
     <string name="plans_seconds">%1$d s</string>
     <string name="plans_rounds">%1$d rounds</string>
+    <string name="plans_followup_off">Off</string>
+    <string name="plans_minutes">%1$d min</string>
 </resources>

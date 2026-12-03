@@ -203,4 +203,6 @@
     <string name="plans_tuning_rounds">반복 횟수</string>
     <string name="plans_seconds">%1$d초</string>
     <string name="plans_rounds">%1$d회</string>
+    <string name="plans_followup_off">추가 없음</string>
+    <string name="plans_minutes">%1$d분</string>
 </resources>

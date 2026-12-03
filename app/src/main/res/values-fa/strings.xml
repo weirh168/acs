@@ -204,4 +204,6 @@
     <string name="plans_tuning_rounds">تعداد تکرار</string>
     <string name="plans_seconds">%1$d ثانیه</string>
     <string name="plans_rounds">%1$d بار</string>
+    <string name="plans_followup_off">بدون تکرار</string>
+    <string name="plans_minutes">%1$d دقیقه</string>
 </resources>

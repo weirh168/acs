@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
+import android.media.AudioManager
 import android.media.AudioFormat
 import android.media.AudioTrack
 import android.media.MediaPlayer
@@ -130,6 +131,21 @@ class ReminderVoiceService : Service() {
     /** 重复播报:念一轮 → 等一轮 → 再念,直到机主确认、次数用完或服务被停。[preview] 只念一轮。 */
     private suspend fun runRounds(text: String, startId: Int, preview: Boolean = false, followUp: Boolean = false) {
         ReminderVoiceTestReceiver.probe(applicationContext, if (preview) "preview text=$text" else "speak text=$text")
+        // 先确认闹钟音量够大:很多人把音量调到很低,USAGE_ALARM 也会跟着小
+        val audio = getSystemService(AudioManager::class.java)
+        val savedAlarm = runCatching { audio?.getStreamVolume(AudioManager.STREAM_ALARM) }.getOrNull() ?: -1
+        runCatching {
+            if (audio != null && savedAlarm >= 0) {
+                val max = audio.getStreamMaxVolume(AudioManager.STREAM_ALARM)
+                val target = maxOf(1, max * 80 / 100)
+                // 读到的值总记一笔:确认这条路径真的跑了(设备本来就够大时不会改动)
+                ReminderVoiceTestReceiver.probe(applicationContext, "alarm volume now=$savedAlarm max=$max target=$target")
+                if (savedAlarm < target) {
+                    audio.setStreamVolume(AudioManager.STREAM_ALARM, target, 0)
+                    ReminderVoiceTestReceiver.probe(applicationContext, "alarm volume raised to $target")
+                }
+            }
+        }
         var round = 0
         val limit = if (preview) 1 else ReminderVoice.rounds(applicationContext)
         while (!acked && round < limit) {
@@ -151,6 +167,10 @@ class ReminderVoiceService : Service() {
             // 等下一轮,期间随时可以被打断
             val until = System.currentTimeMillis() + ReminderVoice.gapSeconds(applicationContext) * 1000L
             while (System.currentTimeMillis() < until && !acked) delay(200)
+        }
+        // 还原闹钟音量(只还原我们调高的那种)
+        runCatching {
+            if (audio != null && savedAlarm >= 0) audio.setStreamVolume(AudioManager.STREAM_ALARM, savedAlarm, 0)
         }
         ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=${round} acked=$acked")
         // 响完仍没人确认:过一会儿再补一次(闹钟的贪睡语义);补响的那次不再排下一次
@@ -393,7 +413,9 @@ class ReminderVoiceService : Service() {
     companion object {
         const val ACTION_ACK = "com.wangzan101.mika.action.REMINDER_ACK"
         private const val TAG = "MikaReminderVoice"
-        private const val CHANNEL = "reminder_voice"
+        /** 提醒通道 id:设置页跳通道、自检卡查「允许打扰」都要用。 */
+        const val CHANNEL_ID = "reminder_voice"
+        private const val CHANNEL = CHANNEL_ID
         private const val NOTIFICATION_ID = 0x52454D
         private const val ACK_REQUEST_CODE = 0x5245
         private const val UTTERANCE_ID = "mika-reminder"
