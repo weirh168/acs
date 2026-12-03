@@ -125,6 +125,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
         var gapSeconds by remember { mutableIntStateOf(ReminderVoice.gapSeconds(context)) }
         var rounds by remember { mutableIntStateOf(ReminderVoice.rounds(context)) }
         var followUpMinutes by remember { mutableIntStateOf(ReminderVoice.followUpMinutes(context)) }
+        var showingHistory by remember { mutableStateOf(false) }
         val ringtoneLabel = remember(ringtone) {
             when (ringtone) {
                 null -> tr(R.string.plans_ringtone_follow)
@@ -197,16 +198,45 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 if (followUpMinutes <= 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, followUpMinutes),
                 onClick = { tuning = "followup" },
             ) { RowChevron() }
-            // 上次提醒:响没响、几轮、有没有被确认,一眼能看到
+            // 上次提醒:响没响、几轮、有没有被确认;点进去看最近 20 次
             ListRow(
                 null, tr(R.string.plans_last_title), lastReminderText,
-            ) {}
+                onClick = { showingHistory = true },
+            ) { RowChevron() }
         }
         // 关掉选择器后别让试听继续响
         DisposableEffect(pickingRingtone) {
             onDispose { RingtonePreview.stop() }
         }
         // 参数选择:三行共用一个对话框,按 tuning 区分
+        // 提醒历史:最近 20 次的「几轮 / 有没有确认」,出问题先看这里
+        if (showingHistory) {
+            val items = ReminderRun.history(context, limit = 20)
+            MikaDialog(
+                onDismissRequest = { showingHistory = false },
+                title = { Text(tr(R.string.plans_history_title)) },
+                text = {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        if (items.isEmpty()) {
+                            Text(tr(R.string.plans_last_none))
+                        }
+                        items.forEachIndexed { i, item ->
+                            ListRow(
+                                null,
+                                formatTime(item.at) + "  " +
+                                    if (item.acked) {
+                                        tr(R.string.plans_history_acked, item.rounds)
+                                    } else {
+                                        tr(R.string.plans_history_unacked, item.rounds)
+                                    },
+                                item.text,
+                                first = i == 0,
+                            ) {}
+                        }
+                    }
+                },
+            )
+        }
         tuning?.let { which ->
             val options = when (which) {
                 "chime" -> listOf(5, 10, 15, 30)

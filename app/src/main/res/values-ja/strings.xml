@@ -205,4 +205,7 @@
     <string name="plans_rounds">%1$d 回</string>
     <string name="plans_followup_off">追加なし</string>
     <string name="plans_minutes">%1$d 分</string>
+    <string name="plans_history_title">リマインダー履歴</string>
+    <string name="plans_history_acked">確認済み（%1$d 回）</string>
+    <string name="plans_history_unacked">未確認（%1$d 回）</string>
 </resources>

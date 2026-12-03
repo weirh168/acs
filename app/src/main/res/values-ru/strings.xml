@@ -205,4 +205,7 @@
     <string name="plans_rounds">%1$d раз</string>
     <string name="plans_followup_off">Bez povtora</string>
     <string name="plans_minutes">%1$d min</string>
+    <string name="plans_history_title">История</string>
+    <string name="plans_history_acked">Подтверждено (%1$d)</string>
+    <string name="plans_history_unacked">Не подтверждено (%1$d)</string>
 </resources>

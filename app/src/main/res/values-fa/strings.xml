@@ -206,4 +206,7 @@
     <string name="plans_rounds">%1$d بار</string>
     <string name="plans_followup_off">بدون تکرار</string>
     <string name="plans_minutes">%1$d دقیقه</string>
+    <string name="plans_history_title">تاریخچه یادآور</string>
+    <string name="plans_history_acked">تأیید شد (%1$d)</string>
+    <string name="plans_history_unacked">تأیید نشد (%1$d)</string>
 </resources>

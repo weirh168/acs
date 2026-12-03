@@ -223,4 +223,7 @@
     <string name="plans_rounds">%1$d rounds</string>
     <string name="plans_followup_off">Off</string>
     <string name="plans_minutes">%1$d min</string>
+    <string name="plans_history_title">Reminder history</string>
+    <string name="plans_history_acked">Confirmed (%1$d rounds)</string>
+    <string name="plans_history_unacked">Not confirmed (%1$d rounds)</string>
 </resources>

@@ -61,9 +61,24 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
             ) {
                 Text("这些文件在手机上，出问题可以直接看", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "只显示最后 200 行；需要完整文件的话用「连接电脑」导出",
+                    "只显示最后 200 行；要整份发出去，用下面的「导出诊断包」",
                     style = MaterialTheme.typography.bodySmall,
                     color = MikaTheme.colors.ink3,
+                )
+                Text(
+                    "导出诊断包",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MikaTheme.colors.accent,
+                    modifier = Modifier
+                        .clickable {
+                            val file = com.wangzan101.mika.task.DiagnosticsExport.build(context)
+                            if (file == null) {
+                                android.widget.Toast.makeText(context, "导出失败：没有可读的日志", android.widget.Toast.LENGTH_LONG).show()
+                            } else {
+                                com.wangzan101.mika.task.DiagnosticsExport.share(context, file)
+                            }
+                        }
+                        .padding(vertical = 6.dp),
                 )
             }
         }
