@@ -225,6 +225,15 @@
 
         <!-- 仅提醒的语音播报:闹钟广播唤起,前台服务里连实时语音或退回系统 TTS -->
         <!-- 只给 shell/系统用的测试入口(见 ReminderVoiceTestReceiver):验证提醒播报用 -->
+          <!-- 「没确认就再提醒一次」的闹钟入口;只由本应用自己发 -->
+          <receiver
+              android:name=".task.ReminderFollowUpReceiver"
+              android:exported="false">
+              <intent-filter>
+                  <action android:name="com.wangzan101.mika.action.REMINDER_FOLLOW_UP" />
+              </intent-filter>
+          </receiver>
+
         <receiver
             android:name=".task.ReminderVoiceTestReceiver"
             android:exported="true"

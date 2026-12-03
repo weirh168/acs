@@ -121,12 +121,14 @@ class ReminderVoiceService : Service() {
             acked = false
             currentText = text
         }
-        scope.launch { runRounds(text, startId, preview = intent?.let { ReminderVoice.previewOf(it) } == true) }
+        val preview = intent?.let { ReminderVoice.previewOf(it) } == true
+        val followUp = intent?.let { ReminderVoice.followUpOf(it) } == true
+        scope.launch { runRounds(text, startId, preview = preview, followUp = followUp) }
         return START_NOT_STICKY
     }
 
     /** 重复播报:念一轮 → 等一轮 → 再念,直到机主确认、次数用完或服务被停。[preview] 只念一轮。 */
-    private suspend fun runRounds(text: String, startId: Int, preview: Boolean = false) {
+    private suspend fun runRounds(text: String, startId: Int, preview: Boolean = false, followUp: Boolean = false) {
         ReminderVoiceTestReceiver.probe(applicationContext, if (preview) "preview text=$text" else "speak text=$text")
         var round = 0
         val limit = if (preview) 1 else MAX_ROUNDS
@@ -151,6 +153,11 @@ class ReminderVoiceService : Service() {
             while (System.currentTimeMillis() < until && !acked) delay(200)
         }
         ReminderVoiceTestReceiver.probe(applicationContext, "rounds done=${round} acked=$acked")
+        // 响完仍没人确认:过一会儿再补一次(闹钟的贪睡语义);补响的那次不再排下一次
+        if (!acked && !preview && !followUp) {
+            val minutes = ReminderVoice.followUpMinutes(applicationContext)
+            if (minutes > 0) ReminderFollowUpReceiver.schedule(applicationContext, text, minutes)
+        }
         // 给设置页「上次提醒」留一句摘要:响了几轮、有没有被确认
         runCatching {
             com.wangzan101.mika.task.ReminderRun.remember(applicationContext, round, acked, currentText)

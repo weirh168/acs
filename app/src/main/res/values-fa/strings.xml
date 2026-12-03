@@ -194,4 +194,6 @@
     <string name="plans_preview_reminder_sub">اجرای واقعی زنجیره: زنگ، خواندن، اعلان (حدود ۲۰ ثانیه)</string>
     <string name="plans_ack_unlock_title">باز کردن قفل یعنی تأیید</string>
     <string name="plans_ack_unlock_sub">هنگام زنگ زدن قفل را باز کنید تا تکرار متوقف شود</string>
+    <string name="plans_followup_title">یادآوری دوباره در صورت تأیید نشدن</string>
+    <string name="plans_followup_sub">اگر تأیید نشد، ۱۰ دقیقه بعد یک بار دیگر زنگ می‌زند</string>
 </resources>

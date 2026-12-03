@@ -211,4 +211,6 @@
     <string name="plans_preview_reminder_sub">Runs the real chain: chime, speech, notification (~20 s)</string>
     <string name="plans_ack_unlock_title">Unlocking counts as confirmed</string>
     <string name="plans_ack_unlock_sub">Pick up and unlock while it rings to stop the repeats; no tapping needed</string>
+    <string name="plans_followup_title">Re-remind if unconfirmed</string>
+    <string name="plans_followup_sub">Ring once more 10 minutes later if nobody confirms</string>
 </resources>

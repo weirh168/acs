@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">벨소리 → 읽기 → 알림을 한 번 실제로 실행(약 20초)</string>
     <string name="plans_ack_unlock_title">잠금 해제를 확인으로 처리</string>
     <string name="plans_ack_unlock_sub">울릴 때 잠금을 풀면 반복이 멈춥니다(탭 불필요)</string>
+    <string name="plans_followup_title">확인 없으면 다시 알림</string>
+    <string name="plans_followup_sub">아무도 확인하지 않으면 10분 후 한 번 더 울립니다</string>
 </resources>

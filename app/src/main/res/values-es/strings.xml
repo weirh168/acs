@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">Ejecuta la cadena real: tono, voz y notificación (~20 s)</string>
     <string name="plans_ack_unlock_title">Desbloquear cuenta como confirmado</string>
     <string name="plans_ack_unlock_sub">Desbloquea el móvil mientras suena para detener las repeticiones</string>
+    <string name="plans_followup_title">Reavisar si no se confirma</string>
+    <string name="plans_followup_sub">Vuelve a sonar 10 minutos después si nadie confirma</string>
 </resources>

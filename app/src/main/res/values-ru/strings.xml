@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">Прогон всей цепочки: сигнал, озвучка, уведомление (~20 с)</string>
     <string name="plans_ack_unlock_title">Разблокировка = подтверждение</string>
     <string name="plans_ack_unlock_sub">Разблокируйте телефон во время сигнала, чтобы остановить повторы</string>
+    <string name="plans_followup_title">Напомнить ещё раз</string>
+    <string name="plans_followup_sub">Повторить через 10 минут, если никто не подтвердил</string>
 </resources>

@@ -15,11 +15,16 @@ object ReminderVoice {
     private const val KEY_ENABLED = "speak_enabled"
     private const val EXTRA_TEXT = "text"
     private const val EXTRA_PREVIEW = "preview"
+    private const val EXTRA_FOLLOW_UP = "follow_up"
     private const val KEY_RINGTONE = "ringtone_uri"
     private const val KEY_ACK_UNLOCK = "ack_on_unlock"
+    private const val KEY_FOLLOW_UP = "follow_up_minutes"
 
     /** 指定「不响铃」时的取值。 */
     const val SILENT = "silent"
+
+    /** 默认 10 分钟后再补一次。 */
+    const val DEFAULT_FOLLOW_UP_MINUTES = 10
 
     /** 默认开:用户要的就是「到点念出来」,不念就只是个通知。 */
     fun enabled(context: Context): Boolean =
@@ -47,12 +52,21 @@ object ReminderVoice {
         }.apply()
     }
 
+    /** 没确认就再提醒一次:分钟后补响一轮;0 表示不补。 */
+    fun followUpMinutes(context: Context): Int =
+        prefs(context).getInt(KEY_FOLLOW_UP, DEFAULT_FOLLOW_UP_MINUTES)
+
+    fun setFollowUpMinutes(context: Context, minutes: Int) {
+        prefs(context).edit().putInt(KEY_FOLLOW_UP, minutes.coerceIn(0, 60)).apply()
+    }
+
     /** 念一遍;失败会在服务里退回系统 TTS。[preview] 只播一轮,用来试跑链路。 */
-    fun speak(context: Context, text: String, preview: Boolean = false) {
+    fun speak(context: Context, text: String, preview: Boolean = false, followUp: Boolean = false) {
         if (text.isBlank()) return
         val intent = Intent(context.applicationContext, ReminderVoiceService::class.java)
             .putExtra(EXTRA_TEXT, text)
             .putExtra(EXTRA_PREVIEW, preview)
+            .putExtra(EXTRA_FOLLOW_UP, followUp)
         runCatching {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 context.applicationContext.startForegroundService(intent)
@@ -66,6 +80,9 @@ object ReminderVoice {
 
     /** 是不是「试跑」:只播一轮、不等确认,播完自己停。 */
     internal fun previewOf(intent: Intent): Boolean = intent.getBooleanExtra(EXTRA_PREVIEW, false)
+
+    /** 这次是不是「补响」的那次:补响不再继续排下一次。 */
+    internal fun followUpOf(intent: Intent): Boolean = intent.getBooleanExtra(EXTRA_FOLLOW_UP, false)
 
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)

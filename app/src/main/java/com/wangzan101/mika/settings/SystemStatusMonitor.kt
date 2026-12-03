@@ -52,6 +52,9 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
     val status: StateFlow<SystemStatus> = _status.asStateFlow()
 
     private var scope: CoroutineScope? = null
+
+    /** 主线程 Handler:调用方需要「等一下再看最新状态」时用。 */
+    fun mainHandler(): Handler = main
     private val a11ySetting = object : ContentObserver(main) {
         override fun onChange(selfChange: Boolean) = refresh()
     }

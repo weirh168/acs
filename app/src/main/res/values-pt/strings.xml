@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">Executa a cadeia real: toque, voz e notificação (~20 s)</string>
     <string name="plans_ack_unlock_title">Desbloquear conta como confirmado</string>
     <string name="plans_ack_unlock_sub">Desbloqueie o aparelho enquanto toca para parar as repetições</string>
+    <string name="plans_followup_title">Relembrar se não confirmar</string>
+    <string name="plans_followup_sub">Toca de novo 10 minutos depois se ninguém confirmar</string>
 </resources>

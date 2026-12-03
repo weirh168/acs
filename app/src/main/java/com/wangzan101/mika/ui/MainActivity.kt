@@ -84,6 +84,9 @@ import com.wangzan101.mika.ui.theme.systemBarsFor
 
 class MainActivity : ComponentActivity() {
     private lateinit var monitor: SystemStatusMonitor
+
+    /** 刚跳去系统通知设置:回来后要核对一次,给用户一个明确的「生效/没生效」。 */
+    private var awaitNotifFix = false
     private var requestedConversation by mutableStateOf<String?>(null)
     private var requestedCalls by mutableStateOf(false)
     private var requestedBrowser by mutableStateOf(false)
@@ -253,6 +256,19 @@ private var requestedModels by mutableStateOf(false)
     override fun onResume() {
         super.onResume()
         monitor.refresh()
+        // 从系统通知设置回来:告诉用户改好没有,不用再回自检卡自己找
+        if (awaitNotifFix) {
+            awaitNotifFix = false
+            monitor.mainHandler().postDelayed({
+                val now = monitor.status.value
+                val ok = now.notificationsAllowed && !now.attentionLowered
+                android.widget.Toast.makeText(
+                    this,
+                    if (ok) "通知已生效,自检卡那一项会变绿" else "还没生效:可能是通道仍被系统锁着,再进去把「横幅通知」打开",
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }, 500)
+        }
         // 回到前台时按最新设置查一次自动归档(启动时也查过,这里照顾长期不退出的进程)
         (application as MikaApp).autoArchiveNow()
     }
@@ -283,12 +299,14 @@ private var requestedModels by mutableStateOf(false)
             Fix.AllowNotifications -> {
                 val needsGrant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                // 记一笔:回来后要告诉用户到底改好没有,别让他自己再猜
+                awaitNotifFix = true
                 if (needsGrant) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else openNotificationSettings()
             }
-            Fix.OpenAttentionChannel -> openChannelSettings(TaskService.CHANNEL_ATTENTION)
-            Fix.OpenResultChannel -> openChannelSettings(TaskService.CHANNEL_RESULT)
-            Fix.OpenProgressChannel -> openChannelSettings(TaskService.CHANNEL_PROGRESS)
-            Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
+            Fix.OpenAttentionChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_ATTENTION) }
+            Fix.OpenResultChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_RESULT) }
+            Fix.OpenProgressChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_PROGRESS) }
+            Fix.OpenPairingChannel -> { awaitNotifFix = true; openChannelSettings(PairingNotifier.ensureChannel(this).id) }
             Fix.AddModel -> Unit // 设置页自己处理
             // 换页由 MikaRoot 处理
             Fix.OpenPhoneSetup, Fix.RepairPhoneHelper -> Unit

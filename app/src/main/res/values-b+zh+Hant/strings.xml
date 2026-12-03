@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">真跑一遍:鈴聲 → 播報 → 通知,約 20 秒</string>
     <string name="plans_ack_unlock_title">解鎖就算已收到</string>
     <string name="plans_ack_unlock_sub">響的時候拿起手機解鎖，就不再重複（不點也行）</string>
+    <string name="plans_followup_title">沒確認就再提醒一次</string>
+    <string name="plans_followup_sub">響完沒人確認，10 分鐘後再響一輪</string>
 </resources>

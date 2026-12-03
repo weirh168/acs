@@ -193,4 +193,6 @@
     <string name="plans_preview_reminder_sub">Menjalankan rantai nyata: nada, suara, notifikasi (~20 dtk)</string>
     <string name="plans_ack_unlock_title">Buka kunci dihitung dikonfirmasi</string>
     <string name="plans_ack_unlock_sub">Buka kunci saat berbunyi untuk menghentikan pengulangan</string>
+    <string name="plans_followup_title">Ingatkan lagi bila belum dikonfirmasi</string>
+    <string name="plans_followup_sub">Berbunyi sekali lagi 10 menit kemudian jika belum dikonfirmasi</string>
 </resources>

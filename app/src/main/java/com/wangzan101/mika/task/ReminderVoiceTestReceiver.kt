@@ -30,6 +30,12 @@ class ReminderVoiceTestReceiver : BroadcastReceiver() {
             return
         }
 
+        // --ei followUp 1 把「没确认就再提醒」的间隔改成 1 分钟,方便验证;不带 text 时只改设置
+        if (intent.hasExtra("followUp")) {
+            ReminderVoice.setFollowUpMinutes(context, intent.getIntExtra("followUp", ReminderVoice.DEFAULT_FOLLOW_UP_MINUTES))
+            ReminderLog.append(context, "test: followUpMinutes=" + ReminderVoice.followUpMinutes(context))
+        }
+
         if (intent.getStringExtra("ack") == "true") {
             // 模拟机主点「已收到」:停掉正在重复的服务
             // 和通知上的「已收到」完全同一条路径

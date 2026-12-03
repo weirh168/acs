@@ -1,5 +1,4 @@
 package com.wangzan101.mika.ui
-
 import android.media.RingtoneManager
 import android.net.Uri
 import androidx.compose.foundation.layout.heightIn
@@ -168,6 +167,21 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     ackOnUnlock,
                     { on -> ackOnUnlock = on; ReminderVoice.setAckOnUnlock(context, on) },
                     Modifier.testTag("plans-ack-unlock"),
+                )
+            }
+            // 没确认就再提醒一次:闹钟的贪睡语义,避免响完就彻底没声音
+            var followUp by remember { mutableStateOf(ReminderVoice.followUpMinutes(context) > 0) }
+            ListRow(
+                null, tr(R.string.plans_followup_title), tr(R.string.plans_followup_sub),
+                onClick = {
+                    followUp = !followUp
+                    ReminderVoice.setFollowUpMinutes(context, if (followUp) ReminderVoice.DEFAULT_FOLLOW_UP_MINUTES else 0)
+                },
+            ) {
+                MikaSwitch(
+                    followUp,
+                    { on -> followUp = on; ReminderVoice.setFollowUpMinutes(context, if (on) ReminderVoice.DEFAULT_FOLLOW_UP_MINUTES else 0) },
+                    Modifier.testTag("plans-followup"),
                 )
             }
             // 上次提醒:响没响、几轮、有没有被确认,一眼能看到
