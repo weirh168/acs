@@ -194,6 +194,42 @@ object TriggerRuntime {
         engine(context, store).rearm(System.currentTimeMillis())
     }
 
+    /**
+     * 跳过下一次:把这条计划的下一次时间推到它本该的下一次之后,并把原时段记为「已检查」。
+     *
+     * 用途:早上出门那条今天不想响,不必整个关掉再打开。一次性计划没有「下一次」,
+     * 跳过就等于停用它,由调用方决定要不要提示。
+     */
+    @Synchronized fun skipNext(context: Context, id: String): Long? {
+        val store = store(context)
+        val trigger = store.get(id) ?: return null
+        val after = trigger.nextAtMs
+        val next: Long? = when {
+            trigger.calendarTime != null -> runCatching {
+                com.wangzan101.mika.core.trigger.nextCalendarAt(
+                    trigger.calendarClocks(),
+                    trigger.calendarZone ?: java.time.ZoneId.systemDefault().id,
+                    trigger.calendarDays,
+                    after,
+                )
+            }.getOrNull()
+            else -> trigger.intervalMs?.let { after + it }
+        }
+        // 一次性计划:跳过等于停用,下次不会自己再来
+        if (next == null) {
+            store.upsert(trigger.copy(enabled = false))
+            engine(context, store).rearm(System.currentTimeMillis())
+            return -1L
+        }
+        store.windows()
+            .firstOrNull { it.triggerId == id && it.dueAtMs == after }
+            ?.let { store.mark(it.key, TriggerWindowState.Skipped) }
+        store.upsert(trigger.rescheduledTo(next))
+        engine(context, store).rearm(System.currentTimeMillis())
+        ReminderLog.append(context, "skip next: $id $after -> $next")
+        return next
+    }
+
     @Synchronized fun runNow(context: Context, id: String) {
         val store = store(context)
         val trigger = store.get(id) ?: error(tr(R.string.trigger_deleted))

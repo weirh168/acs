@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">Разблокируйте телефон во время сигнала, чтобы остановить повторы</string>
     <string name="plans_followup_title">Напомнить ещё раз</string>
     <string name="plans_followup_sub">Повторить через 10 минут, если никто не подтвердил</string>
+    <string name="plans_skip_next">Пропустить следующий</string>
+    <string name="plans_skip_done">Следующий перенесён на %1$s</string>
+    <string name="plans_skip_once_off">Разовое напоминание пропущено и отключено</string>
 </resources>

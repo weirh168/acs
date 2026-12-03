@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">افتح قفل الهاتف أثناء الرنين لإيقاف التكرار</string>
     <string name="plans_followup_title">إعادة التذكير عند عدم التأكيد</string>
     <string name="plans_followup_sub">يرن مرة أخرى بعد ١٠ دقائق إن لم يجرِ التأكيد</string>
+    <string name="plans_skip_next">تخطي المرة القادمة</string>
+    <string name="plans_skip_done">نُقل الموعد إلى %1$s</string>
+    <string name="plans_skip_once_off">تم تخطي التذكير لمرة واحدة وتعطيله</string>
 </resources>

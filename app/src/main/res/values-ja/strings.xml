@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">鳴っている間にロックを解除すれば繰り返しを停止します(タップ不要)</string>
     <string name="plans_followup_title">未確認ならもう一度</string>
     <string name="plans_followup_sub">確認されない場合、10分後にもう一度鳴らします</string>
+    <string name="plans_skip_next">次回をスキップ</string>
+    <string name="plans_skip_done">次回は %1$s に変更</string>
+    <string name="plans_skip_once_off">1回だけのリマインダーをスキップして無効化しました</string>
 </resources>

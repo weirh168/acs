@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">Desbloquea el móvil mientras suena para detener las repeticiones</string>
     <string name="plans_followup_title">Reavisar si no se confirma</string>
     <string name="plans_followup_sub">Vuelve a sonar 10 minutos después si nadie confirma</string>
+    <string name="plans_skip_next">Saltar la próxima</string>
+    <string name="plans_skip_done">La próxima pasa a %1$s</string>
+    <string name="plans_skip_once_off">Recordatorio único omitido y desactivado</string>
 </resources>

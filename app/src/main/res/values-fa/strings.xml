@@ -196,4 +196,7 @@
     <string name="plans_ack_unlock_sub">هنگام زنگ زدن قفل را باز کنید تا تکرار متوقف شود</string>
     <string name="plans_followup_title">یادآوری دوباره در صورت تأیید نشدن</string>
     <string name="plans_followup_sub">اگر تأیید نشد، ۱۰ دقیقه بعد یک بار دیگر زنگ می‌زند</string>
+    <string name="plans_skip_next">رد کردن نوبت بعد</string>
+    <string name="plans_skip_done">نوبت بعدی به %1$s منتقل شد</string>
+    <string name="plans_skip_once_off">یادآور یک‌باره رد و غیرفعال شد</string>
 </resources>

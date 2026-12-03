@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">Desbloqueie o aparelho enquanto toca para parar as repetições</string>
     <string name="plans_followup_title">Relembrar se não confirmar</string>
     <string name="plans_followup_sub">Toca de novo 10 minutos depois se ninguém confirmar</string>
+    <string name="plans_skip_next">Pular a próxima</string>
+    <string name="plans_skip_done">A próxima passa para %1$s</string>
+    <string name="plans_skip_once_off">Lembrete único ignorado e desativado</string>
 </resources>

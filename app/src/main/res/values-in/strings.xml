@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">Buka kunci saat berbunyi untuk menghentikan pengulangan</string>
     <string name="plans_followup_title">Ingatkan lagi bila belum dikonfirmasi</string>
     <string name="plans_followup_sub">Berbunyi sekali lagi 10 menit kemudian jika belum dikonfirmasi</string>
+    <string name="plans_skip_next">Lewati berikutnya</string>
+    <string name="plans_skip_done">Berikutnya dipindah ke %1$s</string>
+    <string name="plans_skip_once_off">Pengingat sekali dilewati dan dinonaktifkan</string>
 </resources>

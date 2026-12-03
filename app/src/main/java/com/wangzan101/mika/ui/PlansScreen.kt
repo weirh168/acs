@@ -273,6 +273,20 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 SheetAction(tr(R.string.plans_run_history)) {
                     if (act()) viewingHistory = plan.id
                 },
+            // 跳过下一次:今天不想让它响,不用整个关掉
+            SheetAction(tr(R.string.plans_skip_next)) {
+                act {
+                    val next = TriggerRuntime.skipNext(context, plan.id)
+                    if (next != null) {
+                        val msg = if (next < 0) {
+                            tr(R.string.plans_skip_once_off)
+                        } else {
+                            tr(R.string.plans_skip_done, formatPlanTime(next))
+                        }
+                        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
                 SheetAction(tr(R.string.plans_run_now)) { act { TriggerRuntime.runNow(context, plan.id) } },
             // 试跑:真走一遍铃声 → 播报 → 通知,只念一轮,20 秒内确认明早会不会响
             SheetAction(tr(R.string.plans_preview_reminder)) {

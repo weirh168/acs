@@ -213,4 +213,7 @@
     <string name="plans_ack_unlock_sub">Pick up and unlock while it rings to stop the repeats; no tapping needed</string>
     <string name="plans_followup_title">Re-remind if unconfirmed</string>
     <string name="plans_followup_sub">Ring once more 10 minutes later if nobody confirms</string>
+    <string name="plans_skip_next">Skip next</string>
+    <string name="plans_skip_done">Next moved to %1$s</string>
+    <string name="plans_skip_once_off">One-off reminder skipped and disabled</string>
 </resources>

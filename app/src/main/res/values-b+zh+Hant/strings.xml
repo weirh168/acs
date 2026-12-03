@@ -195,4 +195,7 @@
     <string name="plans_ack_unlock_sub">響的時候拿起手機解鎖，就不再重複（不點也行）</string>
     <string name="plans_followup_title">沒確認就再提醒一次</string>
     <string name="plans_followup_sub">響完沒人確認，10 分鐘後再響一輪</string>
+    <string name="plans_skip_next">跳過下一次</string>
+    <string name="plans_skip_done">下次改到 %1$s</string>
+    <string name="plans_skip_once_off">一次性提醒已跳過並停用</string>
 </resources>
