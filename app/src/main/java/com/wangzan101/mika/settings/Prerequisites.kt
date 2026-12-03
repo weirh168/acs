@@ -45,6 +45,8 @@ data class SystemStatus(
     val helperRestart: HelperRestart = HelperRestart.None,
     /** 开机后用户还没解锁过一次([android.os.UserManager.isUserUnlocked] 为假):无障碍服务这时本来就绑不上。 */
     val userLocked: Boolean = false,
+    /** 现在有没有 Wi-Fi:没有时内置助手连不上,手机操作自动退回「读主屏」这条路。 */
+    val wifiAvailable: Boolean = true,
 )
 
 fun SystemStatus.notificationOverview() = NotificationOverview.of(
@@ -102,10 +104,11 @@ object Prerequisites {
     fun check(status: SystemStatus, hasMainModel: Boolean, degradedScreen: Boolean = false): Check = Check(
         buildList {
             if (status.sdkInt < MIN_SDK) add(Problem.SystemTooOld)
-            // 安卓 12 以下手机功能不可用,已由 SystemTooOld 说明
-            if (status.sdkInt >= MIN_SDK && status.builtinShell != BuiltinShellStatus.Running &&
-                !(degradedScreen && status.accessibility == AccessibilityState.On)
-            ) {
+            // 没有 Wi-Fi 时内置助手连不上(无线调试靠本机 adbd),但只要无障碍在,
+            // 手机操作可以退回「直读主屏」,所以这时不该把它当成故障挡着。
+            val canReadMainScreen = status.accessibility == AccessibilityState.On &&
+                (degradedScreen || !status.wifiAvailable)
+            if (status.sdkInt >= MIN_SDK && status.builtinShell != BuiltinShellStatus.Running && !canReadMainScreen) {
                 add(Problem.PhoneHelper(status.builtinShell))
             }
             if (status.sdkInt >= MIN_SDK && status.accessibility != AccessibilityState.On) {

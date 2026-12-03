@@ -22,6 +22,14 @@ import java.io.File
  */
 class ReminderVoiceTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // 测试钩子:强制「没有 Wi-Fi」,用来验证只有流量时的手机操作回退
+        if (intent.action == ACTION_FORCE_NO_WIFI) {
+            val on = intent.getBooleanExtra("on", true)
+            WifiProbe.setForcedOff(context, on)
+            ReminderLog.append(context, "test: force no-wifi=" + on)
+            return
+        }
+
         if (intent.getStringExtra("ack") == "true") {
             // 模拟机主点「已收到」:停掉正在重复的服务
             // 和通知上的「已收到」完全同一条路径
@@ -43,6 +51,7 @@ class ReminderVoiceTestReceiver : BroadcastReceiver() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) senderUid() in intArrayOf(0, 2000) else false
 
     companion object {
+        const val ACTION_FORCE_NO_WIFI = "com.wangzan101.mika.action.FORCE_NO_WIFI"
         /** 只有测试广播之后才写探针,免得给正常提醒留下文件。 */
         @Volatile var armed: Boolean = false
 

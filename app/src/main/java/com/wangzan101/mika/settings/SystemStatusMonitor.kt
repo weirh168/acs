@@ -105,7 +105,11 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         restrictedSettings = restrictedSettings(),
         helperRestart = shell.restart,
         rootStart = shell.rootStart,
+        wifiAvailable = wifiAvailable(),
     )
+
+    /** 现在有没有 Wi-Fi。没有时内置助手连不上,手机操作改走无障碍直读主屏。 */
+    private fun wifiAvailable(): Boolean = com.wangzan101.mika.task.WifiProbe.available(app)
 
     private fun channelImportance(id: String): Int? =
         app.getSystemService(NotificationManager::class.java).getNotificationChannel(id)?.importance

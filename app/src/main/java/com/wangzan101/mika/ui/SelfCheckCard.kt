@@ -62,7 +62,18 @@ fun SelfCheckCard(
         add(Check(a11yOk, "无障碍已连接", "无障碍没连上：代接和手机操作都用不了", onOpenPhoneOps))
         add(Check(notifyOk, "通知能弹出", "通知不弹横幅：「需要你处理」这类提醒会被埋掉", onOpenNotifications))
         add(Check(plansOk, "已排 $enabledPlans 条提醒", "还没有定时任务：明早不会有人叫你", onOpenPlans))
+        if (!status.wifiAvailable) {
+            add(
+                Check(
+                    a11yOk,
+                    "没有 Wi-Fi：手机操作改用主屏",
+                    "没有 Wi-Fi，且无障碍没连上：这时手机操作不可用",
+                    onOpenPhoneOps,
+                ),
+            )
+        }
         add(Check(modelOk, mainModel?.let { "主模型：$it" } ?: "没有主模型", "还没配主模型：AI 没法对话和跑任务", onOpenModels))
+        // 无 Wi-Fi 时手机操作退回主屏:这不是故障,但要让用户知道还能用
         if (wechatBound) {
             add(Check(!wechatPaused, "微信代接已开", "微信代接暂停中：来电只会通知你", onOpenWechat))
         }

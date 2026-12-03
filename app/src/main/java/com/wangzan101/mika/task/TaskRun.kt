@@ -813,7 +813,10 @@ class TaskRun(
                 }) acquire@{
                     // 用户同意时:助手不在(没配对、或刚掉线)就直接用只读的主屏端口,别每次等连接超时
                     fun degradedOrNull(): com.wangzan101.mika.cap.phone.a11y.MainScreenPort? {
-                        if (!FeatureFlags.get(service).degradedScreen()) return null
+                        // 没 Wi-Fi 时内置助手连不上(无线调试走本机 adbd),这时自动退回主屏操作,
+                        // 不然用户在外面只有流量就什么也做不了。
+                        val allowed = FeatureFlags.get(service).degradedScreen() || !WifiProbe.available(service)
+                        if (!allowed) return null
                         val a11yNow = ScreenAccessibility.instance.value ?: return null
                         return com.wangzan101.mika.cap.phone.a11y.MainScreenPort(a11yNow, metrics.widthPixels, metrics.heightPixels)
                     }
