@@ -176,12 +176,13 @@ class CallSettings(
 
     private fun read(): CallConfig = runCatching {
         val defaults = CallConfig()
-        val enabled = prefs.getBoolean("enabled", false)
+        // AI 电话与自动接听默认开:用户要求「装完、重启后都必须常开」(见 MikaApp 的常开保护)
+        val enabled = prefs.getBoolean("enabled", true)
         val verified = prefs.getString("audio_verified_build", null)?.let { it == Build.FINGERPRINT } == true
         CallConfig(
             enabled = enabled,
-            autoAnswer = enabled && prefs.getBoolean("auto_answer", false),
-            backgroundStandbyAuthorized = enabled && verified && prefs.getBoolean("auto_answer", false) &&
+            autoAnswer = enabled && prefs.getBoolean("auto_answer", true),
+            backgroundStandbyAuthorized = enabled && verified && prefs.getBoolean("auto_answer", true) &&
                 prefs.getBoolean(BACKGROUND_AUTHORIZED, false),
             autoAnswerDelaySeconds = prefs.getInt("auto_answer_delay_seconds", defaults.autoAnswerDelaySeconds)
                 .coerceIn(CallConfig.MIN_AUTO_ANSWER_DELAY_SECONDS, CallConfig.MAX_AUTO_ANSWER_DELAY_SECONDS),

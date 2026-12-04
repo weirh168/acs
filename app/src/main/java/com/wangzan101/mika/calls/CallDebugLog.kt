@@ -18,10 +18,17 @@ internal object CallDebugLog {
     @Synchronized
     fun note(context: Context, tag: String, message: String) {
         runCatching {
-            val file = File(context.filesDir, NAME)
             val line = "${stamp.format(Date())} [$tag] $message\n"
+            val file = File(context.filesDir, NAME)
             val kept = if (file.exists()) file.readText().takeLast(MAX_CHARS) else ""
             file.writeText(kept + line)
+            // 同时镜像到外部目录:release 包的内部目录 adb 读不到,排查通话问题时就没证据了
+            val ext = context.getExternalFilesDir(null)
+            if (ext != null) {
+                val mirror = File(ext, NAME)
+                val keptExt = if (mirror.exists()) mirror.readText().takeLast(MAX_CHARS) else ""
+                mirror.writeText(keptExt + line)
+            }
         }
     }
 

@@ -463,6 +463,15 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                         Thread.sleep(800)
                         tries++
                     }
+                    // 常开保护:AI 电话 + 自动接听必须一直开着。
+                    // 每次进程起来都检查一次,被系统/升级改成关了就当场改回开(每次启动只做一次,不刷盘)。
+                    val prefs = app.getSharedPreferences("mika_call_settings", android.content.Context.MODE_PRIVATE)
+                    val alwaysOn = prefs.getBoolean("always_on_v1", false)
+                    val st0 = runtime.settings.state.value
+                    if (!st0.enabled || !st0.autoAnswer) {
+                        runCatching { runtime.settings.save(st0.copy(enabled = true, autoAnswer = true)) }
+                    }
+                    if (!alwaysOn) prefs.edit().putBoolean("always_on_v1", true).apply()
                     val st = runtime.settings.state.value
                     val authorized = runtime.hasAuthorizedIncomingStandby()
                     val r = if (authorized) {
@@ -473,7 +482,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     com.wangzan101.mika.task.ReminderLog.append(
                         app,
                         "call standby restore: waited=" + (tries * 800) + "ms authorized=" + authorized +
-                            " enabled=" + st.enabled + " autoAnswer=" + st.autoAnswer +
+                            " enabled=" + st.enabled + " autoAnswer=" + st.autoAnswer + " alwaysOn=" + alwaysOn +
                             " bgAuth=" + st.backgroundStandbyAuthorized +
                             " result=" + (r?.let { (if (it.ok) "ok " else "fail ") + it.message } ?: "-"),
                     )
