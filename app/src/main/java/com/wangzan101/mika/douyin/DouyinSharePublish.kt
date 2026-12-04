@@ -61,6 +61,7 @@ object DouyinSharePublish {
         val pick = handlers.firstOrNull { it.activityInfo.name.contains("Publish", ignoreCase = true) }
             ?: handlers.first()
         val explicit = Intent(intent).setClassName(pick.activityInfo.packageName, pick.activityInfo.name)
+        DouyinPace.beforeTap()
         val ok = runCatching { app.startActivity(explicit); true }.getOrDefault(false)
         if (!ok) return "拉起抖音失败"
         log("target=" + pick.activityInfo.name + " handlers=" + handlers.map { it.activityInfo.name })

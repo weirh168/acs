@@ -33,7 +33,15 @@ object DouyinAppPublish {
         val a11y = ScreenAccessibility.instance.value
         if (a11y == null) return "无障碍没连上,自动发布需要它来点按钮和填标题"
 
-        // 0) 先把抖音退回干净状态:上一轮可能停在发布页/编辑页,会让这次分享落错地方
+        // 0) 频率闸:一天不超过几条、两条之间要隔多久,先按台账判断
+        val gate = DouyinPublishGuard.check(app)
+        log("gate allowed=" + gate.allowed + " reason=" + gate.reason)
+        if (!gate.allowed) return gate.reason
+
+        // 0.1) 像人一样先"想一下"再动手
+        DouyinPace.beforeStart()
+
+        // 0.2) 先把抖音退回干净状态:上一轮可能停在发布页/编辑页,会让这次分享落错地方
         log("step0 leave douyin if open")
         repeat(3) {
             val pkg = runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
@@ -52,6 +60,7 @@ object DouyinAppPublish {
         }
 
         // 2) 编辑页:点「下一步」;有的版本分享后直接进发布页
+        DouyinPace.betweenSteps()
         log("step2 wait 下一步")
         var advanced = tapText(a11y, "下一步", 12_000)
         if (!advanced) advanced = findText(a11y, "发作品", 0) != null
@@ -71,6 +80,7 @@ object DouyinAppPublish {
         }
 
         // 3) 发布页:等「添加作品描述/添加标题」出现
+        DouyinPace.betweenSteps()
         log("step3 wait 发布页")
         val inputAnchor = waitForAny(a11y, listOf("添加作品描述", "添加标题", "添加作品标题"), STEP_TIMEOUT_MS)
         if (inputAnchor == null) {
@@ -78,11 +88,13 @@ object DouyinAppPublish {
             return "没等到抖音的发布页(可能还在处理视频);稍等再试一次"
         }
 
-        // 4) 填标题
+        // 4) 填标题(填完像人一样停一下再看)
+        DouyinPace.beforeTap()
         if (title.isNotBlank()) {
             val ok = setText(a11y, title)
             log("step4 setText ok=" + ok + " text=" + title.take(40))
             if (!ok) return "到了发布页但标题没填进去;视频已在页面上,标题需要你手动补"
+            DouyinPace.afterTyping()
         }
 
         if (!publish) {
@@ -90,7 +102,8 @@ object DouyinAppPublish {
             return "已经到抖音发布页,视频和标题(「" + title + "」)都填好了,**没有点发作品**。你确认后点红色「发作品」即可。"
         }
 
-        // 5) 点「发作品」
+        // 5) 点「发作品」,点之前再停一下(最后一次确认)
+        DouyinPace.beforePublish()
         log("step5 tap 发作品")
         if (!tapText(a11y, "发作品", STEP_TIMEOUT_MS)) {
             return "到了发布页但没找到「发作品」按钮;标题已填好,需要你手动点发布"
