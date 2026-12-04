@@ -54,6 +54,72 @@ class DouyinClient(private val context: Context) : DouyinPort {
         }
     }
 
+    // ---- 配置(设置页读写同一份文件) ----
+
+    fun configuredUrl(): String = baseUrl()
+
+    fun hasToken(): Boolean = token() != null
+
+    /** 保存配置;令牌留空表示"不改令牌"(设置页不回显令牌,避免误清空)。 */
+    fun saveConfig(url: String, token: String) {
+        val dir = context.getExternalFilesDir(null) ?: context.filesDir
+        dir.mkdirs()
+        File(dir, "douyin-url.txt").writeText(url.trim().trimEnd('/').ifBlank { "http://192.168.1.6:8788" })
+        if (token.isNotBlank()) File(dir, "douyin-token.txt").writeText(token.trim())
+    }
+
+    // ---- 重新扫码登录 ----
+
+    /** 登录开始的结果:有没有二维码、是不是"授权还在所以直接复用"。 */
+    data class LoginBegin(val hasQr: Boolean, val reused: Boolean, val expiresAt: String?)
+
+    suspend fun loginBegin(): LoginBegin = withContext(Dispatchers.IO) {
+        // 桥把每个结果都包了一层 {ok, data: …},所以这几个字段在 data 里,不在最外层
+        val root = call("/login/begin")
+        val body = root.optJSONObject("data")
+        val cli = body?.optJSONObject("data")
+        LoginBegin(
+            hasQr = body?.optBoolean("has_qr") == true,
+            reused = body?.optBoolean("reused") == true,
+            expiresAt = cli?.optString("expires_at")?.takeIf { it.isNotBlank() && it != "null" }
+                ?: body?.optString("expires_at")?.takeIf { it.isNotBlank() && it != "null" },
+        )
+    }
+
+    /** 退出当前授权(想换号或强制重新扫码时用)。 */
+    suspend fun logout(): Boolean = withContext(Dispatchers.IO) {
+        runCatching { call("/auth/logout"); true }.getOrDefault(false)
+    }
+
+    /** 拉二维码 PNG(桥把最近一次的图发过来)。 */
+    suspend fun loginQrPng(): ByteArray? = withContext(Dispatchers.IO) {
+        runCatching {
+            val t = token() ?: return@runCatching null
+            val request: Request = Request.Builder()
+                .url(baseUrl().trimEnd('/') + "/qr.png")
+                .header("X-Token", t)
+                .build()
+            http.newCall(request).execute().use { resp: okhttp3.Response ->
+                if (!resp.isSuccessful) return@runCatching null
+                resp.body?.bytes()
+            }
+        }.getOrNull()
+    }
+
+    /** 问一次「用户扫完了吗」。成功返回 "success",还在等返回 "pending",其它是错误说明。 */
+    suspend fun loginComplete(): String = withContext(Dispatchers.IO) {
+        runCatching {
+            val root = call("/login/complete")
+            val data = root.optJSONObject("data")?.optJSONObject("data")
+                ?: root.optJSONObject("data")
+            when {
+                data?.optBoolean("logged_in") == true || data?.optString("status") == "success" -> "success"
+                data?.optString("status") == "pending" -> "pending"
+                else -> data?.optString("status")?.takeIf { it.isNotBlank() } ?: "unknown"
+            }
+        }.getOrElse { (it.message ?: "error").take(120) }
+    }
+
     override suspend fun status(): DouyinStatus = withContext(Dispatchers.IO) {
         try {
             val root = call("/health")
