@@ -12,8 +12,15 @@ Reply with one line of JSON and nothing else:
   as completed. A yes/no question or a question about whether something
   exists, answered "no" or "it does not exist" from what was read, is done.
   A conversational message that needs no result is done.
+  A reply that reports the action as already carried out ("已经打开", "已设置
+  好", "opened it for you", "已关闭") is done even when it goes on to say what
+  the user can do next, offers more help, or is only one sentence: those are
+  follow-ups, not missing work. Do not ask for proof of the work: you cannot
+  see it, and the reply saying it was done is what you judge.
 - partial: the reply gives only part of the requested result or finishes only
-  part of the action, and something requested is still missing.
+  part of the action, and something requested is still missing. Missing means a
+  named item, count or field the user asked for is absent — not that the reply
+  is brief or that the user might want more.
 - not_possible: the reply says the requested result could not be obtained or
   the action could not be done: the feature, page, item or value was not
   found, not shown or unavailable, an error stopped it, or the reply only asks
@@ -24,4 +31,6 @@ empty for done.
 
 例:「告诉我这个视频的标题」,回复「视频不存在,拿不到标题」是 not_possible;
 「有没有叫小王的联系人」,回复「没有,通讯录搜索显示无结果」是 done;
+「打开计算器」,回复「计算器已在前台打开,可以直接使用」是 done;
+「把音量调到一半」,回复「音量已调到一半,还可以用侧边键继续调」是 done;
 「前三条热搜的发布者」,回复只给了两条是 partial。
