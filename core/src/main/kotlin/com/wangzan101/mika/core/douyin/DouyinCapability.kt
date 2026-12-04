@@ -31,6 +31,10 @@ internal class DouyinCapability(
     private val port: DouyinPort?,
     /** 把视频交给抖音 App(系统分享),完全不经过电脑。 */
     private val shareToApp: (suspend (String, String, Boolean) -> String)? = null,
+    /** 发布台账(读最近几条)。 */
+    private val publishLog: (() -> String)? = null,
+    /** 按需核对:去抖音主页看最近作品里有没有标题对得上的。 */
+    private val verifyPublish: (suspend (String) -> String)? = null,
 ) : Capability {
 
     override val id = DOUYIN
@@ -423,4 +427,38 @@ internal class DouyinCopyHintsTool(private val hints: suspend (String?) -> Strin
         val path = a.str("path", max = 400)?.trim()?.takeIf { it.isNotEmpty() }
         return ToolExecution(content = buildJsonObject { put("summary", hints(path)) })
     }
+}
+/** 一稿多平台:各平台的标题字数、话题数量、语气差异。 */
+internal class DouyinPlatformRulesTool : AgentTool {
+    override val name = "douyin_platform_rules"
+    override val verb = Verb.Query
+    override val label = "看平台规则"
+    override val risk = Risk.Read
+    override val offScreen = true
+    override val def = ToolDef(
+        name,
+        "查各平台的硬约束:抖音/小红书/视频号/B站/快手/头条/公众号 的标题上限、话题数量、语气。一稿多发前先看这个。",
+        mapOf("platforms" to str("逗号分隔的平台,如 douyin,xiaohongshu;留空=全部")),
+        emptyList(),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val raw = a.str("platforms", max = 200)?.trim().orEmpty()
+        val list = raw.split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }
+        val text = DouyinPlatformRules.format(list)
+        return ToolExecution(content = buildJsonObject { put("summary", text) })
+    }
+}
+
+/** 发布台账。 */
+internal class DouyinPublishLogTool(private val recent: () -> String) : AgentTool {
+    override val name = "douyin_publish_log"
+    override val verb = Verb.Query
+    override val label = "看发布台账"
+    override val risk = Risk.Read
+    override val offScreen = true
+    override val def = ToolDef(name, "查最近的抖音发布记录(时间、标题、状态、核对结果),复盘用。", emptyMap(), emptyList())
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        ToolExecution(content = buildJsonObject { put("summary", recent()) })
 }

@@ -128,6 +128,21 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 发布后核对:去抖音「我 → 作品」看有没有标题对得上的作品
+            "verify" -> {
+                val app = context.applicationContext
+                val title = intent.getStringExtra("title").orEmpty()
+                Thread {
+                    val verdict = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinPublishVerify.verify(app, title)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "verify result: " + verdict)
+                    com.wangzan101.mika.douyin.DouyinPublishLog.append(
+                        app, title, "", "", "手动核对", verdict,
+                    )
+                }.start()
+                note(context, "verify: started")
+            }
             // 抖音 App 内自动发布(测试入口):publish=1 才真点「发作品」
             "apppublish" -> {
                 val app = context.applicationContext

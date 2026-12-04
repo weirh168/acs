@@ -105,11 +105,15 @@ object DouyinAppPublish {
             if (pkg == DOUYIN_PKG && !hasPublish) left = true
         }
         log("step6 left=" + left)
-        return if (left) {
-            "已点「发作品」,抖音那边离开了发布页,应该提交了;作品要过审才会出现在列表里,稍后我帮你查作品数确认。"
-        } else {
-            "点了「发作品」但页面没变化,可能还在处理或弹了提示;请看一眼抖音,别重复点。"
+        if (!left) {
+            DouyinPublishLog.append(app, title, "", videoPath, "未确认", "点了发作品但页面没变化")
+            return "点了「发作品」但页面没变化,可能还在处理或弹了提示;请看一眼抖音,别重复点。"
         }
+        // 记台账。注意:不在这里谎称"已上架" —— App 里的回看核对靠坐标,不同版本会点歪,
+        // 只确认到"点了发作品且离开发布页"这一层;要确认作品真出现,另行调 douyin_verify_publish。
+        DouyinPublishLog.append(app, title, "", videoPath, "已提交")
+        return "已点「发作品」并离开了发布页,按抖音的流程这次投稿已经提交(还要过审)。台账已记;" +
+            "要确认作品真的出现在你的主页,让我「核对一下发布」即可。"
     }
 
     // ---- 无障碍小工具 ----

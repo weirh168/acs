@@ -1038,6 +1038,8 @@ class TaskRun(
                 macros = com.wangzan101.mika.macro.MacroRuntime.port(service),
             douyin = com.wangzan101.mika.douyin.DouyinRuntime.port(service),
             douyinShare = { path, title, publish -> com.wangzan101.mika.douyin.DouyinAppPublish.run(service, path, title, publish) },
+            douyinPublishLog = { com.wangzan101.mika.douyin.DouyinPublishLog.recent(service) },
+            douyinVerifyPublish = { title -> com.wangzan101.mika.douyin.DouyinPublishVerify.verify(service, title) },
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },
