@@ -29,6 +29,13 @@ object MacroRecorder {
     private const val MAX_ACTIONS = 80
     /** 同一个控件 400ms 内的重复事件(系统常连发两次)只记一次。 */
     private const val DEDUP_MS = 400L
+    /**
+     * 一次人类滑动在无障碍里会连发好几个滚动事件(惯性越强事件越多)。
+     * 这么久以内的连续滚动算同一次手势,只留一条——否则回放会变成「滑一下、抖三下」。
+     */
+    private const val SCROLL_MERGE_MS = 600L
+    /** 紧跟着的反向滚动多半是同一次手势的抖动/回弹,不当成新的一滑。 */
+    private const val SCROLL_BOUNCE_MS = 900L
 
     @Volatile private var current: Recording? = null
 
@@ -103,13 +110,22 @@ object MacroRecorder {
             return
         }
         val prev = rec.actions.lastOrNull()
+        val gap = atMs - rec.lastAtMs
+        // 同一次滑动的手势碎片:并进上一步,不新增
+        if (prev != null && prev.kind == "swipe" && action.kind == "swipe") {
+            val sameDirection = (prev.y2 - prev.y) * (action.y2 - action.y) > 0
+            if (gap <= SCROLL_MERGE_MS && (sameDirection || gap <= SCROLL_BOUNCE_MS)) {
+                rec.lastAtMs = atMs
+                return
+            }
+        }
         // 同一位置、几乎同一时刻的重复事件并掉
         if (prev != null && prev.kind == action.kind && prev.x == action.x && prev.y == action.y &&
-            atMs - rec.lastAtMs < DEDUP_MS
+            gap < DEDUP_MS
         ) {
             return
         }
-        val delay = (atMs - rec.lastAtMs).coerceIn(0L, 30_000L)
+        val delay = gap.coerceIn(0L, 30_000L)
         rec.actions += action.copy(delayMs = delay)
         rec.lastAtMs = atMs
         _state.value = MacroUi(rec.packageName, rec.actions.size, rec.startedAtMs)

@@ -73,9 +73,35 @@ class MacroTestReceiver : BroadcastReceiver() {
                     }
                 }.start()
             }
+            "remove" -> {
+                val wanted = intent.getStringExtra("name").orEmpty()
+                val macro = MacroStore.of(context).find(wanted).firstOrNull()
+                if (macro == null) {
+                    note(context, "remove: no macro named $wanted")
+                } else {
+                    MacroStore.of(context).remove(macro.id)
+                    note(context, "removed " + macro.name + " with " + macro.actions.size + " actions")
+                }
+            }
             "list" -> {
                 MacroStore.of(context).all().forEach { m ->
                     note(context, "macro '${m.name}' pkg=${m.packageName} actions=${m.actions.size} runs=${m.runs}")
+                }
+            }
+            "dump" -> {
+                val wanted = intent.getStringExtra("name").orEmpty()
+                val macro = MacroStore.of(context).find(wanted).firstOrNull()
+                if (macro == null) {
+                    note(context, "dump: no macro named $wanted")
+                } else {
+                    note(context, "dump '${macro.name}' pkg=${macro.packageName} size=${macro.width}x${macro.height} actions=${macro.actions.size}")
+                    macro.actions.forEachIndexed { i, a ->
+                        note(
+                            context,
+                            "  #${i + 1} ${macro.describe(a)} delay=${a.delayMs}ms hold=${a.holdMs} " +
+                                "at=(${a.x},${a.y})->(${a.x2},${a.y2}) pkg=${a.pkg}",
+                        )
+                    }
                 }
             }
         }
