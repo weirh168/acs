@@ -71,7 +71,13 @@ object CallGuard {
                 if (authorized && !standby) {
                     // 走开机用的那条动作:它会把常驻标记置上,锁屏时也不会被"请解锁"挡下
                     runCatching { app.startForegroundService(CallStandbyService.bootIntent(app)) }
-                    standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
+                    // 服务是异步起来的:等它真的跑起来再记日志,否则会误报 standby=false
+                    var wait = 0
+                    while (!standby && wait < 10) {
+                        kotlinx.coroutines.delay(500)
+                        standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
+                        wait++
+                    }
                 }
             } catch (e: Throwable) {
                 failure = e.javaClass.simpleName + ": " + (e.message ?: "")
