@@ -6,6 +6,10 @@ import com.wangzan101.mika.core.macro.Macro
 import com.wangzan101.mika.core.macro.MacroAction
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import com.wangzan101.mika.task.ReminderLog
+import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import android.os.Handler
+import android.os.Looper
 
 /**
  * 人手录制:把用户在目标 App 里的点击、长按、滑动、输入原样抄下来,含坐标和人手节奏。
@@ -49,6 +53,22 @@ object MacroRecorder {
 
     fun isRecording(): Boolean = current != null
 
+    private val main = Handler(Looper.getMainLooper())
+
+    /** 录制中的浮条;停止时回调保存(名字用自动名,之后可改名)。 */
+    private val chip: MacroChip by lazy {
+        MacroChip(onStop = {
+            val rec = current ?: return@MacroChip
+            val auto = "录制 " + java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
+            stop(auto, rec.width, rec.height)
+        })
+    }
+
+    private fun log(line: String) {
+        val ctx = ScreenAccessibility.instance.value ?: return
+        ReminderLog.append(ctx, line)
+    }
+
     /** 开录;已经在录就先停掉旧的。 */
     fun start(packageName: String, width: Int = 0, height: Int = 0) {
         if (packageName.isBlank()) return
@@ -60,6 +80,9 @@ object MacroRecorder {
             height = height.takeIf { it > 0 } ?: 2400,
         )
         _state.value = MacroUi(packageName, 0, now)
+        log("macro rec: start pkg=$packageName size=${width}x$height")
+        // 用户要去别的 App 操作,提示必须贴在屏幕上
+        main.post { runCatching { chip.show() } }
     }
 
     /** 收尾并返回宏;没录到东西返回 null。 */
@@ -67,6 +90,17 @@ object MacroRecorder {
         val rec = current ?: return null
         current = null
         _state.value = null
+        main.post { runCatching { chip.hide() } }
+        log("macro rec: stop name=$name actions=${rec.actions.size} truncated=${rec.truncated}")
+        rec.actions.forEachIndexed { i, a ->
+            log(
+                "macro rec:   #" + (i + 1) + " " + a.kind +
+                    " at=(" + a.x + "," + a.y + ")-(" + a.x2 + "," + a.y2 + ")" +
+                    " delay=" + a.delayMs + "ms hold=" + a.holdMs +
+                    (a.label?.let { " label=" + it } ?: "") +
+                    (a.text?.let { " text=" + it } ?: ""),
+            )
+        }
         if (rec.actions.isEmpty()) return null
         return Macro(
             id = MacroStore.newId(),
@@ -82,6 +116,8 @@ object MacroRecorder {
     fun cancel() {
         current = null
         _state.value = null
+        main.post { runCatching { chip.hide() } }
+        log("macro rec: cancel")
     }
 
     /** 无障碍服务每来一个事件都过一下;不在录制、不是目标 App 就直接返回。 */

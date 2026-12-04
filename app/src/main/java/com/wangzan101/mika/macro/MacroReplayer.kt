@@ -88,7 +88,7 @@ object MacroReplayer {
                     }
                     a11y.gesture(displayId, path, action.holdMs.coerceAtLeast(120))
                 }.getOrDefault(false)
-                "type" -> typeText(a11y, action.text)
+                "type" -> typeStep(a11y, action, displayId)
                 "back" -> runCatching { a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) }.getOrDefault(false)
                 "wait" -> true
                 else -> true
@@ -184,17 +184,61 @@ object MacroReplayer {
     private fun currentPackage(a11y: ScreenAccessibility): String? =
         runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
 
-    /** 输入:找当前聚焦的输入框,直接 SET_TEXT;找不到就当成没做成。 */
-    private fun typeText(a11y: ScreenAccessibility, text: String?): Boolean {
+    /**
+     * 输入:先点一下录制时的位置把焦点放回那个输入框,再 SET_TEXT。
+     *
+     * 只找当前焦点是不够的——回放到这里时焦点可能已经丢了(前一步滑动、页面刚切),
+     * 那样 findFocus 为空、SET_TEXT 打到根节点上必然失败(实测就是这么失败的)。
+     */
+    private suspend fun typeStep(a11y: ScreenAccessibility, action: MacroAction, displayId: Int): Boolean {
+        val text = action.text
         if (text.isNullOrEmpty()) return true
+        runCatching { a11y.taps(displayId, action.x.toFloat(), action.y.toFloat(), 1, 60, 0) }
+        kotlinx.coroutines.delay(250)
         val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
-        val node = runCatching { root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT) }.getOrNull()
-            ?: root
+        val target = runCatching { root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT) }.getOrNull()
+            ?: editableNear(root, action.x, action.y)
+            ?: firstEditable(root, 0)
+            ?: return false
         return runCatching {
             val args = android.os.Bundle().apply {
                 putCharSequence(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
             }
-            node.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+            target.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)
         }.getOrDefault(false)
+    }
+
+    /** 离录制点最近的输入框。 */
+    private fun editableNear(node: android.view.accessibility.AccessibilityNodeInfo, x: Int, y: Int): android.view.accessibility.AccessibilityNodeInfo? {
+        var best: android.view.accessibility.AccessibilityNodeInfo? = null
+        var bestDistance = Int.MAX_VALUE
+        fun walk(n: android.view.accessibility.AccessibilityNodeInfo, depth: Int) {
+            if (depth > 25) return
+            if (n.isEditable && n.isVisibleToUser) {
+                val r = android.graphics.Rect()
+                n.getBoundsInScreen(r)
+                val d = (r.centerX() - x) * (r.centerX() - x) + (r.centerY() - y) * (r.centerY() - y)
+                if (d < bestDistance) {
+                    bestDistance = d
+                    best = n
+                }
+            }
+            for (i in 0 until n.childCount) {
+                runCatching { n.getChild(i) }.getOrNull()?.let { walk(it, depth + 1) }
+            }
+        }
+        walk(node, 0)
+        return best
+    }
+
+    /** 兜底:随便找一个可输入的框。 */
+    private fun firstEditable(node: android.view.accessibility.AccessibilityNodeInfo, depth: Int): android.view.accessibility.AccessibilityNodeInfo? {
+        if (depth > 25) return null
+        if (node.isEditable && node.isVisibleToUser) return node
+        for (i in 0 until node.childCount) {
+            val child = runCatching { node.getChild(i) }.getOrNull() ?: continue
+            firstEditable(child, depth + 1)?.let { return it }
+        }
+        return null
     }
 }
