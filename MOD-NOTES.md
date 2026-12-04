@@ -2370,3 +2370,13 @@ adb shell tail -5 /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/wechat-d
 ```
 
 有任何新行 = 检测链路看到微信了;没有新行 = 仍旧看不到(分身问题未解)。
+## 2026-12-04 抖音:投稿 API 已被官方下线
+
+- 官方 `douyin-open-cli` 1.0.8 的 `video upload` / `video publish` 调用返回
+  `error_code=28001056: 该能力API已下线，不再支持调用`(带 logid,服务端拒绝)。
+- 升级到 1.0.10 后这两条命令**被直接删除**,`video` 组只剩 get/list/parse/text;
+  同时 `search`、`user profile`、`comment create/reply` 也没了 —— 1.0.10 是一次大面积砍能力。
+- 因此:`/video/publish` 桥接口保留但会返回 `{retired:true}`,ACS 会如实告诉用户"API 发不了"。
+- 已回退安装 1.0.8(读能力更全):`install.ps1 -Force` 装的是最新版,1.0.8 需要从
+  `https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-1.0.8-windows-amd64.zip` 取。
+- 想在抖音上"自动发作品",现在只剩 App 内自动化(手动录制 → 回放)。这是平台行为,不是我们的 bug。

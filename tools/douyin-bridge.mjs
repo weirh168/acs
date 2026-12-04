@@ -210,7 +210,14 @@ const routes = {
     const args = ["video", "publish", "--file", file, "--title", title];
     args.push(body.confirm === true ? "--yes" : "--dry-run");
     log("video/publish file=" + file + " confirm=" + (body.confirm === true));
-    return (await runCli(args, { timeoutMs: 600_000 })).json ?? { ok: false };
+    const out = (await runCli(args, { timeoutMs: 600_000 })).json ?? { ok: false };
+    // 2026-12-04 实测:抖音把投稿接口下线了(error_code 28001056);CLI 1.0.10 甚至删掉了这两条命令。
+    // 把话说清楚,别让人误以为是参数写错。
+    const text = JSON.stringify(out);
+    if (text.includes("28001056") || text.includes("已下线")) {
+      return { ok: false, retired: true, error: "抖音官方投稿接口已下线(28001056),API 发不了作品;只能在抖音 App 里发,或用录制回放" };
+    }
+    return out;
   },
 
   /** 手机把视频传上来:落到桥的 uploads 目录,返回路径供投稿用。 */

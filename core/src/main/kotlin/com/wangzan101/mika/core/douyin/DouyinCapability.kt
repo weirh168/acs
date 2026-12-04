@@ -75,6 +75,10 @@ internal class DouyinCapability(private val port: DouyinPort?) : Capability {
             "  这种情况不要用 douyin_local_videos,哪怕电脑上有同名文件。\n" +
             "- 用户说「电脑上」「桌面上」「下载的」→ 才用 douyin_local_videos + douyin_publish_plan / douyin_publish_confirm。\n" +
             "- 用户没说清是他手机里的还是电脑上的,先问一句再动,不要猜。\n" +
+            "**投稿接口已被抖音下线**(error_code 28001056,2026-12-04 实测):douyin_publish_plan / douyin_publish_confirm\n" +
+            "只会返回「官方投稿接口已下线」。遇到这种情况,如实告诉用户:API 发不了作品,可以在抖音 App 里手动发,\n" +
+            "或者用「手动录制」把发布流程录一条宏,以后按录制回放(设置 › 高级与其他 › 维护 › 手动录制)。不要反复重试,\n" +
+            "也不要说成是网络问题或参数问题。评论接口仍在,可以照常走草稿→确认→发送。\n" +
             "两条路的路径都必须来自工具返回,不要自己编。\n" +
             "看手机里的视频**必须**调 douyin_phone_videos;不要自己打开相册 App 翻、不要截屏去找、也不要用相册界面猜文件名。\n" +
             "同理,看电脑上的视频必须调 douyin_local_videos。"
