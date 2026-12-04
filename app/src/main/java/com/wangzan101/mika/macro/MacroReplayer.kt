@@ -83,11 +83,24 @@ object MacroReplayer {
                 }
                 "swipe" -> runCatching {
                     val (from, to) = swipeGeometry(action, screenH)
+                    MacroReplayProbe.begin(macro.packageName)
                     val path = Path().apply {
                         moveTo(from.first.toFloat(), from.second.toFloat())
                         lineTo(to.first.toFloat(), to.second.toFloat())
                     }
-                    a11y.gesture(displayId, path, action.holdMs.coerceAtLeast(120))
+                    val sent = a11y.gesture(displayId, path, action.holdMs.coerceAtLeast(120))
+                    kotlinx.coroutines.delay(400)
+                    val scrolled = MacroReplayProbe.end()
+                    // 录的时候滚了这么多,这次几乎没动 → 页面变了(到底了、或已被误点带偏)。
+                    // 后面还有依赖坐标的步骤,再跑下去会点到别的东西,所以这里就停。
+                    if (action.scrollPx >= 200 && scrolled < action.scrollPx / 4) {
+                        return Result(
+                            false, done, scaled.actions.size,
+                            "第 " + (index + 1) + " 步没滚到位(录制时 " + action.scrollPx + "px,这次 " + scrolled + "px),页面可能变了",
+                            index + 1, "滚 " + action.scrollPx + "px", "滚 " + scrolled + "px", blind,
+                        )
+                    }
+                    sent
                 }.getOrDefault(false)
                 "type" -> typeStep(a11y, action, displayId)
                 "back" -> runCatching { a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) }.getOrDefault(false)

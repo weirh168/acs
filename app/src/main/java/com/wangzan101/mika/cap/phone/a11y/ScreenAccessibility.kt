@@ -88,6 +88,7 @@ open class ScreenAccessibility : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         // 人手录制:只旁听,不干预(被限流的 App 只能靠坐标和节奏复制)
         runCatching { com.wangzan101.mika.macro.MacroRecorder.offer(event) }
+            runCatching { com.wangzan101.mika.macro.MacroReplayProbe.offer(event) }
         if (instance.value !== this) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) windowChanges.tryEmit(Unit)
         // 微信代接只在 ACS-2 启用;检测失败不影响其他功能
