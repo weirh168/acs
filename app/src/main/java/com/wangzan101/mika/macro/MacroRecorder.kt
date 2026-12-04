@@ -57,7 +57,27 @@ object MacroRecorder {
     private val main = Handler(Looper.getMainLooper())
 
     /** 录制中的浮条;停止时回调保存(名字用自动名,之后可改名)。 */
-    private val chip: MacroChip by lazy { MacroChip(onStop = { stopFromChip() }) }
+    private val chip: MacroChip by lazy {
+        MacroChip(onStop = { stopFromChip() }, onDiscard = { discardFromChip() })
+    }
+
+    /** 浮条上点「作废」:丢掉这次录制,不写文件。 */
+    fun discardFromChip(): String {
+        if (current == null) return "not-recording"
+        val steps = current?.actions?.size ?: 0
+        cancel()
+        toast("已作废这次录制（$steps 步），没有保存")
+        return "discarded:$steps"
+    }
+
+    private fun toast(text: String) {
+        main.post {
+            runCatching {
+                val ctx = ScreenAccessibility.instance.value?.applicationContext ?: lastContext
+                if (ctx != null) android.widget.Toast.makeText(ctx, text, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
+    }
 
     /**
      * 浮条上点「停止」时做的事:收尾 + **真的存下来**。
@@ -82,7 +102,13 @@ object MacroRecorder {
             else -> {
                 val ok = runCatching { MacroStore.of(ctx).put(saved) }.isSuccess
                 log("macro rec: " + (if (ok) "saved" else "保存失败") + " '" + saved.name + "' actions=" + saved.actions.size + " (浮条停止)")
-                if (ok) "saved:" + saved.name + ":" + saved.actions.size else "fail:" + saved.name
+                if (ok) {
+                    toast("已保存「" + saved.name + "」· " + saved.actions.size + " 步\n在 设置 › 手动录制 里可以改名、重放")
+                    "saved:" + saved.name + ":" + saved.actions.size
+                } else {
+                    toast("保存失败,这次录制没写进文件")
+                    "fail:" + saved.name
+                }
             }
         }
     }

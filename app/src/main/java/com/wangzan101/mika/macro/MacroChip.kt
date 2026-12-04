@@ -30,7 +30,7 @@ import com.wangzan101.mika.ui.theme.MikaType
  * 用户必须离开 ACS 去操作目标 App,所以提示不能只放在设置页里。这里用的是无障碍浮层
  * (和教学浮条、悬浮胶囊同一类窗口),不申请通知权限,也不申请「显示在其他应用上层」。
  */
-class MacroChip(private val onStop: () -> Unit) {
+class MacroChip(private val onStop: () -> Unit, private val onDiscard: () -> Unit) {
 
     private val main = Handler(Looper.getMainLooper())
     private var window: OverlayWindow? = null
@@ -45,7 +45,7 @@ class MacroChip(private val onStop: () -> Unit) {
         val top = service.overlays().area().insetTop + (8 * service.resources.displayMetrics.density).toInt()
         val opened = runCatching {
             service.overlays().open(OverlayPlacement(Gravity.TOP or Gravity.CENTER_HORIZONTAL, y = top)) {
-                MacroChipBar(onStop)
+                MacroChipBar(onStop, onDiscard)
             }
         }.getOrNull() ?: return false
         window = opened
@@ -63,7 +63,7 @@ class MacroChip(private val onStop: () -> Unit) {
 }
 
 @androidx.compose.runtime.Composable
-private fun MacroChipBar(onStop: () -> Unit) {
+private fun MacroChipBar(onStop: () -> Unit, onDiscard: () -> Unit) {
     val st by MacroRecorder.state.collectAsState()
     val steps = st?.steps ?: 0
     MikaTheme {
@@ -75,8 +75,14 @@ private fun MacroChipBar(onStop: () -> Unit) {
         ) {
             Text("● 录制中 · 已记 $steps 步", style = MikaType.Body, color = c.bg)
             Text(
-                "停止",
+                "保存",
                 Modifier.clickable(role = Role.Button, onClick = onStop).padding(vertical = 4.dp),
+                style = MikaType.Body,
+                color = c.bg,
+            )
+            Text(
+                "作废",
+                Modifier.clickable(role = Role.Button, onClick = onDiscard).padding(vertical = 4.dp),
                 style = MikaType.Body,
                 color = c.bg,
             )

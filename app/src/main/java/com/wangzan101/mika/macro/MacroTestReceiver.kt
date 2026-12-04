@@ -128,9 +128,13 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
-            // 等价于用户点浮条上的「停止」:验证这条路真的会保存
+            // 等价于用户点浮条上的「保存」:验证这条路真的会保存
             "chipstop" -> {
                 note(context, "chipstop: " + com.wangzan101.mika.macro.MacroRecorder.stopFromChip())
+            }
+            // 等价于用户点浮条上的「作废」:验证不会留下残骸
+            "chipdiscard" -> {
+                note(context, "chipdiscard: " + com.wangzan101.mika.macro.MacroRecorder.discardFromChip())
             }
             // 从一段完整的 Macro JSON 导入(用于抢救日志里还留着步骤、但没写进文件的录制)
             "import" -> {
