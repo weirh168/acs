@@ -794,11 +794,15 @@ fun RoutesScreen(
     onToggle: (String) -> Unit,
     onDelete: (String) -> Unit,
     onClear: () -> Unit,
+    onRename: (String, String?) -> Unit = { _, _ -> },
     onBack: () -> Unit,
 ) {
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<String?>(null) }
+    // 改名:做法页显示的名字,不影响匹配(匹配仍按原话模板)
+    var renaming by remember { mutableStateOf<com.wangzan101.mika.core.replay.Route?>(null) }
+    var renameText by remember { mutableStateOf("") }
     // 包名 → 应用名:路线里的「打开(com.xxx)」读起来更像人话
     fun appLabel(pkg: String): String? = runCatching {
         val pm = ctx.packageManager
@@ -857,7 +861,7 @@ fun RoutesScreen(
                     val open = expanded == r.id
                     Column {
                         ListRow(
-                            MikaIcons.Route, r.template.take(48),
+                            MikaIcons.Route, (r.label ?: r.template).take(48),
                             com.wangzan101.mika.replay.RouteSummary.stats(r, System.currentTimeMillis()) +
                                 " · " + com.wangzan101.mika.replay.RouteSummary.outline(r, ::appLabel) +
                                 if (r.disabled) " · " + stringResource(R.string.routes_disabled) else "",
@@ -880,6 +884,7 @@ fun RoutesScreen(
                                 }
                                 androidx.compose.foundation.layout.Row {
                                     TextButton({ val f = java.io.File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "routes").apply { mkdirs() }; val out = java.io.File(f, r.id + ".yaml"); runCatching { out.writeText(com.wangzan101.mika.core.replay.RouteYaml.of(r)) }; android.widget.Toast.makeText(ctx, "已导出：" + out.absolutePath, android.widget.Toast.LENGTH_LONG).show() }) { Text(stringResource(R.string.routes_export)) }
+                                    TextButton({ renaming = r; renameText = r.label ?: "" }) { Text(if (r.label == null) "起个名字" else "改名") }
                                     TextButton({ onToggle(r.id) }) {
                                         Text(stringResource(if (r.disabled) R.string.routes_enable else R.string.routes_disable))
                                     }
@@ -891,6 +896,35 @@ fun RoutesScreen(
                 }
             }
         }
+    }
+    renaming?.let { target ->
+        MikaDialog(
+            onDismissRequest = { renaming = null },
+            title = { Text("给它起个名字") },
+            text = {
+                androidx.compose.foundation.text.BasicTextField(
+                    value = renameText,
+                    onValueChange = { renameText = it.take(24) },
+                    modifier = Modifier.fillMaxWidth().padding(8.dp),
+                    textStyle = MikaType.Body.copy(color = MikaTheme.colors.ink),
+                    decorationBox = { inner ->
+                        Text(
+                            if (renameText.isEmpty()) "比如：早上的三件事" else renameText,
+                            style = MikaType.Body,
+                            color = if (renameText.isEmpty()) MikaTheme.colors.ink3 else MikaTheme.colors.ink,
+                        )
+                        inner()
+                    },
+                )
+            },
+            confirmButton = {
+                TextButton({
+                    onRename(target.id, renameText.trim().takeIf { it.isNotEmpty() })
+                    renaming = null
+                }) { Text(stringResource(R.string.save)) }
+            },
+            dismissButton = { TextButton({ renaming = null }) { Text(stringResource(R.string.cancel)) } },
+        )
     }
     if (confirmClear) {
         MikaDialog(

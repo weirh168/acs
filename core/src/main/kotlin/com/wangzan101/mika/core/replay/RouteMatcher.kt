@@ -37,7 +37,47 @@ class RouteMatcher(private val model: ChatModel, val store: RouteStore, private 
             .map { it.first }
     }
 
+    /**
+     * 够稳的路线直接选它,不调模型:成功过 [STABLE_SUCCESSES] 次以上、字面够像、
+     * 且没有另一条候选比它更像。槽值在本地抽,抽不出来就退回问模型。
+     */
+    fun direct(goal: String): RouteChoice? {
+        val list = candidates(goal)
+        if (list.isEmpty()) return null
+        val g = bigrams(goal)
+        fun sim(r: Route) = jaccard(g, bigrams(SLOT.replace(r.template, "\u0000")))
+        val stable = list.firstOrNull { it.successes >= STABLE_SUCCESSES } ?: return null
+        val mine = sim(stable)
+        if (mine < STABLE_SIMILARITY) return null
+        if (list.any { it.id != stable.id && sim(it) >= mine }) return null
+        val slots = slotsOf(stable.template, stable.slots, goal) ?: return null
+        return RouteChoice(stable, slots)
+    }
+
+    /** 按模板就地抽出槽值:模板的固定文字必须原样落在原话里,槽值不能为空、不能重名。 */
+    private fun slotsOf(template: String, slots: Int, goal: String): List<String>? {
+        if (slots == 0) return if (squash(template) == squash(goal)) emptyList() else null
+        val pattern = buildString {
+            append("^")
+            var i = 0
+            for (m in SLOT_N.findAll(template)) {
+                append(Regex.escape(template.substring(i, m.range.first)))
+                append("(.+?)")
+                i = m.range.last + 1
+            }
+            append(Regex.escape(template.substring(i)))
+            append("$")
+        }
+        val match = runCatching { Regex(pattern).find(goal) }.getOrNull() ?: return null
+        val values = match.groupValues.drop(1)
+        if (values.size != slots) return null
+        if (values.any { it.isBlank() || occurrences(goal, it) != 1 }) return null
+        return values
+    }
+
     suspend fun choose(goal: String): RouteChoice? {
+        // 够稳的路线直接照着做:不再花一次模型调用去选它
+        direct(goal)?.let { return it }
         val list = candidates(goal)
         if (list.isEmpty()) return null
         val text = list.withIndex().joinToString("\n", "用户原话:$goal\n\n做法模板:\n") { (i, r) -> "${i + 1}. ${r.template}" }
@@ -53,6 +93,10 @@ class RouteMatcher(private val model: ChatModel, val store: RouteStore, private 
 
     companion object {
         const val MIN_SIMILARITY = 0.3
+        /** 成功这么多次就算「稳」:回放前不再问模型。 */
+        const val STABLE_SUCCESSES = 3
+        /** 稳的路线也要求字面这么像,免得把相似的话当成同一件事。 */
+        const val STABLE_SIMILARITY = 0.55
         const val TIMEOUT_MS = 20_000L
         private val SLOT = Regex("\\{\\d+\\}")
         private val SLOT_N = Regex("\\{(\\d+)\\}")

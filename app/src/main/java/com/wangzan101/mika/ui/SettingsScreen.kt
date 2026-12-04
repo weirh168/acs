@@ -243,6 +243,8 @@ fun SettingsScreen(
                 onToggle = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(disabled = !r.disabled) } }; reload() } },
                 onDelete = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.remove(id) }; reload() } },
                 onClear = { scope.launch { withContext(Dispatchers.IO) { routeStore.clear() }; reload() } },
+                // 改名只影响显示:匹配仍按原话模板,不给它设名字就清掉
+                onRename = { id, label -> scope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(label = label) } }; reload() } },
                 onBack = { page = SettingsPage.MyData },
             )
         }
