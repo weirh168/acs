@@ -6,6 +6,7 @@ import com.wangzan101.mika.core.macro.Macro
 import com.wangzan101.mika.core.macro.MacroAction
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
 import com.wangzan101.mika.task.ReminderLog
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import android.os.Handler
@@ -64,8 +65,56 @@ object MacroRecorder {
         })
     }
 
+    /**
+     * 录制期间盯着无障碍有没有掉线。
+     *
+     * 掉线时浮条会消失、事件也停了,但录制状态还在——用户以为还在录,实际什么都没记。
+     * 这里负责:掉线时写日志 + 收浮条 + 提示一句;恢复后把浮条重新贴回去。
+     */
+    private val monitorScope = kotlinx.coroutines.CoroutineScope(
+        kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default,
+    )
+    private var monitor: kotlinx.coroutines.Job? = null
+
+    private fun startMonitor() {
+        monitor?.cancel()
+        monitor = monitorScope.launch {
+            var lastOk = true
+            while (current != null) {
+                val ok = ScreenAccessibility.instance.value != null
+                if (ok != lastOk) {
+                    lastOk = ok
+                    if (ok) {
+                        log("macro rec: 无障碍已恢复,继续录制")
+                        main.post { runCatching { chip.show() } }
+                    } else {
+                        log("macro rec: 无障碍掉线,录制已暂停采集(恢复后自动继续)")
+                        main.post {
+                            runCatching { chip.hide() }
+                            runCatching {
+                                val ctx = lastContext
+                                if (ctx != null) {
+                                    android.widget.Toast.makeText(
+                                        ctx,
+                                        "无障碍掉线了,这次录制没在记,恢复后再操作",
+                                        android.widget.Toast.LENGTH_LONG,
+                                    ).show()
+                                }
+                            }
+                        }
+                    }
+                }
+                kotlinx.coroutines.delay(1_500)
+            }
+        }
+    }
+
+    private var lastContext: android.content.Context? = null
+
     private fun log(line: String) {
-        val ctx = ScreenAccessibility.instance.value ?: return
+        // 掉线时无障碍实例为空,不能因此把「掉线」这条日志本身也吞掉:
+        // 用开始录制时存下的 context 兜底。
+        val ctx = ScreenAccessibility.instance.value?.applicationContext ?: lastContext ?: return
         ReminderLog.append(ctx, line)
     }
 
@@ -80,9 +129,11 @@ object MacroRecorder {
             height = height.takeIf { it > 0 } ?: 2400,
         )
         _state.value = MacroUi(packageName, 0, now)
+        lastContext = ScreenAccessibility.instance.value?.applicationContext
         log("macro rec: start pkg=$packageName size=${width}x$height")
         // 用户要去别的 App 操作,提示必须贴在屏幕上
         main.post { runCatching { chip.show() } }
+        startMonitor()
     }
 
     /** 收尾并返回宏;没录到东西返回 null。 */

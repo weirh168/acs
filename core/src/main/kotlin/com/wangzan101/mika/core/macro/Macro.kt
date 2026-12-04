@@ -74,7 +74,8 @@ data class Macro(
     fun describe(a: MacroAction): String = when (a.kind) {
         "tap" -> "点按" + (a.label?.let { "『$it』" } ?: "(${a.x},${a.y})")
         "longTap" -> "长按" + (a.label?.let { "『$it』" } ?: "(${a.x},${a.y})")
-        "swipe" -> "从(${a.x},${a.y})滑到(${a.x2},${a.y2})"
+        "swipe" -> "从(${a.x},${a.y})滑到(${a.x2},${a.y2})" +
+            (if (a.scrollPx > 0) "（滚 ${a.scrollPx}px）" else "")
         "type" -> "输入" + (a.text?.let { "『$it』" } ?: "(未记录)")
         "back" -> "返回"
         "wait" -> "等 ${a.holdMs} 毫秒"
