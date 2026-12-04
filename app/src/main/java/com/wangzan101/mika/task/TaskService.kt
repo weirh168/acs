@@ -384,6 +384,16 @@ class TaskService : Service() {
         // 对话页先等服务空下来再交过来,但查完到交到之间别处(定时、电脑)可能先开始了一个,这里同样排上
         val store = ConversationStore.shared(this)
         val conversationId = requestedConversation ?: store.newConversation()
+        // 零 Token 触发:整句就是「照录制跑 X」时直接回放,不建任务、不调模型
+        com.wangzan101.mika.macro.MacroCommand.parse(newGoal)?.let { name ->
+            val macros = com.wangzan101.mika.macro.MacroStore.of(this).find(name)
+            if (provenance.origin != RunOrigin.Child && followUp == null && triggerKey == null &&
+                mcpExternalId == null && channelPeer == null && macros.isNotEmpty()
+            ) {
+                runMacroDirect(conversationId, newGoal, macros.first().name)
+                return
+            }
+        }
         // 定时和电脑交来的任务不丢:这个对话还有任务时排在它后面
         val queueHere = provenance.origin == RunOrigin.Trigger || provenance.origin == RunOrigin.Mcp || provenance.origin == RunOrigin.Channel
         when (val r = center.tryStart(conversationId, newGoal, queueInConversation = queueHere,
@@ -713,6 +723,50 @@ class TaskService : Service() {
             // 这一轮留下了一页:记下站点(已经关了的连同原因),对话页那一轮下面据此显示
             .let { t -> keeper.recordFor(runId)?.let { (host, closed) -> t.copy(keptPage = host, keptPageClosed = closed) } ?: t }
         runCatching { store.append(run.conversationId, turn, files) }.onFailure { Log.w(TAG, "could not save conversation turn", it) }
+    }
+
+    /**
+     * 「照录制跑 X」的直接执行:拉起录制的 App、原样回放、把结果写成这一轮的回答。
+     *
+     * 完全不经过模型——被限流的 App 要的就是一模一样的手势,模型插一脚只会多花钱、多出错。
+     */
+    private fun runMacroDirect(conversationId: String, goal: String, macroName: String) {
+        taskState._busy.value = true
+        taskState._conversationId.value = conversationId
+        android.widget.Toast.makeText(this, "照录制跑「$macroName」…", android.widget.Toast.LENGTH_SHORT).show()
+        scope.launch {
+            val port = com.wangzan101.mika.macro.MacroRuntime.port(this@TaskService)
+            val result = port?.run(macroName)
+            val answer = when {
+                result == null -> "找不到录制「$macroName」。"
+                result.ok -> buildString {
+                    append("已照录制「$macroName」跑完,")
+                    append(result.total)
+                    append(" 步全部成功。")
+                    if (result.blindSteps.isNotEmpty()) {
+                        append("\n其中第 ")
+                        append(result.blindSteps.joinToString("、"))
+                        append(" 步是按坐标点的,没有可核对的控件——如果位置变了,结果可能不对。")
+                    }
+                }
+                else -> buildString {
+                    append("停下来问你:")
+                    append(result.failure ?: "回放失败了")
+                    if (result.seen.isNullOrBlank().not()) append("。")
+                    append("要我按录制时的坐标硬点,还是你手动看一眼?")
+                }
+            }
+            val store = ConversationStore.shared(this@TaskService)
+            val status = if (result?.ok == true) "succeeded" else "failed"
+            runCatching {
+                store.append(
+                    conversationId,
+                    com.wangzan101.mika.core.agent.Turn(goal, answer, status),
+                )
+            }.onFailure { Log.w(TAG, "could not save macro turn", it) }
+            taskState._busy.value = false
+            android.widget.Toast.makeText(this@TaskService, answer.lineSequence().first(), android.widget.Toast.LENGTH_SHORT).show()
+        }
     }
 
     /**
