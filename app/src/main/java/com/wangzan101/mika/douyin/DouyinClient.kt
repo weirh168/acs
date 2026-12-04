@@ -249,7 +249,29 @@ class DouyinClient(private val context: Context) : DouyinPort {
     }
 
 
-    // ---- 手机上的视频 ----
+
+    // ---- 发布前的文案素材 ----
+
+    /** 账号定位 + 抖音给这条视频推荐的话题;话题读不到就只给账号信息。 */
+    override suspend fun copyHints(videoPath: String?): String = withContext(Dispatchers.IO) {
+        val sb = StringBuilder()
+        runCatching { profile() }.getOrNull()?.let { sb.append("【账号】\n").append(it).append('\n') }
+        runCatching { works(5) }.getOrNull()?.let {
+            if (!it.contains("还没有发布过")) sb.append("【已有作品】\n").append(it).append('\n')
+        }
+        if (!videoPath.isNullOrBlank()) {
+            val topics = runCatching { withContext(Dispatchers.IO) { com.wangzan101.mika.douyin.DouyinCopyHints.topicsFor(context, videoPath) } }
+                .getOrDefault(emptyList())
+            if (topics.isNotEmpty()) {
+                sb.append("【抖音给这条视频推荐的话题】\n")
+                topics.forEach { sb.append(it).append(' ') }
+                sb.append('\n')
+            } else {
+                sb.append("【话题】抖音这次没给出推荐话题(可能视频还没处理完),按账号定位自己想\n")
+            }
+        }
+        sb.toString().ifBlank { "拿不到账号信息" }
+    }    // ---- 手机上的视频 ----
 
     /** 手机上的视频:直接扫常见目录(ACS 有全盘访问权,不依赖 MediaStore 权限)。 */
     override suspend fun phoneVideos(): String = withContext(Dispatchers.IO) {

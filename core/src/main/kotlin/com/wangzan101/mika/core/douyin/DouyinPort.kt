@@ -41,6 +41,9 @@ interface DouyinPort {
     /** 手机视频投稿方案:先把视频传到电脑,再出方案(不真发)。 */
     suspend fun phonePublishPlan(phonePath: String, title: String): String
 
+    /** 发布前的文案素材:账号定位 + 抖音给这条视频推荐的话题。 */
+    suspend fun copyHints(videoPath: String?): String
+
     /** 手机视频真投稿;调用前必须已经让用户确认过。 */
     suspend fun phonePublishConfirm(phonePath: String, title: String): String
 }

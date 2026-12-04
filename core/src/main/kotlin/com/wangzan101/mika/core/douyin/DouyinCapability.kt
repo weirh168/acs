@@ -87,6 +87,14 @@ internal class DouyinCapability(
             "**发作品的正确做法(不用电脑)**:用 douyin_phone_videos 挑视频,再调 douyin_publish_via_app(path, title);\n" +
             "ACS 会用系统分享把视频交给抖音,自动点「下一步」、填好标题,最后点「发作品」。\n" +
             "这个过程是抖音官方的分享入口 + 无障碍点按钮,不需要电脑、不需要 API 授权;真发之前把视频和标题告诉用户。\n" +
+            "**发布前必须先给文案建议**(用户说「发抖音」时也一样):\n" +
+            "1) 调 douyin_copy_hints(path) 拿到账号定位与抖音推荐的**真实**话题;\n" +
+            "2) 按账号定位(中国建筑文化科普、古建美学、营造智慧)写 **3 个标题候选**,每个 12-24 字,\n" +
+            "   要具体(点名建筑/朝代/构件/地点),不要「震撼」「绝美」这类空话,不要堆叹号;\n" +
+            "3) 给一组话题:3-4 个垂直精准(如 #古建筑 #斗拱 #营造法式)+ 2-3 个泛流量;\n" +
+            "   优先用 douyin_copy_hints 返回的真实话题,不够再补,不要编平台不存在的话题;\n" +
+            "4) 把「标题候选 + 话题」一次列给用户,让他选或改;他说「就用第 2 个」再发布。\n" +
+            "用户已经明确给了文案时,直接照他的,不要自作主张改写。\n" +
             "**投稿接口已被抖音下线**(error_code 28001056,2026-12-04 实测):douyin_publish_plan / douyin_publish_confirm\n" +
             "只会返回「官方投稿接口已下线」。遇到这种情况,如实告诉用户:API 发不了作品,可以在抖音 App 里手动发,\n" +
             "或者用「手动录制」把发布流程录一条宏,以后按录制回放(设置 › 高级与其他 › 维护 › 手动录制)。不要反复重试,\n" +
@@ -394,5 +402,25 @@ internal class DouyinPublishViaAppTool(private val share: suspend (String, Strin
         val title = a.str("title", max = 200)?.trim().orEmpty()
         val publish = a.bool("publish", true)
         return ToolExecution(content = buildJsonObject { put("summary", share(path, title, publish)) })
+    }
+}
+/** 发布前的文案素材:账号定位 + 抖音推荐话题。 */
+internal class DouyinCopyHintsTool(private val hints: suspend (String?) -> String) : AgentTool {
+    override val name = "douyin_copy_hints"
+    override val verb = Verb.Query
+    override val label = "取文案素材"
+    override val risk = Risk.Read
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "发布前先取素材:返回账号定位(昵称/签名)、已有作品,以及抖音给这条视频推荐的真实话题。" +
+            "拿到后按账号定位写 3 个标题候选 + 话题组合,等用户选定再发布。",
+        mapOf("path" to str("要发的那条手机视频路径(可选;给了才会去读抖音推荐话题)")),
+        emptyList(),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val path = a.str("path", max = 400)?.trim()?.takeIf { it.isNotEmpty() }
+        return ToolExecution(content = buildJsonObject { put("summary", hints(path)) })
     }
 }
