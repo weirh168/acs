@@ -209,4 +209,18 @@
     <string name="plans_history_acked">Dikonfirmasi (%1$d)</string>
     <string name="plans_history_unacked">Belum dikonfirmasi (%1$d)</string>
     <string name="settings_diagnostics">Log diagnostik</string>
+    <string name="macro_title">Rekam manual</string>
+    <string name="macro_intro">Pilih aplikasi, lalu lakukan sendiri</string>
+    <string name="macro_intro_sub">Ketukan, geseran, dan jeda direkam sesuai gerakan Anda</string>
+    <string name="macro_start">Mulai merekam</string>
+    <string name="macro_start_sub">Pilih aplikasi lalu lakukan sendiri</string>
+    <string name="macro_recording">Merekam</string>
+    <string name="macro_stop">Berhenti dan simpan</string>
+    <string name="macro_pick_app">Aplikasi mana</string>
+    <string name="macro_name_title">Beri nama</string>
+    <string name="macro_name_hint">mis. Kirim pesan</string>
+    <string name="macro_saved">Tersimpan</string>
+    <string name="macro_replay">Putar ulang</string>
+    <string name="macro_empty">Tidak ada gerakan terekam</string>
+    <string name="macro_saved_ok">Tersimpan %1$d langkah</string>
 </resources>

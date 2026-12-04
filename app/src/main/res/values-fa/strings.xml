@@ -210,4 +210,18 @@
     <string name="plans_history_acked">تأیید شد (%1$d)</string>
     <string name="plans_history_unacked">تأیید نشد (%1$d)</string>
     <string name="settings_diagnostics">گزارش‌های عیب‌یابی</string>
+    <string name="macro_title">ضبط دستی</string>
+    <string name="macro_intro">یک برنامه انتخاب کنید و خودتان انجام دهید</string>
+    <string name="macro_intro_sub">ضربه‌ها، کشیدن‌ها و فاصله‌ها همان‌طور که انجام می‌دهید ثبت می‌شوند</string>
+    <string name="macro_start">شروع ضبط</string>
+    <string name="macro_start_sub">برنامه را انتخاب کنید و خودتان کار کنید</string>
+    <string name="macro_recording">در حال ضبط</string>
+    <string name="macro_stop">توقف و ذخیره</string>
+    <string name="macro_pick_app">کدام برنامه</string>
+    <string name="macro_name_title">نامی برای این کار</string>
+    <string name="macro_name_hint">مثلاً: ارسال پیام</string>
+    <string name="macro_saved">ثبت‌شده</string>
+    <string name="macro_replay">پخش همان‌طور</string>
+    <string name="macro_empty">هیچ حرکتی ثبت نشد</string>
+    <string name="macro_saved_ok">%1$d مرحله ذخیره شد</string>
 </resources>

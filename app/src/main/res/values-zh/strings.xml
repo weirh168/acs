@@ -209,4 +209,18 @@
     <string name="plans_history_acked">已确认（%1$d 轮）</string>
     <string name="plans_history_unacked">未确认（%1$d 轮）</string>
     <string name="settings_diagnostics">诊断日志</string>
+    <string name="macro_title">手动录制</string>
+    <string name="macro_intro">选一个 App，你自己操作一遍</string>
+    <string name="macro_intro_sub">点哪里、滑多远、隔多久都按你手上的节奏记下来</string>
+    <string name="macro_start">开始录制</string>
+    <string name="macro_start_sub">选 App，然后你自己操作</string>
+    <string name="macro_recording">正在录制</string>
+    <string name="macro_stop">停止并保存</string>
+    <string name="macro_pick_app">选哪个 App</string>
+    <string name="macro_name_title">给这次操作起个名</string>
+    <string name="macro_name_hint">比如：微信发消息</string>
+    <string name="macro_saved">记住的操作</string>
+    <string name="macro_replay">原样重放</string>
+    <string name="macro_empty">这一遍没录到动作</string>
+    <string name="macro_saved_ok">已记住 %1$d 步</string>
 </resources>

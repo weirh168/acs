@@ -1,0 +1,89 @@
+package com.wangzan101.mika.macro
+
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.task.ReminderLog
+
+/**
+ * 手动录制/回放的测试入口,只给 shell 用(清单里要求 DUMP 权限)。
+ *
+ *   adb shell am broadcast -a com.wangzan101.mika.action.MACRO_TEST -f 0x00000020 \
+ *       --es op start --es pkg com.hihonix.calculator
+ *   adb shell am broadcast ... --es op stop --es name 加法
+ *   adb shell am broadcast ... --es op run --es name 加法
+ *   adb shell am broadcast ... --es op list
+ *
+ * 目的:界面跳转不稳或手机上不好手点时,仍能验证「录下来的是不是人手的坐标和节奏」。
+ */
+class MacroTestReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent?) {
+        if (intent?.action != ACTION) return
+        ReminderLog.append(context, "macro test: op=" + intent.getStringExtra("op"))
+        when (intent.getStringExtra("op")) {
+            "start" -> {
+                val pkg = intent.getStringExtra("pkg").orEmpty()
+                MacroRecorder.start(pkg)
+                note(context, "recording $pkg")
+            }
+            "stop" -> {
+                val dm = context.resources.displayMetrics
+                val macro = MacroRecorder.stop(intent.getStringExtra("name").orEmpty(), dm.widthPixels, dm.heightPixels)
+                if (macro == null) {
+                    note(context, "stop: nothing recorded")
+                } else {
+                    MacroStore.of(context).put(macro)
+                    note(context, "saved '${macro.name}' actions=${macro.actions.size}")
+                    macro.actions.forEachIndexed { i, a ->
+                        note(context, "  #${i + 1} ${macro.describe(a)} delay=${a.delayMs}ms at=(${a.x},${a.y})")
+                    }
+                }
+            }
+            "run" -> {
+                val name = intent.getStringExtra("name").orEmpty()
+                val macro = MacroStore.of(context).find(name).firstOrNull()
+                if (macro == null) {
+                    note(context, "run: no macro named $name")
+                    return
+                }
+                val a11y = ScreenAccessibility.instance.value
+                if (a11y == null) {
+                    note(context, "run: accessibility not running")
+                    return
+                }
+                val dm = context.resources.displayMetrics
+                // 必须在后台线程跑:回放里要等待人手节奏,占住广播接收器的主线程会 ANR
+                val pending = goAsync()
+                Thread {
+                    try {
+                        val result = kotlinx.coroutines.runBlocking {
+                            MacroReplayer.run(a11y, macro, dm.widthPixels, dm.heightPixels)
+                        }
+                        MacroStore.of(context).put(
+                            macro.copy(
+                                lastUsedMs = System.currentTimeMillis(),
+                                runs = macro.runs + if (result.ok) 1 else 0,
+                                misses = macro.misses + if (result.ok) 0 else 1,
+                            ),
+                        )
+                        note(context, "run '${macro.name}' ok=${result.ok} ${result.done}/${result.total} ${result.failure.orEmpty()}")
+                    } finally {
+                        pending.finish()
+                    }
+                }.start()
+            }
+            "list" -> {
+                MacroStore.of(context).all().forEach { m ->
+                    note(context, "macro '${m.name}' pkg=${m.packageName} actions=${m.actions.size} runs=${m.runs}")
+                }
+            }
+        }
+    }
+
+    private fun note(context: Context, line: String) = ReminderLog.append(context, line)
+
+    companion object {
+        const val ACTION = "com.wangzan101.mika.action.MACRO_TEST"
+    }
+}

@@ -209,4 +209,18 @@
     <string name="plans_history_acked">확인함(%1$d회)</string>
     <string name="plans_history_unacked">확인 안 함(%1$d회)</string>
     <string name="settings_diagnostics">진단 로그</string>
+    <string name="macro_title">직접 녹화</string>
+    <string name="macro_intro">앱을 고르고 직접 한 번 조작하세요</string>
+    <string name="macro_intro_sub">누른 위치, 민 거리, 사이 간격을 손 속도 그대로 기록합니다</string>
+    <string name="macro_start">녹화 시작</string>
+    <string name="macro_start_sub">앱을 고른 뒤 직접 조작</string>
+    <string name="macro_recording">녹화 중</string>
+    <string name="macro_stop">중지하고 저장</string>
+    <string name="macro_pick_app">어느 앱</string>
+    <string name="macro_name_title">이 작업에 이름 붙이기</string>
+    <string name="macro_name_hint">예: 위챗 메시지 보내기</string>
+    <string name="macro_saved">기록된 작업</string>
+    <string name="macro_replay">그대로 재생</string>
+    <string name="macro_empty">기록된 동작이 없습니다</string>
+    <string name="macro_saved_ok">%1$d단계 저장됨</string>
 </resources>

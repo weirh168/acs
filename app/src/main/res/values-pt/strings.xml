@@ -209,4 +209,18 @@
     <string name="plans_history_acked">Confirmado (%1$d)</string>
     <string name="plans_history_unacked">Não confirmado (%1$d)</string>
     <string name="settings_diagnostics">Registros de diagnóstico</string>
+    <string name="macro_title">Gravar à mão</string>
+    <string name="macro_intro">Escolha um app e faça você mesmo</string>
+    <string name="macro_intro_sub">Toques, deslizes e pausas são gravados como você faz</string>
+    <string name="macro_start">Começar a gravar</string>
+    <string name="macro_start_sub">Escolha um app e então use-o</string>
+    <string name="macro_recording">Gravando</string>
+    <string name="macro_stop">Parar e salvar</string>
+    <string name="macro_pick_app">Qual app</string>
+    <string name="macro_name_title">Dê um nome</string>
+    <string name="macro_name_hint">ex.: Enviar mensagem</string>
+    <string name="macro_saved">Gravado</string>
+    <string name="macro_replay">Reproduzir</string>
+    <string name="macro_empty">Nada foi gravado</string>
+    <string name="macro_saved_ok">Salvos %1$d passos</string>
 </resources>

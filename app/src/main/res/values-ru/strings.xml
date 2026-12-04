@@ -209,4 +209,18 @@
     <string name="plans_history_acked">Подтверждено (%1$d)</string>
     <string name="plans_history_unacked">Не подтверждено (%1$d)</string>
     <string name="settings_diagnostics">Диагностические логи</string>
+    <string name="macro_title">Запись вручную</string>
+    <string name="macro_intro">Выберите приложение и сделайте всё сами</string>
+    <string name="macro_intro_sub">Нажатия, свайпы и паузы пишутся так, как вы их делаете</string>
+    <string name="macro_start">Начать запись</string>
+    <string name="macro_start_sub">Выберите приложение и работайте сами</string>
+    <string name="macro_recording">Идёт запись</string>
+    <string name="macro_stop">Остановить и сохранить</string>
+    <string name="macro_pick_app">Какое приложение</string>
+    <string name="macro_name_title">Назовите запись</string>
+    <string name="macro_name_hint">например: отправить сообщение</string>
+    <string name="macro_saved">Записано</string>
+    <string name="macro_replay">Воспроизвести</string>
+    <string name="macro_empty">Ничего не записано</string>
+    <string name="macro_saved_ok">Сохранено шагов: %1$d</string>
 </resources>

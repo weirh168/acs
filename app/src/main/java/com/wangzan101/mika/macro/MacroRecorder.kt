@@ -1,0 +1,136 @@
+package com.wangzan101.mika.macro
+
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import com.wangzan101.mika.core.macro.Macro
+import com.wangzan101.mika.core.macro.MacroAction
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * 人手录制:把用户在目标 App 里的点击、长按、滑动、输入原样抄下来,含坐标和人手节奏。
+ *
+ * 为什么要坐标:被限流的 App 往往把整屏做成一个节点(微信就是这样,读屏只给 1 个节点 0 段文本),
+ * 按控件认根本对不上;只有「人按在哪儿、隔多久按下一处」才能原样复制。
+ *
+ * 录制期间**不做任何干预**:不弹提示、不点任何东西,只旁听无障碍事件。
+ * 密码输入只记「这里输入过」,不记内容。
+ */
+object MacroRecorder {
+
+    data class Recording(
+        val packageName: String,
+        val startedAtMs: Long,
+        val actions: MutableList<MacroAction> = mutableListOf(),
+        var lastAtMs: Long = startedAtMs,
+        var truncated: Boolean = false,
+    )
+
+    private const val MAX_ACTIONS = 80
+    /** 同一个控件 400ms 内的重复事件(系统常连发两次)只记一次。 */
+    private const val DEDUP_MS = 400L
+
+    @Volatile private var current: Recording? = null
+
+    private val _state = MutableStateFlow<MacroUi?>(null)
+    val state: StateFlow<MacroUi?> = _state
+
+    data class MacroUi(val packageName: String, val steps: Int, val startedAtMs: Long)
+
+    fun isRecording(): Boolean = current != null
+
+    /** 开录;已经在录就先停掉旧的。 */
+    fun start(packageName: String) {
+        if (packageName.isBlank()) return
+        val now = System.currentTimeMillis()
+        current = Recording(packageName, now)
+        _state.value = MacroUi(packageName, 0, now)
+    }
+
+    /** 收尾并返回宏;没录到东西返回 null。 */
+    fun stop(name: String, screenW: Int, screenH: Int): Macro? {
+        val rec = current ?: return null
+        current = null
+        _state.value = null
+        if (rec.actions.isEmpty()) return null
+        return Macro(
+            id = MacroStore.newId(),
+            name = name.ifBlank { "手动录制" },
+            packageName = rec.packageName,
+            width = screenW,
+            height = screenH,
+            actions = rec.actions.toList(),
+            createdAt = rec.startedAtMs,
+        )
+    }
+
+    fun cancel() {
+        current = null
+        _state.value = null
+    }
+
+    /** 无障碍服务每来一个事件都过一下;不在录制、不是目标 App 就直接返回。 */
+    fun offer(event: AccessibilityEvent) {
+        val rec = current ?: return
+        val pkg = event.packageName?.toString() ?: return
+        if (pkg != rec.packageName) return
+        val source = runCatching { event.source }.getOrNull() ?: return
+        try {
+            val bounds = android.graphics.Rect()
+            source.getBoundsInScreen(bounds)
+            val label = labelOf(source)
+            val at = event.eventTime
+            when (event.eventType) {
+                AccessibilityEvent.TYPE_VIEW_CLICKED ->
+                    add(rec, MacroAction("tap", cx(bounds), cy(bounds), holdMs = 60, pkg = pkg, label = label), at)
+                AccessibilityEvent.TYPE_VIEW_LONG_CLICKED ->
+                    add(rec, MacroAction("longTap", cx(bounds), cy(bounds), holdMs = 650, pkg = pkg, label = label), at)
+                AccessibilityEvent.TYPE_VIEW_SCROLLED ->
+                    add(rec, scrollOf(event, bounds, pkg, label), at)
+                AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
+                    val text = if (source.isPassword) null else source.text?.toString()?.take(120)
+                    add(rec, MacroAction("type", cx(bounds), cy(bounds), text = text, pkg = pkg, label = label), at)
+                }
+            }
+        } finally {
+            runCatching { source.recycle() }
+        }
+    }
+
+    private fun add(rec: Recording, action: MacroAction, atMs: Long) {
+        if (rec.actions.size >= MAX_ACTIONS) {
+            rec.truncated = true
+            return
+        }
+        val prev = rec.actions.lastOrNull()
+        // 同一位置、几乎同一时刻的重复事件并掉
+        if (prev != null && prev.kind == action.kind && prev.x == action.x && prev.y == action.y &&
+            atMs - rec.lastAtMs < DEDUP_MS
+        ) {
+            return
+        }
+        val delay = (atMs - rec.lastAtMs).coerceIn(0L, 30_000L)
+        rec.actions += action.copy(delayMs = delay)
+        rec.lastAtMs = atMs
+        _state.value = MacroUi(rec.packageName, rec.actions.size, rec.startedAtMs)
+    }
+
+    /** 滑动方向按「从哪滑到哪」还原:人往上滑=看下面的内容,这里按屏幕坐标记。 */
+    private fun scrollOf(event: AccessibilityEvent, bounds: android.graphics.Rect, pkg: String, label: String?): MacroAction {
+        val x = cx(bounds)
+        val y = cy(bounds)
+        val span = (bounds.height() / 2).coerceAtLeast(120)
+        val down = event.scrollDeltaY > 0
+        return if (down) {
+            MacroAction("swipe", x, y + span, x2 = x, y2 = y - span, holdMs = 220, pkg = pkg, label = label)
+        } else {
+            MacroAction("swipe", x, y - span, x2 = x, y2 = y + span, holdMs = 220, pkg = pkg, label = label)
+        }
+    }
+
+    private fun labelOf(node: AccessibilityNodeInfo): String? =
+        (node.text?.toString() ?: node.contentDescription?.toString())?.trim()?.take(20)?.takeIf { it.isNotEmpty() }
+
+    private fun cx(r: android.graphics.Rect) = r.centerX()
+    private fun cy(r: android.graphics.Rect) = r.centerY()
+}

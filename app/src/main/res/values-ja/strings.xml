@@ -209,4 +209,18 @@
     <string name="plans_history_acked">確認済み（%1$d 回）</string>
     <string name="plans_history_unacked">未確認（%1$d 回）</string>
     <string name="settings_diagnostics">診断ログ</string>
+    <string name="macro_title">手動で記録</string>
+    <string name="macro_intro">アプリを選び、自分で一度操作します</string>
+    <string name="macro_intro_sub">タップ位置・スワイプ量・間隔を手の速さのまま記録します</string>
+    <string name="macro_start">記録を開始</string>
+    <string name="macro_start_sub">アプリを選んで、自分で操作</string>
+    <string name="macro_recording">記録中</string>
+    <string name="macro_stop">停止して保存</string>
+    <string name="macro_pick_app">どのアプリ</string>
+    <string name="macro_name_title">この操作に名前を付ける</string>
+    <string name="macro_name_hint">例：WeChatでメッセージ送信</string>
+    <string name="macro_saved">記録済み</string>
+    <string name="macro_replay">そのまま再生</string>
+    <string name="macro_empty">操作が記録されませんでした</string>
+    <string name="macro_saved_ok">%1$d 手順を保存しました</string>
 </resources>

@@ -227,4 +227,18 @@
     <string name="plans_history_acked">Confirmed (%1$d rounds)</string>
     <string name="plans_history_unacked">Not confirmed (%1$d rounds)</string>
     <string name="settings_diagnostics">Diagnostics</string>
+    <string name="macro_title">Record by hand</string>
+    <string name="macro_intro">Pick an app, do it yourself</string>
+    <string name="macro_intro_sub">Taps, swipes and the pauses between them are recorded as you make them</string>
+    <string name="macro_start">Start recording</string>
+    <string name="macro_start_sub">Pick an app, then operate it yourself</string>
+    <string name="macro_recording">Recording</string>
+    <string name="macro_stop">Stop and save</string>
+    <string name="macro_pick_app">Which app</string>
+    <string name="macro_name_title">Name this run</string>
+    <string name="macro_name_hint">e.g. Send a WeChat message</string>
+    <string name="macro_saved">Recorded</string>
+    <string name="macro_replay">Replay</string>
+    <string name="macro_empty">Nothing was recorded</string>
+    <string name="macro_saved_ok">Saved %1$d steps</string>
 </resources>

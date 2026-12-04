@@ -209,4 +209,18 @@
     <string name="plans_history_acked">مؤكد (%1$d)</string>
     <string name="plans_history_unacked">غير مؤكد (%1$d)</string>
     <string name="settings_diagnostics">سجلات التشخيص</string>
+    <string name="macro_title">تسجيل يدوي</string>
+    <string name="macro_intro">اختر تطبيقًا ونفّذ بنفسك</string>
+    <string name="macro_intro_sub">تُسجَّل النقرات والسحب والفترات كما تفعلها بيدك</string>
+    <string name="macro_start">بدء التسجيل</string>
+    <string name="macro_start_sub">اختر تطبيقًا ثم نفّذ بنفسك</string>
+    <string name="macro_recording">جارٍ التسجيل</string>
+    <string name="macro_stop">إيقاف وحفظ</string>
+    <string name="macro_pick_app">أي تطبيق</string>
+    <string name="macro_name_title">اسم لهذه العملية</string>
+    <string name="macro_name_hint">مثل: إرسال رسالة</string>
+    <string name="macro_saved">مسجّل</string>
+    <string name="macro_replay">إعادة كما هو</string>
+    <string name="macro_empty">لم يُسجَّل أي فعل</string>
+    <string name="macro_saved_ok">حُفظ %1$d خطوات</string>
 </resources>

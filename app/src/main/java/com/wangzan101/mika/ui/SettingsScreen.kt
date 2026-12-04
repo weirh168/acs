@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics }
+private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro }
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
@@ -196,7 +196,7 @@ fun SettingsScreen(
             SettingsPage.RunStats, SettingsPage.Proactive -> SettingsPage.Developer
             SettingsPage.SelfCheck -> SettingsPage.Recovery
             SettingsPage.Sandbox, SettingsPage.Recovery, SettingsPage.ComputerAccess,
-            SettingsPage.McpServers, SettingsPage.Root, SettingsPage.Developer -> SettingsPage.Advanced
+            SettingsPage.McpServers, SettingsPage.Root, SettingsPage.Developer, SettingsPage.Macro -> SettingsPage.Advanced
             SettingsPage.Routes -> SettingsPage.MyData
             else -> SettingsPage.Home
         }
@@ -289,6 +289,7 @@ fun SettingsScreen(
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
             onOpenDiagnostics = { page = SettingsPage.Diagnostics },
+            onOpenMacro = { page = SettingsPage.Macro },
             onBack = toHome,
             onQuit = { confirmingQuit = true },
         )
@@ -347,6 +348,7 @@ fun SettingsScreen(
         SettingsPage.RunStats -> RunStatsScreen(remember { RunStore(context).metrics }, onBack = back)
         SettingsPage.Proactive -> com.wangzan101.mika.proactive.ProactiveScreen(onBack = back)
         SettingsPage.Diagnostics -> DiagnosticsScreen(onBack = back)
+        SettingsPage.Macro -> MacroScreen(onBack = back)
     }
 
     if (editingProxy) NetProxyDialog(
@@ -693,6 +695,7 @@ fun AdvancedSettingsContent(
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
     onOpenDiagnostics: () -> Unit = {},
+    onOpenMacro: () -> Unit = {},
     onQuit: () -> Unit = {},
 ) {
     PageScaffold(stringResource(R.string.settings_advanced), onBack) {
@@ -828,6 +831,7 @@ fun AdvancedSettingsContent(
             GroupLabel(stringResource(R.string.settings_maintenance))
             GroupCard {
                 ListRow(MikaIcons.Wrench, stringResource(R.string.settings_recovery), first = true, onClick = onOpenRecovery) { RowChevron() }
+                ListRow(MikaIcons.Spark, stringResource(R.string.macro_title), stringResource(R.string.macro_intro_sub), onClick = onOpenMacro) { RowChevron() }
                 ListRow(MikaIcons.Code, stringResource(R.string.settings_diagnostics), onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
