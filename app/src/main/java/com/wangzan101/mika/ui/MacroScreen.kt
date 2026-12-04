@@ -149,17 +149,24 @@ fun MacroScreen(onBack: () -> Unit) {
                                             message = null
                                             val dm = context.resources.displayMetrics
                                             val r = MacroReplayer.run(a11y, m, dm.widthPixels, dm.heightPixels)
+                                            // 被守卫拦下(前台不对/息屏)不算这条宏的错,只有真跑过步骤才算没成
+                                            val attempted = r.done > 0
                                             store.put(
                                                 m.copy(
                                                     lastUsedMs = System.currentTimeMillis(),
                                                     runs = m.runs + if (r.ok) 1 else 0,
-                                                    misses = m.misses + if (r.ok) 0 else 1,
+                                                    misses = m.misses + if (!r.ok && attempted) 1 else 0,
                                                 ),
                                             )
                                             reload()
                                             message = if (r.ok) "回放完成（${r.done}/${r.total} 步）" else r.failure
                                         }
                                     }) { Text(tr(R.string.macro_replay)) }
+                                    TextButton({
+                                        store.put(m.copy(runs = 0, misses = 0))
+                                        reload()
+                                        message = "计数已清零"
+                                    }) { Text("清零") }
                                     TextButton({ store.remove(m.id); reload() }) { Text(tr(R.string.routes_delete)) }
                                 }
                             }

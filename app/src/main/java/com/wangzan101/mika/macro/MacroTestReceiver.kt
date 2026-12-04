@@ -61,11 +61,12 @@ class MacroTestReceiver : BroadcastReceiver() {
                         val result = kotlinx.coroutines.runBlocking {
                             MacroReplayer.run(a11y, macro, dm.widthPixels, dm.heightPixels)
                         }
+                        val attempted = result.done > 0
                         MacroStore.of(context).put(
                             macro.copy(
                                 lastUsedMs = System.currentTimeMillis(),
                                 runs = macro.runs + if (result.ok) 1 else 0,
-                                misses = macro.misses + if (result.ok) 0 else 1,
+                                misses = macro.misses + if (!result.ok && attempted) 1 else 0,
                             ),
                         )
                         note(context, "run '${macro.name}' ok=${result.ok} ${result.done}/${result.total} ${result.failure.orEmpty()}")
@@ -82,6 +83,17 @@ class MacroTestReceiver : BroadcastReceiver() {
                 } else {
                     MacroStore.of(context).remove(macro.id)
                     note(context, "removed " + macro.name + " with " + macro.actions.size + " actions")
+                }
+            }
+            // 清掉「用到几次 / 没成几次」的计数(测试和自检会把这两个数刷得很吓人)
+            "reset" -> {
+                val wanted = intent.getStringExtra("name").orEmpty()
+                val macro = MacroStore.of(context).find(wanted).firstOrNull()
+                if (macro == null) {
+                    note(context, "reset: no macro named $wanted")
+                } else {
+                    MacroStore.of(context).put(macro.copy(runs = 0, misses = 0))
+                    note(context, "reset counters for " + macro.name)
                 }
             }
             // 走一次真实的发送入口(等价于用户在对话里发这句话),用来验证零 Token 触发

@@ -67,11 +67,14 @@ object MacroRuntime {
                 val dm = context.resources.displayMetrics
                 // 不传 beforeStep:对不上就停,把现场交给模型去问用户,不自己硬点
                 val result = MacroReplayer.run(a11y, macro, dm.widthPixels, dm.heightPixels)
+                // 「没成」只统计**真跑过步骤**却失败的;前台不对/息屏被守卫拦下的不算这条宏的错,
+                // 否则计数器会变得没法看(实测被测试钩子刷成「用到 5 次 · 没成 4 次」)。
+                val attempted = result.done > 0
                 store.put(
                     macro.copy(
                         lastUsedMs = System.currentTimeMillis(),
                         runs = macro.runs + if (result.ok) 1 else 0,
-                        misses = macro.misses + if (result.ok) 0 else 1,
+                        misses = macro.misses + if (!result.ok && attempted) 1 else 0,
                     ),
                 )
                 return MacroRunResult(
