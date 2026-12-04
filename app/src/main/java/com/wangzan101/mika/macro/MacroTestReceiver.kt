@@ -24,7 +24,8 @@ class MacroTestReceiver : BroadcastReceiver() {
         when (intent.getStringExtra("op")) {
             "start" -> {
                 val pkg = intent.getStringExtra("pkg").orEmpty()
-                MacroRecorder.start(pkg)
+                val dm = context.resources.displayMetrics
+                MacroRecorder.start(pkg, dm.widthPixels, dm.heightPixels)
                 note(context, "recording $pkg")
             }
             "stop" -> {

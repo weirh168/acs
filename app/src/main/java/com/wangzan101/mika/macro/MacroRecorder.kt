@@ -21,6 +21,9 @@ object MacroRecorder {
     data class Recording(
         val packageName: String,
         val startedAtMs: Long,
+        /** 录制时的屏幕尺寸:坐标按它夹紧,滑动也按它取安全区间。 */
+        val width: Int = 1080,
+        val height: Int = 2400,
         val actions: MutableList<MacroAction> = mutableListOf(),
         var lastAtMs: Long = startedAtMs,
         var truncated: Boolean = false,
@@ -47,10 +50,15 @@ object MacroRecorder {
     fun isRecording(): Boolean = current != null
 
     /** 开录;已经在录就先停掉旧的。 */
-    fun start(packageName: String) {
+    fun start(packageName: String, width: Int = 0, height: Int = 0) {
         if (packageName.isBlank()) return
         val now = System.currentTimeMillis()
-        current = Recording(packageName, now)
+        current = Recording(
+            packageName = packageName,
+            startedAtMs = now,
+            width = width.takeIf { it > 0 } ?: 1080,
+            height = height.takeIf { it > 0 } ?: 2400,
+        )
         _state.value = MacroUi(packageName, 0, now)
     }
 
@@ -89,14 +97,14 @@ object MacroRecorder {
             val at = event.eventTime
             when (event.eventType) {
                 AccessibilityEvent.TYPE_VIEW_CLICKED ->
-                    add(rec, MacroAction("tap", cx(bounds), cy(bounds), holdMs = 60, pkg = pkg, label = label), at)
+                    add(rec, MacroAction("tap", rec.clampX(cx(bounds)), rec.clampY(cy(bounds)), holdMs = 60, pkg = pkg, label = label), at)
                 AccessibilityEvent.TYPE_VIEW_LONG_CLICKED ->
-                    add(rec, MacroAction("longTap", cx(bounds), cy(bounds), holdMs = 650, pkg = pkg, label = label), at)
+                    add(rec, MacroAction("longTap", rec.clampX(cx(bounds)), rec.clampY(cy(bounds)), holdMs = 650, pkg = pkg, label = label), at)
                 AccessibilityEvent.TYPE_VIEW_SCROLLED ->
-                    add(rec, scrollOf(event, bounds, pkg, label), at)
+                    scrollOf(rec, event)?.let { add(rec, it, at) }
                 AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> {
                     val text = if (source.isPassword) null else source.text?.toString()?.take(120)
-                    add(rec, MacroAction("type", cx(bounds), cy(bounds), text = text, pkg = pkg, label = label), at)
+                    add(rec, MacroAction("type", rec.clampX(cx(bounds)), rec.clampY(cy(bounds)), text = text, pkg = pkg, label = label), at)
                 }
             }
         } finally {
@@ -131,18 +139,32 @@ object MacroRecorder {
         _state.value = MacroUi(rec.packageName, rec.actions.size, rec.startedAtMs)
     }
 
-    /** 滑动方向按「从哪滑到哪」还原:人往上滑=看下面的内容,这里按屏幕坐标记。 */
-    private fun scrollOf(event: AccessibilityEvent, bounds: android.graphics.Rect, pkg: String, label: String?): MacroAction {
-        val x = cx(bounds)
-        val y = cy(bounds)
-        val span = (bounds.height() / 2).coerceAtLeast(120)
-        val down = event.scrollDeltaY > 0
-        return if (down) {
-            MacroAction("swipe", x, y + span, x2 = x, y2 = y - span, holdMs = 220, pkg = pkg, label = label)
+    /**
+     * 滑动:不用滚动节点自己的位置,改成**屏幕中间的安全带**。
+     *
+     * 原因:列表的滚动节点常常占满整屏,按它的 bounds 算,滑动的起点会落在 y=0 或 y=2286,
+     * 回放时正好是「下拉通知栏」「贴近手势条」——那会触发系统手势,把整个流程打断。
+     * 我们能确定的是**方向**和**节奏**;距离按屏高取一段像人的长度,落点在内容区里。
+     */
+    private fun scrollOf(rec: Recording, event: AccessibilityEvent): MacroAction? {
+        val delta = event.scrollDeltaY
+        if (delta == 0) return null
+        val x = rec.width / 2
+        val span = (rec.height * 42 / 100).coerceAtLeast(240)
+        val mid = rec.height / 2
+        val top = (mid - span / 2).coerceAtLeast(rec.height / 10)
+        val bottom = (mid + span / 2).coerceAtMost(rec.height * 9 / 10)
+        // scrollDeltaY>0:内容往回滚(手指往上);<0:手指往下
+        return if (delta > 0) {
+            MacroAction("swipe", x, bottom, x2 = x, y2 = top, holdMs = 220)
         } else {
-            MacroAction("swipe", x, y - span, x2 = x, y2 = y + span, holdMs = 220, pkg = pkg, label = label)
+            MacroAction("swipe", x, top, x2 = x, y2 = bottom, holdMs = 220)
         }
     }
+
+    /** 坐标必须落在屏内:横向列表的节点常有一半在屏外,算出来的中心会跑到 1620 这种位置。 */
+    private fun Recording.clampX(x: Int): Int = x.coerceIn(0, width - 1)
+    private fun Recording.clampY(y: Int): Int = y.coerceIn(0, height - 1)
 
     private fun labelOf(node: AccessibilityNodeInfo): String? =
         (node.text?.toString() ?: node.contentDescription?.toString())?.trim()?.take(20)?.takeIf { it.isNotEmpty() }

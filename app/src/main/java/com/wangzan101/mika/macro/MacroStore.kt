@@ -16,16 +16,22 @@ class MacroStore private constructor(private val dir: File) {
     private val lock = Any()
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
-    fun all(): List<Macro> = synchronized(lock) { load() }
+    /** 读出来先修一遍坐标:老录制里可能有点到屏外、或从贴边起手的滑动。 */
+    fun all(): List<Macro> = synchronized(lock) { load().map { MacroSanitizer.sanitize(it) } }
 
     fun get(id: String): Macro? = all().firstOrNull { it.id == id }
 
+    /** 先精确同名,再按包含匹配:叫「小红书」和「小红书两滑」是两条不同的录制。 */
     fun find(nameOrPackage: String): List<Macro> {
         val q = nameOrPackage.trim()
         if (q.isEmpty()) return emptyList()
-        return all().filter {
-            it.name.contains(q, ignoreCase = true) || it.packageName.equals(q, ignoreCase = true)
+        val macros = all()
+        val exact = macros.filter { it.name.equals(q, ignoreCase = true) }
+        val loose = macros.filter {
+            !it.name.equals(q, ignoreCase = true) &&
+                (it.name.contains(q, ignoreCase = true) || it.packageName.equals(q, ignoreCase = true))
         }
+        return exact + loose
     }
 
     fun put(macro: Macro): Macro = synchronized(lock) {

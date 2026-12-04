@@ -160,7 +160,8 @@ fun MacroScreen(onBack: () -> Unit) {
                         ListRow(
                             null, label, pkg, first = i == 0,
                             onClick = {
-                                MacroRecorder.start(pkg)
+                                val dm0 = context.resources.displayMetrics
+                                MacroRecorder.start(pkg, dm0.widthPixels, dm0.heightPixels)
                                 recording = true
                                 recordingPkg = pkg
                                 picking = false
