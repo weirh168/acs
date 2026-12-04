@@ -172,6 +172,81 @@ class DouyinClient(private val context: Context) : DouyinPort {
         }
     }
 
+    // ---- 写操作:默认 dry-run,confirm 才真发 ----
+
+    private fun commentBody(videoId: String, text: String, confirm: Boolean): String =
+        JSONObject().put("video_id", videoId).put("text", text).put("confirm", confirm).toString()
+
+    override suspend fun commentDraft(videoId: String, text: String): String = withContext(Dispatchers.IO) {
+        val root = call("/comment/create", commentBody(videoId, text, false))
+        describeComment(root, "预览")
+    }
+
+    override suspend fun commentSend(videoId: String, text: String): String = withContext(Dispatchers.IO) {
+        val root = call("/comment/create", commentBody(videoId, text, true))
+        describeComment(root, "已发送")
+    }
+
+    private fun describeComment(root: JSONObject, verb: String): String {
+        val d = root.optJSONObject("data")
+        val ok = d?.optBoolean("ok") ?: false
+        val inner = d?.optJSONObject("data")
+        if (!ok) {
+            val err = d?.optString("error").orEmpty().ifBlank { "未知错误" }
+            return "评论" + verb + "失败:" + err
+        }
+        val msg = inner?.optString("err_msg").orEmpty()
+        val id = inner?.optJSONObject("data")?.optString("comment_id").orEmpty()
+        return buildString {
+            append("评论").append(verb)
+            if (msg.isNotBlank() && msg != "success") append("(").append(msg).append(")")
+            if (id.isNotBlank()) append(",评论 ID ").append(id)
+            append("。内容:").append(lastCommentText.orEmpty())
+        }
+    }
+
+    private var lastCommentText: String? = null
+
+    override suspend fun localVideos(): String = withContext(Dispatchers.IO) {
+        val root = call("/video/local")
+        val arr = root.optJSONObject("data")?.optJSONArray("videos")
+        if (arr == null || arr.length() == 0) {
+            return@withContext "电脑的 视频/桌面/下载 目录里没有 mp4/mov 文件;把视频放到电脑上再投"
+        }
+        buildString {
+            append("电脑上可用的视频(").append(arr.length()).append(" 个):\n")
+            for (i in 0 until arr.length()) {
+                val v = arr.optJSONObject(i) ?: continue
+                append(i + 1).append(". ").append(v.optString("path"))
+                append("  ").append(v.optInt("mb")).append(" MB\n")
+            }
+        }
+    }
+
+    override suspend fun publishPlan(file: String, title: String): String = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("file", file).put("title", title).put("confirm", false).toString()
+        describePublish(call("/video/publish", body), "方案")
+    }
+
+    override suspend fun publishConfirm(file: String, title: String): String = withContext(Dispatchers.IO) {
+        val body = JSONObject().put("file", file).put("title", title).put("confirm", true).toString()
+        describePublish(call("/video/publish", body), "投稿")
+    }
+
+    private fun describePublish(root: JSONObject, verb: String): String {
+        val d = root.optJSONObject("data")
+        val ok = d?.optBoolean("ok") ?: false
+        if (!ok) return verb + "失败:" + (d?.optString("error").orEmpty().ifBlank { "未知错误" })
+        val inner = d?.optJSONObject("data")
+        val msg = inner?.optString("err_msg").orEmpty()
+        val itemId = inner?.optJSONObject("data")?.optString("item_id").orEmpty()
+        return buildString {
+            append(verb).append(if (verb == "方案") "已生成(还没发)" else "已提交")
+            if (msg.isNotBlank() && msg != "success") append(":").append(msg)
+            if (itemId.isNotBlank()) append(",作品 ID ").append(itemId)
+        }
+    }
+
     override suspend fun comments(itemId: String, count: Int): String = withContext(Dispatchers.IO) {
         val root = call("/comments?item_id=" + itemId + "&count=" + count)
         val data = root.optJSONObject("data")?.optJSONObject("data") ?: return@withContext "抖音没返回评论"

@@ -120,10 +120,10 @@ const routes = {
   },
 
   async comments(query) {
-    const itemId = query.get("item_id") || "";
-    if (!/^[0-9]{6,32}$/.test(itemId)) return { ok: false, error: "item_id 必须是数字作品 ID" };
+    const videoId = query.get("video_id") || query.get("item_id") || "";
+    if (!/^[0-9]{6,32}$/.test(videoId)) return { ok: false, error: "video_id 必须是数字作品 ID" };
     const count = Math.min(Math.max(Number(query.get("count") || 20), 1), 50);
-    return (await runCli(["comment", "list", "--item-id", itemId, "--count", String(count)])).json ?? { ok: false };
+    return (await runCli(["comment", "list", "--video-id", videoId, "--page-size", String(count)])).json ?? { ok: false };
   },
 
   async search(query) {
@@ -175,26 +175,63 @@ const routes = {
 
   /** 发评论：默认 dry-run，只有 confirm=true 才真发。 */
   async "comment/create"(query, body) {
-    const itemId = String(body.item_id || "");
+    const videoId = String(body.video_id || body.item_id || "");
     const text = String(body.text || "");
-    if (!/^[0-9]{6,32}$/.test(itemId)) return { ok: false, error: "item_id 必须是数字作品 ID" };
+    if (!/^[0-9]{6,32}$/.test(videoId)) return { ok: false, error: "video_id 必须是数字作品 ID" };
     if (!text.trim()) return { ok: false, error: "内容不能为空" };
     if (text.length > 150) return { ok: false, error: "评论超长（上限 150 字）" };
-    const args = ["comment", "create", "--item-id", itemId, "--text", text];
+    const args = ["comment", "create", "--video-id", videoId, "--text", text];
     args.push(body.confirm === true ? "--yes" : "--dry-run");
-    return (await runCli(args)).json ?? { ok: false };
+    log("comment/create video=" + videoId + " confirm=" + (body.confirm === true));
+    return (await runCli(args, { timeoutMs: 45_000 })).json ?? { ok: false };
   },
 
   async "comment/reply"(query, body) {
-    const itemId = String(body.item_id || "");
+    const videoId = String(body.video_id || body.item_id || "");
     const commentId = String(body.comment_id || "");
     const text = String(body.text || "");
-    if (!/^[0-9]{6,32}$/.test(itemId)) return { ok: false, error: "item_id 必须是数字作品 ID" };
+    if (!/^[0-9]{6,32}$/.test(videoId)) return { ok: false, error: "video_id 必须是数字作品 ID" };
     if (!/^[0-9]{6,32}$/.test(commentId)) return { ok: false, error: "comment_id 必须是数字" };
     if (!text.trim()) return { ok: false, error: "内容不能为空" };
-    const args = ["comment", "reply", "--item-id", itemId, "--comment-id", commentId, "--text", text];
+    const args = ["comment", "reply", "--video-id", videoId, "--comment-id", commentId, "--text", text];
     args.push(body.confirm === true ? "--yes" : "--dry-run");
-    return (await runCli(args)).json ?? { ok: false };
+    log("comment/reply video=" + videoId + " comment=" + commentId + " confirm=" + (body.confirm === true));
+    return (await runCli(args, { timeoutMs: 45_000 })).json ?? { ok: false };
+  },
+
+  /** 投稿:先 --dry-run 出方案,confirm=true 才真发。文件必须在电脑上。 */
+  async "video/publish"(query, body) {
+    const file = String(body.file || "");
+    const title = String(body.title || "").trim();
+    if (!file || !fs.existsSync(file)) return { ok: false, error: "找不到视频文件:" + file };
+    if (!/\.(mp4|mov|m4v|webm)$/i.test(file)) return { ok: false, error: "只接受 mp4/mov/m4v/webm" };
+    if (!title) return { ok: false, error: "标题不能为空" };
+    if (title.length > 55) return { ok: false, error: "标题过长(上限 55 字)" };
+    const args = ["video", "publish", "--file", file, "--title", title];
+    args.push(body.confirm === true ? "--yes" : "--dry-run");
+    log("video/publish file=" + file + " confirm=" + (body.confirm === true));
+    return (await runCli(args, { timeoutMs: 600_000 })).json ?? { ok: false };
+  },
+
+  /** 电脑上哪些目录有视频可用(给用户挑,不让模型瞎猜路径)。 */
+  async "video/local"() {
+    const dirs = [path.join(HOME, "Videos"), path.join(HOME, "Desktop"), path.join(HOME, "Downloads")];
+    const found = [];
+    for (const d of dirs) {
+      if (!fs.existsSync(d)) continue;
+      for (const name of fs.readdirSync(d).slice(0, 200)) {
+        if (!/\.(mp4|mov|m4v|webm)$/i.test(name)) continue;
+        const full = path.join(d, name);
+        try {
+          const st = fs.statSync(full);
+          if (st.isFile()) found.push({ path: full, mb: Math.round(st.size / 1048576), mtime: st.mtimeMs });
+        } catch {
+          /* 跳过读不到的 */
+        }
+      }
+    }
+    found.sort((a, b) => b.mtime - a.mtime);
+    return { ok: true, videos: found.slice(0, 20) };
   },
 };
 

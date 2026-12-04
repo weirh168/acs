@@ -19,6 +19,21 @@ interface DouyinPort {
 
     /** 某个作品下的评论。 */
     suspend fun comments(itemId: String, count: Int): String
+
+    /** 评论草稿:只预览不发送(dry-run)。 */
+    suspend fun commentDraft(videoId: String, text: String): String
+
+    /** 真发评论;调用前必须已经让用户确认过内容。 */
+    suspend fun commentSend(videoId: String, text: String): String
+
+    /** 电脑上可用的视频文件(投稿要用),给用户挑。 */
+    suspend fun localVideos(): String
+
+    /** 投稿方案:上传+预览,不真发。 */
+    suspend fun publishPlan(file: String, title: String): String
+
+    /** 真发投稿;调用前必须已经让用户确认过标题与文件。 */
+    suspend fun publishConfirm(file: String, title: String): String
 }
 
 data class DouyinStatus(
