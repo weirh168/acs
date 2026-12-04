@@ -98,7 +98,8 @@ object MacroRecorder {
                     " at=(" + a.x + "," + a.y + ")-(" + a.x2 + "," + a.y2 + ")" +
                     " delay=" + a.delayMs + "ms hold=" + a.holdMs +
                     (a.label?.let { " label=" + it } ?: "") +
-                    (a.text?.let { " text=" + it } ?: ""),
+                    (a.text?.let { " text=" + it } ?: "") +
+                    (if (a.scrollPx > 0) " scrollPx=" + a.scrollPx else ""),
             )
         }
         if (rec.actions.isEmpty()) return null
@@ -159,9 +160,18 @@ object MacroRecorder {
         if (prev != null && prev.kind == "swipe" && action.kind == "swipe") {
             val sameDirection = (prev.y2 - prev.y) * (action.y2 - action.y) > 0
             if (gap <= SCROLL_MERGE_MS && (sameDirection || gap <= SCROLL_BOUNCE_MS)) {
+                // 同一次手势:不新增,但把这次滚动的距离累进去,回放时按真实距离取长度
+                rec.actions[rec.actions.lastIndex] = prev.copy(scrollPx = prev.scrollPx + action.scrollPx)
                 rec.lastAtMs = atMs
                 return
             }
+        }
+        // 滑动刚结束时的「假点击」:手指抬起、惯性停下,系统常补一个点击事件。
+        // 位置若落在刚才那条滑动路径附近,就不是人真要点的东西,丢掉。
+        if (prev != null && prev.kind == "swipe" && (action.kind == "tap" || action.kind == "longTap") &&
+            gap < 260 && kotlin.math.abs(action.x - prev.x) <= 120
+        ) {
+            return
         }
         // 同一位置、几乎同一时刻的重复事件并掉
         if (prev != null && prev.kind == action.kind && prev.x == action.x && prev.y == action.y &&
@@ -192,9 +202,9 @@ object MacroRecorder {
         val bottom = (mid + span / 2).coerceAtMost(rec.height * 9 / 10)
         // scrollDeltaY>0:内容往回滚(手指往上);<0:手指往下
         return if (delta > 0) {
-            MacroAction("swipe", x, bottom, x2 = x, y2 = top, holdMs = 220)
+            MacroAction("swipe", x, bottom, x2 = x, y2 = top, holdMs = 220, scrollPx = kotlin.math.abs(delta))
         } else {
-            MacroAction("swipe", x, top, x2 = x, y2 = bottom, holdMs = 220)
+            MacroAction("swipe", x, top, x2 = x, y2 = bottom, holdMs = 220, scrollPx = kotlin.math.abs(delta))
         }
     }
 

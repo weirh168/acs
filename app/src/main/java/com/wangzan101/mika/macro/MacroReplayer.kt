@@ -82,9 +82,10 @@ object MacroReplayer {
                     }
                 }
                 "swipe" -> runCatching {
+                    val (from, to) = swipeGeometry(action, screenH)
                     val path = Path().apply {
-                        moveTo(action.x.toFloat(), action.y.toFloat())
-                        lineTo(action.x2.toFloat(), action.y2.toFloat())
+                        moveTo(from.first.toFloat(), from.second.toFloat())
+                        lineTo(to.first.toFloat(), to.second.toFloat())
                     }
                     a11y.gesture(displayId, path, action.holdMs.coerceAtLeast(120))
                 }.getOrDefault(false)
@@ -130,6 +131,23 @@ object MacroReplayer {
         val go = onMismatch("第 ${index + 1} 步找不到『$label』;当前屏上是:$seen")
         if (!go) return null
         return a11y.taps(displayId, action.x.toFloat(), action.y.toFloat(), 1, hold, 0)
+    }
+
+    /**
+     * 滑动的起止点:方向照录制时的,长度按**录制时页面实际滚动了多少**取,并夹在安全区里。
+     *
+     * 老录制没有 [MacroAction.scrollPx](那时是估的),就退回按屏高 42% 取。
+     */
+    private fun swipeGeometry(action: MacroAction, screenH: Int): Pair<Pair<Int, Int>, Pair<Int, Int>> {
+        val up = action.y2 < action.y
+        val raw = if (action.scrollPx > 0) action.scrollPx.toLong() else (screenH * 42 / 100).toLong()
+        // 滚动量当手指行程用:留 20% 余量,并限制在屏高 12%~55%
+        val span = (raw * 120 / 100).coerceAtLeast(screenH * 12L / 100).coerceAtMost(screenH * 55L / 100).toInt()
+        val mid = ((action.y + action.y2) / 2).coerceIn(screenH * 22 / 100, screenH * 78 / 100)
+        val top = (mid - span / 2).coerceAtLeast(screenH / 10)
+        val bottom = (mid + span / 2).coerceAtMost(screenH * 9 / 10)
+        val x = action.x.coerceIn(1, 10_000)
+        return if (up) (x to bottom) to (x to top) else (x to top) to (x to bottom)
     }
 
     /** 在窗口里找名字等于 [label] 的节点,优先离录制点最近的。 */

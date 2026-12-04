@@ -26,6 +26,11 @@ data class MacroAction(
     val pkg: String? = null,
     /** 供界面显示:「确定」「发送」这类;没有就用坐标。 */
     val label: String? = null,
+    /**
+     * 滑动时页面实际滚动的像素(由系统滚动事件累计而来)。
+     * 无障碍拿不到手指走了多远,但滚动量能反映"这一下大概划了多长",回放时按它取距离更像人。
+     */
+    val scrollPx: Int = 0,
 )
 
 /**

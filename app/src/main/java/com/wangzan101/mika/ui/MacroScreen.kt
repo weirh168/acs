@@ -16,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -108,10 +109,34 @@ fun MacroScreen(onBack: () -> Unit) {
                         if (open) {
                             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
                                 m.actions.forEachIndexed { si, a ->
-                                    Text(
-                                        "${si + 1}. ${m.describe(a)}" + if (a.delayMs > 0) "（隔 ${a.delayMs}ms）" else "",
-                                        style = MikaType.Caption, color = MikaTheme.colors.ink3,
-                                    )
+                                    // 每一步都能单独删掉:录错一步不必重录整条
+                                    androidx.compose.foundation.layout.Row(
+                                        Modifier.fillMaxWidth(),
+                                        verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
+                                    ) {
+                                        Text(
+                                            "${si + 1}. ${m.describe(a)}" + if (a.delayMs > 0) "（隔 ${a.delayMs}ms）" else "",
+                                            style = MikaType.Caption, color = MikaTheme.colors.ink3,
+                                            modifier = Modifier.weight(1f),
+                                        )
+                                        Text(
+                                            "删",
+                                            Modifier
+                                                .clickable {
+                                                    val kept = m.actions.filterIndexed { idx, _ -> idx != si }
+                                                    if (kept.isEmpty()) {
+                                                        message = "只剩最后一步了,整条删掉请用下面的「删除」"
+                                                    } else {
+                                                        store.put(m.copy(actions = kept))
+                                                        reload()
+                                                        message = "已删掉第 ${si + 1} 步"
+                                                    }
+                                                }
+                                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                                            style = MikaType.Caption,
+                                            color = MikaTheme.colors.bad,
+                                        )
+                                    }
                                 }
                                 androidx.compose.foundation.layout.Row {
                                     TextButton({
