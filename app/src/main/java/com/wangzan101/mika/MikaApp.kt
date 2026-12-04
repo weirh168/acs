@@ -450,6 +450,36 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         if (com.wangzan101.mika.calls.AcousticAnswer.enabled(this)) {
             runCatching { com.wangzan101.mika.calls.AcousticAnswerService.start(this) }
         }
+        // AI 接听开着就再把后台待命拉起来:装完 App、或系统把进程杀了之后,进程会重建,
+        // 但待命服务不会自己回来,来电就没人接(实测:重装后打进来的电话直接变成"未接")。
+        runCatching {
+            val app = this
+            kotlin.concurrent.thread(isDaemon = true, name = "call-standby-restore") {
+                runCatching {
+                    val runtime = app.calls
+                    // 设置是异步读盘的,刚起进程时可能还是默认值:最多等 20 秒,等到授权状态成立再拉服务
+                    var tries = 0
+                    while (tries < 25 && !runtime.hasAuthorizedIncomingStandby()) {
+                        Thread.sleep(800)
+                        tries++
+                    }
+                    val st = runtime.settings.state.value
+                    val authorized = runtime.hasAuthorizedIncomingStandby()
+                    val r = if (authorized) {
+                        kotlinx.coroutines.runBlocking { runtime.startBackgroundStandby() }
+                    } else {
+                        null
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app,
+                        "call standby restore: waited=" + (tries * 800) + "ms authorized=" + authorized +
+                            " enabled=" + st.enabled + " autoAnswer=" + st.autoAnswer +
+                            " bgAuth=" + st.backgroundStandbyAuthorized +
+                            " result=" + (r?.let { (if (it.ok) "ok " else "fail ") + it.message } ?: "-"),
+                    )
+                }
+            }
+        }
 
         super.onCreate()
         // 微信代接:启动时预合成开场白。实测来电时现合成要 10 秒以上,对方早挂了。
