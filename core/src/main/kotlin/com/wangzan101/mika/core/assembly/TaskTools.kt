@@ -139,6 +139,8 @@ fun toolDispatcher(
     taskMemory: com.wangzan101.mika.core.memory.TaskMemoryStore? = null,
     /** 这两天的通知原文和存着的各天、各周、各月的归纳(主动能力攒下的、够格带进任务的);给了才提供 notices_read。 */
     notices: com.wangzan101.mika.core.proactive.NoticeSource? = null,
+    /** 手动录制的宏:空表示这个任务没有可用录制(就不装这两个工具)。 */
+    macros: com.wangzan101.mika.core.macro.MacroPort? = null,
 ): ToolDispatcher {
     val screenshotStore = sandbox?.takeIf {
         it.status() !is com.wangzan101.mika.core.cap.sandbox.SandboxStatus.Unsupported &&
@@ -165,6 +167,10 @@ fun toolDispatcher(
         object : CapabilityProvider {
             override val id = com.wangzan101.mika.core.cap.imagegen.VIDEO_GEN
             override fun open(spec: RunSpec) = com.wangzan101.mika.core.cap.imagegen.VideoGenCapability(videoGen)
+        },
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.macro.MACRO
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.macro.MacroCapability(macros)
         },
         object : CapabilityProvider {
             override val id = SANDBOX

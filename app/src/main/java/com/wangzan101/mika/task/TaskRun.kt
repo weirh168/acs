@@ -1034,6 +1034,8 @@ class TaskRun(
                 deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,
                 taskMemory = taskMemory,
                 utterances = utterances, conversationId = conversationId,
+                // 手动录制的宏:用户自己录一条,这里让模型能「照录制跑」
+                macros = com.wangzan101.mika.macro.MacroRuntime.port(service),
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },
