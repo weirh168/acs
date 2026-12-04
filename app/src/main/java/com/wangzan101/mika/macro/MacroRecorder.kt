@@ -311,8 +311,20 @@ object MacroRecorder {
     private fun Recording.clampX(x: Int): Int = x.coerceIn(0, width - 1)
     private fun Recording.clampY(y: Int): Int = y.coerceIn(0, height - 1)
 
-    private fun labelOf(node: AccessibilityNodeInfo): String? =
-        (node.text?.toString() ?: node.contentDescription?.toString())?.trim()?.take(20)?.takeIf { it.isNotEmpty() }
+    /**
+     * 只给**按钮类**短文字留名字,长文字(文章标题、消息内容)一律不留。
+     *
+     * 有名字的步骤回放时会去屏幕上找这个名字,找不到就停下问你——这对「确定」「发送」
+     * 这种按钮是对的,但对信息流里的文章标题是灾难:内容每天都不一样,拿它当锚点
+     * 必然对不上(实测「头条长浏览」跑到第 9 步就停在一篇文章标题上)。
+     * 所以这里只保留短标签,内容类文字退回纯坐标点按(和录的时候人按的位置一致)。
+     */
+    private fun labelOf(node: AccessibilityNodeInfo): String? {
+        val raw = (node.text?.toString() ?: node.contentDescription?.toString())?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        val looksLikeContent = raw.length > 10 || raw.any { it in "，。！？；：、…—-\n" }
+        return if (looksLikeContent) null else raw.take(10)
+    }
 
     private fun cx(r: android.graphics.Rect) = r.centerX()
     private fun cy(r: android.graphics.Rect) = r.centerY()
