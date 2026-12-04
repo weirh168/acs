@@ -152,6 +152,18 @@ const routes = {
     return { ...(out.json ?? { ok: false, error: out.stderr || "begin 失败" }), reused, has_qr: !!latestQrPath };
   },
 
+  /** 在电脑屏幕上打开二维码图片:手机扫电脑比扫手机自己更顺手。 */
+  async "login/open_qr"() {
+    if (!latestQrPath || !fs.existsSync(latestQrPath)) {
+      return { ok: false, error: "还没有生成二维码,先点一次「重新扫码登录」" };
+    }
+    await new Promise((resolve) => {
+      execFile("cmd", ["/c", "start", "", latestQrPath], { windowsHide: true }, () => resolve());
+    });
+    log("open_qr: " + latestQrPath);
+    return { ok: true, path: latestQrPath };
+  },
+
   async "login/complete"() {
     return (await runCli(["auth", "login", "--complete"], { timeoutMs: 60_000 })).json ?? { ok: false };
   },

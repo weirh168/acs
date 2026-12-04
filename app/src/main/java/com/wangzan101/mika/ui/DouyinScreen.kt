@@ -167,6 +167,18 @@ fun DouyinScreen(onBack: () -> Unit) {
                     }
                 }) { Text("退出授权") }
                 }
+                TextButton(enabled = !busy, onClick = {
+                    busy = true
+                    qr = null
+                    scope.launch {
+                        val ok = com.wangzan101.mika.douyin.DouyinAutoAuth.run(context) { step ->
+                            loginLine = step
+                        }
+                        loginLine = if (ok) "授权成功(全程没扫码)" else loginLine
+                        busy = false
+                        runCatching { refresh() }
+                    }
+                }) { Text("自动授权(不用扫码)") }
                 loginLine?.let { Text(it, style = MikaType.Caption, color = MikaTheme.colors.ink2) }
                 qr?.let { bmp ->
                     Image(

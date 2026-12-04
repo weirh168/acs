@@ -82,6 +82,9 @@ object CallGuard {
             } catch (e: Throwable) {
                 failure = e.javaClass.simpleName + ": " + (e.message ?: "")
             }
+            // 顺带看一眼抖音授权:快到期或过期就提醒,过期会直接自动授权
+            runCatching { com.wangzan101.mika.douyin.DouyinAuthGuard.check(app) }
+                .onFailure { ReminderLog.append(app, "guard: douyin 检查失败 " + it.message) }
             val summary = "guard: " + prefs + " " + switches + " authorized=" + authorized +
                 " standby=" + standby + " tries=" + tries + " creds=" + creds +
                 (failure?.let { " failure=$it" } ?: "")

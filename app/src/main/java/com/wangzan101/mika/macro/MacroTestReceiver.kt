@@ -128,6 +128,19 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 抖音自动授权:等价于点设置页里的「自动授权(不用扫码)」
+            "autoauth" -> {
+                val app = context.applicationContext
+                Thread {
+                    val ok = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinAutoAuth.run(app) { step ->
+                            com.wangzan101.mika.task.ReminderLog.append(app, "autoauth step: " + step)
+                        }
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "autoauth result: " + ok)
+                }.start()
+                note(context, "autoauth: started")
+            }
             // 等价于用户点浮条上的「保存」:验证这条路真的会保存
             "chipstop" -> {
                 note(context, "chipstop: " + com.wangzan101.mika.macro.MacroRecorder.stopFromChip())

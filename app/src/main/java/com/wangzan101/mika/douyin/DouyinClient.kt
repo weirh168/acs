@@ -71,7 +71,7 @@ class DouyinClient(private val context: Context) : DouyinPort {
     // ---- 重新扫码登录 ----
 
     /** 登录开始的结果:有没有二维码、是不是"授权还在所以直接复用"。 */
-    data class LoginBegin(val hasQr: Boolean, val reused: Boolean, val expiresAt: String?)
+    data class LoginBegin(val hasQr: Boolean, val reused: Boolean, val expiresAt: String?, val verificationUrl: String? = null)
 
     suspend fun loginBegin(): LoginBegin = withContext(Dispatchers.IO) {
         // 桥把每个结果都包了一层 {ok, data: …},所以这几个字段在 data 里,不在最外层
@@ -83,6 +83,7 @@ class DouyinClient(private val context: Context) : DouyinPort {
             reused = body?.optBoolean("reused") == true,
             expiresAt = cli?.optString("expires_at")?.takeIf { it.isNotBlank() && it != "null" }
                 ?: body?.optString("expires_at")?.takeIf { it.isNotBlank() && it != "null" },
+            verificationUrl = cli?.optString("verification_url")?.takeIf { it.isNotBlank() && it != "null" },
         )
     }
 
