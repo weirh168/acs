@@ -2380,3 +2380,19 @@ adb shell tail -5 /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/wechat-d
 - 已回退安装 1.0.8(读能力更全):`install.ps1 -Force` 装的是最新版,1.0.8 需要从
   `https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-1.0.8-windows-amd64.zip` 取。
 - 想在抖音上"自动发作品",现在只剩 App 内自动化(手动录制 → 回放)。这是平台行为,不是我们的 bug。
+## 2026-12-04 抖音:不用电脑的自动发布(已跑通)
+
+API 投稿下线后,改走抖音官方的分享入口 + 无障碍操作,全程在手机上:
+
+1. `DouyinSharePublish`:把视频用 ACTION_SEND(FileProvider content://)交给抖音
+   → 抖音自己的 `share.OpenPlatformShareRealActivity` 打开编辑页(视频已带上);
+2. `DouyinAppPublish`:等「下一步」并点 → 等发布页 → 用无障碍 ACTION_SET_TEXT 填标题
+   → 点「发作品」→ 等界面离开发布页作为提交成功信号。
+
+稳定性做法:先退出抖音避免残留页面;每步按**文字**找控件(不用盲坐标);找不到就重试一次分享;
+文本输入优先无障碍 SET_TEXT(能输中文);测试入口见 MacroTestReceiver 的 `apppublish`。
+
+实测(真号,2026-12-04 23:11):
+  step1 share → step2 下一步 → step3 发布页 → step4 setText ok=true
+  → step5 tap 发作品 → step6 left=true,共 17 秒;
+  抖音「我」页显示该作品,详情页标「建筑守望者 · 1分钟前 · 测试视频」,可见性公开。

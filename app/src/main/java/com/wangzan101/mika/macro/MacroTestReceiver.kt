@@ -128,6 +128,33 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 抖音 App 内自动发布(测试入口):publish=1 才真点「发作品」
+            "apppublish" -> {
+                val app = context.applicationContext
+                val path = intent.getStringExtra("path").orEmpty()
+                val title = intent.getStringExtra("title").orEmpty()
+                val doPublish = intent.getStringExtra("publish") == "1"
+                Thread {
+                    val msg = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinAppPublish.run(app, path, title, doPublish)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "apppublish result: " + msg)
+                }.start()
+                note(context, "apppublish: started")
+            }
+            // 抖音分享发布:等价于让模型调 douyin_publish_via_app
+            "sharepublish" -> {
+                val app = context.applicationContext
+                val path = intent.getStringExtra("path").orEmpty()
+                val title = intent.getStringExtra("title").orEmpty()
+                Thread {
+                    val msg = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinSharePublish.run(app, path, title)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "sharepublish result: " + msg)
+                }.start()
+                note(context, "sharepublish: started")
+            }
             // 抖音自动授权:等价于点设置页里的「自动授权(不用扫码)」
             "autoauth" -> {
                 val app = context.applicationContext

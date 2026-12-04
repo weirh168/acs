@@ -1037,6 +1037,7 @@ class TaskRun(
                 // 手动录制的宏:用户自己录一条,这里让模型能「照录制跑」
                 macros = com.wangzan101.mika.macro.MacroRuntime.port(service),
             douyin = com.wangzan101.mika.douyin.DouyinRuntime.port(service),
+            douyinShare = { path, title, publish -> com.wangzan101.mika.douyin.DouyinAppPublish.run(service, path, title, publish) },
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },

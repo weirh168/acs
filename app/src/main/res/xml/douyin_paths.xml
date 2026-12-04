@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 给「分享视频到抖音」用:把手机存储里的视频以 content:// 形式交给别的 App 读取。
+     只用于本进程主动发起的 ACTION_SEND,配合 FLAG_GRANT_READ_URI_PERMISSION 一次性授权。 -->
+<paths>
+    <external-path name="external" path="." />
+    <external-files-path name="external_files" path="." />
+</paths>

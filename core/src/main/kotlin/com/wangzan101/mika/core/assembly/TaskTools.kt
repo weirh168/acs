@@ -143,6 +143,8 @@ fun toolDispatcher(
     macros: com.wangzan101.mika.core.macro.MacroPort? = null,
   /** 抖音(走电脑上的官方 CLI):空表示没配桥,这组工具不出现。 */
   douyin: com.wangzan101.mika.core.douyin.DouyinPort? = null,
+  /** 把视频交给抖音 App(系统分享),不经过电脑;null 表示这台手机上不支持。 */
+  douyinShare: (suspend (String, String, Boolean) -> String)? = null,
 ): ToolDispatcher {
     val screenshotStore = sandbox?.takeIf {
         it.status() !is com.wangzan101.mika.core.cap.sandbox.SandboxStatus.Unsupported &&
@@ -176,7 +178,7 @@ fun toolDispatcher(
         },
         object : CapabilityProvider {
             override val id = com.wangzan101.mika.core.douyin.DOUYIN
-            override fun open(spec: RunSpec) = com.wangzan101.mika.core.douyin.DouyinCapability(douyin)
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.douyin.DouyinCapability(douyin, douyinShare)
         },
         object : CapabilityProvider {
             override val id = SANDBOX

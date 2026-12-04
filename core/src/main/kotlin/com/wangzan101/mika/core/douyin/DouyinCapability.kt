@@ -11,6 +11,7 @@ import com.wangzan101.mika.core.tool.ToolContext
 import com.wangzan101.mika.core.tool.ToolDef
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.int
 import com.wangzan101.mika.core.tool.str
@@ -26,17 +27,25 @@ const val DOUYIN = "douyin"
  * 桥再去调 CLI。这里只做读:发布作品和发评论会真动用户账号,那要「先给方案、人点头」,
  * 等只读链路稳了再单独做。
  */
-internal class DouyinCapability(private val port: DouyinPort?) : Capability {
+internal class DouyinCapability(
+    private val port: DouyinPort?,
+    /** 把视频交给抖音 App(系统分享),完全不经过电脑。 */
+    private val shareToApp: (suspend (String, String, Boolean) -> String)? = null,
+) : Capability {
 
     override val id = DOUYIN
 
-    override fun status(): CapabilityStatus =
-        if (port == null) CapabilityStatus.Unavailable("还没连接电脑上的抖音桥") else CapabilityStatus.Available
+    override fun status(): CapabilityStatus = when {
+        shareToApp != null -> CapabilityStatus.Available
+        port == null -> CapabilityStatus.Unavailable("还没连接电脑上的抖音桥")
+        else -> CapabilityStatus.Available
+    }
 
-    override fun tools(): List<AgentTool> = if (port == null) {
-        emptyList()
-    } else {
-        listOf(
+    override fun tools(): List<AgentTool> {
+        val local = shareToApp?.let { share -> listOf(DouyinPublishViaAppTool { path, title, publish -> share(path, title, publish) }) }
+            ?: emptyList()
+        if (port == null) return local
+        return local + listOf(
             DouyinStatusTool { port.status() },
             DouyinProfileTool { port.profile() },
             DouyinWorksTool { n -> port.works(n) },
@@ -75,6 +84,9 @@ internal class DouyinCapability(private val port: DouyinPort?) : Capability {
             "  这种情况不要用 douyin_local_videos,哪怕电脑上有同名文件。\n" +
             "- 用户说「电脑上」「桌面上」「下载的」→ 才用 douyin_local_videos + douyin_publish_plan / douyin_publish_confirm。\n" +
             "- 用户没说清是他手机里的还是电脑上的,先问一句再动,不要猜。\n" +
+            "**发作品的正确做法(不用电脑)**:用 douyin_phone_videos 挑视频,再调 douyin_publish_via_app(path, title);\n" +
+            "ACS 会用系统分享把视频交给抖音,自动点「下一步」、填好标题,最后点「发作品」。\n" +
+            "这个过程是抖音官方的分享入口 + 无障碍点按钮,不需要电脑、不需要 API 授权;真发之前把视频和标题告诉用户。\n" +
             "**投稿接口已被抖音下线**(error_code 28001056,2026-12-04 实测):douyin_publish_plan / douyin_publish_confirm\n" +
             "只会返回「官方投稿接口已下线」。遇到这种情况,如实告诉用户:API 发不了作品,可以在抖音 App 里手动发,\n" +
             "或者用「手动录制」把发布流程录一条宏,以后按录制回放(设置 › 高级与其他 › 维护 › 手动录制)。不要反复重试,\n" +
@@ -350,5 +362,37 @@ internal class DouyinPhonePublishConfirmTool(private val publish: suspend (Strin
         if (path.isEmpty()) return fail("bad_path", "要给手机视频的完整路径")
         if (title.isEmpty()) return fail("bad_title", "标题不能为空")
         return ToolExecution(content = buildJsonObject { put("summary", publish(path, title)) })
+    }
+}
+/**
+ * 把手机里的视频交给抖音 App(系统分享)。不经过电脑、不调任何已下线的接口。
+ *
+ * 说明写清楚:这个工具只负责"把视频和文案送到抖音发布页",最后点「发布」还是人来做。
+ * 自动点发布属于脚本操作抖音,平台规则不允许,所以这里不提供。
+ */
+internal class DouyinPublishViaAppTool(private val share: suspend (String, String, Boolean) -> String) : AgentTool {
+    override val name = "douyin_publish_via_app"
+    override val verb = Verb.Upload
+    override val label = "交给抖音发布"
+    override val risk = Risk.Write
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "把手机里的视频用系统分享交给抖音,直接打开发布页(视频和文案都已带上),用户点「发布」即可。" +
+            "官方投稿接口已下线,这是不用电脑也能发作品的合规办法。",
+        mapOf(
+            "path" to str("手机视频的完整路径,用 douyin_phone_videos 拿"),
+            "title" to str("作品文案/标题"),
+            "publish" to bool("true=真的点发布;false=只填好停在发布页让人确认"),
+        ),
+        listOf("path"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val path = a.str("path", max = 400)?.trim().orEmpty()
+        if (path.isEmpty()) return fail("bad_path", "要给手机视频的完整路径")
+        val title = a.str("title", max = 200)?.trim().orEmpty()
+        val publish = a.bool("publish", true)
+        return ToolExecution(content = buildJsonObject { put("summary", share(path, title, publish)) })
     }
 }
