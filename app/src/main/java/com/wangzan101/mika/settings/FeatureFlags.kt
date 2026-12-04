@@ -406,6 +406,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private val SPEED_UPGRADES: List<Pair<String, (SpeedFlags) -> SpeedFlags>> = listOf(
             "speed_defaults_applied_v2" to { f -> f.copy(inlineScreen = true, batchSteps = true, adaptiveVision = true) },
             "speed_defaults_applied_v3" to { f -> f.copy(replay = true) },
+            // v4:做法页把步骤说成人话、成功计数开始起作用之后,再默认打开一次经验回放
+            "speed_defaults_applied_v4" to { f -> f.copy(replay = true) },
         )
         private const val PARALLEL_MAX = "parallel_max"
         private const val TASK_STEP_LIMIT = "task_step_limit"

@@ -799,6 +799,11 @@ fun RoutesScreen(
     val ctx = androidx.compose.ui.platform.LocalContext.current
     var confirmClear by remember { mutableStateOf(false) }
     var expanded by remember { mutableStateOf<String?>(null) }
+    // 包名 → 应用名:路线里的「打开(com.xxx)」读起来更像人话
+    fun appLabel(pkg: String): String? = runCatching {
+        val pm = ctx.packageManager
+        pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
+    }.getOrNull()
     PageScaffold(stringResource(R.string.settings_routes), onBack) {
         GroupCard {
             ListRow(
@@ -838,6 +843,13 @@ fun RoutesScreen(
             }
         }
         val list = routes.orEmpty()
+        val usable = list.count { !it.disabled }
+        if (list.isNotEmpty()) {
+            Text(
+                "能用 $usable 条做法，共 " + list.sumOf { it.steps.size } + " 步；重做同样的原话时会先照着做",
+                Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3,
+            )
+        }
         if (list.isNotEmpty()) {
             GroupLabel(stringResource(R.string.routes_title))
             GroupCard {
@@ -846,8 +858,8 @@ fun RoutesScreen(
                     Column {
                         ListRow(
                             MikaIcons.Route, r.template.take(48),
-                            stringResource(R.string.routes_row_sub, r.steps.size, r.successes, r.consecutiveMisses) +
-                                (r.missStep?.let { " · " + stringResource(R.string.routes_last_miss, it + 1) } ?: "") +
+                            com.wangzan101.mika.replay.RouteSummary.stats(r, System.currentTimeMillis()) +
+                                " · " + com.wangzan101.mika.replay.RouteSummary.outline(r, ::appLabel) +
                                 if (r.disabled) " · " + stringResource(R.string.routes_disabled) else "",
                             first = i == 0,
                             onClick = { expanded = if (open) null else r.id },
@@ -856,7 +868,7 @@ fun RoutesScreen(
                             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) {
                                 r.steps.forEachIndexed { si, st ->
                                     Text(
-                                        "${si + 1}. ${st.tool}  ${st.argsJson.take(120)}",
+                                        "${si + 1}. " + com.wangzan101.mika.replay.RouteSummary.step(st, ::appLabel),
                                         style = MikaType.Caption, color = MikaTheme.colors.ink3,
                                     )
                                 }
