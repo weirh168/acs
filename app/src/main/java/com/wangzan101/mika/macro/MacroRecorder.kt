@@ -57,12 +57,34 @@ object MacroRecorder {
     private val main = Handler(Looper.getMainLooper())
 
     /** 录制中的浮条;停止时回调保存(名字用自动名,之后可改名)。 */
-    private val chip: MacroChip by lazy {
-        MacroChip(onStop = {
-            val rec = current ?: return@MacroChip
-            val auto = "录制 " + java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
-            stop(auto, rec.width, rec.height)
-        })
+    private val chip: MacroChip by lazy { MacroChip(onStop = { stopFromChip() }) }
+
+    /**
+     * 浮条上点「停止」时做的事:收尾 + **真的存下来**。
+     *
+     * 之前这里只做了 stop(),没有 put —— 用户以为存好了,其实掉的录制直接消失
+     * (2026-12-04 用户录了 33 步就撞上这个)。
+     */
+    fun stopFromChip(): String {
+        val rec = current ?: return "not-recording"
+        val auto = "录制 " + java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
+        val saved = stop(auto, rec.width, rec.height)
+        val ctx = ScreenAccessibility.instance.value?.applicationContext ?: lastContext
+        return when {
+            saved == null -> {
+                log("macro rec: chip stop, 没有任何动作被记录,未保存")
+                "empty"
+            }
+            ctx == null -> {
+                log("macro rec: chip stop, 拿不到 context,未保存 " + saved.name)
+                "no-context"
+            }
+            else -> {
+                val ok = runCatching { MacroStore.of(ctx).put(saved) }.isSuccess
+                log("macro rec: " + (if (ok) "saved" else "保存失败") + " '" + saved.name + "' actions=" + saved.actions.size + " (浮条停止)")
+                if (ok) "saved:" + saved.name + ":" + saved.actions.size else "fail:" + saved.name
+            }
+        }
     }
 
     /**

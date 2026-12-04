@@ -128,6 +128,24 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 等价于用户点浮条上的「停止」:验证这条路真的会保存
+            "chipstop" -> {
+                note(context, "chipstop: " + com.wangzan101.mika.macro.MacroRecorder.stopFromChip())
+            }
+            // 从一段完整的 Macro JSON 导入(用于抢救日志里还留着步骤、但没写进文件的录制)
+            "import" -> {
+                val raw = intent.getStringExtra("json").orEmpty()
+                val parsed = runCatching {
+                    kotlinx.serialization.json.Json { ignoreUnknownKeys = true }
+                        .decodeFromString(com.wangzan101.mika.core.macro.Macro.serializer(), raw)
+                }.getOrNull()
+                if (parsed == null) {
+                    note(context, "import: 解析失败")
+                } else {
+                    val stored = MacroStore.of(context).put(parsed.copy(id = MacroStore.newId()))
+                    note(context, "imported " + stored.name + " actions=" + stored.actions.size)
+                }
+            }
             "dump" -> {
                 val wanted = intent.getStringExtra("name").orEmpty()
                 val macro = MacroStore.of(context).find(wanted).firstOrNull()
