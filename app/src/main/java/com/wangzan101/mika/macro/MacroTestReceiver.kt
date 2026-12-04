@@ -84,6 +84,12 @@ class MacroTestReceiver : BroadcastReceiver() {
                     note(context, "removed " + macro.name + " with " + macro.actions.size + " actions")
                 }
             }
+            // 走一次真实的发送入口(等价于用户在对话里发这句话),用来验证零 Token 触发
+            "goal" -> {
+                val text = intent.getStringExtra("text").orEmpty()
+                note(context, "goal: " + text)
+                com.wangzan101.mika.task.TaskService.start(context, text)
+            }
             "list" -> {
                 MacroStore.of(context).all().forEach { m ->
                     note(context, "macro '${m.name}' pkg=${m.packageName} actions=${m.actions.size} runs=${m.runs}")

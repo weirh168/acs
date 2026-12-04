@@ -13,6 +13,10 @@ import com.wangzan101.mika.core.macro.MacroRunResult
  */
 object MacroRuntime {
 
+    /** 现在最前面的 App;读不到就是 null。 */
+    private fun foregroundPackage(a11y: ScreenAccessibility): String? =
+        runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+
     /** 给任务用的端口;宏库为空时返回 null,这两个工具就不装。 */
     fun port(context: Context): MacroPort? {
         val store = MacroStore.of(context)
@@ -27,17 +31,39 @@ object MacroRuntime {
                     ?: return MacroRunResult(false, 0, 0, "没有叫「$name」的录制")
                 val a11y = ScreenAccessibility.instance.value
                     ?: return MacroRunResult(false, 0, 0, "无障碍没连上,没法回放")
-                // 先把录制时那个 App 拉到前台:坐标是按它的界面记的,停在别的 App 上会点错地方
+                // 先把录制时那个 App 拉到前台:坐标是按它的界面记的,停在别的 App 上会点错地方。
+                // 必须经无障碍服务发起——普通 Service 在后台 startActivity 会被系统拦下(Android 12+)。
                 runCatching {
                     context.packageManager.getLaunchIntentForPackage(macro.packageName)?.let { intent ->
                         intent.addFlags(
                             android.content.Intent.FLAG_ACTIVITY_NEW_TASK or
                                 android.content.Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED,
                         )
-                        context.startActivity(intent)
+                        a11y.startActivity(intent)
                     }
+                }.onFailure {
+                    com.wangzan101.mika.task.ReminderLog.append(context, "macro launch failed: " + it)
                 }
-                kotlinx.coroutines.delay(1_500)
+                kotlinx.coroutines.delay(1_000)
+                // 等它真的到前台再动手:刚装完 App、系统管家弹窗之类会盖在上面
+                // 冷启动一个没在内存里的 App 可能要好几秒,给它 15 秒
+                var front = foregroundPackage(a11y)
+                var waited = 0L
+                while (front != macro.packageName && waited < 15_000L) {
+                    kotlinx.coroutines.delay(300)
+                    waited += 300
+                    front = foregroundPackage(a11y)
+                }
+                com.wangzan101.mika.task.ReminderLog.append(
+                    context,
+                    "macro launch: " + macro.packageName + " front=" + (front ?: "?") + " waited=" + waited + "ms",
+                )
+                if (front != macro.packageName) {
+                    return MacroRunResult(
+                        false, 0, macro.actions.size,
+                        "没能把「${macro.packageName}」拉到前台（现在是「${front ?: "读不到"}」),已停",
+                    )
+                }
                 val dm = context.resources.displayMetrics
                 // 不传 beforeStep:对不上就停,把现场交给模型去问用户,不自己硬点
                 val result = MacroReplayer.run(a11y, macro, dm.widthPixels, dm.heightPixels)

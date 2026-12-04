@@ -734,6 +734,9 @@ class TaskService : Service() {
         taskState._busy.value = true
         taskState._conversationId.value = conversationId
         android.widget.Toast.makeText(this, "照录制跑「$macroName」…", android.widget.Toast.LENGTH_SHORT).show()
+        // 回放要能把目标 App 拉到前台:后台 Service 直接 startActivity 会被系统拦(Android 12+),
+        // 进前台服务态才不会。回放结束就撤掉。
+        runCatching { startInForeground(null, preparingNotification()) }
         scope.launch {
             val port = com.wangzan101.mika.macro.MacroRuntime.port(this@TaskService)
             val result = port?.run(macroName)
@@ -757,7 +760,15 @@ class TaskService : Service() {
                 }
             }
             val store = ConversationStore.shared(this@TaskService)
+            // 起个名字并回到那段对话:不走任务就没有别的地方会做这两件事
+            runCatching { nameConversation(store, conversationId, goal, RunProvenance()) }
             val status = if (result?.ok == true) "succeeded" else "failed"
+            com.wangzan101.mika.task.ReminderLog.append(
+                this@TaskService,
+                "macro direct: " + macroName + " ok=" + (result?.ok == true) +
+                    " steps=" + (result?.done ?: 0) + "/" + (result?.total ?: 0) +
+                    (result?.failure?.let { " why=" + it } ?: ""),
+            )
             runCatching {
                 store.append(
                     conversationId,
@@ -765,6 +776,7 @@ class TaskService : Service() {
                 )
             }.onFailure { Log.w(TAG, "could not save macro turn", it) }
             taskState._busy.value = false
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
             android.widget.Toast.makeText(this@TaskService, answer.lineSequence().first(), android.widget.Toast.LENGTH_SHORT).show()
         }
     }
