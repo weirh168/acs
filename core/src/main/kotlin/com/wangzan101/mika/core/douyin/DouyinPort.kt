@@ -34,6 +34,15 @@ interface DouyinPort {
 
     /** 真发投稿;调用前必须已经让用户确认过标题与文件。 */
     suspend fun publishConfirm(file: String, title: String): String
+
+    /** 手机上有哪些视频可发(路径 + 大小 + 时长)。 */
+    suspend fun phoneVideos(): String
+
+    /** 手机视频投稿方案:先把视频传到电脑,再出方案(不真发)。 */
+    suspend fun phonePublishPlan(phonePath: String, title: String): String
+
+    /** 手机视频真投稿;调用前必须已经让用户确认过。 */
+    suspend fun phonePublishConfirm(phonePath: String, title: String): String
 }
 
 data class DouyinStatus(

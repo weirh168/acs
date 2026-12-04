@@ -8,6 +8,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.asRequestBody
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -245,6 +246,77 @@ class DouyinClient(private val context: Context) : DouyinPort {
             if (msg.isNotBlank() && msg != "success") append(":").append(msg)
             if (itemId.isNotBlank()) append(",作品 ID ").append(itemId)
         }
+    }
+
+
+    // ---- 手机上的视频 ----
+
+    /** 手机上的视频:直接扫常见目录(ACS 有全盘访问权,不依赖 MediaStore 权限)。 */
+    override suspend fun phoneVideos(): String = withContext(Dispatchers.IO) {
+        val dirs = listOf(
+            "/sdcard/DCIM/Camera",
+            "/sdcard/Movies",
+            "/sdcard/Pictures",
+            "/sdcard/Download",
+            "/sdcard/DCIM/ScreenRecorder",
+        )
+        val found = mutableListOf<Triple<String, Long, Long>>()
+        for (d in dirs) {
+            val dir = File(d)
+            if (!dir.isDirectory) continue
+            dir.listFiles()?.forEach { f ->
+                val n = f.name.lowercase()
+                val isVideo = n.endsWith(".mp4") || n.endsWith(".mov") || n.endsWith(".m4v") || n.endsWith(".webm")
+                if (isVideo && f.isFile && f.canRead()) {
+                    found.add(Triple(f.absolutePath, f.length(), f.lastModified()))
+                }
+            }
+        }
+        if (found.isEmpty()) {
+            return@withContext "手机在这几个目录里没有视频:DCIM/Camera、Movies、Pictures、Download、DCIM/ScreenRecorder"
+        }
+        val sorted = found.sortedByDescending { it.third }.take(10)
+        buildString {
+            append("手机上的视频(按时间倒序,共 ").append(found.size).append(" 个):\n")
+            sorted.forEachIndexed { i, (path, size, mtime) ->
+                append(i + 1).append(". ").append(File(path).name)
+                    .append("  ").append(size / 1048576).append("MB")
+                    .append("  ").append(java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA).format(java.util.Date(mtime)))
+                    .append("\n   ").append(path).append('\n')
+            }
+        }
+    }
+    /** 把手机上的视频传给电脑桥,返回电脑上的路径。 */
+    private fun uploadToBridge(phonePath: String): String {
+        val file = File(phonePath)
+        if (!file.exists() || !file.canRead()) throw IllegalStateException("手机上读不到这个视频:" + phonePath)
+        val t = token() ?: throw IllegalStateException("还没配抖音桥令牌")
+        val media = "application/octet-stream".toMediaType()
+        val request: Request = Request.Builder()
+            .url(baseUrl().trimEnd('/') + "/file/put?name=" + android.net.Uri.encode(file.name))
+            .header("X-Token", t)
+            .post(file.asRequestBody(media))
+            .build()
+        http.newCall(request).execute().use { resp: okhttp3.Response ->
+            val text = resp.body?.string().orEmpty()
+            if (!resp.isSuccessful) throw IllegalStateException("上传失败 HTTP " + resp.code)
+            val root = JSONObject(text)
+            val path = root.optJSONObject("data")?.optString("path").orEmpty()
+            if (path.isBlank()) throw IllegalStateException("桥没返回落盘路径:" + text.take(160))
+            return path
+        }
+    }
+
+    override suspend fun phonePublishPlan(phonePath: String, title: String): String = withContext(Dispatchers.IO) {
+        val remote = runCatching { uploadToBridge(phonePath) }.getOrElse { return@withContext "上传失败:" + (it.message ?: "") }
+        val body = JSONObject().put("file", remote).put("title", title).put("confirm", false).toString()
+        describePublish(call("/video/publish", body), "方案")
+    }
+
+    override suspend fun phonePublishConfirm(phonePath: String, title: String): String = withContext(Dispatchers.IO) {
+        val remote = runCatching { uploadToBridge(phonePath) }.getOrElse { return@withContext "上传失败:" + (it.message ?: "") }
+        val body = JSONObject().put("file", remote).put("title", title).put("confirm", true).toString()
+        describePublish(call("/video/publish", body), "投稿")
     }
 
     override suspend fun comments(itemId: String, count: Int): String = withContext(Dispatchers.IO) {

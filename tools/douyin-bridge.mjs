@@ -213,6 +213,25 @@ const routes = {
     return (await runCli(args, { timeoutMs: 600_000 })).json ?? { ok: false };
   },
 
+  /** 手机把视频传上来:落到桥的 uploads 目录,返回路径供投稿用。 */
+  async "file/put"(query, body, req) {
+    const name = String(query.get("name") || "upload.mp4").replace(/[\\/:*?<>|]/g, "_").slice(-80);
+    if (!/\.(mp4|mov|m4v|webm)$/i.test(name)) return { ok: false, error: "只接受 mp4/mov/m4v/webm" };
+    const dir = path.join(STATE_DIR, "uploads");
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, Date.now() + "-" + name);
+    const chunks = [];
+    let total = 0;
+    for await (const c of req) {
+      total += c.length;
+      if (total > 512 * 1024 * 1024) return { ok: false, error: "文件超过 512MB" };
+      chunks.push(c);
+    }
+    fs.writeFileSync(dest, Buffer.concat(chunks));
+    log("file/put " + name + " -> " + dest + " (" + total + " bytes)");
+    return { ok: true, path: dest, bytes: total };
+  },
+
   /** 电脑上哪些目录有视频可用(给用户挑,不让模型瞎猜路径)。 */
   async "video/local"() {
     const dirs = [path.join(HOME, "Videos"), path.join(HOME, "Desktop"), path.join(HOME, "Downloads")];
@@ -261,8 +280,11 @@ const server = http.createServer(async (req, res) => {
   if (!handler) return json(res, 404, { ok: false, error: `没有这个动作:${route}`, actions: Object.keys(routes) });
 
   try {
-    const body = req.method === "POST" ? await readBody(req) : {};
-    const result = await handler(url.searchParams, body);
+    // file/put 收原始字节,不能先 JSON.parse
+    const body = req.method === "POST" ? (route === "file/put" ? {} : await readBody(req)) : {};
+    const result = route === "file/put"
+      ? await handler(url.searchParams, body, req)
+      : await handler(url.searchParams, body);
     json(res, 200, { ok: true, data: result });
   } catch (e) {
     log(`ERROR ${route}: ${e}`);

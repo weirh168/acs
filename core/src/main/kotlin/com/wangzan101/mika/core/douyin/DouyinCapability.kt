@@ -46,6 +46,9 @@ internal class DouyinCapability(private val port: DouyinPort?) : Capability {
             DouyinLocalVideosTool { port.localVideos() },
             DouyinPublishPlanTool { file, title -> port.publishPlan(file, title) },
             DouyinPublishConfirmTool { file, title -> port.publishConfirm(file, title) },
+            DouyinPhoneVideosTool { port.phoneVideos() },
+            DouyinPhonePublishPlanTool { path, title -> port.phonePublishPlan(path, title) },
+            DouyinPhonePublishConfirmTool { path, title -> port.phonePublishConfirm(path, title) },
         )
     }
 
@@ -61,12 +64,20 @@ internal class DouyinCapability(private val port: DouyinPort?) : Capability {
             "- douyin_works:我最近的作品,带作品 ID;\n" +
             "- douyin_comments:某条作品下的评论(要用作品 ID)。\n" +
             "回答用中文说结论,不要把原始 JSON、open_id 或内部字段贴给用户;作品 ID 只在继续查评论时用。\n" +
-            "发布作品、发评论、回复评论还没做,用户要这些时直说「这一步还没接上」,不要用手机点抖音代替。\n" +
             "工具报没授权时,提醒用户重新授权(设置 › 高级与其他 › 维护 › 抖音,里面能一键自动授权)。\n" +
-            "写操作(发评论、投稿)必须分成两步:先用 douyin_comment_draft / douyin_publish_plan 出方案给人看,\n" +
-            "把作品、内容或文件、标题原样摆出来,等用户明确说「发」之后才调 douyin_comment_send / douyin_publish_confirm。\n" +
-            "用户没明确确认时绝不发送;发送后如实汇报结果(成功给作品/评论 ID,失败原样说明)。\n" +
-            "投稿要先 douyin_local_videos 列出电脑上的视频给用户挑,不要自己编路径。"
+            "写操作(发评论、投稿)必须分两步:先出方案给人看,用户明确说「发」之后才真发。\n" +
+            "- 评论:douyin_comment_draft 出草稿 → 用户确认 → douyin_comment_send;\n" +
+            "- 投稿:先出方案 → 用户确认 → 真发。\n" +
+            "用户没明确确认时绝不发送;发完如实汇报(成功给作品/评论 ID,失败原样说明)。\n" +
+            "投稿分两个来源,**按用户原话选,不要混**:\n" +
+            "- 用户说「手机相册」「手机里」「我拍的」「刚录的」→ 只用 douyin_phone_videos 列手机视频,\n" +
+            "  再用 douyin_phone_publish_plan / douyin_phone_publish_confirm(会先把视频传到电脑)。\n" +
+            "  这种情况不要用 douyin_local_videos,哪怕电脑上有同名文件。\n" +
+            "- 用户说「电脑上」「桌面上」「下载的」→ 才用 douyin_local_videos + douyin_publish_plan / douyin_publish_confirm。\n" +
+            "- 用户没说清是他手机里的还是电脑上的,先问一句再动,不要猜。\n" +
+            "两条路的路径都必须来自工具返回,不要自己编。\n" +
+            "看手机里的视频**必须**调 douyin_phone_videos;不要自己打开相册 App 翻、不要截屏去找、也不要用相册界面猜文件名。\n" +
+            "同理,看电脑上的视频必须调 douyin_local_videos。"
     }
 }
 
@@ -270,5 +281,70 @@ internal class DouyinPublishConfirmTool(private val publish: suspend (String, St
         if (file.isEmpty()) return fail("bad_file", "要给电脑上的视频完整路径")
         if (title.isEmpty()) return fail("bad_title", "标题不能为空")
         return ToolExecution(content = buildJsonObject { put("summary", publish(file, title)) })
+    }
+}
+
+/** 手机相册里的视频。 */
+internal class DouyinPhoneVideosTool(private val list: suspend () -> String) : AgentTool {
+    override val name = "douyin_phone_videos"
+    override val verb = Verb.Query
+    override val label = "看手机里的视频"
+    override val risk = Risk.Read
+    override val offScreen = true
+    override val def = ToolDef(name, "列出手机相册里的视频(名字、大小、时长、路径),给用户挑来投稿。用户说手机里的视频时必须先调这个,不要自己打开相册翻。", emptyMap(), emptyList())
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        ToolExecution(content = buildJsonObject { put("summary", list()) })
+}
+
+/** 手机视频投稿方案:先传到电脑再出方案,不真发。 */
+internal class DouyinPhonePublishPlanTool(private val plan: suspend (String, String) -> String) : AgentTool {
+    override val name = "douyin_phone_publish_plan"
+    override val verb = Verb.Query
+    override val label = "手机视频投稿方案"
+    override val risk = Risk.Read
+    override val offScreen = true
+    override val def = ToolDef(
+        name,
+        "用手机里的视频生成投稿方案(会自动传到电脑再 dry-run,不真发)。把结果给用户确认,他说发再调 douyin_phone_publish_confirm。",
+        mapOf(
+            "path" to str("手机视频的完整路径,用 douyin_phone_videos 拿"),
+            "title" to str("作品标题,55 字以内"),
+        ),
+        listOf("path", "title"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val path = a.str("path", max = 400)?.trim().orEmpty()
+        val title = a.str("title", max = 80)?.trim().orEmpty()
+        if (path.isEmpty()) return fail("bad_path", "要给手机视频的完整路径")
+        if (title.isEmpty()) return fail("bad_title", "标题不能为空")
+        return ToolExecution(content = buildJsonObject { put("summary", plan(path, title)) })
+    }
+}
+
+/** 手机视频真投稿:调用前必须让用户确认。 */
+internal class DouyinPhonePublishConfirmTool(private val publish: suspend (String, String) -> String) : AgentTool {
+    override val name = "douyin_phone_publish_confirm"
+    override val verb = Verb.Upload
+    override val label = "发手机视频"
+    override val risk = Risk.Write
+    override val offScreen = true
+    override val def = ToolDef(
+        name,
+        "把手机里的视频真的发到抖音。**只有用户看过方案并明确说「发」之后才调用**。",
+        mapOf(
+            "path" to str("手机视频的完整路径"),
+            "title" to str("作品标题,和用户确认过的一致"),
+        ),
+        listOf("path", "title"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val path = a.str("path", max = 400)?.trim().orEmpty()
+        val title = a.str("title", max = 80)?.trim().orEmpty()
+        if (path.isEmpty()) return fail("bad_path", "要给手机视频的完整路径")
+        if (title.isEmpty()) return fail("bad_title", "标题不能为空")
+        return ToolExecution(content = buildJsonObject { put("summary", publish(path, title)) })
     }
 }
