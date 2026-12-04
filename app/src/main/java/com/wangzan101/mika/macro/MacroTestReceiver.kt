@@ -89,6 +89,27 @@ class MacroTestReceiver : BroadcastReceiver() {
                     note(context, "macro '${m.name}' pkg=${m.packageName} actions=${m.actions.size} runs=${m.runs}")
                 }
             }
+            // 测试用:直接造一条一步的宏(验证「对不上就停」,不必真的点屏幕上存在的东西)
+            "seed" -> {
+                val dm = context.resources.displayMetrics
+                val label = intent.getStringExtra("label").orEmpty()
+                val pkg = intent.getStringExtra("pkg").orEmpty().ifBlank { "com.xingin.xhs" }
+                val macro = com.wangzan101.mika.core.macro.Macro(
+                    id = MacroStore.newId(),
+                    name = intent.getStringExtra("name").orEmpty().ifBlank { "种子" },
+                    packageName = pkg,
+                    width = dm.widthPixels,
+                    height = dm.heightPixels,
+                    actions = listOf(
+                        com.wangzan101.mika.core.macro.MacroAction(
+                            kind = "tap", x = 540, y = 1200, holdMs = 60, label = label, pkg = pkg,
+                        ),
+                    ),
+                    createdAt = System.currentTimeMillis(),
+                )
+                MacroStore.of(context).put(macro)
+                note(context, "seeded " + macro.name + " label=" + label)
+            }
             "dump" -> {
                 val wanted = intent.getStringExtra("name").orEmpty()
                 val macro = MacroStore.of(context).find(wanted).firstOrNull()

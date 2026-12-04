@@ -39,6 +39,7 @@ object MacroRuntime {
                 }
                 kotlinx.coroutines.delay(1_500)
                 val dm = context.resources.displayMetrics
+                // 不传 beforeStep:对不上就停,把现场交给模型去问用户,不自己硬点
                 val result = MacroReplayer.run(a11y, macro, dm.widthPixels, dm.heightPixels)
                 store.put(
                     macro.copy(
@@ -47,7 +48,10 @@ object MacroRuntime {
                         misses = macro.misses + if (result.ok) 0 else 1,
                     ),
                 )
-                return MacroRunResult(result.ok, result.done, result.total, result.failure)
+                return MacroRunResult(
+                    result.ok, result.done, result.total, result.failure,
+                    result.stoppedAt ?: 0, result.expected, result.seen, result.blindSteps,
+                )
             }
         }
     }

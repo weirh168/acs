@@ -22,7 +22,17 @@ const val MACRO = "macro"
 class MacroBrief(val name: String, val packageName: String, val steps: Int, val runs: Int)
 
 /** 回放结果。 */
-class MacroRunResult(val ok: Boolean, val done: Int, val total: Int, val failure: String?)
+/** 回放结果;[stoppedAt]/[expected]/[seen] 用于「对不上时问用户」。 */
+class MacroRunResult(
+    val ok: Boolean,
+    val done: Int,
+    val total: Int,
+    val failure: String?,
+    val stoppedAt: Int = 0,
+    val expected: String? = null,
+    val seen: String? = null,
+    val blindSteps: List<Int> = emptyList(),
+)
 
 /**
  * 手动录制的宏:用户自己操作一遍、ACS 原样重放。
@@ -108,7 +118,17 @@ internal class MacroRun(private val run: suspend (String) -> MacroRunResult) : A
         val name = a.str("name", max = 40)?.trim().orEmpty()
         if (name.isEmpty()) return fail("missing_name", "name 不能为空")
         val result = run(name)
-        if (!result.ok) return fail("macro_failed", "回放没成:" + (result.failure ?: "未知原因"))
+        if (!result.ok) {
+            val why = result.failure ?: "未知原因"
+            val detail = buildString {
+                append(why)
+                if (result.stoppedAt > 0) append("(停在第 ${result.stoppedAt} 步)")
+                if (!result.expected.isNullOrBlank()) append(";录制时那里是『${result.expected}』")
+                if (!result.seen.isNullOrBlank()) append(";现在屏上是:${result.seen}")
+                append("。停下来问用户要不要按录制坐标硬点,不要自己继续点。")
+            }
+            return fail("macro_mismatch", detail)
+        }
         val payload = buildJsonObject {
             put("ok", true)
             put("steps", result.total)
