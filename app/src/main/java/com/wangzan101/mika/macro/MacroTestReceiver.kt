@@ -128,6 +128,86 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 只导航:把抖音停在「我 → 作品」,不碰删除
+            "openworks" -> {
+                val app = context.applicationContext
+                Thread {
+                    val msg = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinOpenWorks.open(app)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "openworks result: " + msg)
+                }.start()
+                note(context, "openworks: started")
+            }
+            // 无障碍点击一次:--ei x 100 --ei y 100(adb 的 input tap 会被抖音视频页过滤)
+            "tapx" -> {
+                val app = context.applicationContext
+                val x = intent.getIntExtra("x", -1)
+                val y = intent.getIntExtra("y", -1)
+                Thread {
+                    val a11y = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                    if (a11y == null) {
+                        com.wangzan101.mika.task.ReminderLog.append(app, "tapx: 无障碍没连上")
+                    } else {
+                        kotlinx.coroutines.runBlocking {
+                            runCatching { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+                        }
+                        com.wangzan101.mika.task.ReminderLog.append(app, "tapx: ($x,$y)")
+                    }
+                }.start()
+                note(context, "tapx: started")
+            }
+            // 删除作品:--es keyword 关键词 --es count 最多几条 --es dry 1=只看不删
+            "delwork" -> {
+                val app = context.applicationContext
+                val kw = intent.getStringExtra("keyword").orEmpty()
+                val cnt = intent.getStringExtra("count")?.toIntOrNull() ?: 2
+                val dry = intent.getStringExtra("dry") == "1"
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinDeleteWork.run(app, kw, cnt, dry)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app,
+                        "delwork result: matched=" + r.matched + " deleted=" + r.deleted + "\n" + r.notes.joinToString("\n"),
+                    )
+                }.start()
+                note(context, "delwork: started")
+            }
+            // 调试:把当前界面的无障碍节点(文字/描述/类名/坐标)打到日志
+            "dumptree" -> {
+                val app = context.applicationContext
+                Thread {
+                    val a11y = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                    if (a11y == null) {
+                        com.wangzan101.mika.task.ReminderLog.append(app, "dumptree: 无障碍没连上")
+                    } else {
+                        val root = a11y.rootInActiveWindow
+                        val sb = StringBuilder("dumptree pkg=" + (root?.packageName ?: "?") + "\n")
+                        fun walk(n: android.view.accessibility.AccessibilityNodeInfo?, d: Int) {
+                            if (n == null || d > 14) return
+                            val t = n.text?.toString()?.trim().orEmpty()
+                            val c = n.contentDescription?.toString()?.trim().orEmpty()
+                            if (t.isNotEmpty() || c.isNotEmpty()) {
+                                val r = android.graphics.Rect()
+                                n.getBoundsInScreen(r)
+                                sb.append("  d").append(d)
+                                    .append(" [").append(n.className?.toString()?.substringAfterLast('.') ?: "?")
+                                    .append("] t=").append(t.take(24))
+                                    .append(" c=").append(c.take(20))
+                                    .append(" @").append(r.left).append(",").append(r.top)
+                                    .append("-").append(r.right).append(",").append(r.bottom)
+                                    .append(if (n.isClickable) " clickable" else "")
+                                    .append('\n')
+                            }
+                            for (i in 0 until n.childCount) walk(runCatching { n.getChild(i) }.getOrNull(), d + 1)
+                        }
+                        walk(root, 0)
+                        com.wangzan101.mika.task.ReminderLog.append(app, "dumptree:\n" + sb.toString().take(6000))
+                    }
+                }.start()
+                note(context, "dumptree: started")
+            }
             // 发布后核对:去抖音「我 → 作品」看有没有标题对得上的作品
             "verify" -> {
                 val app = context.applicationContext
