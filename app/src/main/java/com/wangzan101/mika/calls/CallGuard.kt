@@ -1,0 +1,107 @@
+package com.wangzan101.mika.calls
+
+import android.app.AlarmManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.task.ReminderLog
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * AI 接电话的常开保护。
+ *
+ * AI 接听是要能接住真实来电的功能,任何一环掉了用户只会在"电话没接"的时候才发现,
+ * 所以这里把它做成可自愈的:以下四处任何一处触发都跑一次 [ensure]。
+ *
+ * - 开机([CallGuardReceiver] 收到 BOOT_COMPLETED)
+ * - 解锁(ACTION_USER_PRESENT):锁屏时进程被杀留下的坑,解锁后补
+ * - 进程重建([MikaApp] 启动时)
+ * - 每 15 分钟巡检一次(alarm):前面三条都可能被系统拦,这条是最后的兜底
+ *
+ * [ensure] 只做三件事:把两个开关摆回开、把后台待命拉起来、把结果写一行日志。
+ * 不做任何"接电话"的动作,来电仍然由 [CallStandbyService] 按规则处理。
+ *
+ * 每一步都单独兜住异常:任何一步失败都要留下日志,否则下次又变成"电话没接且不知道为什么"。
+ */
+object CallGuard {
+
+    private const val PREFS = "mika_call_settings"
+    private const val ACTION_CHECK = "com.wangzan101.mika.calls.GUARD_CHECK"
+    private const val REQUEST = 90_119
+    private const val INTERVAL_MS = 15 * 60 * 1000L
+
+    suspend fun ensure(context: Context): String {
+        val app = context.applicationContext as? MikaApp ?: return "not-app"
+        return withContext(Dispatchers.IO) {
+            var prefs = "?"
+            var switches = "?"
+            var authorized = false
+            var standby = false
+            var creds = false
+            var tries = 0
+            var failure: String? = null
+            try {
+                val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                prefs = "enabled=" + p.getBoolean("enabled", true) + " autoAnswer=" + p.getBoolean("auto_answer", true)
+
+                // 1) 开关必须开着:用户要求装完、重启后都常开
+                val settings = app.calls.settings
+                val before = settings.state.value
+                if (!before.enabled || !before.autoAnswer) {
+                    runCatching { settings.save(before.copy(enabled = true, autoAnswer = true)) }
+                }
+                val after = settings.state.value
+                switches = "enabled=" + after.enabled + " autoAnswer=" + after.autoAnswer + " audioVerified=" + after.audioVerified
+                creds = after.credentialsConfigured
+
+                // 2) 后台待命必须授权并在跑。刚起进程时读语音凭据会失败(keystore 还没热),
+                //    授权会被误判失败,所以重试几次。
+                authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
+                while (!authorized && tries < 5) {
+                    runCatching { settings.authorizeBackgroundStandby() }
+                    authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
+                    if (authorized) break
+                    kotlinx.coroutines.delay(1_500)
+                    tries++
+                }
+                standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
+                if (authorized && !standby) {
+                    // 走开机用的那条动作:它会把常驻标记置上,锁屏时也不会被"请解锁"挡下
+                    runCatching { app.startForegroundService(CallStandbyService.bootIntent(app)) }
+                    standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
+                }
+            } catch (e: Throwable) {
+                failure = e.javaClass.simpleName + ": " + (e.message ?: "")
+            }
+            val summary = "guard: " + prefs + " " + switches + " authorized=" + authorized +
+                " standby=" + standby + " tries=" + tries + " creds=" + creds +
+                (failure?.let { " failure=$it" } ?: "")
+            ReminderLog.append(app, summary)
+            summary
+        }
+    }
+
+    /** 装一次 15 分钟巡检;重复调用只会更新同一个 PendingIntent。 */
+    fun scheduleWatchdog(context: Context) {
+        val app = context.applicationContext ?: return
+        runCatching {
+            val manager = app.getSystemService(AlarmManager::class.java) ?: return
+            val pi = PendingIntent.getBroadcast(
+                app, REQUEST,
+                Intent(app, CallGuardReceiver::class.java).setAction(ACTION_CHECK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            if (Build.VERSION.SDK_INT >= 23) {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + INTERVAL_MS, pi)
+            } else {
+                manager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + INTERVAL_MS, pi)
+            }
+        }
+        ReminderLog.append(app, "guard: watchdog scheduled in ${INTERVAL_MS / 60000} min")
+    }
+
+    internal fun checkAction() = ACTION_CHECK
+}

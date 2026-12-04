@@ -308,6 +308,9 @@ class CallRuntime(private val app: MikaApp) {
 
     internal fun hasAuthorizedIncomingStandby(): Boolean = isStandbyOptedIn() && settings.state.value.backgroundStandbyAuthorized
 
+    /** 常开保护用:后台待命此刻是否常驻着(只读,不起服务)。 */
+    internal fun isStandbyRunningForGuard(): Boolean = isIncomingStandbyRunning()
+
     private fun isIncomingStandbyRunning(): Boolean = standbyService?.stickyAutoAnswer == true && hasAuthorizedIncomingStandby()
 
     internal fun hasLockedDialForegroundWork(): Boolean = userUnlocked() && settings.state.value.enabled &&

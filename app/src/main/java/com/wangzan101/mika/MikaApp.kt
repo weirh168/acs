@@ -632,10 +632,9 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         // 只有用户开过自动接听、且已授权后台待命才起，不擅自占前台
         if (!quit) scope.launch(Dispatchers.IO) {
             runCatching {
-                val prefs = getSharedPreferences("mika_call_settings", MODE_PRIVATE)
-                val on = prefs.getBoolean("enabled", false) && prefs.getBoolean("auto_answer", false) &&
-                    prefs.getBoolean("background_standby_authorized", false)
-                if (on) startForegroundService(com.wangzan101.mika.calls.CallStandbyService.bootIntent(this@MikaApp))
+                // 交给常开保护统一处理:开关摆回开、待命拉起来、并排好 15 分钟巡检
+                com.wangzan101.mika.calls.CallGuard.ensure(this@MikaApp)
+                com.wangzan101.mika.calls.CallGuard.scheduleWatchdog(this@MikaApp)
             }
         }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
