@@ -823,7 +823,7 @@ private fun EmptyState(
             }
             return@Column
         }
-        // 直接打开:用户排过序就用他的顺序,点一下就走,长按移到最前
+        // 打开:用户排过序就用他的顺序,点一下就走,长按移到最前
         val quickCtx = LocalContext.current
         var orderVersion by remember { mutableStateOf(0) }
         val installed = remember(quickCtx, orderVersion) {
@@ -839,7 +839,7 @@ private fun EmptyState(
                 Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("直接打开", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+                Text("打开", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
                 if (installed.size > 4) {
                     Text("换一批", Modifier.clickable(role = Role.Button) { appPage++ },
                         style = ExampleText, color = c.accent)
