@@ -109,7 +109,7 @@ object DouyinEngage {
             )
         }
 
-        if (!tapSend(a11y)) return Result(false, "没找到「发送」按钮")
+        if (!tapSend(a11y, geo)) return Result(false, "没找到「发送」按钮(节点和 OCR 都没有)")
         delay(2500)
         // 验证:自己的评论应该出现在列表里(或至少输入框被清空)
         val appeared = commentExists(a11y, body)
@@ -171,7 +171,7 @@ object DouyinEngage {
             .firstOrNull { it.isNotBlank() }
             ?.trim()
             .orEmpty()
-        val cut = name.indexOfFirst { it.isDigit() || it == '·' || it == '|' }
+        val cut = name.indexOfFirst { !(it in '一'..'龥' || it.isLetterOrDigit()) }
         if (cut > 0) name = name.substring(0, cut).trim()
         return name.takeIf { it.isNotEmpty() }
     }
@@ -263,14 +263,23 @@ object DouyinEngage {
         return n
     }
 
-    /** 把文字打进评论输入框(ACTION_SET_TEXT,不用模拟打字)。 */
+    /** 把文字打进评论输入框:先点一下输入框进入编辑态(否则「发送」按钮不出现),再 ACTION_SET_TEXT。 */
     private suspend fun setCommentText(a11y: ScreenAccessibility, text: String): Boolean {
         val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
         val edit = findEditable(root, 0) ?: return false
+        // 1) 点输入框:这是关键,不点它抖音不显示「发送」
+        val r = Rect()
+        edit.getBoundsInScreen(r)
+        if (r.width() > 0) {
+            withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+            delay(1200)
+        }
+        // 2) 写文字
+        val target = findEditable(runCatching { a11y.rootInActiveWindow }.getOrNull(), 0) ?: edit
         val args = android.os.Bundle()
         args.putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, text)
-        val ok = runCatching { edit.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) }.getOrDefault(false)
-        delay(600)
+        val ok = runCatching { target.performAction(AccessibilityNodeInfo.ACTION_SET_TEXT, args) }.getOrDefault(false)
+        delay(800)
         return ok
     }
 
@@ -283,13 +292,62 @@ object DouyinEngage {
         return null
     }
 
-    private suspend fun tapSend(a11y: ScreenAccessibility): Boolean {
-        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
-        val btn = findText(root, listOf("发送", "发 送"), 0) ?: return false
-        val r = Rect()
-        btn.getBoundsInScreen(r)
-        withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
-        return true
+    private suspend fun tapSend(a11y: ScreenAccessibility, geo: ScreenGeo.Geo): Boolean {
+        // 1) 节点:找到「发送」后**沿父链点**(抖音的「发送」是个不可点的 TextView,直接点它没反应)
+        repeat(6) {
+            val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
+            val btn = root?.let { findText(it, listOf("发送"), 0) }
+            if (btn != null) {
+                if (clickNodeOrAncestor(btn)) {
+                    delay(300)
+                    return true
+                }
+                // 动作不行就用坐标兜底
+                val r = Rect()
+                btn.getBoundsInScreen(r)
+                if (r.width() > 0) {
+                    withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+                    delay(300)
+                    return true
+                }
+            }
+            delay(500)
+        }
+        // 2) OCR:有些版本「发送」是自绘的
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull()
+        if (shot is ScreenAccessibility.MainShot.Ok) {
+            val bmp = shot.bitmap
+            val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull()
+            runCatching { bmp.recycle() }
+            val hit = lines.orEmpty().firstOrNull { it.text.trim().contains("发送") }
+            if (hit != null) {
+                val b = hit.bounds
+                if (b.size >= 4) {
+                    val w = geo.width.toFloat()
+                    val h = geo.height.toFloat()
+                    val x = (b[0].coerceIn(0, 999) / 999f * w + b[2].coerceIn(0, 999) / 999f * w) / 2f
+                    val y = (b[1].coerceIn(0, 999) / 999f * h + b[3].coerceIn(0, 999) / 999f * h) / 2f
+                    withTimeoutOrNull(2_500) { a11y.taps(0, x, y, 1, 60, 0) }
+                    delay(300)
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /** 点节点;它自己不可点就往上找可点的父节点(最多 5 层)。 */
+    private fun clickNodeOrAncestor(node: AccessibilityNodeInfo?): Boolean {
+        var n = node
+        var depth = 0
+        while (n != null && depth < 5) {
+            if (n.isClickable) {
+                if (runCatching { n.performAction(AccessibilityNodeInfo.ACTION_CLICK) }.getOrDefault(false)) return true
+            }
+            n = runCatching { n.parent }.getOrNull()
+            depth++
+        }
+        return false
     }
 
     private fun findText(n: AccessibilityNodeInfo?, labels: List<String>, d: Int): AccessibilityNodeInfo? {
@@ -303,11 +361,16 @@ object DouyinEngage {
         return null
     }
 
+    /**
+     * 发出去没有:自己的评论应该出现在**评论列表**里。
+     * 注意要**跳过输入框** —— 输入框里还留着同样的文字,不排除就会假成功(踩过这个坑)。
+     */
     private fun commentExists(a11y: ScreenAccessibility, text: String): Boolean {
         val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
         val key = text.take(8)
         fun walk(n: AccessibilityNodeInfo?, d: Int): Boolean {
             if (n == null || d > 24) return false
+            if (n.isEditable) return false
             val s = (n.text?.toString().orEmpty() + " " + n.contentDescription?.toString().orEmpty())
             if (s.contains(key)) return true
             for (i in 0 until n.childCount) {
