@@ -225,6 +225,8 @@ fun ChatScreen(
     recommendations: RecommendedTaskStore? = null,
     /** 首页「定时任务」那一节的「全部」:打开定时任务页。 */
     onOpenPlans: () -> Unit = {},
+    /** 输入栏下面的三栏导航(新对话/技能/我的);由 ChatWithDrawer 传进来。 */
+    bottomNav: (@Composable () -> Unit)? = null,
 ) {
     // 授权到期或从未激活:一进首页就把会员申请摆出来(每个进程只弹一次,关掉可继续看页面)
     val licCtx = androidx.compose.ui.platform.LocalContext.current
@@ -537,8 +539,12 @@ fun ChatScreen(
             }
         }
         val composerCtx = LocalContext.current
+        Column(
+            Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }
+                .onSizeChanged { composerHeight = it.height },
+        ) {
         Composer(
-            Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
+            Modifier.fillMaxWidth(),
             backdrop = backdrop,
             text = input,
             draftKey = ui.conversationId,
@@ -598,6 +604,8 @@ fun ChatScreen(
             editRequest = editRequest,
         )
 
+            bottomNav?.invoke()
+        }
         AgentPip(
             pip = ui.pip,
             frame = frame,

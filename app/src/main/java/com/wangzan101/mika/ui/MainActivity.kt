@@ -428,6 +428,8 @@ private fun MikaRoot(
     val personalStart = remember { FeatureFlags.get(context).personalStart() }
     // 开机页(个人助手)已下线:一律从对话首页起步
     val nav = rememberNavStack(Route.Chat)
+    var mineSheet by remember { mutableStateOf(false) }
+    var adminFromMine by remember { mutableStateOf(false) }
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
     // 从设置页「重新配对」进来时先回到配对一步
@@ -637,6 +639,19 @@ private fun MikaRoot(
                             reduceMotion = MikaTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
                             onOpenPlans = { nav.push(Route.Plans) },
+                            bottomNav = {
+                                com.wangzan101.mika.ui.ChatBottomNav(
+                                    onNew = { app.chat.newConversation() },
+                                    // 直接落到「技能」子页,而不是停在「记忆」
+                                    // 直接落到「技能」子页:页面看到 openRequest 会自己切分段
+                                    onSkills = {
+                                        memoryRuntime.requestOpen(com.wangzan101.mika.memory.MemoryOpen(null))
+                                        nav.push(Route.Memory)
+                                    },
+                                    onMine = { mineSheet = true },
+                                )
+
+                            },
                             onOpenFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId; nav.push(Route.Files) },
                             openSettings = { nav.push(Route.Settings) },
                             openRun = { runId = it; nav.push(Route.Run) },
@@ -657,6 +672,22 @@ private fun MikaRoot(
                                 nav.push(Route.Teach)
                             },
                         )
+                        if (mineSheet) {
+                            com.wangzan101.mika.ui.MineSheet(
+                                onSettings = { nav.push(Route.Settings) },
+                                onAdmin = { adminFromMine = true },
+                                onFiles = {
+                                    filesFromDrawer = false
+                                    filesConversation = app.chat.ui.value.conversationId
+                                    nav.push(Route.Files)
+                                },
+                                onAbout = { nav.push(Route.About) },
+                                onDismiss = { mineSheet = false },
+                            )
+                        }
+                        if (adminFromMine) {
+                            com.wangzan101.mika.ui.AdminCodeDialog(isAdmin = true) { adminFromMine = false }
+                        }
                     }
                     var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
                     readyRelease?.let { release ->
