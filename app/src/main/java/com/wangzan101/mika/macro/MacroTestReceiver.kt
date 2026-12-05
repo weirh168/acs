@@ -191,6 +191,7 @@ class MacroTestReceiver : BroadcastReceiver() {
                         app,
                         "readcomments result: ok=" + r.ok + " total=" + r.total + " collected=" + r.collected +
                             " ledger=" + r.ledger + "\n" + r.notes.joinToString("\n") +
+                            "\nquality=" + (r.quality?.let { it.meaningful.toString() + "/" + it.total + " ratio=" + String.format("%.2f", it.ratio) + " low=" + it.low } ?: "-") +
                             "\n" + r.sample.joinToString("\n") { "- " + it.user + ": " + it.text },
                     )
                 }.start()

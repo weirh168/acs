@@ -39,6 +39,8 @@ object DouyinComments {
         val ledger: String,
         val notes: List<String>,
         val sample: List<Comment>,
+        /** 质量闸报告:有效评论占比,太低就提示换一条。 */
+        val quality: CommentQuality.Report? = null,
     )
 
     suspend fun run(context: Context, video: String, limit: Int): Result {
@@ -136,7 +138,11 @@ object DouyinComments {
 
         val path = writeLedger(app, id, totalCount, seen.values.toList())
         notes.add("台账:" + File(path).name + "(" + seen.size + " 条)")
-        return Result(true, totalCount, seen.size, path, notes, seen.values.take(5))
+        // 质量闸:有效评论占比太低就提醒换一条,别拿噪声去聚类
+        val quality = CommentQuality.report(seen.values.map { it.text })
+        log("quality=" + quality.meaningful + "/" + quality.total + " low=" + quality.low)
+        notes.add(quality.hint)
+        return Result(true, totalCount, seen.size, path, notes, seen.values.take(5), quality)
     }
 
     /** 从 id 或链接里取出视频 id。 */
@@ -224,7 +230,12 @@ object DouyinComments {
 
         var idx = 1
         var author = false
-        if (parts.getOrNull(idx) == "作者") { author = true; idx++ }
+        // 第二段可能是身份标记:作者的评论是「作者」,自己发的是「我」——都跳过,别混进正文
+        val tag = parts.getOrNull(idx)
+        if (tag == "作者" || tag == "我") {
+            author = tag == "作者"
+            idx++
+        }
         if (idx >= parts.size) return null
 
         val dateRegex = Regex("^\\d{2}-\\d{2}$|^\\d{4}-\\d{2}-\\d{2}$|^\\d+天前$|^\\d+小时前$|^\\d+分钟前$|^刚刚$")

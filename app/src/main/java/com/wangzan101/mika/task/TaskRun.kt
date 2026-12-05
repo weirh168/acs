@@ -1046,6 +1046,10 @@ class TaskRun(
                     append(if (r.ok) "采到 " else "没采到 ")
                     append(r.collected).append(" 条")
                     if (r.total > 0) append("(评论区共 ").append(r.total).append(" 条)")
+                    r.quality?.let { q ->
+                        if (q.low) append("；⚠️ 有效评论只有 ").append(q.meaningful).append("/").append(q.total)
+                        else append("；有效评论 ").append(q.meaningful).append("/").append(q.total)
+                    }
                     if (r.ok) {
                         append(";台账已存。前几条示例:" + "\n")
                         r.sample.forEach { c -> append("- ").append(c.user).append(": ").append(c.text).append("\n") }
