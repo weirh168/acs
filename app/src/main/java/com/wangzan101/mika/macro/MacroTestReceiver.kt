@@ -128,6 +128,46 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 小红书:--es action profile|collect|follow|like|comment --es name 名字 --es text 文案 --ei limit 30
+            "xhs" -> {
+                val app = context.applicationContext
+                val act = intent.getStringExtra("action") ?: "profile"
+                val nm = intent.getStringExtra("name").orEmpty()
+                val txt = intent.getStringExtra("text").orEmpty()
+                val lim = intent.getStringExtra("limit")?.toIntOrNull() ?: intent.getIntExtra("limit", 30)
+                Thread {
+                    val msg = kotlinx.coroutines.runBlocking {
+                        kotlinx.coroutines.withTimeoutOrNull(150_000) {
+                        when (act) {
+                            "collect" -> {
+                                val r = com.wangzan101.mika.douyin.XhsFlow.collect(app, nm, lim)
+                                val sample = r.comments.take(3).joinToString(" / ") { it.user + ":" + it.text.take(20) }
+                                "collect ok=" + r.ok + " " + r.notes + " 样例: " + sample
+                            }
+                            "follow" -> com.wangzan101.mika.douyin.XhsFlow.follow(app, nm).let {
+                                "follow ok=" + it.ok + " " + it.summary
+                            }
+                            "like" -> com.wangzan101.mika.douyin.XhsFlow.like(app).let {
+                                "like ok=" + it.ok + " " + it.summary
+                            }
+                            "comment" -> com.wangzan101.mika.douyin.XhsFlow.comment(app, txt).let {
+                                "comment ok=" + it.ok + " " + it.summary
+                            }
+                            "pipeline" -> com.wangzan101.mika.douyin.XhsPipeline.run(
+                                app, nm, txt.ifBlank { null }, doLike = true, limit = lim,
+                            ).let { "pipeline ok=" + it.ok + "\n" + it.summary }
+                            else -> com.wangzan101.mika.douyin.XhsFlow.openProfile(app, nm).let { p ->
+                                if (p == null) "profile 打开失败"
+                                else "profile ok name=" + p.name + " redId=" + p.redId +
+                                    " 笔记=" + p.notes.size + " 首条=" + (p.notes.firstOrNull()?.title?.take(24) ?: "-")
+                            }
+                        }
+                        } ?: "超时 150 秒没跑完(卡在哪一步看上面 xhs 日志)"
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "xhs result: " + msg)
+                }.start()
+                note(context, "xhs: " + act)
+            }
             // 关注名单新作品追踪:--ei max 5
             "track" -> {
                 val app = context.applicationContext
