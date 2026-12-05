@@ -52,24 +52,13 @@ object DouyinDeleteWork {
         notes.add("已进入 我 → 作品")
 
         repeat(maxCount) { idx ->
-            val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return@repeat
-            // 几何走 ScreenGeo:换机型、刘海机都按可用区算,不再用去掉系统栏的 displayMetrics
+            // 几何走 ScreenGeo;格子优先按节点找,找不到才用比例兜底(并在日志里标明是猜的)
             val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
-            val tab = findText(root, "作品")
-            val gridY = if (tab != null) {
-                val r = Rect()
-                tab.getBoundsInScreen(r)
-                (r.bottom + 200).coerceAtMost(geo.height - geo.bottomInset - 120)
-            } else {
-                geo.at(0f, 0.62f).second
-            }
-            // 第 idx 条:三列从左到右
-            val cx = intArrayOf(
-                geo.at(1f / 6f, 0f).first,
-                geo.at(0.5f, 0f).first,
-                geo.at(5f / 6f, 0f).first,
-            ).getOrElse(idx) { geo.at(1f / 6f, 0f).first }
-            a11y.taps(0, cx.toFloat(), gridY.toFloat(), 1, 60, 0)
+            val cells = DouyinGrid.cells(a11y, geo, limit = maxCount + 1)
+            val cell = cells.getOrNull(idx)
+                ?: DouyinGrid.ratioCell(geo, idx, DouyinGrid.gridTopY(a11y, geo))
+            log("cell" + (idx + 1) + " fromNode=" + cell.fromNode + " at (" + cell.x + "," + cell.y + ")")
+            a11y.taps(0, cell.x.toFloat(), cell.y.toFloat(), 1, 60, 0)
             delay(3500)
 
             val desc = longestText(a11y)

@@ -56,8 +56,14 @@ object DouyinOpenWorks {
         val tabOk = tapText(a11y, "作品", 3_000) || true
         delay(1800)
         log("on works tab=" + tabOk)
-        val cells = countGridCells(a11y)
-        return "已经把抖音停在「我 → 作品」了(看到 " + cells + " 个格子)。" +
+        val cells = countGridCells(a11y, app)
+        val how = if (cells > 0) {
+            "看到 " + cells + " 个格子"
+        } else {
+            // 实测:抖音主页的作品格是自绘的,无障碍树里读不到(整页只暴露少数节点)
+            "作品格读不到无障碍节点(抖音自家页面是自绘的),只能按位置点"
+        }
+        return "已经把抖音停在「我 → 作品」了(" + how + ")。" +
             "接下来你点开那条作品 → 右下「⋯」→「删除作品」→ 确认。我不碰删除按钮。"
     }
 
@@ -67,20 +73,9 @@ object DouyinOpenWorks {
         return findText(root, "私密作品") != null || findText(root, "编辑主页") != null
     }
 
-    /** 数一下作品格子,方便告诉用户"看到几个"。 */
-    private fun countGridCells(a11y: ScreenAccessibility): Int {
-        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return 0
-        var n = 0
-        fun walk(node: AccessibilityNodeInfo, d: Int) {
-            if (d > 30) return
-            val r = Rect()
-            node.getBoundsInScreen(r)
-            if (node.isClickable && r.height() in 250..800 && r.top > 1200 && r.width() in 250..500) n++
-            for (i in 0 until node.childCount) walk(runCatching { node.getChild(i) }.getOrNull() ?: continue, d + 1)
-        }
-        walk(root, 0)
-        return n
-    }
+    /** 数一下作品格子:走 DouyinGrid(节点优先),这样"看到几个"和后面真去点的是同一套判断。 */
+    private fun countGridCells(a11y: ScreenAccessibility, app: android.content.Context): Int =
+        DouyinGrid.cells(a11y, com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app), limit = 6).size
 
     private suspend fun tapText(a11y: ScreenAccessibility, text: String, timeoutMs: Long): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
