@@ -138,7 +138,9 @@ object DouyinNav {
         val texts = lines.orEmpty().map { it.text.replace(" ", "").replace("\u00a0", "") }
         val hasHome = texts.any { it == "首页" || it.contains("首页") }
         val hasTab = texts.any { it.contains("朋友") || it.contains("消息") || it.trim() == "我" }
-        return hasHome && hasTab
+        // 开屏页没有底部导航,但会有「抖音」字样 —— 那也算在抖音(下一步会等它加载完)
+        if (hasHome && hasTab) return true
+        return texts.any { it.contains("抖音") }
     }
 
     private const val DOUYIN_PKG = "com.ss.android.ugc.aweme"

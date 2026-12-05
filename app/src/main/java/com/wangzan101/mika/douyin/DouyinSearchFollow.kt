@@ -47,31 +47,28 @@ object DouyinSearchFollow {
         // 2) 输入名字
         if (!typeQuery(a11y, target)) return Result(false, false, "没能把名字打进搜索框")
         delay(800)
-        // 触发搜索,并确认到了**结果页**(有「用户/综合」tab);否则还停在建议词上,不能往下走
-        pressSearch(a11y)
-        delay(2500)
-        var onResults = hasTextDeep("用户") || hasTextDeep("综合")
-        if (!onResults) {
-            pressSearch(a11y)
-            delay(3000)
-            onResults = hasTextDeep("用户") || hasTextDeep("综合")
-        }
-        if (!onResults) return Result(false, false, "搜索没出结果页(还停在搜索建议上),没继续")
+        // 触发搜索并确认到了结果页(结果页有「筛选/综合/用户」;建议词页每行带「填入搜索框」)
+        pressSearch(a11y, geo, target)
+        if (!onResultsPage(a11y)) return Result(false, false, "搜索没出结果页(还停在搜索建议上),没继续")
 
-        // 3) 切到「用户」
-        if (!tapText(a11y, listOf("用户"), 4_000)) {
-            log("没找到「用户」tab")
-        }
-        delay(2500)
+        // 3) 切到「用户」:结果页无障碍树几乎是空的,先按节点找,找不到用 OCR 认「用户」两个字
+        val tabOk = tapText(a11y, listOf("用户"), 2_500) || tapByOcr(a11y, app, geo, "用户")
+        if (!tabOk) log("没找到「用户」tab")
+        delay(2800)
 
-        // 4) 点第一个名字对得上的用户行
+        // 4) 点名字对得上的那个用户:节点优先,节点少时用 OCR 的位置
+        var tapped = false
         val row = findUserRow(a11y, target)
-        if (row == null) return Result(false, false, "搜索结果里没有名字对得上的「" + target + "」")
-        val r = android.graphics.Rect()
-        row.getBoundsInScreen(r)
-        withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+        if (row != null) {
+            val r = android.graphics.Rect()
+            row.getBoundsInScreen(r)
+            withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+            tapped = true
+        } else {
+            tapped = tapByOcr(a11y, app, geo, target, minY = 0.14f)
+        }
+        if (!tapped) return Result(false, false, "搜索结果里没有名字对得上的「" + target + "」")
         delay(3500)
-
         // 5) 必须确认真的到了某人的主页(建议词列表里也有名字,不能拿它当主页)
         if (!onProfilePage()) {
             return Result(false, false, "点开的不是某人的主页(还停在搜索页),没关注")
@@ -136,16 +133,85 @@ object DouyinSearchFollow {
         return ok
     }
 
-    /** 提交搜索:优先点搜索框右边的「搜索」按钮;没有就点一下输入框让键盘上的搜索键出现。 */
-    private suspend fun pressSearch(a11y: ScreenAccessibility) {
-        if (tapText(a11y, listOf("搜索"), 2_000)) return
-        val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
-        val edit = root?.let { firstEditable(it, 0) } ?: return
-        val r = android.graphics.Rect()
-        edit.getBoundsInScreen(r)
-        if (r.width() > 0) {
-            withTimeoutOrNull(2_000) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+    /**
+     * 提交搜索。实测:**点「搜索」按钮不起作用**(还停在建议词页),
+     * 必须点**第一条搜索建议**才会真的进搜索结果页;而且第一次点击常被键盘动画吃掉,要重试。
+     */
+    private suspend fun pressSearch(a11y: ScreenAccessibility, geo: ScreenGeo.Geo, keyword: String) {
+        repeat(3) {
+            val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
+            var hit: android.view.accessibility.AccessibilityNodeInfo? = null
+            fun walk(n: android.view.accessibility.AccessibilityNodeInfo?, d: Int) {
+                if (n == null || d > 22 || hit != null) return
+                val t = n.text?.toString()?.trim().orEmpty()
+                if (t == keyword || t.startsWith(keyword)) {
+                    val r = android.graphics.Rect()
+                    n.getBoundsInScreen(r)
+                    if (r.width() > 0 && r.top < geo.height * 0.5 && r.top > geo.height * 0.05) hit = n
+                }
+                for (i in 0 until n.childCount) walk(runCatching { n.getChild(i) }.getOrNull(), d + 1)
+            }
+            walk(root, 0)
+            val node = hit
+            if (node != null) {
+                val r = android.graphics.Rect()
+                node.getBoundsInScreen(r)
+                withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+            } else {
+                val (x, y) = geo.at(0.46f, 0.096f)
+                withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+            }
+            delay(1800)
+            if (onResultsPage(a11y)) return
         }
+        tapText(a11y, listOf("搜索"), 2_000)
+        delay(2000)
+    }
+
+    /**
+     * 用 OCR 找屏幕上的字并点它。
+     * 搜索结果页的无障碍树几乎是空的(实测只有返回/搜索框/筛选五个节点),
+     * 所以「用户」tab 和第几个用户都得从截图里认。
+     */
+    private suspend fun tapByOcr(
+        a11y: ScreenAccessibility,
+        app: Context,
+        geo: ScreenGeo.Geo,
+        label: String,
+        minY: Float = 0f,
+    ): Boolean {
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return false
+        if (shot !is ScreenAccessibility.MainShot.Ok) return false
+        val bmp = shot.bitmap
+        val lines = runCatching { com.wangzan101.mika.cap.phone.a11y.PhoneOcr.read(bmp) }.getOrNull()
+        runCatching { bmp.recycle() }
+        val key = label.replace(" ", "")
+        val hit = lines.orEmpty()
+            .filter { l ->
+                val t = l.text.replace(" ", "").replace("\u00a0", "")
+                val b = l.bounds
+                val ny = if (b.size >= 4) b[1].coerceIn(0, 999) / 999f else 0f
+                t.contains(key) && ny >= minY
+            }
+            .minByOrNull { if (it.bounds.size >= 4) it.bounds[1] else 999 }
+            ?: return false
+        val b = hit.bounds
+        if (b.size < 4) return false
+        val x = (b[0].coerceIn(0, 999) / 999f * geo.width + b[2].coerceIn(0, 999) / 999f * geo.width) / 2f
+        val y = (b[1].coerceIn(0, 999) / 999f * geo.height + b[3].coerceIn(0, 999) / 999f * geo.height) / 2f
+        withTimeoutOrNull(2_500) { a11y.taps(0, x, y, 1, 60, 0) }
+        return true
+    }
+
+    /**
+     * 是不是搜索结果页。
+     * 建议词页的特征是每行带「填入搜索框」按钮;结果页有「筛选」或「综合/用户/视频」这些 tab。
+     */
+    private fun onResultsPage(a11y: ScreenAccessibility): Boolean {
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
+        if (hasText(root, "填入搜索框")) return false
+        return hasText(root, "筛选") || hasText(root, "综合") || hasText(root, "用户") ||
+            hasText(root, "视频") || hasText(root, "直播")
     }
 
     private suspend fun tapText(a11y: ScreenAccessibility, labels: List<String>, timeoutMs: Long): Boolean {
