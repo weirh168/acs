@@ -128,6 +128,24 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 一键全流程:采集 → 挖候选 → 关注 → 点赞 → 评论
+            //   --es video 视频id  --es max 关注数  --es text 评论文案
+            "pipeline" -> {
+                val app = context.applicationContext
+                val video = intent.getStringExtra("video")
+                val max = intent.getStringExtra("max")?.toIntOrNull() ?: intent.getIntExtra("max", 2)
+                val text = intent.getStringExtra("text")
+                val limit = intent.getStringExtra("limit")?.toIntOrNull() ?: intent.getIntExtra("limit", 30)
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinPipeline.run(
+                            app, video = video, maxFollow = max, commentText = text, commentLimit = limit,
+                        )
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "pipeline result: ok=" + r.ok + "\n" + r.summary)
+                }.start()
+                note(context, "pipeline: started")
+            }
             // 候选名单批量关注:评论区挖出的人 → 搜索核对 → 关注 → 入名单
             "followcandidates" -> {
                 val app = context.applicationContext
