@@ -283,7 +283,7 @@ object XhsFlow {
         val geo = ScreenGeo.of(app)
         val (x, y) = geo.at(0.56f, 0.925f)
         val before = redRatio(a11y, x, y)
-        withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+        Xhs.tap(a11y, x, y)
         delay(1800)
         val after = redRatio(a11y, x, y)
         ReminderLog.append(app, "xhs like: pixel before=" + fmt(before) + " after=" + fmt(after))

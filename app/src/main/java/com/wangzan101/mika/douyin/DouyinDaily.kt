@@ -282,7 +282,8 @@ object DouyinDaily {
 /** 每日闹钟醒来这里:拿 wakelock 跑完,再排明天的。 */
 class DouyinDailyReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != DouyinDaily.ACTION_FIRE) return
+        val isXhs = intent.action == XhsDaily.ACTION_FIRE
+        if (intent.action != DouyinDaily.ACTION_FIRE && !isXhs) return
         val app = context.applicationContext
         val pm = app.getSystemService(Context.POWER_SERVICE) as PowerManager
         val lock = runCatching {
@@ -293,7 +294,7 @@ class DouyinDailyReceiver : BroadcastReceiver() {
         }.getOrNull()
         Thread {
             try {
-                DouyinDaily.runAndReschedule(app)
+                if (isXhs) XhsDaily.runAndReschedule(app) else DouyinDaily.runAndReschedule(app)
             } finally {
                 runCatching { lock?.release() }
             }

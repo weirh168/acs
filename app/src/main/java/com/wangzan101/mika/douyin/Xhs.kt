@@ -94,6 +94,21 @@ object Xhs {
             if (exact) s == t else s.contains(t)
         }.firstOrNull()
 
+    /**
+     * 点击坐标 —— **不要用 a11y.taps()**。
+     * 实测小红书:`taps()` 的回调经常不回来,协程就永远停在那一行(抖音只是偶发)。
+     * 改成 `gesture()` 画一个"原地一点"的路径,它有超时保护、实际可用。
+     */
+    suspend fun tap(a11y: ScreenAccessibility, x: Int, y: Int): Boolean {
+        val p = android.graphics.Path().apply {
+            moveTo(x.toFloat(), y.toFloat())
+            lineTo(x.toFloat(), y.toFloat())
+        }
+        val ok = withTimeoutOrNull(3_000) { a11y.gesture(0, p, 60) }
+        delay(400)
+        return ok == true
+    }
+
     fun hasText(root: AccessibilityNodeInfo?, t: String): Boolean =
         collect(root, 600) { n -> texts(n).contains(t) || desc(n).contains(t) }.isNotEmpty()
 
@@ -118,11 +133,7 @@ object Xhs {
         val r = Rect()
         runCatching { node.getBoundsInScreen(r) }
         if (r.width() > 0 && r.height() > 0) {
-            withTimeoutOrNull(2_500) {
-                a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0)
-            }
-            delay(600)
-            return true
+            return tap(a11y, r.centerX(), r.centerY())
         }
         return false
     }
