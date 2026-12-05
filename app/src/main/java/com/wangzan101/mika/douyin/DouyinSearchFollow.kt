@@ -36,10 +36,11 @@ object DouyinSearchFollow {
         if (!DouyinNav.ensureForeground(a11y, app)) return Result(false, false, "抖音没能到前台")
         val geo = ScreenGeo.of(app)
 
-        // 1) 打开搜索:首页右上角放大镜
-        // 无障碍根节点会滞后(实测切到淘宝后仍报抖音),先用截图确认屏幕上真是抖音
-        if (!DouyinNav.confirmOnDouyinScreen(a11y, app)) {
-            return Result(false, false, "屏幕上不是抖音(可能你在用别的 App),我没动")
+        // 1) 等抖音加载完,再打开搜索(首页右上角放大镜)
+        // 无障碍根节点会滞后(实测切到淘宝后仍报抖音),所以用截图核对屏幕上真是抖音;
+        // 冷启动有几秒只有开屏,因此要求"至少 2 个抖音特征词"才算就绪
+        if (!DouyinNav.waitDouyinReady(a11y, app)) {
+            return Result(false, false, "屏幕上不是抖音(息屏/在别的 App/还没加载完),我没动")
         }
         if (!openSearch(a11y, geo)) return Result(false, false, "没能打开搜索页")
         delay(1200)
@@ -47,32 +48,33 @@ object DouyinSearchFollow {
         // 2) 输入名字
         if (!typeQuery(a11y, target)) return Result(false, false, "没能把名字打进搜索框")
         delay(800)
-        // 触发搜索并确认到了结果页(结果页有「筛选/综合/用户」;建议词页每行带「填入搜索框」)
-        pressSearch(a11y, geo, target)
-        if (!onResultsPage(a11y)) return Result(false, false, "搜索没出结果页(还停在搜索建议上),没继续")
-
-        // 3) 切到「用户」:结果页无障碍树几乎是空的,先按节点找,找不到用 OCR 认「用户」两个字
-        val tabOk = tapText(a11y, listOf("用户"), 2_500) || tapByOcr(a11y, app, geo, "用户")
-        if (!tabOk) log("没找到「用户」tab")
-        delay(2800)
-
-        // 4) 点名字对得上的那个用户:节点优先,节点少时用 OCR 的位置
-        var tapped = false
-        val row = findUserRow(a11y, target)
-        if (row != null) {
-            val r = android.graphics.Rect()
-            row.getBoundsInScreen(r)
-            withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
-            tapped = true
-        } else {
-            tapped = tapByOcr(a11y, app, geo, target, minY = 0.14f)
+        // 用一个状态机推进:每轮先判断"现在在哪一页",再决定点哪里。
+        // 建议词页 → 点第一条建议;结果页 → 切「用户」再点人名;主页 → 停。
+        var onProfile = false
+        repeat(8) { round ->
+            if (onProfilePage()) { onProfile = true; return@repeat }
+            val onSuggest = hasTextDeep("填入搜索框")
+            val onResults = hasTextDeep("筛选") || hasTextDeep("综合")
+            log("round " + (round + 1) + " suggest=" + onSuggest + " results=" + onResults)
+            when {
+                onSuggest -> pressSearch(a11y, geo, target)
+                onResults -> {
+                    tapText(a11y, listOf("用户"), 1_800)
+                    delay(2000)
+                    tapByOcr(a11y, app, geo, target, minY = 0.12f)
+                }
+                else -> {
+                    // 既不是建议页也不是结果页:可能是详情页/广告,退回去重来
+                    runCatching {
+                        a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+                    }
+                }
+            }
+            delay(2200)
         }
-        if (!tapped) return Result(false, false, "搜索结果里没有名字对得上的「" + target + "」")
-        delay(3500)
-        // 5) 必须确认真的到了某人的主页(建议词列表里也有名字,不能拿它当主页)
-        if (!onProfilePage()) {
-            return Result(false, false, "点开的不是某人的主页(还停在搜索页),没关注")
-        }
+        if (!onProfile) return Result(false, false, "没能进到「" + target + "」的主页(搜索结果或建议页都没对上)")
+
+        // 5) 已经确认在主页上了:核对昵称,再关注(已关注则不动)
         val onProfileName = profileName(a11y, app)
         log("profile name=" + (onProfileName ?: "?"))
         if (onProfileName == null || !sameName(target, onProfileName)) {

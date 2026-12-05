@@ -123,25 +123,69 @@ object DouyinNav {
         runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
 
     /**
-     * 用**截图 OCR** 二次确认屏幕上真的是抖音。
+     * 等到抖音**加载完**(不是开屏页)再返回。
      *
-     * 为什么需要:无障碍根节点会**滞后于实际屏幕** —— 实测用户切到淘宝后,
-     * 根节点仍报 com.ss.android.ugc.aweme,脚本于是"以为在抖音"继续操作。
-     * 截图是当前画面的真值,所以拿抖音底部导航的字(首页/朋友/消息/我)核对。
+     * 实测:冷启动时有几秒只显示「抖音」两个字,这时屏幕确认只能命中 1 个词,
+     * 拿它去点搜索会点到空气。所以要求**至少 2 个抖音特征词**才算就绪。
      */
-    suspend fun confirmOnDouyinScreen(a11y: ScreenAccessibility, app: Context): Boolean {
-        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return false
-        if (shot !is ScreenAccessibility.MainShot.Ok) return false
+    suspend fun waitDouyinReady(a11y: ScreenAccessibility, app: Context, timeoutMs: Long = 18_000): Boolean {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (douyinScreenScore(a11y, app, log = false) >= 2) return true
+            kotlinx.coroutines.delay(900)
+        }
+        ReminderLog.append(app, "douyin screen: 等了 " + (timeoutMs / 1000) + " 秒还没加载完")
+        return false
+    }
+
+    /** 返回命中数:0=不在抖音/太暗,-1=截图不可用;2 以上算抖音页面。 */
+    private suspend fun douyinScreenScore(a11y: ScreenAccessibility, app: Context, log: Boolean): Int {
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull()
+        if (shot !is ScreenAccessibility.MainShot.Ok) {
+            if (log) ReminderLog.append(app, "douyin screen: 截图不可用(" + (shot?.javaClass?.simpleName ?: "null") + ")")
+            return -1
+        }
         val bmp = shot.bitmap
+        var bright = 0.0
+        var samples = 0
+        var y = 0
+        while (y < bmp.height) {
+            var x = 0
+            while (x < bmp.width) {
+                val c = bmp.getPixel(x, y)
+                bright += ((c shr 16 and 0xFF) + (c shr 8 and 0xFF) + (c and 0xFF)) / 3.0
+                samples++
+                x += 40
+            }
+            y += 40
+        }
+        val mean = if (samples > 0) bright / samples else 0.0
+        if (mean < 12.0) {
+            runCatching { bmp.recycle() }
+            if (log) ReminderLog.append(app, "douyin screen: 画面太暗 mean=" + String.format("%.1f", mean))
+            return 0
+        }
         val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull()
         runCatching { bmp.recycle() }
         val texts = lines.orEmpty().map { it.text.replace(" ", "").replace("\u00a0", "") }
-        val hasHome = texts.any { it == "首页" || it.contains("首页") }
-        val hasTab = texts.any { it.contains("朋友") || it.contains("消息") || it.trim() == "我" }
-        // 开屏页没有底部导航,但会有「抖音」字样 —— 那也算在抖音(下一步会等它加载完)
-        if (hasHome && hasTab) return true
-        return texts.any { it.contains("抖音") }
+        val keys = listOf(
+            "首页", "朋友", "消息", "推荐", "关注", "商城", "团购", "同城", "精选",
+            "抖音", "作品", "评论", "收藏", "全屏观看", "下一集", "合集", "直播",
+        )
+        val hits = keys.count { k -> texts.any { it.contains(k) } }
+        if (log) {
+            ReminderLog.append(
+                app,
+                "douyin screen: mean=" + String.format("%.1f", mean) + " ocr=" + texts.size +
+                    " hits=" + hits + " sample=" + texts.take(8).joinToString("|"),
+            )
+        }
+        return hits
     }
+
+    /** 屏幕上是不是抖音(命中 ≥2)。 */
+    suspend fun confirmOnDouyinScreen(a11y: ScreenAccessibility, app: Context): Boolean =
+        douyinScreenScore(a11y, app, log = true) >= 2
 
     private const val DOUYIN_PKG = "com.ss.android.ugc.aweme"
     private suspend fun ocrFind(
