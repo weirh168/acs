@@ -58,26 +58,32 @@ object DouyinSearchFollow {
         }
         if (!ready) return Result(false, false, "搜索结果页没出来(可能息屏或在别的 App)")
 
-        // 3) 切「用户」再点人名
+        // 3) 切「用户」再点人名(记下那条结果行的抖音号,后面用它核对身份)
         var entered = false
+        var rowId: String? = null
         for (round in 1..6) {
             if (pageOf(a11y, app, geo, { s -> log(s) }, "r" + round) == Page.Profile) { entered = true; break }
             tapTab(a11y, app, geo, "用户", { s -> log(s) })
             delay(2800)
             if (pageOf(a11y, app, geo, { s -> log(s) }, "aftertab" + round) == Page.Profile) { entered = true; break }
-            tapUserRow(a11y, app, geo, target, { s -> log(s) })
+            val (hit, id) = tapUserRow(a11y, app, geo, target, { s -> log(s) })
+            if (hit) rowId = id
             delay(3200)
         }
         if (pageOf(a11y, app, geo, { s -> log(s) }, "final") == Page.Profile) entered = true
         if (!entered) return Result(false, false, "没能进到「" + target + "」的主页")
 
-        // 4) 核对昵称再关注
+        // 4) 核对身份:优先用**抖音号**(比昵称可靠 —— 昵称会被 OCR 认花,比如「甄洁」认成「立甄洁」)
         val shown = profileName(a11y, app, geo)
-        log("profile name=" + (shown ?: "?"))
-        // 必须**完全一致**才关注:实测搜「甄洁」时会点进「甄洁有🍓」(同名前缀的不同账号),
-        // 名字只是"包含"关系就动手,等于关注错了人。
-        if (shown == null || clean(shown) != clean(target)) {
-            return Result(false, false, "进到的主页是「" + (shown ?: "?") + "」,与「" + target + "」不完全一致,没关注")
+        val profileId = douyinId(a11y, app, geo)
+        log("profile name=" + (shown ?: "?") + " id=" + (profileId ?: "?") + " rowId=" + (rowId ?: "-"))
+        if (rowId != null && profileId != null) {
+            if (!sameId(profileId, rowId)) {
+                return Result(false, false, "进来的是抖音号 " + profileId + ",与点选那条(" + rowId + ")不一致,没关注")
+            }
+            log("抖音号一致,身份确认")
+        } else if (shown == null || !clean(shown).contains(clean(target))) {
+            return Result(false, false, "进到的主页是「" + (shown ?: "?") + "」,对不上「" + target + "」,没关注")
         }
         val followed = followHere(a11y, app, geo, target, { s -> log(s) })
         return if (followed) {
@@ -172,30 +178,51 @@ object DouyinSearchFollow {
         return tapByText(a11y, app, geo, tab, { s -> log(s) }, minY = 0.06f)
     }
 
-    /** 结果页点开某个用户:找「粉丝」那一行,点它上面最近的人名。 */
+    /**
+     * 结果页点开某个用户。
+     *
+     * 两个坑都踩过:
+     * 1) 不按「粉丝」定位就按名字硬点 → 综合 tab 下点到人家视频;
+     * 2) **优先点最上面那行 → 点到了「甄洁有🍓」而不是「甄洁」**。
+     *    所以这里先挑**完全同名**的行,没有才退回"包含"关系。
+     */
     private suspend fun tapUserRow(
         a11y: ScreenAccessibility,
         app: Context,
         geo: ScreenGeo.Geo,
         name: String,
         log: (String) -> Unit,
-    ): Boolean {
+    ): Pair<Boolean, String?> {
+        val want = clean(name)
         repeat(3) { attempt ->
             val lines = ocr(a11y, app, geo)
             val fansYs = lines.filter { it.text.contains("粉丝") }.map { it.rect.top }
-            val cand = lines
+            val rows = lines
                 .filter { it.text.contains(name) && it.rect.top > geo.height * 0.12f }
                 .filter { l -> fansYs.any { fy -> fy > l.rect.top && fy - l.rect.top < 340 } }
-                .minByOrNull { it.rect.top }
-            if (cand != null) {
-                log("tap user " + cand.text.take(12) + " @" + cand.rect.centerX() + "," + cand.rect.centerY())
-                tap(a11y, cand.rect.centerX(), cand.rect.centerY())
-                return true
+
+            // tier 0 = 去掉符号后完全同名;tier 1 = 只是包含
+            val exact = rows.filter { clean(it.text) == want }.minByOrNull { it.rect.top }
+            val loose = rows.minByOrNull { it.rect.top }
+            val cand = exact ?: loose
+            if (cand == null) {
+                log("attempt " + (attempt + 1) + " 没找到用户行(ocr=" + lines.size + ")")
+                delay(1400)
+                return@repeat
             }
-            log("attempt " + (attempt + 1) + " 没找到用户行(ocr=" + lines.size + ")")
-            delay(1400)
+            log(
+                "tap user " + cand.text.take(12) + " @" + cand.rect.centerX() + "," + cand.rect.centerY() +
+                    (if (exact != null) " [精确]" else " [包含]"),
+            )
+            // 顺手把这条结果行的抖音号记下来(在名字下面一两行),后面用它核对身份
+            val id = lines
+                .filter { it.text.contains("抖音号") && it.rect.top > cand.rect.top && it.rect.top - cand.rect.top < 220 }
+                .firstOrNull()
+                ?.text?.substringAfter("抖音号")?.trim()?.trimStart(':','：')?.trim()
+            tap(a11y, cand.rect.centerX(), cand.rect.centerY())
+            return true to id
         }
-        return false
+        return false to null
     }
 
     private suspend fun tapByText(
@@ -222,6 +249,31 @@ object DouyinSearchFollow {
     private suspend fun tap(a11y: ScreenAccessibility, x: Int, y: Int) {
         withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
         delay(600)
+    }
+
+    /** 主页上的抖音号(资料卡里「抖音号: xxx」那一行)。 */
+    private suspend fun douyinId(a11y: ScreenAccessibility, app: Context, geo: ScreenGeo.Geo): String? =
+        ocr(a11y, app, geo)
+            .firstOrNull { it.text.contains("抖音号") }
+            ?.text
+            ?.substringAfter("抖音号")
+            ?.trim()
+            ?.trimStart(':', '：')
+            ?.trim()
+            ?.takeIf { it.isNotEmpty() }
+
+    /**
+     * 抖音号比对。
+     * OCR 常在末尾多吃一个字符(实测主页读到 CHAROTTE110,结果行是 CHAROTTE11,
+     * 多出来的 0 是复制图标被认成数字),所以只比字母数字部分,并允许前缀包含。
+     */
+    private fun sameId(a: String, b: String): Boolean {
+        val x = a.filter { it.isLetterOrDigit() || it == '_' }.uppercase()
+        val y = b.filter { it.isLetterOrDigit() || it == '_' }.uppercase()
+        if (x.isEmpty() || y.isEmpty()) return false
+        if (x == y) return true
+        if (x.startsWith(y) || y.startsWith(x)) return true
+        return editDistance(x, y) <= 1
     }
 
     /**
