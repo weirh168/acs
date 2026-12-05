@@ -539,6 +539,7 @@ fun ChatScreen(
             }
         }
         val composerCtx = LocalContext.current
+        val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
         Column(
             Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }
                 .onSizeChanged { composerHeight = it.height },
@@ -605,7 +606,8 @@ fun ChatScreen(
             navBarBelow = bottomNav != null,
         )
 
-            bottomNav?.invoke()
+            // 键盘弹起时把三栏收起来:否则它占着高度,输入框会被顶到离键盘很远的地方
+            if (!imeOpen) bottomNav?.invoke()
         }
         AgentPip(
             pip = ui.pip,
