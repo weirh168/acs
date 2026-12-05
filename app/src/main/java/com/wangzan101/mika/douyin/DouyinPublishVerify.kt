@@ -28,32 +28,30 @@ object DouyinPublishVerify {
         fun log(line: String) = ReminderLog.append(app, "douyin verify: " + line)
         val a11y = ScreenAccessibility.instance.value ?: return "unknown"
 
-        runCatching {
-            app.packageManager.getLaunchIntentForPackage(DOUYIN_PKG)?.let {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                app.startActivity(it)
-            }
+        // 先确认抖音真的到前台;没到就别继续 —— 否则会在别的界面上截图、点击
+        if (!DouyinNav.ensureForeground(a11y, app)) {
+            return "抖音没能到前台,我停下没动(避免在别的界面上乱点)"
         }
-        delay(3500)
+        delay(1200)
 
-        if (!tapText(a11y, "我", 6_000)) {
+        if (!DouyinNav.tapLabel(a11y, app, "我", 6_000)) {
             log("找不到「我」")
             return "unknown"
         }
         delay(2500)
-        tapText(a11y, "作品", 4_000)
+        DouyinNav.tapLabel(a11y, app, "作品", 4_000)
         delay(2000)
 
         val geo = ScreenGeo.of(app)
-        val nodeCells = DouyinGrid.cells(a11y, geo, limit = 3)
+        val nodeCells = DouyinGrid.cells(a11y, geo, limit = 9)
         val gridY = DouyinGrid.gridTopY(a11y, geo)
         val cells = if (nodeCells.isNotEmpty()) nodeCells
         else (0..2).map { DouyinGrid.ratioCell(geo, it, gridY) }
-        log("grid fromNode=" + nodeCells.isNotEmpty() + " count=" + cells.size)
+        log("grid via=" + (nodeCells.firstOrNull()?.via ?: com.wangzan101.mika.douyin.DouyinGrid.Via.Ratio) + " count=" + cells.size)
 
         var seen = ""
         for (cell in cells) {
-            log("tap cell (" + cell.x + "," + cell.y + ") fromNode=" + cell.fromNode)
+            log("tap cell (" + cell.x + "," + cell.y + ") via=" + cell.via)
             runCatching { a11y.taps(0, cell.x.toFloat(), cell.y.toFloat(), 1, 60, 0) }
             delay(3200)
             val text = longestText(a11y)

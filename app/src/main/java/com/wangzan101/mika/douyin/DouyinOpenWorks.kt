@@ -28,13 +28,11 @@ object DouyinOpenWorks {
         val a11y = ScreenAccessibility.instance.value ?: return "无障碍没连上,没法帮你打开页面"
 
         // 拉起抖音
-        runCatching {
-            app.packageManager.getLaunchIntentForPackage(DOUYIN_PKG)?.let {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                app.startActivity(it)
-            }
+        // 先确认抖音真的到前台;没到就别继续 —— 否则会在别的界面上截图、点击
+        if (!DouyinNav.ensureForeground(a11y, app)) {
+            return "抖音没能到前台,我停下没动(避免在别的界面上乱点)"
         }
-        delay(4000)
+        delay(1000)
 
         // 屏幕几何统一走 ScreenGeo:含系统栏、扣掉安全区,换机型也对得上
         val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
@@ -42,18 +40,18 @@ object DouyinOpenWorks {
         // 底部导航「我」在可用区最右一列
         val (meX, meY) = geo.at(0.918f, 1.0f - 0.052f)
         repeat(3) {
-            if (onMePage(a11y)) return@repeat
+            if (onMePage(a11y, app)) return@repeat
             log("tap 我 (" + meX + "," + meY + ")")
             DouyinPace.beforeTap()
             runCatching { a11y.taps(0, meX.toFloat(), meY.toFloat(), 1, 60, 0) }
             delay(2600)
         }
-        if (!onMePage(a11y)) {
+        if (!onMePage(a11y, app)) {
             return "没能打开「我」页(抖音可能在别的界面);你手动点右下角「我」也一样"
         }
 
         // 确保停在「作品」子页
-        val tabOk = tapText(a11y, "作品", 3_000) || true
+        val tabOk = DouyinNav.tapLabel(a11y, app, "作品", 3_000)
         delay(1800)
         log("on works tab=" + tabOk)
         val cells = countGridCells(a11y, app)
@@ -67,14 +65,15 @@ object DouyinOpenWorks {
             "接下来你点开那条作品 → 右下「⋯」→「删除作品」→ 确认。我不碰删除按钮。"
     }
 
-    private fun onMePage(a11y: ScreenAccessibility): Boolean {
+    /** 是否在「我」页:节点优先,节点读不到就用 OCR 认「作品 / 私密作品」。 */
+    private suspend fun onMePage(a11y: ScreenAccessibility, app: android.content.Context): Boolean {
         val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
         if (root.packageName?.toString() != DOUYIN_PKG) return false
-        return findText(root, "私密作品") != null || findText(root, "编辑主页") != null
+        return DouyinGrid.onMePage(a11y, com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app))
     }
 
-    /** 数一下作品格子:走 DouyinGrid(节点优先),这样"看到几个"和后面真去点的是同一套判断。 */
-    private fun countGridCells(a11y: ScreenAccessibility, app: android.content.Context): Int =
+    /** 数一下作品格子:和后面真去点的是同一套判断(节点 → OCR → 比例)。 */
+    private suspend fun countGridCells(a11y: ScreenAccessibility, app: android.content.Context): Int =
         DouyinGrid.cells(a11y, com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app), limit = 6).size
 
     private suspend fun tapText(a11y: ScreenAccessibility, text: String, timeoutMs: Long): Boolean {

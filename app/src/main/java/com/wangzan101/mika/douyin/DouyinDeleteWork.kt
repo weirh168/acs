@@ -32,66 +32,81 @@ object DouyinDeleteWork {
         var deleted = 0
 
         // 回到抖音并清场
-        runCatching {
-            app.packageManager.getLaunchIntentForPackage(DOUYIN_PKG)?.let {
-                it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                app.startActivity(it)
-            }
+        // 先确认抖音真的到前台;没到就别继续 —— 否则会在别的界面上截图、点击
+        if (!DouyinNav.ensureForeground(a11y, app)) {
+            return Result(0, 0, listOf("抖音没能到前台,我停下没动(避免在别的界面上乱点)"))
         }
-        delay(3500)
-        repeat(2) {
+        delay(1200)
+        // 只在还停在编辑页/发布页时才退;已经在我页就别按返回,免得把抖音整个退出去
+        var guard = 0
+        while (guard < 3) {
+            val pkg = runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
+            if (pkg != DOUYIN_PKG) break
+            val inEditor = DouyinNav.visible(a11y, app, "发作品") ||
+                DouyinNav.visible(a11y, app, "下一步") ||
+                DouyinNav.visible(a11y, app, "添加作品描述")
+            if (!inEditor) break
             runCatching { a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK) }
             delay(900)
+            guard++
         }
 
         // 我 → 作品
-        if (!tapText(a11y, "我", 6_000)) return Result(0, 0, listOf("找不到底部「我」"))
+        if (!DouyinNav.tapLabel(a11y, app, "我", 6_000)) return Result(0, 0, listOf("找不到底部「我」(节点和 OCR 都没认出)"))
         delay(2500)
-        tapText(a11y, "作品", 4_000)
+        DouyinNav.tapLabel(a11y, app, "作品", 4_000)
         delay(2000)
         notes.add("已进入 我 → 作品")
 
-        repeat(maxCount) { idx ->
-            // 几何走 ScreenGeo;格子优先按节点找,找不到才用比例兜底(并在日志里标明是猜的)
-            val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
-            val cells = DouyinGrid.cells(a11y, geo, limit = maxCount + 1)
-            val cell = cells.getOrNull(idx)
-                ?: DouyinGrid.ratioCell(geo, idx, DouyinGrid.gridTopY(a11y, geo))
-            log("cell" + (idx + 1) + " fromNode=" + cell.fromNode + " at (" + cell.x + "," + cell.y + ")")
+        // 候选点可能比要删的条数多(锚点下面是横幅时要往下试几排),所以按候选走、按命中收;
+        // 真正删掉的条数仍以 maxCount 为上限。
+        val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
+        val cells = DouyinGrid.cells(a11y, geo, limit = (maxCount + 1) * 3)
+        if (cells.isEmpty()) {
+            notes.add("作品格没找到(节点和 OCR 都没给出位置)")
+            return Result(0, 0, notes)
+        }
+        var index = 0
+        while (deleted < maxCount && index < cells.size) {
+            val cell = cells[index]
+            index++
+            log("candidate " + index + " via=" + cell.via + " at (" + cell.x + "," + cell.y + ")")
             a11y.taps(0, cell.x.toFloat(), cell.y.toFloat(), 1, 60, 0)
             delay(3500)
 
             val desc = longestText(a11y)
             val hit = desc.contains(keyword)
-            notes.add("第 " + (idx + 1) + " 格: " + desc.take(28) + (if (hit) "  ✓命中" else "  跳过"))
-            log("cell" + (idx + 1) + " hit=" + hit + " desc=" + desc.take(30))
+            notes.add("候选 " + index + ": " + desc.take(28) + (if (hit) "  ✓命中" else "  跳过"))
+            log("candidate " + index + " hit=" + hit + " desc=" + desc.take(30))
             if (!hit) {
                 back(a11y)
-                return@repeat
+                delay(800)
+                continue
             }
             matched++
             if (dryRun) {
                 back(a11y)
-                return@repeat
+                delay(800)
+                continue
             }
-            // ⋯ → 删除 → 确认
             if (!tapByDesc(a11y, "更多", 4_000)) {
-                notes.add("第 " + (idx + 1) + " 条找不到「更多」")
+                notes.add("候选 " + index + " 找不到「更多」")
                 back(a11y)
-                return@repeat
+                delay(800)
+                continue
             }
             delay(1500)
             if (!tapText(a11y, "删除", 4_000)) {
-                notes.add("第 " + (idx + 1) + " 条找不到「删除」")
+                notes.add("候选 " + index + " 找不到「删除」")
                 back(a11y)
-                return@repeat
+                delay(800)
+                continue
             }
             delay(1500)
-            // 二次确认弹窗
             tapText(a11y, "确认删除", 2_500) || tapText(a11y, "删除", 2_500)
             delay(2500)
             deleted++
-            notes.add("第 " + (idx + 1) + " 条已删除")
+            notes.add("候选 " + index + " 已删除")
         }
         return Result(matched, deleted, notes)
     }
