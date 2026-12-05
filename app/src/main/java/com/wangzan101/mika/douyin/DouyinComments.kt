@@ -30,7 +30,7 @@ object DouyinComments {
     private const val DOUYIN_PKG = "com.ss.android.ugc.aweme"
     private const val LEDGER = "douyin-comments.jsonl"
 
-    data class Comment(val user: String, val text: String, val date: String, val author: Boolean)
+    data class Comment(val user: String, val text: String, val date: String, val author: Boolean, val self: Boolean = false)
 
     data class Result(
         val ok: Boolean,
@@ -230,10 +230,12 @@ object DouyinComments {
 
         var idx = 1
         var author = false
+        var self = false
         // 第二段可能是身份标记:作者的评论是「作者」,自己发的是「我」——都跳过,别混进正文
         val tag = parts.getOrNull(idx)
         if (tag == "作者" || tag == "我") {
             author = tag == "作者"
+            self = tag == "我"
             idx++
         }
         if (idx >= parts.size) return null
@@ -250,7 +252,7 @@ object DouyinComments {
         }
         val text = parts.subList(idx, stop).joinToString(",").trim()
         if (text.isEmpty()) return null
-        return Comment(user, text, date, author)
+        return Comment(user, text, date, author, self)
     }
     private suspend fun swipeUp(a11y: ScreenAccessibility, geo: ScreenGeo.Geo) {
         val cx = geo.at(0.5f, 0f).first.toFloat()
@@ -279,6 +281,7 @@ object DouyinComments {
                 .put("text", c.text)
                 .put("date", c.date)
                 .put("author", c.author)
+                .put("self", c.self)
             sb.append(o.toString()).append('\n')
         }
         f.appendText(sb.toString())

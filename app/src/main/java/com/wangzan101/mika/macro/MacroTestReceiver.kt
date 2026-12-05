@@ -128,6 +128,24 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 读关注列表
+            "following" -> {
+                val app = context.applicationContext
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking { com.wangzan101.mika.douyin.DouyinFollowing.list(app) }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "following result: ok=" + r.ok + "\n" + r.summary)
+                }.start()
+                note(context, "following: started")
+            }
+            // 从台账挑候选账号
+            "candidates" -> {
+                val app = context.applicationContext
+                val list = com.wangzan101.mika.douyin.DouyinCandidates.harvest(app)
+                com.wangzan101.mika.task.ReminderLog.append(
+                    app, "candidates: " + com.wangzan101.mika.douyin.DouyinCandidates.describe(list),
+                )
+                note(context, "candidates: done")
+            }
             // 关注名单:--es watch add|remove|list --es name 名字
             "watch" -> {
                 val app = context.applicationContext
