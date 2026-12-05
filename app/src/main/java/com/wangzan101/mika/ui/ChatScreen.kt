@@ -823,12 +823,13 @@ private fun EmptyState(
             }
             return@Column
         }
-        // 打开:用户排过序就用他的顺序,点一下就走,长按移到最前
+        // 打开:最近常用的排前面(用过就自动往前),长按把某个换掉
         val quickCtx = LocalContext.current
         var orderVersion by remember { mutableStateOf(0) }
         val installed = remember(quickCtx, orderVersion) {
             val pm = quickCtx.packageManager
-            val order = com.wangzan101.mika.settings.QuickAppsStore.order(quickCtx)
+            // 最近常用的排前面;没用过的保持用户自己排的顺序
+            val order = com.wangzan101.mika.settings.QuickAppsStore.rankedOrder(quickCtx)
             order.map { pkg -> pkg to com.wangzan101.mika.settings.QuickAppsStore.labelOf(quickCtx, pkg) }
                 .filter { (pkg, _) -> runCatching { pm.getApplicationInfo(pkg, 0) }.isSuccess }
         }
@@ -871,6 +872,9 @@ private fun EmptyState(
                                         .makeText(quickCtx, "打不开这个 App", android.widget.Toast.LENGTH_SHORT)
                                         .show()
                                 } else {
+                                    // 记一次使用:下次这个 App 自己排到前面
+                                    com.wangzan101.mika.settings.QuickAppsStore.recordUse(quickCtx, pkg)
+                                    orderVersion++
                                     runCatching { quickCtx.startActivity(intent) }
                                         .onFailure {
                                             android.widget.Toast
