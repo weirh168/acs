@@ -1989,11 +1989,13 @@ internal fun Composer(
         }
     }
     val turn by animateFloatAsState(if (panel == Panel.Open) 45f else 0f, if (reduceMotion) snap() else tween(200), label = "plus")
+    /** 键盘弹起时和键盘留 6dp 呼吸感;平时贴着底部三栏留 2dp。 */
+    val keyboardUp = ime.getBottom(density) > 0
     Box(
         modifier.fillMaxWidth()
             .pageBackground(c.bg, fade)
             .windowInsetsPadding(if (navBarBelow) WindowInsets.ime else WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp),
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = if (keyboardUp) 6.dp else 2.dp),
     ) {
         Column(Modifier.fillMaxWidth()) {
             if (busy || (mode == ComposerMode.Answer && (showAttach || attachments.isNotEmpty()))) {
