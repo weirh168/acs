@@ -114,7 +114,7 @@ object XhsFlow {
 
     // ---------- 采评论 ----------
 
-    data class CollectResult(val ok: Boolean, val note: Note?, val comments: List<Comment>, val notes: String)
+    data class CollectResult(val ok: Boolean, val note: Note?, val comments: List<Comment>, val notes: String, val body: String = "")
 
     /** 打开某个人的第一条笔记,采评论。 */
     suspend fun collect(context: Context, authorName: String, limit: Int = 30): CollectResult {
@@ -171,9 +171,15 @@ object XhsFlow {
             Xhs.swipeUp(a11y, geo)
         }
         log("采到 " + seen.size + " 条评论(round=" + round + ")")
+        // 笔记正文:详情页里最长的那段文字(排除评论、按钮、UI 文案)
+        val body = allTexts
+            .filter { it.length >= 20 && !it.contains("评论") && !it.contains("回复") && !it.contains("展开") }
+            .maxByOrNull { it.length }
+            .orEmpty()
         return CollectResult(
             seen.isNotEmpty(), note, seen.values.toList(),
             "采 " + seen.size + " 条评论(笔记:" + title.take(20) + ")",
+            body,
         )
     }
 

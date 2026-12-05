@@ -52,6 +52,14 @@ object XhsPipeline {
         val noteRoot = Xhs.root()
         val noteTitle = prof.notes.firstOrNull()?.title.orEmpty()
         sb.append("【笔记】已打开:").append(noteTitle.take(26)).append('\n')
+        // 正文(生成评论要用):详情页里最长的那段文字,排掉按钮/UI
+        val noteBody = runCatching {
+            Xhs.collect(noteRoot, 300) { n -> Xhs.texts(n).length >= 20 }
+                .map { Xhs.texts(it) }
+                .filter { b -> !b.contains("评论") && !b.contains("回复") && !b.contains("展开") && b != noteTitle }
+                .maxByOrNull { it.length }
+                .orEmpty()
+        }.getOrDefault("")
 
         // 3) 点赞
         if (doLike) {
@@ -80,9 +88,25 @@ object XhsPipeline {
             sb.append("  · ").append(c.user).append(":").append(c.text.take(24)).append('\n')
         }
 
-        // 5) 评论(可选)
-        if (!commentText.isNullOrBlank()) {
-            val c = XhsFlow.comment(app, commentText)
+        // 5) 评论:给了文案就用;没给就**按这条笔记的内容生成一句**
+        var finalText = commentText?.takeIf { it.isNotBlank() }
+        if (finalText == null) {
+            sb.append("【评论】没给文案,按内容生成…")
+            finalText = XhsCommentWriter.write(
+                app,
+                title = noteTitle,
+                body = noteBody,
+                sampleComments = comments.take(3).map { it.text },
+                author = author,
+            )
+            if (finalText == null) {
+                sb.append("生成失败,今天不发\n")
+            } else {
+                sb.append("「").append(finalText).append("」\n")
+            }
+        }
+        if (finalText != null) {
+            val c = XhsFlow.comment(app, finalText)
             if (c.ok) anyAction = true
             sb.append("【评论】").append(c.summary).append('\n')
         }
