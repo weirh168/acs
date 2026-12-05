@@ -780,12 +780,7 @@ private fun EmptyState(
     onOpenPlans: () -> Unit = {},
 ) {
     val c = MikaTheme.colors
-    val hour = remember(conversation) { LocalTime.now().hour }
-    Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 8.dp, end = 8.dp)) {
-            Text(ChatCopy.greeting(hour), style = MikaType.LargeTitle, color = c.ink)
-            Text(ChatCopy.EMPTY_PROMPT, Modifier.padding(top = 6.dp), style = EmptyLead, color = c.ink2)
-        }
+    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         // 搜对话:复用 ConversationStore.search(标题先出,正文后补)
         val searchCtx = LocalContext.current
         val convStore = remember(searchCtx) {
@@ -811,29 +806,6 @@ private fun EmptyState(
             }
             if (result != null) hits = mapHits(result.hits.map { it.id })
             searching = false
-        }
-        // 首页这一格改成浏览器入口:和抽屉里的「浏览器」是同一个页面
-        Box(
-            Modifier.fillMaxWidth().padding(top = 16.dp)
-                .background(c.fill, MikaShapes.Button)
-                .clickable(role = Role.Button) {
-                    runCatching {
-                        searchCtx.startActivity(
-                            android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
-                                .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
-                                .addFlags(
-                                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                        android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
-                                ),
-                        )
-                    }
-                }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
-                Text("浏览器", Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
-            }
         }
         if (query.isNotBlank()) {
             Column(Modifier.padding(top = 10.dp)) {
@@ -1037,6 +1009,29 @@ private fun EmptyState(
                     }
                 }
         }
+        // 浏览器入口:放在定时任务上面,点开和侧栏里的是同一个页面
+        Box(
+            Modifier.fillMaxWidth().padding(top = 18.dp)
+                .background(c.fill, MikaShapes.Button)
+                .clickable(role = Role.Button) {
+                    runCatching {
+                        searchCtx.startActivity(
+                            android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
+                                .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
+                                .addFlags(
+                                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                        android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+                                ),
+                        )
+                    }
+                }
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
+                Text("浏览器", Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
+            }
+        }
         // 这一节是本机真实的定时任务:显示本机在跑的(最多三条),点一条去定时任务页改。
         // 原来那套「示例话术 + 长按改句子」不再出现在首页。
         val plansCtx = LocalContext.current
@@ -1049,7 +1044,7 @@ private fun EmptyState(
             }.getOrDefault(emptyList())
         }
         androidx.compose.foundation.layout.Row(
-            Modifier.fillMaxWidth().padding(top = 14.dp, start = 8.dp, end = 8.dp),
+            Modifier.fillMaxWidth().padding(top = 18.dp, start = 8.dp, end = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(stringResource(R.string.drawer_plans), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
