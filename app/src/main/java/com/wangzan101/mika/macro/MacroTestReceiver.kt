@@ -128,6 +128,56 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 每日定时任务:--es action schedule|run|show|config --ei hour 20 --es video <id> --es text <文案> --ei max 2
+            "daily" -> {
+                val app = context.applicationContext
+                when (intent.getStringExtra("action") ?: "show") {
+                    "schedule" -> {
+                        val hour = intent.getStringExtra("hour")?.toIntOrNull() ?: intent.getIntExtra("hour", -1)
+                        val minute = intent.getStringExtra("minute")?.toIntOrNull() ?: intent.getIntExtra("minute", -1)
+                        val video = intent.getStringExtra("video")
+                        val text = intent.getStringExtra("text")
+                        val max = intent.getStringExtra("max")?.toIntOrNull() ?: intent.getIntExtra("max", -1)
+                        val cur = com.wangzan101.mika.douyin.DouyinDaily.config(app)
+                        com.wangzan101.mika.douyin.DouyinDaily.saveConfig(
+                            app,
+                            cur.copy(
+                                hour = if (hour >= 0) hour else cur.hour,
+                                minute = if (minute >= 0) minute else cur.minute,
+                                video = video ?: cur.video,
+                                text = text ?: cur.text,
+                                max = if (max > 0) max else cur.max,
+                                enabled = true,
+                            ),
+                        )
+                        val msg = com.wangzan101.mika.douyin.DouyinDaily.schedule(app)
+                        com.wangzan101.mika.task.ReminderLog.append(app, "daily: " + msg)
+                        note(context, "daily: " + msg)
+                    }
+                    "off" -> {
+                        val cur = com.wangzan101.mika.douyin.DouyinDaily.config(app)
+                        com.wangzan101.mika.douyin.DouyinDaily.saveConfig(app, cur.copy(enabled = false))
+                        com.wangzan101.mika.douyin.DouyinDaily.cancel(app)
+                        note(context, "daily: 已关闭")
+                    }
+                    "run" -> {
+                        Thread {
+                            val report = com.wangzan101.mika.douyin.DouyinDaily.runNow(app)
+                            com.wangzan101.mika.task.ReminderLog.append(app, "daily report:\n" + report)
+                        }.start()
+                        note(context, "daily: 立即跑一次")
+                    }
+                    else -> {
+                        val c = com.wangzan101.mika.douyin.DouyinDaily.config(app)
+                        com.wangzan101.mika.task.ReminderLog.append(
+                            app,
+                            "daily config: enabled=" + c.enabled + " hour=" + c.hour + ":" + c.minute +
+                                " video=" + c.video + " max=" + c.max + " text=" + c.text,
+                        )
+                        note(context, "daily: show")
+                    }
+                }
+            }
             // 一键全流程:采集 → 挖候选 → 关注 → 点赞 → 评论
             //   --es video 视频id  --es max 关注数  --es text 评论文案
             "pipeline" -> {

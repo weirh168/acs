@@ -460,6 +460,7 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".douyin.DouyinDailyReceiver" android:exported="false" />
     <!-- 1.54:电脑/自动化触发一次任务;只接受 shell/root 发来的广播 -->
     <receiver
         android:name=".task.TaskTriggerReceiver"
