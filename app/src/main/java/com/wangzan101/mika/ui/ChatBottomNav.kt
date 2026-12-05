@@ -45,7 +45,7 @@ fun ChatBottomNav(
             .fillMaxWidth()
             .background(c.surface)
             .navigationBarsPadding()
-            .padding(vertical = 6.dp),
+            .padding(vertical = 3.dp),
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -70,12 +70,12 @@ private fun NavTabButton(
     Column(
         Modifier
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 4.dp),
+            .padding(horizontal = 16.dp, vertical = 1.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(2.dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
     ) {
-        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(22.dp).alpha(if (selected) 1f else 0.85f))
-        Text(label, color = tint, fontSize = 11.sp)
+        Icon(icon, contentDescription = label, tint = tint, modifier = Modifier.size(19.dp).alpha(if (selected) 1f else 0.85f))
+        Text(label, color = tint, fontSize = 10.sp, lineHeight = 12.sp)
     }
 }
 
