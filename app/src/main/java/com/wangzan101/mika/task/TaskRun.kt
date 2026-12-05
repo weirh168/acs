@@ -1054,6 +1054,22 @@ class TaskRun(
                 }
             },
             douyinCommentsLedger = { video, limit -> com.wangzan101.mika.douyin.DouyinComments.ledger(service, video, limit) },
+            douyinWatch = { action, name ->
+                when (action) {
+                    "add" -> { com.wangzan101.mika.douyin.DouyinWatch.add(service, name); com.wangzan101.mika.douyin.DouyinWatch.describe(service) }
+                    "remove" -> { com.wangzan101.mika.douyin.DouyinWatch.remove(service, name); com.wangzan101.mika.douyin.DouyinWatch.describe(service) }
+                    else -> com.wangzan101.mika.douyin.DouyinWatch.describe(service)
+                }
+            },
+            douyinLike = { video ->
+                val r = com.wangzan101.mika.douyin.DouyinEngage.like(service, video)
+                (if (r.ok) "✅ " else "⚠️ ") + r.summary
+            },
+            douyinComment = { video, text, send ->
+                val r = com.wangzan101.mika.douyin.DouyinEngage.comment(service, video, text, dryRun = !send)
+                (if (r.ok) "✅ " else "⚠️ ") + r.summary +
+                    (if (r.details.isEmpty()) "" else "\n" + r.details.joinToString("\n"))
+            },
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },

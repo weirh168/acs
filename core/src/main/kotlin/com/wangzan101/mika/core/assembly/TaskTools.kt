@@ -153,6 +153,12 @@ fun toolDispatcher(
   douyinReadComments: (suspend (String, Int) -> String)? = null,
   /** 读评论台账。 */
   douyinCommentsLedger: ((String?, Int) -> String)? = null,
+  /** 关注名单(点赞/评论只对这些账号生效)。 */
+  douyinWatch: ((String, String) -> String)? = null,
+  /** 点赞。 */
+  douyinLike: (suspend (String) -> String)? = null,
+  /** 评论(dry-run 默认)。 */
+  douyinComment: (suspend (String, String, Boolean) -> String)? = null,
 ): ToolDispatcher {
     val screenshotStore = sandbox?.takeIf {
         it.status() !is com.wangzan101.mika.core.cap.sandbox.SandboxStatus.Unsupported &&
@@ -186,7 +192,7 @@ fun toolDispatcher(
         },
         object : CapabilityProvider {
             override val id = com.wangzan101.mika.core.douyin.DOUYIN
-            override fun open(spec: RunSpec) = com.wangzan101.mika.core.douyin.DouyinCapability(douyin, douyinShare, douyinPublishLog, douyinVerifyPublish, douyinReadComments, douyinCommentsLedger)
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.douyin.DouyinCapability(douyin, douyinShare, douyinPublishLog, douyinVerifyPublish, douyinReadComments, douyinCommentsLedger, douyinWatch, douyinLike, douyinComment)
         },
         object : CapabilityProvider {
             override val id = SANDBOX

@@ -128,6 +128,47 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 关注名单:--es watch add|remove|list --es name 名字
+            "watch" -> {
+                val app = context.applicationContext
+                val act = intent.getStringExtra("watch").orEmpty()
+                val nm = intent.getStringExtra("name").orEmpty()
+                when (act) {
+                    "add" -> com.wangzan101.mika.douyin.DouyinWatch.add(app, nm)
+                    "remove" -> com.wangzan101.mika.douyin.DouyinWatch.remove(app, nm)
+                }
+                com.wangzan101.mika.task.ReminderLog.append(
+                    app, "watch: " + com.wangzan101.mika.douyin.DouyinWatch.describe(app),
+                )
+                note(context, "watch: done")
+            }
+            // 点赞:--es video <id 或链接>
+            "like" -> {
+                val app = context.applicationContext
+                val video = intent.getStringExtra("video").orEmpty()
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking { com.wangzan101.mika.douyin.DouyinEngage.like(app, video) }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "like result: ok=" + r.ok + " " + r.summary)
+                }.start()
+                note(context, "like: started")
+            }
+            // 写评论:--es video <id> --es text 内容 --es send 1(缺省 dry-run)
+            "comment" -> {
+                val app = context.applicationContext
+                val video = intent.getStringExtra("video").orEmpty()
+                val text = intent.getStringExtra("text").orEmpty()
+                val send = intent.getStringExtra("send") == "1"
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinEngage.comment(app, video, text, dryRun = !send)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app, "comment result: ok=" + r.ok + " " + r.summary +
+                            (if (r.details.isEmpty()) "" else "\n" + r.details.joinToString("\n")),
+                    )
+                }.start()
+                note(context, "comment: started")
+            }
             // 读评论台账:--es video <id>(留空=全部)
             "commentsledger" -> {
                 val app = context.applicationContext

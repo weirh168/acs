@@ -39,6 +39,12 @@ internal class DouyinCapability(
     private val readComments: (suspend (String, Int) -> String)? = null,
     /** 读评论台账。 */
     private val commentsLedger: ((String?, Int) -> String)? = null,
+    /** 关注名单:add/list/remove。 */
+    private val watch: ((String, String) -> String)? = null,
+    /** 点赞(仅限关注名单)。 */
+    private val like: (suspend (String) -> String)? = null,
+    /** 评论(仅限关注名单;默认 dry-run)。 */
+    private val comment: (suspend (String, String, Boolean) -> String)? = null,
 ) : Capability {
 
     override val id = DOUYIN
@@ -57,6 +63,9 @@ internal class DouyinCapability(
         }
         readComments?.let { add(DouyinCommentsReadTool(it)) }
         commentsLedger?.let { add(DouyinCommentsLedgerTool(it)) }
+        watch?.let { add(DouyinWatchTool(it)) }
+        like?.let { add(DouyinLikeTool(it)) }
+        comment?.let { add(DouyinCommentTool(it)) }
         publishLog?.let { add(DouyinPublishLogTool(it)) }
         verifyPublish?.let { add(DouyinVerifyPublishTool(it)) }
 
@@ -546,5 +555,80 @@ internal class DouyinCommentsLedgerTool(
         val video = a.str("video", max = 400)?.trim()?.takeIf { it.isNotEmpty() }
         val limit = a.int("limit", 10, 1000) ?: 200
         return ToolExecution(content = buildJsonObject { put("summary", ledger(video, limit)) })
+    }
+}
+/** 关注名单:只对这些账号点赞/评论。 */
+internal class DouyinWatchTool(private val call: (String, String) -> String) : AgentTool {
+    override val name = "douyin_watch"
+    override val verb = Verb.Query
+    override val label = "关注名单"
+    override val risk = Risk.Write
+    override val offScreen = true
+    override val def = ToolDef(
+        name,
+        "管理抖音关注名单(只有名单里的账号才会被点赞/评论)。action=add/list/remove,name=账号名(抖音主页显示的名字)。",
+        mapOf(
+            "action" to str("add / list / remove"),
+            "name" to str("账号名"),
+        ),
+        listOf("action"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val action = a.str("action", max = 20)?.trim().orEmpty()
+        val nm = a.str("name", max = 40)?.trim().orEmpty()
+        return ToolExecution(content = buildJsonObject { put("summary", call(action, nm)) })
+    }
+}
+
+/** 点赞(仅限关注名单)。 */
+internal class DouyinLikeTool(private val call: suspend (String) -> String) : AgentTool {
+    override val name = "douyin_like"
+    override val verb = Verb.Tap
+    override val label = "点赞"
+    override val risk = Risk.Write
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "给某条抖音视频点赞。**只有作者在关注名单里才会动**,作者认不出也会停。" +
+            "频控:每个账号至少隔 20 秒、每天最多 20 次。video 给链接或数字 id。",
+        mapOf("video" to str("视频链接或 id")),
+        listOf("video"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val v = a.str("video", max = 400)?.trim().orEmpty()
+        if (v.isEmpty()) return fail("bad_video", "要给视频链接或 id")
+        return ToolExecution(content = buildJsonObject { put("summary", call(v)) })
+    }
+}
+
+/** 写评论(仅限关注名单;默认 dry-run 只打不发送)。 */
+internal class DouyinCommentTool(private val call: suspend (String, String, Boolean) -> String) : AgentTool {
+    override val name = "douyin_comment"
+    override val verb = Verb.TypeText
+    override val label = "写评论"
+    override val risk = Risk.Write
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "给某条抖音视频写评论。**只有作者在关注名单里才会动**,作者认不出也会停。" +
+            "默认 send=false:只把文字打进输入框不发送,必须先给人看;人明确同意后用 send=true 才真发。" +
+            "频控:每账号至少隔 10 分钟、每天最多 3 条;评论少于 6 字会被拒(像水军)。",
+        mapOf(
+            "video" to str("视频链接或 id"),
+            "text" to str("评论内容"),
+            "send" to bool("true=真发,false=只打不发送(默认)"),
+        ),
+        listOf("video", "text"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val v = a.str("video", max = 400)?.trim().orEmpty()
+        val text = a.str("text", max = 300)?.trim().orEmpty()
+        if (v.isEmpty()) return fail("bad_video", "要给视频链接或 id")
+        if (text.isEmpty()) return fail("bad_text", "要给评论内容")
+        val send = a.bool("send", false)
+        return ToolExecution(content = buildJsonObject { put("summary", call(v, text, send)) })
     }
 }
