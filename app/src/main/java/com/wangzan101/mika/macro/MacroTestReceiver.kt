@@ -128,6 +128,20 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 候选名单批量关注:评论区挖出的人 → 搜索核对 → 关注 → 入名单
+            "followcandidates" -> {
+                val app = context.applicationContext
+                val max = intent.getStringExtra("max")?.toIntOrNull() ?: intent.getIntExtra("max", 3)
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinFollowCandidates.run(app, max)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app, "followcandidates result: ok=" + r.ok + "\n" + r.summary,
+                    )
+                }.start()
+                note(context, "followcandidates: started")
+            }
             // 搜名字→进主页→关注:--es name 名字
             "searchfollow" -> {
                 val app = context.applicationContext

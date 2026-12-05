@@ -28,7 +28,7 @@ object DouyinSearchFollow {
 
     private const val DOUYIN_PKG = "com.ss.android.ugc.aweme"
 
-    data class Result(val ok: Boolean, val followed: Boolean, val summary: String)
+    data class Result(val ok: Boolean, val followed: Boolean, val summary: String, val id: String? = null)
 
     private data class Line(val text: String, val rect: Rect)
 
@@ -87,9 +87,9 @@ object DouyinSearchFollow {
         }
         val followed = followHere(a11y, app, geo, target, { s -> log(s) })
         return if (followed) {
-            Result(true, true, "已关注「" + target + "」")
+            Result(true, true, "已关注「" + target + "」", profileId ?: rowId)
         } else {
-            Result(true, false, "打开并核对到了「" + target + "」的主页,但没能确认「已关注」(可能本来就关注了)")
+            Result(true, false, "打开并核对到了「" + target + "」的主页,但没能确认「已关注」(可能本来就关注了)", profileId ?: rowId)
         }
     }
 
