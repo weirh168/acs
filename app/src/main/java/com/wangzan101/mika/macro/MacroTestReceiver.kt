@@ -150,6 +150,7 @@ class MacroTestReceiver : BroadcastReceiver() {
                                 enabled = true,
                             ),
                         )
+                        com.wangzan101.mika.douyin.DouyinDaily.resetRetries(app)
                         val msg = com.wangzan101.mika.douyin.DouyinDaily.schedule(app)
                         com.wangzan101.mika.task.ReminderLog.append(app, "daily: " + msg)
                         note(context, "daily: " + msg)
@@ -172,7 +173,8 @@ class MacroTestReceiver : BroadcastReceiver() {
                         com.wangzan101.mika.task.ReminderLog.append(
                             app,
                             "daily config: enabled=" + c.enabled + " hour=" + c.hour + ":" + c.minute +
-                                " video=" + c.video + " max=" + c.max + " text=" + c.text,
+                                " video=" + c.video + " max=" + c.max + " text=" + c.text +
+                                " retry=" + c.retryMin + "min/" + c.maxRetries + "次",
                         )
                         note(context, "daily: show")
                     }

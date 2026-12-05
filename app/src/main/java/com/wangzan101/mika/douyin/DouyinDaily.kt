@@ -47,6 +47,8 @@ object DouyinDaily {
         val max: Int = 2,
         val text: String = "",
         val enabled: Boolean = true,
+        val retryMin: Int = 30,
+        val maxRetries: Int = 2,
     )
 
     private fun file(context: Context): File {
@@ -67,6 +69,8 @@ object DouyinDaily {
                 max = o.optInt("max", 2),
                 text = o.optString("text", ""),
                 enabled = o.optBoolean("enabled", true),
+                retryMin = o.optInt("retryMin", 30),
+                maxRetries = o.optInt("maxRetries", 2),
             )
         }.getOrDefault(Config())
     }
@@ -81,6 +85,8 @@ object DouyinDaily {
                     .put("max", c.max)
                     .put("text", c.text)
                     .put("enabled", c.enabled)
+                    .put("retryMin", c.retryMin)
+                    .put("maxRetries", c.maxRetries)
                     .toString(),
             )
         }
@@ -95,10 +101,6 @@ object DouyinDaily {
             cancel(context)
             return "每日任务已关闭,不再定时"
         }
-        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
-        val pi = pending(context)
-        am.cancel(pi)
-
         val cal = Calendar.getInstance().apply {
             set(Calendar.HOUR_OF_DAY, c.hour)
             set(Calendar.MINUTE, c.minute)
@@ -106,7 +108,15 @@ object DouyinDaily {
             set(Calendar.MILLISECOND, 0)
             if (timeInMillis <= System.currentTimeMillis()) add(Calendar.DAY_OF_YEAR, 1)
         }
-        val at = cal.timeInMillis
+        return scheduleAt(context, cal.timeInMillis)
+    }
+
+    /** 排到指定时刻(补跑用)。 */
+    fun scheduleAt(context: Context, whenMs: Long): String {
+        val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = pending(context)
+        am.cancel(pi)
+        val at = whenMs
         val ok = runCatching {
             am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi)
         }.isSuccess
@@ -134,13 +144,19 @@ object DouyinDaily {
     // ---------- 执行 ----------
 
     /** 真跑一次,写日报 + 发通知,返回汇总文本。 */
-    fun runNow(context: Context): String {
+    fun runNow(context: Context): String = runOnce(context).second
+
+    /**
+     * 跑一次并返回 (是否有效果, 汇总)。
+     * "有效果"指至少一步真的做成了(关注到人/点赞/评论/采到评论)。
+     */
+    fun runOnce(context: Context): Pair<Boolean, String> {
         val app = context.applicationContext
         val c = config(app)
         fun log(s: String) = ReminderLog.append(app, "douyin daily: " + s)
         log("开跑 hour=" + c.hour + " video=" + (c.video.ifBlank { "-" }) + " max=" + c.max)
 
-        val summary = runBlocking {
+        val res = runBlocking {
             DouyinPipeline.run(
                 app,
                 video = c.video.ifBlank { null },
@@ -149,13 +165,50 @@ object DouyinDaily {
                 doLike = c.video.isNotBlank(),
                 doComment = c.video.isNotBlank() && c.text.isNotBlank(),
             )
-        }.summary
+        }
+        val summary = res.summary
 
         val report = buildReport(app, summary)
         val path = writeReport(app, report)
         log("日报已写:" + path)
         notify(app, summary)
-        return report
+        return res.ok to report
+    }
+
+    /**
+     * 闹钟醒来走这条路:跑一次;没效果就补跑(默认 +30 分钟,最多 2 次),否则排明天。
+     * 补跑的意义:定时点常常正好赶上手机闭屏/在通话/抖音被杀,一次失败不代表今天白跑。
+     */
+    fun runAndReschedule(context: Context): String {
+        val app = context.applicationContext
+        val c = config(app)
+        val (ok, report) = runOnce(app)
+        val attempts = retryAttempts(app)
+        return if (!ok && attempts < c.maxRetries) {
+            val next = attempts + 1
+            setRetryAttempts(app, next)
+            val at = System.currentTimeMillis() + c.retryMin * 60_000L
+            val desc = SimpleDateFormat("HH:mm", Locale.US).format(Date(at))
+            val s = scheduleAt(app, at)
+            ReminderLog.append(app, "douyin daily: 这轮没效果,补跑第 " + next + " 次(" + desc + ")")
+            report + "\n[补跑] 第 " + next + "/" + c.maxRetries + " 次排在 " + desc + " —— " + s
+        } else {
+            if (!ok) {
+                ReminderLog.append(app, "douyin daily: 补跑 " + attempts + " 次仍没效果,今天到此为止")
+            }
+            setRetryAttempts(app, 0)
+            report + "\n[下一次] " + schedule(app)
+        }
+    }
+
+    /** 手动改配置时归零补跑计数,避免上次失败的计数带到新配置。 */
+    fun resetRetries(context: Context) = setRetryAttempts(context.applicationContext, 0)
+
+    private fun retryAttempts(context: Context): Int =
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt("retry_attempts", 0)
+
+    private fun setRetryAttempts(context: Context, n: Int) {
+        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putInt("retry_attempts", n).apply()
     }
 
     private fun buildReport(context: Context, summary: String): String {
@@ -240,11 +293,9 @@ class DouyinDailyReceiver : BroadcastReceiver() {
         }.getOrNull()
         Thread {
             try {
-                DouyinDaily.runNow(app)
+                DouyinDaily.runAndReschedule(app)
             } finally {
                 runCatching { lock?.release() }
-                // 排明天的
-                runCatching { DouyinDaily.schedule(app) }
             }
         }.start()
     }
