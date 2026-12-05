@@ -128,7 +128,57 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
-            // 小红书:--es action profile|collect|follow|like|comment --es name 名字 --es text 文案 --ei limit 30
+            // 小红书每日定时:--es action schedule|run|show|off --ei hour 20 --ei minute 30 --es name 作者 --es text 文案
+            "xhsdaily" -> {
+                val app = context.applicationContext
+                val act = intent.getStringExtra("action") ?: "show"
+                val hour = intent.getStringExtra("hour")?.toIntOrNull() ?: intent.getIntExtra("hour", -1)
+                val minute = intent.getStringExtra("minute")?.toIntOrNull() ?: intent.getIntExtra("minute", -1)
+                val author = intent.getStringExtra("name")
+                val text = intent.getStringExtra("text")
+                val limit = intent.getStringExtra("limit")?.toIntOrNull() ?: intent.getIntExtra("limit", -1)
+                val cur = com.wangzan101.mika.douyin.XhsDaily.config(app)
+                when (act) {
+                    "schedule" -> {
+                        com.wangzan101.mika.douyin.XhsDaily.saveConfig(
+                            app,
+                            cur.copy(
+                                hour = if (hour >= 0) hour else cur.hour,
+                                minute = if (minute >= 0) minute else cur.minute,
+                                author = author ?: cur.author,
+                                text = text ?: cur.text,
+                                limit = if (limit > 0) limit else cur.limit,
+                                enabled = true,
+                            ),
+                        )
+                        com.wangzan101.mika.douyin.XhsDaily.resetRetries(app)
+                        val msg = com.wangzan101.mika.douyin.XhsDaily.schedule(app)
+                        com.wangzan101.mika.task.ReminderLog.append(app, "xhsdaily: " + msg)
+                        note(context, "xhsdaily: " + msg)
+                    }
+                    "off" -> {
+                        com.wangzan101.mika.douyin.XhsDaily.saveConfig(app, cur.copy(enabled = false))
+                        com.wangzan101.mika.douyin.XhsDaily.cancel(app)
+                        note(context, "xhsdaily: 已关闭")
+                    }
+                    "run" -> {
+                        Thread {
+                            val rep = com.wangzan101.mika.douyin.XhsDaily.runNow(app)
+                            com.wangzan101.mika.task.ReminderLog.append(app, "xhsdaily report:\n" + rep)
+                        }.start()
+                        note(context, "xhsdaily: 立即跑一次")
+                    }
+                    else -> {
+                        com.wangzan101.mika.task.ReminderLog.append(
+                            app,
+                            "xhsdaily config: enabled=" + cur.enabled + " " + cur.hour + ":" + cur.minute +
+                                " author=" + cur.author + " text=" + cur.text + " limit=" + cur.limit,
+                        )
+                        note(context, "xhsdaily: show")
+                    }
+                }
+            }
+            // 小红书:--es action profile|collect|follow|like|comment|pipeline --es name 名字 --es text 文案 --ei limit 30
             "xhs" -> {
                 val app = context.applicationContext
                 val act = intent.getStringExtra("action") ?: "profile"

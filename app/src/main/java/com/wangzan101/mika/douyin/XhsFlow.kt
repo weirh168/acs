@@ -279,20 +279,38 @@ object XhsFlow {
             }
         }
 
-        // 视频笔记:坐标 + 像素
-        val geo = ScreenGeo.of(app)
-        val (x, y) = geo.at(0.56f, 0.925f)
-        val before = redRatio(a11y, x, y)
-        Xhs.tap(a11y, x, y)
+        // 视频笔记:底部那排是自绘的,点赞没有节点。
+        // 位置用**相邻节点推算**:心脏在「说点什么」输入框右边、「收藏」左边。
+        // (固定比例不可靠 —— 输入框宽度随笔记变化,实测同一个人的两条笔记心脏位置差 100+ 像素)
+        val root2 = Xhs.root() ?: return ActionResult(false, "读不到页面")
+        val fav = Xhs.findByDesc(root2, "收藏")
+        val box = Xhs.findByText(root2, "说点什么", exact = false)
+            ?: Xhs.findByDesc(root2, "评论框")
+        if (fav == null) return ActionResult(false, "没找到「收藏」按钮,推不出点赞位置")
+        val fr = android.graphics.Rect()
+        fav.getBoundsInScreen(fr)
+        val br = android.graphics.Rect()
+        box?.getBoundsInScreen(br)
+        val heartX = if (br.width() > 0 && br.right < fr.left) (br.right + fr.left) / 2 else (fr.left - 110)
+        val heartY = fr.centerY()
+        val before = redRatio(a11y, heartX, heartY)
+        // 已经是红心就**绝不能再点** —— 在小红书上点第二次是取消赞(实测把已经赞过的又取消了)
+        if (before > 0.05) {
+            return ActionResult(false, "这条已经是红心了(像素 " + fmt(before) + "),没重复点")
+        }
+        if (!Xhs.tap(a11y, heartX, heartY)) return ActionResult(false, "点不动心脏位置")
         delay(1800)
-        val after = redRatio(a11y, x, y)
-        ReminderLog.append(app, "xhs like: pixel before=" + fmt(before) + " after=" + fmt(after))
+        val after = redRatio(a11y, heartX, heartY)
+        ReminderLog.append(
+            app, "xhs like: heart=(" + heartX + "," + heartY + ") box=" + br.right + " fav=" + fr.left +
+                " pixel before=" + fmt(before) + " after=" + fmt(after),
+        )
         return if (after > 0.05 && before < 0.03) {
             ActionResult(true, "点赞成功(红心像素 " + fmt(before) + " → " + fmt(after) + ")")
         } else if (after > 0.05) {
             ActionResult(false, "这条看起来已经是红心了,没重复点")
         } else {
-            ActionResult(false, "点了心脏位置但没变红(可能没点中)")
+            ActionResult(false, "点了心脏位置(" + heartX + "," + heartY + ")但没变红")
         }
     }
 
@@ -330,7 +348,11 @@ object XhsFlow {
         val a11y = Xhs.a11y() ?: return ActionResult(false, "无障碍没连上")
         if (text.trim().length < 4) return ActionResult(false, "评论太短,不敢发")
         val root = Xhs.root() ?: return ActionResult(false, "读不到页面")
-        val box = Xhs.findByDesc(root, "评论框") ?: Xhs.findByText(root, "说点什么", exact = false)
+        // 评论框有几种形态:收起时「说点什么…」,输入面板里「有话要说,快来评论」,或者是 EditText 本身
+        val box = Xhs.findByDesc(root, "评论框")
+            ?: Xhs.findByText(root, "说点什么", exact = false)
+            ?: Xhs.findByText(root, "有话要说", exact = false)
+            ?: Xhs.collect(root) { n -> runCatching { n.isEditable }.getOrDefault(false) }.firstOrNull()
             ?: return ActionResult(false, "没找到评论框")
         Xhs.click(a11y, box)
         delay(1800)
