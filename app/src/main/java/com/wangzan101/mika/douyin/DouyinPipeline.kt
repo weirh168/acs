@@ -76,7 +76,22 @@ object DouyinPipeline {
         sb.append('\n')
         log("follow ok=" + f.ok)
 
-        // 4) 点赞 + 评论(只对有视频链接的那条,而且作者必须在名单里)
+        // 4) 关注名单新作品追踪(读作品数,和上次比)
+        sb.append("【追踪】")
+        val track = DouyinTrack.run(app, maxAccounts = 4)
+        if (track.ok) {
+            anyAction = true
+            sb.append(track.summary.lines().firstOrNull() ?: "")
+            for (e in track.events) {
+                sb.append(" → ").append(e.name).append("(+" ).append(e.now - e.old).append(")")
+            }
+        } else {
+            sb.append(track.summary.lines().firstOrNull() ?: "没查到")
+        }
+        sb.append('\n')
+        log("track ok=" + track.ok + " events=" + track.events.size)
+
+        // 5) 点赞 + 评论(只对有视频链接的那条,而且作者必须在名单里)
         if (video != null) {
             if (doLike) {
                 sb.append("【点赞】")

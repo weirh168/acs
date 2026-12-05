@@ -93,6 +93,60 @@ object DouyinSearchFollow {
         }
     }
 
+    /** 打开某个人的主页,返回 (抖音号, 作品数)。给「新作品追踪」复用。 */
+    data class Opened(val id: String?, val works: Int)
+
+    suspend fun openProfile(context: Context, name: String): Opened? {
+        val app = context.applicationContext
+        fun log(s: String) = ReminderLog.append(app, "douyin open-profile: " + s)
+        val a11y = ScreenAccessibility.instance.value ?: return null
+        val target = name.trim()
+        if (target.length < 2) return null
+        if (!DouyinNav.ensureForeground(a11y, app)) return null
+        val geo = ScreenGeo.of(app)
+
+        openResults(app, target)
+        delay(4000)
+        var ready = false
+        repeat(12) {
+            if (pageOf(a11y, app, geo, { s -> log(s) }, "wait") == Page.Results) { ready = true; return@repeat }
+            delay(900)
+        }
+        if (!ready) return null
+
+        var rowId: String? = null
+        var entered = false
+        for (round in 1..4) {
+            if (pageOf(a11y, app, geo, { s -> log(s) }, "r" + round) == Page.Profile) { entered = true; break }
+            tapTab(a11y, app, geo, "用户", { s -> log(s) })
+            delay(2800)
+            if (pageOf(a11y, app, geo, { s -> log(s) }, "tab" + round) == Page.Profile) { entered = true; break }
+            val (hit, id) = tapUserRow(a11y, app, geo, target, { s -> log(s) })
+            if (hit) rowId = id
+            delay(3200)
+        }
+        if (pageOf(a11y, app, geo, { s -> log(s) }, "final") == Page.Profile) entered = true
+        if (!entered) return null
+
+        val profileId = douyinId(a11y, app, geo)
+        if (rowId != null && profileId != null && !sameId(profileId, rowId)) {
+            log("抖音号不一致(" + profileId + " vs " + rowId + "),当成没打开")
+            return null
+        }
+        return Opened(profileId ?: rowId, worksCount(a11y, app, geo))
+    }
+
+    /** 主页上的作品数(「作品 129」那一行)。读不到返回 -1。 */
+    private suspend fun worksCount(a11y: ScreenAccessibility, app: Context, geo: ScreenGeo.Geo): Int {
+        val lines = ocr(a11y, app, geo)
+        for (l in lines) {
+            if (!l.text.contains("作品")) continue
+            val digits = Regex("作品\\D{0,3}(\\d{1,6})").find(l.text)?.groupValues?.getOrNull(1) ?: continue
+            return digits.toIntOrNull() ?: -1
+        }
+        return -1
+    }
+
     // ---------- 打开 ----------
 
     private fun openResults(app: Context, keyword: String) {
@@ -137,7 +191,10 @@ object DouyinSearchFollow {
         if (lines.isEmpty()) return Page.Loading
         val texts = lines.map { it.text }
         fun any(vararg keys: String) = keys.any { k -> texts.any { it.contains(k) } }
-        if (any("粉丝") && (any("获赞") || any("互关"))) return Page.Profile
+        // 主页判据:有「作品 N」(主页才有这个 tab)或「IP:」;
+        // 不再依赖「获赞」—— 实测 OCR 会把「获赞」认成「荻赞」,害得主页被当成未知页。
+        if (texts.any { Regex("作品\\\\s*\\\\d").containsMatchIn(it) } || any("IP:", "IP：")) return Page.Profile
+        if (any("粉丝") && (any("获赞") || any("荻赞") || any("互关"))) return Page.Profile
         if (any("筛选") || any("综合") || any("用户")) return Page.Results
         log(tag + " unknown: " + texts.take(8).joinToString("|"))
         return Page.Unknown
@@ -264,12 +321,18 @@ object DouyinSearchFollow {
 
     /**
      * 抖音号比对。
-     * OCR 常在末尾多吃一个字符(实测主页读到 CHAROTTE110,结果行是 CHAROTTE11,
-     * 多出来的 0 是复制图标被认成数字),所以只比字母数字部分,并允许前缀包含。
+     * OCR 常在末尾多吃一个字符(CHAROTTE11 → CHAROTTE110,复制图标被认成数字),
+     * 还会把 1/l/I、0/O 认混(hgl1234561ingD vs hgl123456ling)。
+     * 所以先把易混字符归一,再比字母数字部分,允许前缀包含与 1 字符误差。
      */
     private fun sameId(a: String, b: String): Boolean {
-        val x = a.filter { it.isLetterOrDigit() || it == '_' }.uppercase()
-        val y = b.filter { it.isLetterOrDigit() || it == '_' }.uppercase()
+        fun norm(s: String) = s.filter { it.isLetterOrDigit() || it == '_' }
+            .uppercase()
+            .replace('L', '1')
+            .replace('I', '1')
+            .replace('O', '0')
+        val x = norm(a)
+        val y = norm(b)
         if (x.isEmpty() || y.isEmpty()) return false
         if (x == y) return true
         if (x.startsWith(y) || y.startsWith(x)) return true

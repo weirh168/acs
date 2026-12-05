@@ -128,6 +128,18 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 关注名单新作品追踪:--ei max 5
+            "track" -> {
+                val app = context.applicationContext
+                val max = intent.getStringExtra("max")?.toIntOrNull() ?: intent.getIntExtra("max", 5)
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinTrack.run(app, max)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "track result: ok=" + r.ok + "\n" + r.summary)
+                }.start()
+                note(context, "track: started")
+            }
             // 每日定时任务:--es action schedule|run|show|config --ei hour 20 --es video <id> --es text <文案> --ei max 2
             "daily" -> {
                 val app = context.applicationContext

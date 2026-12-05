@@ -26,6 +26,10 @@ object DouyinWatch {
         val likeCount: Int = 0,
         val commentDay: String = "",
         val commentCount: Int = 0,
+        // 追踪用:上次看到的作品数 / 查看时间 / 抖音号(-1 表示还没看过)
+        val works: Int = -1,
+        val worksAt: String = "",
+        val douyinId: String = "",
     )
 
     private fun file(context: Context): File {
@@ -51,6 +55,9 @@ object DouyinWatch {
                 likeCount = o.optInt("likeCount"),
                 commentDay = o.optString("commentDay"),
                 commentCount = o.optInt("commentCount"),
+                works = o.optInt("works", -1),
+                worksAt = o.optString("worksAt", ""),
+                douyinId = o.optString("douyinId", ""),
             )
         }.filter { it.name.isNotBlank() }
     }
@@ -67,7 +74,10 @@ object DouyinWatch {
                     .put("likeDay", t.likeDay)
                     .put("likeCount", t.likeCount)
                     .put("commentDay", t.commentDay)
-                    .put("commentCount", t.commentCount),
+                    .put("commentCount", t.commentCount)
+                    .put("works", t.works)
+                    .put("worksAt", t.worksAt)
+                    .put("douyinId", t.douyinId),
             )
         }
         runCatching { file(context).writeText(arr.toString()) }
@@ -114,6 +124,21 @@ object DouyinWatch {
     }
 
     /** 记一次动作(累加当天计数)。 */
+    /** 记录某个账号当前的作品数(追踪新作品用)。返回 (旧值, 新值)。 */
+    fun recordWorks(context: Context, name: String, works: Int, douyinId: String = ""): Pair<Int, Int> {
+        val list = all(context).toMutableList()
+        val idx = list.indexOfFirst { it.name == name }
+        if (idx < 0) return -1 to works
+        val old = list[idx].works
+        list[idx] = list[idx].copy(
+            works = works,
+            worksAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()),
+            douyinId = if (douyinId.isNotBlank()) douyinId else list[idx].douyinId,
+        )
+        save(context, list)
+        return old to works
+    }
+
     fun record(context: Context, name: String, like: Boolean) {
         val list = all(context).toMutableList()
         val i = list.indexOfFirst { it.name == name }
