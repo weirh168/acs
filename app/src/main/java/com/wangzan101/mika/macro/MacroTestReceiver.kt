@@ -128,6 +128,20 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 搜名字→进主页→关注:--es name 名字
+            "searchfollow" -> {
+                val app = context.applicationContext
+                val nm = intent.getStringExtra("name").orEmpty()
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinSearchFollow.run(app, nm)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app, "searchfollow result: ok=" + r.ok + " followed=" + r.followed + " " + r.summary,
+                    )
+                }.start()
+                note(context, "searchfollow: started")
+            }
             // 关注当前主页上的人:--es name 名字(需要在某人主页上调用)
             "follow" -> {
                 val app = context.applicationContext
