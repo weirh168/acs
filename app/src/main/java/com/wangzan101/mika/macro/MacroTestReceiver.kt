@@ -128,6 +128,23 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 批量删作品:--es keyword 关键词 --es count 最多几条 --es dry 1=只看不删
+            "batchdel" -> {
+                val app = context.applicationContext
+                val kw = intent.getStringExtra("keyword").orEmpty()
+                val cnt = intent.getStringExtra("count")?.toIntOrNull() ?: 2
+                val dry = intent.getStringExtra("dry") == "1"
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinBatchDelete.run(app, kw, cnt, dry)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app,
+                        "batchdel result: matched=" + r.matched + " deleted=" + r.deleted + "\n" + r.notes.joinToString("\n"),
+                    )
+                }.start()
+                note(context, "batchdel: started")
+            }
             // 只导航:把抖音停在「我 → 作品」,不碰删除
             "openworks" -> {
                 val app = context.applicationContext
