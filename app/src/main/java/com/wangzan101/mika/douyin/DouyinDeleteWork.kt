@@ -56,7 +56,20 @@ object DouyinDeleteWork {
         delay(2500)
         DouyinNav.tapLabel(a11y, app, "作品", 4_000)
         delay(2000)
-        notes.add("已进入 我 → 作品")
+        // 先滑到顶,把页面结构固定下来再找格子(同一标签在不同滚动位置纵坐标不同)
+        DouyinNav.scrollToTop(a11y, app)
+        // 抖音会在作品格上方弹「双列视图」引导卡,盖住第一格,点它会进设置页 —— 先把它收掉
+        val coach = DouyinNav.visible(a11y, app, "双列视图") ||
+            DouyinNav.visible(a11y, app, "开启后访客看你的作品")
+        if (coach) {
+            log("closing coach mark")
+            runCatching {
+                a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            }
+            delay(1200)
+            DouyinNav.scrollToTop(a11y, app, rounds = 1)
+        }
+        notes.add("已进入 我 → 作品(滑到顶" + (if (coach) ",已收引导卡" else "") + ")")
 
         // 候选点可能比要删的条数多(锚点下面是横幅时要往下试几排),所以按候选走、按命中收;
         // 真正删掉的条数仍以 maxCount 为上限。
@@ -74,8 +87,9 @@ object DouyinDeleteWork {
             a11y.taps(0, cell.x.toFloat(), cell.y.toFloat(), 1, 60, 0)
             delay(3500)
 
-            val desc = longestText(a11y)
-            val hit = desc.contains(keyword)
+            val all = allTexts(a11y)
+            val desc = all.maxByOrNull { it.length }.orEmpty()
+            val hit = all.any { it.contains(keyword) }
             notes.add("候选 " + index + ": " + desc.take(28) + (if (hit) "  ✓命中" else "  跳过"))
             log("candidate " + index + " hit=" + hit + " desc=" + desc.take(30))
             if (!hit) {
@@ -139,6 +153,19 @@ object DouyinDeleteWork {
             findDesc(c, desc, depth + 1)?.let { return it }
         }
         return null
+    }
+
+    /** 当前屏上所有文字(去掉很短的按钮字),用于"这条里有没有某个词"的判断。 */
+    private fun allTexts(a11y: ScreenAccessibility): List<String> {
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return emptyList()
+        val out = mutableListOf<String>()
+        fun walk(n: AccessibilityNodeInfo?, d: Int) {
+            if (n == null || d > 40) return
+            n.text?.toString()?.trim()?.takeIf { it.length >= 3 && !it.startsWith("@") }?.let { out.add(it) }
+            for (i in 0 until n.childCount) walk(runCatching { n.getChild(i) }.getOrNull(), d + 1)
+        }
+        walk(root, 0)
+        return out
     }
 
     private fun longestText(a11y: ScreenAccessibility): String {

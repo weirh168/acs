@@ -65,6 +65,30 @@ object DouyinNav {
      * 实测教训:某次 抖音 没到前台,OCR 把 ACS 自己的首页认了出来,还准备按"我"去点,
      * 那就是在乱点。所以每一步动手前都先过这一关。
      */
+    /**
+     * 把当前页面滑到顶。
+     *
+     * 为什么需要:抖音「我」页的结构会跟着滚动量变(简介、横幅、作品格的位置都在动),
+     * 同一个"作品"标签在不同滚动位置对应不同的纵坐标。先滑到顶让结构固定,再去找标签,
+     * 定位才稳定;代价是多两秒左右。
+     */
+    suspend fun scrollToTop(a11y: ScreenAccessibility, app: Context, rounds: Int = 3): Boolean {
+        if (currentPkg(a11y) != DOUYIN_PKG) return false
+        val geo = ScreenGeo.of(app)
+        val cx = geo.at(0.5f, 0f).first.toFloat()
+        val fromY = geo.at(0f, 0.32f).second.toFloat()
+        val toY = geo.at(0f, 0.78f).second.toFloat()
+        repeat(rounds) {
+            val path = android.graphics.Path().apply {
+                moveTo(cx, fromY)
+                lineTo(cx, toY)
+            }
+            runCatching { a11y.gesture(0, path, 260) }
+            delay(520)
+        }
+        delay(700)
+        return true
+    }
     suspend fun ensureForeground(a11y: ScreenAccessibility, app: Context, timeoutMs: Long = 9_000): Boolean {
         val deadline = System.currentTimeMillis() + timeoutMs
         var lastLaunch = 0L
