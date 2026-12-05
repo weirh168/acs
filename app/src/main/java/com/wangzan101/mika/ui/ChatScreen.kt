@@ -602,6 +602,7 @@ fun ChatScreen(
             steerTarget = if (ui.followUpMode == FollowUpMode.Steer) last?.goal?.let(ChatCopy::plainTitle) else null,
             onVoiceHolding = { voiceHolding = it },
             editRequest = editRequest,
+            navBarBelow = bottomNav != null,
         )
 
             bottomNav?.invoke()
@@ -1917,6 +1918,8 @@ internal fun Composer(
     onVoiceHolding: (Boolean) -> Unit = {},
     sendFromIme: Boolean = false,
     draftKey: String? = null,
+    /** 下面还有一条导航栏:导航栏那个 inset 由它处理,这里不再重复留。 */
+    navBarBelow: Boolean = false,
 ) {
     val c = MikaTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -1992,8 +1995,8 @@ internal fun Composer(
     Box(
         modifier.fillMaxWidth()
             .pageBackground(c.bg, fade)
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
+            .windowInsetsPadding(if (navBarBelow) WindowInsets.ime else WindowInsets.navigationBars.union(WindowInsets.ime))
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 2.dp),
     ) {
         Column(Modifier.fillMaxWidth()) {
             if (busy || (mode == ComposerMode.Answer && (showAttach || attachments.isNotEmpty()))) {
