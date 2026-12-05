@@ -1,6 +1,7 @@
 package com.wangzan101.mika.douyin
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import com.wangzan101.mika.cap.phone.a11y.PhoneOcr
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -12,15 +13,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * 「搜名字 → 进主页 → 关注」。
  *
- * 为什么整条链路改用 OCR 判据:
- * 抖音的搜索/结果页**无障碍树几乎是空的**(实测结果页只有 返回/搜索框/清空/搜索/筛选 五个节点),
- * 靠节点根本判断不出"现在在哪一页"。而截图 OCR 能稳定认出「填入搜索框」「用户」「粉丝」这些字,
- * 所以每一步都先 OCR 判断页面状态,再决定点哪里。
+ * 关键简化:**用 deeplink 直接打开搜索结果页**(`snssdk1128://search?keyword=xxx`),
+ * 绕掉"点放大镜 → 点搜索框 → 打字 → 点建议行"这一串 —— 那几步是这条链路里最容易翻车的部分
+ * (实测搜索框旁边那个「搜索」按钮点了根本不出结果,必须点建议行,而建议行的图标会被 OCR 认成 Q)。
  *
- * 规矩不变:
- * - 只对关注名单里的账号动手? 这里不查名单(这是"加入名单"的动作),但**名字必须对得上**才关注;
- * - 已经是「已关注」就不点(点第二次会变取关);
- * - 屏幕黑(息屏/通话)时什么都不做,如实报。
+ * 剩下的两步用 OCR 判断:
+ * - 结果页默认是「综合」(视频),按名字硬点会点开人家的视频 → 必须先切「用户」,
+ *   再点「粉丝」那一行**上面最近**的人名(只有用户行才有粉丝数);
+ * - 主页上核对昵称,再关注;已经是「已关注」就不点(点第二次会变取关)。
+ *
+ * 屏幕黑(息屏/通话)时什么都不做,如实报。
  */
 object DouyinSearchFollow {
 
@@ -30,67 +32,70 @@ object DouyinSearchFollow {
 
     private data class Line(val text: String, val rect: Rect)
 
-    private enum class Page { Splash, Suggest, Results, Profile, Unknown }
+    private enum class Page { Loading, Results, Profile, Unknown }
 
     suspend fun run(context: Context, name: String): Result {
         val app = context.applicationContext
         fun log(s: String) = ReminderLog.append(app, "douyin search-follow: " + s)
         val a11y = ScreenAccessibility.instance.value ?: return Result(false, false, "无障碍没连上")
         val target = name.trim()
-        keywordForState = target
         if (target.length < 2) return Result(false, false, "名字太短,不敢搜")
 
         if (!DouyinNav.ensureForeground(a11y, app)) return Result(false, false, "抖音没能到前台")
         val geo = ScreenGeo.of(app)
 
-        // 1) 等抖音真的加载出来(开屏页/黑屏都等着)
-        if (!waitLoaded(a11y, app, geo, { s -> log(s) })) {
-            return Result(false, false, "抖音没加载出来(可能息屏或在别的 App),我没动")
+        // 1) 用 deeplink 直接进搜索结果页
+        openResults(app, target)
+        delay(4000)
+        log("deeplink opened")
+
+        // 2) 等结果页出来
+        var ready = false
+        repeat(12) {
+            val p = pageOf(a11y, app, geo, { s -> log(s) }, "wait")
+            if (p == Page.Results) { ready = true; return@repeat }
+            delay(900)
         }
+        if (!ready) return Result(false, false, "搜索结果页没出来(可能息屏或在别的 App)")
 
-        // 2) 打开搜索
-        if (!openSearch(a11y, app, geo, { s -> log(s) })) return Result(false, false, "没能打开搜索页")
-        delay(1200)
-
-        // 3) 输入关键词
-        if (!typeQuery(a11y, target)) return Result(false, false, "没能把名字打进搜索框")
-        delay(900)
-
-        // 4) 状态机推进:每轮 OCR 判断在哪一页,再动手
+        // 3) 切「用户」再点人名
         var entered = false
-        for (round in 1..12) {
-            val page = pageOf(a11y, app, geo, { s -> log(s) }, "r" + round)
-            log("round " + round + " page=" + page)
-            when (page) {
-                Page.Suggest -> tapSuggestion(a11y, app, geo, target, { s -> log(s) })
-                Page.Results -> {
-                    // 结果页默认是「综合」(视频);先切「用户」,否则点名字会点到人家的视频上
-                    tapByText(a11y, app, geo, "用户", { s -> log(s) })
-                    delay(2600)
-                    tapUserRow(a11y, app, geo, target, { s -> log(s) })
-                }
-                Page.Profile -> { entered = true; break }
-                Page.Splash, Page.Unknown -> delay(1500)
-            }
-            delay(2000)
-            if (pageOf(a11y, app, geo, { s -> log(s) }, "chk" + round) == Page.Profile) {
-                entered = true
-                break
-            }
+        for (round in 1..6) {
+            if (pageOf(a11y, app, geo, { s -> log(s) }, "r" + round) == Page.Profile) { entered = true; break }
+            tapTab(a11y, app, geo, "用户", { s -> log(s) })
+            delay(2800)
+            if (pageOf(a11y, app, geo, { s -> log(s) }, "aftertab" + round) == Page.Profile) { entered = true; break }
+            tapUserRow(a11y, app, geo, target, { s -> log(s) })
+            delay(3200)
         }
-        if (!entered) return Result(false, false, "没能进到「" + target + "」的主页(12 轮都没对上)")
+        if (pageOf(a11y, app, geo, { s -> log(s) }, "final") == Page.Profile) entered = true
+        if (!entered) return Result(false, false, "没能进到「" + target + "」的主页")
 
-        // 5) 核对昵称再关注
+        // 4) 核对昵称再关注
         val shown = profileName(a11y, app, geo)
         log("profile name=" + (shown ?: "?"))
-        if (shown == null || !sameName(target, shown)) {
-            return Result(false, false, "进到的主页名字是「" + (shown ?: "?") + "」,对不上,没关注")
+        // 必须**完全一致**才关注:实测搜「甄洁」时会点进「甄洁有🍓」(同名前缀的不同账号),
+        // 名字只是"包含"关系就动手,等于关注错了人。
+        if (shown == null || clean(shown) != clean(target)) {
+            return Result(false, false, "进到的主页是「" + (shown ?: "?") + "」,与「" + target + "」不完全一致,没关注")
         }
         val followed = followHere(a11y, app, geo, target, { s -> log(s) })
         return if (followed) {
             Result(true, true, "已关注「" + target + "」")
         } else {
             Result(true, false, "打开并核对到了「" + target + "」的主页,但没能确认「已关注」(可能本来就关注了)")
+        }
+    }
+
+    // ---------- 打开 ----------
+
+    private fun openResults(app: Context, keyword: String) {
+        val enc = android.net.Uri.encode(keyword)
+        runCatching {
+            app.startActivity(
+                Intent(Intent.ACTION_VIEW, android.net.Uri.parse("snssdk1128://search?keyword=" + enc))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
         }
     }
 
@@ -108,11 +113,13 @@ object DouyinSearchFollow {
         return lines.orEmpty().mapNotNull { l ->
             val b = l.bounds
             if (b.size < 4) return@mapNotNull null
-            Line(l.text.replace(" ", "").replace("\u00a0", ""), Rect(px(b[0], w), px(b[1], h), px(b[2], w), px(b[3], h)))
+            Line(
+                l.text.replace(" ", "").replace("\u00a0", ""),
+                Rect(px(b[0], w), px(b[1], h), px(b[2], w), px(b[3], h)),
+            )
         }
     }
 
-    private var keywordForState = ""
     private suspend fun pageOf(
         a11y: ScreenAccessibility,
         app: Context,
@@ -121,121 +128,51 @@ object DouyinSearchFollow {
         tag: String,
     ): Page {
         val lines = ocr(a11y, app, geo)
-        if (lines.isEmpty()) return Page.Splash
+        if (lines.isEmpty()) return Page.Loading
         val texts = lines.map { it.text }
         fun any(vararg keys: String) = keys.any { k -> texts.any { it.contains(k) } }
-
-        // 主页:资料卡上有「粉丝」,并且有「获赞/互关」
         if (any("粉丝") && (any("获赞") || any("互关"))) return Page.Profile
-        // 结果页:有「筛选」或「用户/综合」tab
-        if (any("筛选") || any("用户") || any("综合")) {
-            // 「填入搜索框」是建议页每行右侧的按钮,出现它说明还在建议页
-            if (any("填入搜索框")) return Page.Suggest
-            return Page.Results
-        }
-        // 建议页:每行右侧有「填入搜索框」,或底部有「语音搜索」,
-        // 或者屏上出现大量以关键词开头的行(实测图标会被认成 Q,所以按"同前缀行数"判更稳)
-        if (any("填入搜索框") || any("语音搜索")) return Page.Suggest
-        if (texts.count { it.contains(keywordForState) } >= 3) return Page.Suggest
-        // 开屏/其它
-        log(tag + " unknown: " + texts.take(10).joinToString("|"))
+        if (any("筛选") || any("综合") || any("用户")) return Page.Results
+        log(tag + " unknown: " + texts.take(8).joinToString("|"))
         return Page.Unknown
     }
 
-    // ---------- 具体动作 ----------
-
-    private suspend fun waitLoaded(
-        a11y: ScreenAccessibility,
-        app: Context,
-        geo: ScreenGeo.Geo,
-        log: (String) -> Unit,
-    ): Boolean {
-        repeat(20) {
-            val lines = ocr(a11y, app, geo)
-            val texts = lines.map { it.text }
-            val hits = listOf("首页", "朋友", "消息", "推荐", "关注", "商城", "团购", "同城", "抖音", "搜索")
-                .count { k -> texts.any { it.contains(k) } }
-            if (hits >= 2) return true
-            delay(900)
-        }
-        log("等待加载超时")
-        return false
-    }
-
-    private suspend fun openSearch(
-        a11y: ScreenAccessibility,
-        app: Context,
-        geo: ScreenGeo.Geo,
-        log: (String) -> Unit,
-    ): Boolean {
-        // 首页右上角放大镜:先 OCR 找「搜索」两个字,找不到就按右上角比例点
-        repeat(2) { attempt ->
-            val hit = ocr(a11y, app, geo).firstOrNull { it.text.contains("搜索") }
-            if (hit != null) {
-                tap(a11y, hit.rect.centerX(), hit.rect.centerY())
-            } else {
-                val (x, y) = geo.at(0.93f, 0.055f)
-                tap(a11y, x, y)
-            }
-            delay(1800)
-            val page = pageOf(a11y, app, geo, { s -> log(s) }, "open" + attempt)
-            if (page == Page.Suggest || page == Page.Results) return true
-        }
-        return false
-    }
-
-    private suspend fun typeQuery(a11y: ScreenAccessibility, q: String): Boolean {
-        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
-        val edit = firstEditable(root, 0) ?: return false
-        val r = Rect()
-        edit.getBoundsInScreen(r)
-        if (r.width() > 0) {
-            withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
-            delay(900)
-        }
-        val target = firstEditable(runCatching { a11y.rootInActiveWindow }.getOrNull(), 0) ?: edit
-        val args = android.os.Bundle()
-        args.putCharSequence(
-            android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, q,
-        )
-        val ok = runCatching {
-            target.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)
-        }.getOrDefault(false)
-        delay(700)
-        return ok
-    }
-
-    /** 建议页:点第一条建议(文本以关键词开头、在上半屏)。 */
-    private suspend fun tapSuggestion(
-        a11y: ScreenAccessibility,
-        app: Context,
-        geo: ScreenGeo.Geo,
-        keyword: String,
-        log: (String) -> Unit,
-    ) {
-        repeat(2) {
-            val lines = ocr(a11y, app, geo)
-            val cand = lines
-                .filter { it.text.contains(keyword) && it.rect.top > geo.height * 0.10f && it.rect.top < geo.height * 0.60f }
-                .minByOrNull { it.rect.top }
-            if (cand == null) {
-                log("建议页没找到可点的行(ocr=" + lines.size + ")")
-            }
-            if (cand != null) {
-                log("tap suggestion " + cand.text.take(12) + " @" + cand.rect.centerX() + "," + cand.rect.centerY())
-                tap(a11y, cand.rect.centerX(), cand.rect.centerY())
-                delay(2200)
-                return
-            }
-            delay(800)
-        }
-    }
+    // ---------- 动作 ----------
 
     /**
-     * 结果页点开某个用户。
-     * 不按名字硬点 —— 综合 tab 下同名的视频一堆,点了就跑去播视频。
-     * 改成:找「粉丝」那一行(用户行才有),点它**上面最近**的那行名字。
+     * 点结果页顶部的 tab。
+     *
+     * 实测坑:搜索结果页那一排 tab 会被 OCR 合并成**一整行**「综合用户视频商品直播音乐」,
+     * 按"包含用户"去点它的中心,会落到「视频」上 —— 所以必须按 tab 顺序**算横向位置**。
      */
+    private suspend fun tapTab(
+        a11y: ScreenAccessibility,
+        app: Context,
+        geo: ScreenGeo.Geo,
+        tab: String,
+        log: (String) -> Unit,
+    ): Boolean {
+        val order = listOf("综合", "用户", "视频", "商品", "直播", "音乐")
+        val idx = order.indexOf(tab)
+        if (idx < 0) return false
+        val lines = ocr(a11y, app, geo)
+        // 找到包含「综合」且同时包含至少两个其它 tab 的合并行
+        val bar = lines.firstOrNull { l ->
+            l.text.contains("综合") && order.count { l.text.contains(it) } >= 3
+        }
+        if (bar != null) {
+            val n = order.count { bar.text.contains(it) }.coerceAtLeast(2)
+            val x = bar.rect.left + (bar.rect.width() * (idx + 0.5f) / n).toInt()
+            val y = bar.rect.centerY()
+            log("tap tab " + tab + " @" + x + "," + y + " (bar=" + bar.text.take(15) + ", n=" + n + ")")
+            tap(a11y, x, y)
+            return true
+        }
+        // 没合并成一行时,正常按文字点
+        return tapByText(a11y, app, geo, tab, { s -> log(s) }, minY = 0.06f)
+    }
+
+    /** 结果页点开某个用户:找「粉丝」那一行,点它上面最近的人名。 */
     private suspend fun tapUserRow(
         a11y: ScreenAccessibility,
         app: Context,
@@ -248,20 +185,19 @@ object DouyinSearchFollow {
             val fansYs = lines.filter { it.text.contains("粉丝") }.map { it.rect.top }
             val cand = lines
                 .filter { it.text.contains(name) && it.rect.top > geo.height * 0.12f }
-                .filter { l -> fansYs.any { fy -> fy > l.rect.top && fy - l.rect.top < 320 } }
+                .filter { l -> fansYs.any { fy -> fy > l.rect.top && fy - l.rect.top < 340 } }
                 .minByOrNull { it.rect.top }
             if (cand != null) {
                 log("tap user " + cand.text.take(12) + " @" + cand.rect.centerX() + "," + cand.rect.centerY())
                 tap(a11y, cand.rect.centerX(), cand.rect.centerY())
                 return true
             }
-            log("attempt " + (attempt + 1) + " 没找到「" + name + "」的用户行(ocr=" + lines.size + ")")
-            delay(1500)
+            log("attempt " + (attempt + 1) + " 没找到用户行(ocr=" + lines.size + ")")
+            delay(1400)
         }
         return false
     }
 
-    /** 在 OCR 结果里找某段文字并点它。 */
     private suspend fun tapByText(
         a11y: ScreenAccessibility,
         app: Context,
@@ -270,39 +206,51 @@ object DouyinSearchFollow {
         log: (String) -> Unit,
         minY: Float = 0f,
     ): Boolean {
-        repeat(2) {
-            val lines = ocr(a11y, app, geo)
-            val hit = lines
-                .filter { it.text.contains(label) && it.rect.top >= geo.height * minY }
-                .minByOrNull { it.rect.top }
-            if (hit != null) {
-                log("tap " + hit.text.take(12) + " @" + hit.rect.centerX() + "," + hit.rect.centerY())
-                tap(a11y, hit.rect.centerX(), hit.rect.centerY())
-                return true
-            }
-            delay(800)
+        val lines = ocr(a11y, app, geo)
+        val hit = lines
+            .filter { it.text.contains(label) && it.rect.top >= geo.height * minY }
+            .minByOrNull { it.rect.top }
+        if (hit == null) {
+            log("找不到「" + label + "」")
+            return false
         }
-        log("找不到「" + label + "」")
-        return false
+        log("tap " + hit.text.take(12) + " @" + hit.rect.centerX() + "," + hit.rect.centerY())
+        tap(a11y, hit.rect.centerX(), hit.rect.centerY())
+        return true
     }
 
     private suspend fun tap(a11y: ScreenAccessibility, x: Int, y: Int) {
         withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
-        delay(500)
+        delay(600)
     }
 
-    /** 主页昵称:取屏幕上方区域里最像名字的一行。 */
+    /**
+     * 主页昵称。
+     * 实测坑:直接取"最上面那行"会拿到「求更新」按钮之类的杂字;
+     * 昵称是资料卡上**字号最大**的那一行,所以按文字高度取最大。
+     */
     private suspend fun profileName(a11y: ScreenAccessibility, app: Context, geo: ScreenGeo.Geo): String? {
-        val lines = ocr(a11y, app, geo)
-            .filter { it.rect.top < geo.height * 0.35f }
-            .filter { !it.text.startsWith("@") && it.text.length in 2..24 }
-            .filter { l -> l.text.none { it.isDigit() } || l.text.length > 4 }
-        // 「获赞/粉丝/关注/编辑主页/私信」这些是资料卡标签,不是名字
-        val skip = listOf("获赞", "粉丝", "关注", "互关", "编辑主页", "私信", "已关注", "回关", "作品", "日常", "收藏", "喜欢", "抖音号")
-        return lines.firstOrNull { l -> skip.none { l.text.contains(it) } }?.text
+        val skip = listOf(
+            "获赞", "粉丝", "关注", "互关", "编辑主页", "私信", "已关注", "回关",
+            "作品", "日常", "收藏", "喜欢", "抖音号", "添加好友", "搜索", "求更新",
+        )
+        val clock = Regex("^\\d{1,2}:\\d{2}")
+        val cands = ocr(a11y, app, geo)
+            .filter { it.rect.top > geo.height * 0.05f && it.rect.top < geo.height * 0.42f }
+            .filter { it.text.length in 2..24 && !clock.containsMatchIn(it.text) }
+            .filter { l -> skip.none { l.text.contains(it) } }
+            .filter { l -> l.text.any { c -> c in '\u4e00'..'\u9fa5' || c.isLetterOrDigit() } }
+        // 昵称字号最大
+        return cands.maxByOrNull { it.rect.height() }?.text
     }
 
-    /** 关注:节点优先,不行就用 OCR 点「关注」再核对「已关注」。 */
+    /**
+     * 关注。
+     *
+     * 实测坑:资料卡第一行是「关注 2813 / 粉丝指数」这样的统计,**那行「关注」不是按钮**,
+     * 点了会跳进她的关注列表。真正的关注按钮在资料卡右侧,文字就是干净的「关注」(不带数字)。
+     * 所以按"无数字 + 在右上区域"来认按钮,并且不碰无障碍节点那条路(主页节点稀疏,容易点错)。
+     */
     private suspend fun followHere(
         a11y: ScreenAccessibility,
         app: Context,
@@ -310,16 +258,35 @@ object DouyinSearchFollow {
         name: String,
         log: (String) -> Unit,
     ): Boolean {
-        // 已经关注就不动
-        if (ocr(a11y, app, geo).any { it.text.contains("已关注") }) {
-            log("已经是已关注状态,不动")
-            return true
-        }
-        if (DouyinFollow.followOnProfile(app, name)) return true
-        // OCR 兜底
-        if (tapByText(a11y, app, geo, "关注", { s -> log(s) })) {
-            delay(1800)
-            if (ocr(a11y, app, geo).any { it.text.contains("已关注") }) return true
+        repeat(3) { attempt ->
+            val lines = ocr(a11y, app, geo)
+            // 已经关注(按钮变成「已关注」/「互相关注」)
+            if (lines.any { it.text.contains("已关注") || it.text.contains("互相关注") }) {
+                log("已经是关注状态,不动")
+                return true
+            }
+            val digits = Regex("\\d")
+            // 关注按钮:红色长条,文字是「关注」/「＋ 关注」;要排掉资料卡上「2813 关注」那种统计
+            val btn = lines.firstOrNull { l ->
+                val t = l.text.trim()
+                t.contains("关注") &&
+                    !digits.containsMatchIn(t) &&
+                    !t.contains("粉丝") && !t.contains("获赞") && !t.contains("已关注") &&
+                    l.rect.left > geo.width * 0.30f &&
+                    l.rect.top > geo.height * 0.20f &&
+                    l.rect.top < geo.height * 0.62f
+            }
+            if (btn == null) {
+                log("attempt " + (attempt + 1) + " 没找到关注按钮(ocr=" + lines.size + ")")
+                delay(1500)
+                return@repeat
+            }
+            log("tap follow btn @" + btn.rect.centerX() + "," + btn.rect.centerY())
+            tap(a11y, btn.rect.centerX(), btn.rect.centerY())
+            delay(2000)
+            if (ocr(a11y, app, geo).any { it.text.contains("已关注") || it.text.contains("互相关注") }) {
+                return true
+            }
         }
         return false
     }
@@ -351,17 +318,5 @@ object DouyinSearchFollow {
             prev = cur
         }
         return prev[y.length]
-    }
-
-    private fun firstEditable(
-        n: android.view.accessibility.AccessibilityNodeInfo?,
-        d: Int,
-    ): android.view.accessibility.AccessibilityNodeInfo? {
-        if (n == null || d > 20) return null
-        if (n.isEditable) return n
-        for (i in 0 until n.childCount) {
-            firstEditable(runCatching { n.getChild(i) }.getOrNull(), d + 1)?.let { return it }
-        }
-        return null
     }
 }
