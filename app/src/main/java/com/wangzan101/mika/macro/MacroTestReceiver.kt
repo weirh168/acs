@@ -128,6 +128,29 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 关注当前主页上的人:--es name 名字(需要在某人主页上调用)
+            "follow" -> {
+                val app = context.applicationContext
+                val nm = intent.getStringExtra("name").orEmpty()
+                Thread {
+                    val ok = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinFollow.followOnProfile(app, nm)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "follow result: " + nm + " ok=" + ok)
+                }.start()
+                note(context, "follow: started")
+            }
+            // 游走采集:顺着关注列表逐个进主页,盲点第一格,认作者后采评论
+            "sweep" -> {
+                val app = context.applicationContext
+                val per = intent.getStringExtra("per")?.toIntOrNull() ?: intent.getIntExtra("per", 25)
+                val max = intent.getStringExtra("max")?.toIntOrNull() ?: intent.getIntExtra("max", 6)
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking { com.wangzan101.mika.douyin.DouyinSweep.run(app, per, max) }
+                    com.wangzan101.mika.task.ReminderLog.append(app, "sweep result: ok=" + r.ok + "\n" + r.summary)
+                }.start()
+                note(context, "sweep: started")
+            }
             // 读关注列表
             "following" -> {
                 val app = context.applicationContext

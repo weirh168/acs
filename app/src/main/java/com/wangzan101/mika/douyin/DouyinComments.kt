@@ -265,6 +265,80 @@ object DouyinComments {
         a11y.gesture(0, path, 320)
     }
 
+    /**
+     * 采集**当前已经打开**的那条视频的评论(游走采集用)。
+     *
+     * 和 [run] 的区别:这里没有视频 id(从主页盲点进去的,拿不到 id),
+     * 所以台账里用 label(一般是作者名)当标识。
+     * 返回 (采到的条数, 评论文本列表);打不开评论区返回 null。
+     */
+    suspend fun collectCurrent(app: Context, limit: Int, label: String = "current"): Pair<Int, List<String>>? {
+        val a11y = ScreenAccessibility.instance.value ?: return null
+        val geo = ScreenGeo.of(app)
+
+        var opened = false
+        for (attempt in 0 until 3) {
+            if (attempt < 2) {
+                tapCommentButton(a11y, geo, preferNode = attempt == 0)
+            } else {
+                // 最后一招:点底部「留下你的友善评论吧」那个输入框,它一定会把评论区拉起来
+                val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
+                val edit = root?.let { firstEditable(it, 0) }
+                if (edit != null) {
+                    val r = android.graphics.Rect()
+                    edit.getBoundsInScreen(r)
+                    if (r.width() > 0) {
+                        withTimeoutOrNull(2_500) {
+                            a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0)
+                        }
+                    }
+                }
+            }
+            repeat(10) {
+                if (commentTotal(a11y) > 0) opened = true
+                if (opened) return@repeat
+                delay(400)
+            }
+            if (opened) break
+        }
+        if (!opened) return null
+
+        val total = commentTotal(a11y)
+        val seen = LinkedHashMap<String, Comment>()
+        var idle = 0
+        var round = 0
+        while (seen.size < limit && idle < 2 && round < 30) {
+            round++
+            val before = seen.size
+            for (c in readScreen(a11y)) {
+                val key = c.user + "|" + c.text
+                if (!seen.containsKey(key)) seen[key] = c
+                if (seen.size >= limit) break
+            }
+            if (seen.size == before) idle++ else idle = 0
+            if (seen.size >= limit) break
+            val swiped = withTimeoutOrNull(2_500) { swipeUp(a11y, geo) }
+            if (swiped == null) break
+            delay(1500)
+        }
+        if (seen.isEmpty()) return null
+        writeLedger(app, label, total, seen.values.toList())
+        return seen.size to seen.values.map { it.text }
+    }
+
+    /** 找第一个可编辑节点(评论输入框)。 */
+    private fun firstEditable(
+        n: android.view.accessibility.AccessibilityNodeInfo?,
+        d: Int,
+    ): android.view.accessibility.AccessibilityNodeInfo? {
+        if (n == null || d > 20) return null
+        if (n.isEditable) return n
+        for (i in 0 until n.childCount) {
+            firstEditable(runCatching { n.getChild(i) }.getOrNull(), d + 1)?.let { return it }
+        }
+        return null
+    }
+
     /** 追加写台账:一行一条评论,带视频 id 和采集时间,方便按视频聚合。 */
     private fun writeLedger(context: Context, videoId: String, total: Int, items: List<Comment>): String {
         val dir = context.getExternalFilesDir(null) ?: context.filesDir

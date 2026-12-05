@@ -94,7 +94,60 @@ object DouyinFollowing {
      * 从一屏里读出关注的人。
      * 关注列表每一行是整宽 Button,desc 就是名字;头像 Button 的 desc 以「头像」结尾,要排除。
      */
-    private fun readPeople(root: AccessibilityNodeInfo): List<Person> {
+    /**
+     * 从一屏里读出关注的人。
+     * 关注列表每一行是整宽 Button,desc 就是名字;头像 Button 的 desc 以「头像」结尾,要排除。
+     */
+    /** 打开关注列表(我 → 关注数字)。给游走采集复用。 */
+    suspend fun openList(context: Context): Boolean {
+        val app = context.applicationContext
+        val a11y = ScreenAccessibility.instance.value ?: return false
+        if (!DouyinNav.ensureForeground(a11y, app)) return false
+        if (!DouyinNav.tapLabel(a11y, app, "我", 6_000)) return false
+        delay(2500)
+        val geo = ScreenGeo.of(app)
+        val (x, y) = geo.at(0.405f, 0.292f)
+        withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+        delay(3500)
+        repeat(10) {
+            val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
+            if (root != null && (hasText(root, "我的关注") || readPeople(root).isNotEmpty())) return true
+            delay(700)
+        }
+        return false
+    }
+
+    /** 当前屏上的人(给游走采集用)。 */
+    fun current(): List<Person> {
+        val a11y = ScreenAccessibility.instance.value ?: return emptyList()
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return emptyList()
+        return readPeople(root)
+    }
+
+    /** 点某个人那一行,进他的主页。 */
+    suspend fun tapPerson(name: String): Boolean {
+        val a11y = ScreenAccessibility.instance.value ?: return false
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
+        var hit: AccessibilityNodeInfo? = null
+        fun walk(n: AccessibilityNodeInfo?, d: Int) {
+            if (n == null || d > 26 || hit != null) return
+            val desc = n.contentDescription?.toString()?.trim().orEmpty()
+            if (desc.substringBefore(",").trim() == name) {
+                val r = Rect()
+                n.getBoundsInScreen(r)
+                if (r.width() > 900) hit = n
+            }
+            for (i in 0 until n.childCount) walk(runCatching { n.getChild(i) }.getOrNull(), d + 1)
+        }
+        walk(root, 0)
+        val node = hit ?: return false
+        val r = Rect()
+        node.getBoundsInScreen(r)
+        withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
+        delay(3000)
+        return true
+    }
+    fun readPeople(root: AccessibilityNodeInfo): List<Person> {
         val out = mutableListOf<Person>()
         fun walk(n: AccessibilityNodeInfo?, d: Int) {
             if (n == null || d > 26) return
