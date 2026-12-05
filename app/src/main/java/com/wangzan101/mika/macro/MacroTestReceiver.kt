@@ -294,6 +294,7 @@ class MacroTestReceiver : BroadcastReceiver() {
                     val r = kotlinx.coroutines.runBlocking {
                         com.wangzan101.mika.douyin.DouyinPipeline.run(
                             app, video = video, maxFollow = max, commentText = text, commentLimit = limit,
+                            dryComment = intent.getStringExtra("dry") == "1",
                         )
                     }
                     com.wangzan101.mika.task.ReminderLog.append(app, "pipeline result: ok=" + r.ok + "\n" + r.summary)

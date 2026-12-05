@@ -27,6 +27,7 @@ object DouyinPipeline {
         doLike: Boolean = true,
         doComment: Boolean = true,
         commentLimit: Int = 30,
+        dryComment: Boolean = false,
     ): Result {
         val app = context.applicationContext
         fun log(s: String) = ReminderLog.append(app, "douyin pipeline: " + s)
@@ -101,14 +102,37 @@ object DouyinPipeline {
                 log("like ok=" + l.ok + " " + l.summary)
                 delay(3_000)
             }
-            if (doComment && !commentText.isNullOrBlank()) {
-                sb.append("【评论】")
-                val c = DouyinEngage.comment(app, video, commentText, dryRun = false)
-                if (c.ok) anyAction = true
-                sb.append(c.summary).append('\n')
-                log("comment ok=" + c.ok + " " + c.summary)
-            } else if (doComment) {
-                sb.append("【评论】没给评论文案,跳过\n")
+            if (doComment) {
+                // 没给文案就**按这条视频的内容生成**(和抖音那边的固定文案说再见)
+                var finalText = commentText?.takeIf { it.isNotBlank() }
+                if (finalText == null) {
+                    val (author, caption) = DouyinEngage.videoText(app)
+                    log("视频内容 author=" + author + " caption=" + caption.take(40))
+                    // 抖音的文案来自整屏 OCR,噪声很大。干净中文不够就**不生成** ——
+                    // 宁可不评论,也不去评论"可进入设置>隐私"这种平台提示语(踩过)。
+                    val cleanCjk = caption.count { it >= '\u4e00' && it <= '\u9fa5' }
+                    if (cleanCjk < 12) {
+                        sb.append("【评论】OCR 文案太脏(干净中文 ").append(cleanCjk).append(" 字),今天不发\n")
+                        log("caption 太脏(" + cleanCjk + "),跳过评论")
+                    } else {
+                    finalText = CommentWriter.write(
+                        app,
+                        platform = "douyin",
+                        title = caption.take(40),
+                        body = caption,
+                        sampleComments = emptyList(),
+                        author = author,
+                    )
+                    sb.append("【评论】按内容生成…")
+                    sb.append(if (finalText == null) "失败,今天不发\n" else "「" + finalText + "」\n")
+                    }
+                }
+                if (finalText != null) {
+                    val c = DouyinEngage.comment(app, video, finalText, dryRun = dryComment)
+                    if (c.ok) anyAction = true
+                    sb.append("【评论】").append(c.summary).append('\n')
+                    log("comment ok=" + c.ok + " " + c.summary)
+                }
             }
         } else {
             sb.append("【点赞/评论】没给视频链接,跳过\n")

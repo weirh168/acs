@@ -88,7 +88,7 @@ object DouyinEngage {
         openVideo(app, a11y, id)
         val geo = ScreenGeo.of(app)
 
-        val author = authorName(a11y, app, geo)
+        val author = authorName(a11y, app, geo) ?: videoText(app).first.takeIf { it.isNotBlank() }
         log("author=" + (author ?: "?"))
         if (author == null) return Result(false, "认不出这条视频的作者名,为了不评错人,我停下了")
         val target = DouyinWatch.match(app, author)
@@ -155,6 +155,48 @@ object DouyinEngage {
     /**
      * 认作者名:视频页是无障碍黑洞,所以用 OCR 找 "@名字" 那一行(实测页面左下角就是 "@国翠儿 · 09月14日")。
      */
+    /**
+     * 读当前视频页的「作者 + 文案」——生成评论要用。
+     * 抖音视频页的无障碍基本是空的,所以整屏 OCR:
+     * 作者是 `@名字 · 日期` 那行,文案是它下面最长的那些行(排掉 UI 字样)。
+     */
+    suspend fun videoText(context: Context): Pair<String, String> {
+        val a11y = ScreenAccessibility.instance.value ?: return "" to ""
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return "" to ""
+        if (shot !is ScreenAccessibility.MainShot.Ok) return "" to ""
+        val bmp = shot.bitmap
+        val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull()
+        runCatching { bmp.recycle() }
+        val texts = lines.orEmpty().map { it.text.trim() }.filter { it.isNotEmpty() }
+        val author = texts.firstOrNull { it.startsWith("@") }
+            ?.removePrefix("@")?.split("·", " ")?.firstOrNull()?.trim().orEmpty()
+        // 这些是界面/提示语,不是内容 —— 上线踩过坑:模型拿「内容真实性存疑,请注意甄别」当视频内容评论了
+        val ui = listOf(
+            "首页", "朋友", "消息", "全屏观看", "留下你的友善评论", "条评论", "大家都在搜", "展开",
+            "下一集", "合集", "作者", "点赞", "评论", "分享", "收藏", "关注", "搜索",
+            "内容真实性存疑", "请注意甄别", "去汽水听", "拍同款", "AI生成", "音乐", "视频", "直播",
+            "合拍", "转发", "下载", "举报", "不感兴趣", "复制链接", "已关注", "回关", "私信",
+            "推荐抖音精选", "相关搜", "搜素", "精选内容", "大家都在", "去汽水",
+        )
+        // 「像不像正文」:中文占比高、长度够、不像平台提示
+        fun looksLikeCaption(t: String): Boolean {
+            if (t.startsWith("@") || t.length < 8) return false
+            // OCR 常把图标认成 Q/白/〉 之类,出现在行首的基本都是界面元素
+            if (t[0] in "Qq白\u203a\u2039<《") return false
+            if (ui.any { t.contains(it) }) return false
+            if (t.contains("疑似") || t.contains("AI生成") || t.contains("AI 生成")) return false
+            if (t.contains("请") && (t.contains("甄别") || t.contains("酌情"))) return false
+            val cjk = t.count { it in '\u4e00'..'\u9fa5' }
+            return cjk.toDouble() / t.length >= 0.6
+        }
+        val candidates = texts
+            .filter { looksLikeCaption(it) }
+            .sortedByDescending { it.length }
+            .take(3)
+        val caption = candidates.joinToString(" / ")
+        ReminderLog.append(context.applicationContext, "douyin video-text: author=" + author + " caption=" + caption.take(80))
+        return author to caption
+    }
     private suspend fun authorName(a11y: ScreenAccessibility, app: Context, geo: ScreenGeo.Geo): String? {
         val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return null
         if (shot !is ScreenAccessibility.MainShot.Ok) return null
