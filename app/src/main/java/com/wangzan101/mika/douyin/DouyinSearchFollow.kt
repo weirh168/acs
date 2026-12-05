@@ -37,15 +37,26 @@ object DouyinSearchFollow {
         val geo = ScreenGeo.of(app)
 
         // 1) 打开搜索:首页右上角放大镜
+        // 无障碍根节点会滞后(实测切到淘宝后仍报抖音),先用截图确认屏幕上真是抖音
+        if (!DouyinNav.confirmOnDouyinScreen(a11y, app)) {
+            return Result(false, false, "屏幕上不是抖音(可能你在用别的 App),我没动")
+        }
         if (!openSearch(a11y, geo)) return Result(false, false, "没能打开搜索页")
         delay(1200)
 
         // 2) 输入名字
         if (!typeQuery(a11y, target)) return Result(false, false, "没能把名字打进搜索框")
         delay(800)
-        // 触发搜索
+        // 触发搜索,并确认到了**结果页**(有「用户/综合」tab);否则还停在建议词上,不能往下走
         pressSearch(a11y)
-        delay(3000)
+        delay(2500)
+        var onResults = hasTextDeep("用户") || hasTextDeep("综合")
+        if (!onResults) {
+            pressSearch(a11y)
+            delay(3000)
+            onResults = hasTextDeep("用户") || hasTextDeep("综合")
+        }
+        if (!onResults) return Result(false, false, "搜索没出结果页(还停在搜索建议上),没继续")
 
         // 3) 切到「用户」
         if (!tapText(a11y, listOf("用户"), 4_000)) {
@@ -53,7 +64,7 @@ object DouyinSearchFollow {
         }
         delay(2500)
 
-        // 4) 点第一个名字对得上的结果
+        // 4) 点第一个名字对得上的用户行
         val row = findUserRow(a11y, target)
         if (row == null) return Result(false, false, "搜索结果里没有名字对得上的「" + target + "」")
         val r = android.graphics.Rect()
@@ -61,7 +72,10 @@ object DouyinSearchFollow {
         withTimeoutOrNull(2_500) { a11y.taps(0, r.centerX().toFloat(), r.centerY().toFloat(), 1, 60, 0) }
         delay(3500)
 
-        // 5) 确认是这个人,再关注
+        // 5) 必须确认真的到了某人的主页(建议词列表里也有名字,不能拿它当主页)
+        if (!onProfilePage()) {
+            return Result(false, false, "点开的不是某人的主页(还停在搜索页),没关注")
+        }
         val onProfileName = profileName(a11y, app)
         log("profile name=" + (onProfileName ?: "?"))
         if (onProfileName == null || !sameName(target, onProfileName)) {
@@ -201,6 +215,20 @@ object DouyinSearchFollow {
     }
 
     // ---------- 通用 ----------
+
+    /** 当前屏有没有某段文字(递归)。 */
+    private fun hasTextDeep(t: String): Boolean {
+        val a11y = ScreenAccessibility.instance.value ?: return false
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
+        return hasText(root, t)
+    }
+
+    /** 是不是某个人的主页:资料卡上有「粉丝」,并且有「获赞」或「互关」。 */
+    private fun onProfilePage(): Boolean {
+        val a11y = ScreenAccessibility.instance.value ?: return false
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return false
+        return hasText(root, "粉丝") && (hasText(root, "获赞") || hasText(root, "互关"))
+    }
 
     private fun sameName(expected: String, got: String): Boolean {
         val a = clean(expected)

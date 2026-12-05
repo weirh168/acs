@@ -122,6 +122,25 @@ object DouyinNav {
     private fun currentPkg(a11y: ScreenAccessibility): String? =
         runCatching { a11y.rootInActiveWindow?.packageName?.toString() }.getOrNull()
 
+    /**
+     * 用**截图 OCR** 二次确认屏幕上真的是抖音。
+     *
+     * 为什么需要:无障碍根节点会**滞后于实际屏幕** —— 实测用户切到淘宝后,
+     * 根节点仍报 com.ss.android.ugc.aweme,脚本于是"以为在抖音"继续操作。
+     * 截图是当前画面的真值,所以拿抖音底部导航的字(首页/朋友/消息/我)核对。
+     */
+    suspend fun confirmOnDouyinScreen(a11y: ScreenAccessibility, app: Context): Boolean {
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return false
+        if (shot !is ScreenAccessibility.MainShot.Ok) return false
+        val bmp = shot.bitmap
+        val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull()
+        runCatching { bmp.recycle() }
+        val texts = lines.orEmpty().map { it.text.replace(" ", "").replace("\u00a0", "") }
+        val hasHome = texts.any { it == "首页" || it.contains("首页") }
+        val hasTab = texts.any { it.contains("朋友") || it.contains("消息") || it.trim() == "我" }
+        return hasHome && hasTab
+    }
+
     private const val DOUYIN_PKG = "com.ss.android.ugc.aweme"
     private suspend fun ocrFind(
         a11y: ScreenAccessibility,
