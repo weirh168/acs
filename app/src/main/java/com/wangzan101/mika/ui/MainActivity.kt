@@ -429,6 +429,7 @@ private fun MikaRoot(
     // 开机页(个人助手)已下线:一律从对话首页起步
     val nav = rememberNavStack(Route.Chat)
     var mineSheet by remember { mutableStateOf(false) }
+    var quitConfirm by remember { mutableStateOf(false) }
     var adminFromMine by remember { mutableStateOf(false) }
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
@@ -682,7 +683,25 @@ private fun MikaRoot(
                                     nav.push(Route.Files)
                                 },
                                 onAbout = { nav.push(Route.About) },
+                                onCalls = { nav.push(Route.Calls) },
+                                onPlans = { nav.push(Route.Plans) },
+                                onQuit = { quitConfirm = true },
                                 onDismiss = { mineSheet = false },
+                            )
+                        }
+                        if (quitConfirm) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { quitConfirm = false },
+                                title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_title)) },
+                                text = { androidx.compose.material3.Text("ACS 会完全停下来,接打电话、定时任务都不再跑。确定要退出吗?") },
+                                confirmButton = {
+                                    androidx.compose.material3.TextButton({ quitConfirm = false; com.wangzan101.mika.quit.MikaQuit.quit(context) }) {
+                                        androidx.compose.material3.Text("退出")
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton({ quitConfirm = false }) { androidx.compose.material3.Text("取消") }
+                                },
                             )
                         }
                         if (adminFromMine) {

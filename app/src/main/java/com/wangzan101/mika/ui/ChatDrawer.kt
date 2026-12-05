@@ -451,35 +451,6 @@ fun ChatDrawer(
         if (canSearch && !selecting && !archivedView) DrawerSearchField(query, onQueryChange)
         // 搜索时搜索框下面按归档状态筛;归档视图里没有搜索,自然也没有这一行
         if (searchActive) SearchArchiveFilterRow(searchFilter, onSearchFilterChange)
-        // 搜索、多选、归档视图时把几个入口收起来，把高度让给列表;退出后原样回来
-        if (!searchActive && !selecting && !archivedView) Column(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
-            NavEntry(MikaIcons.New, stringResource(R.string.chat_new), enabled = canSwitch, onClick = onNew)
-            NavEntry(MikaIcons.Phone, "通话设置", onClick = onCalls)
-            NavEntry(MikaIcons.Clock, stringResource(R.string.drawer_plans), onClick = onPlans)
-            NavEntry(MikaIcons.Heart, stringResource(R.string.memory_and_skills), onClick = onMemory)
-            NavEntry(MikaIcons.Paperclip, stringResource(R.string.file_library_title), onClick = onFiles)
-            // 会员:只有普通设备才有;管理员机(本机)不需要会员,入口直接不显示
-            val drawerCtx0 = androidx.compose.ui.platform.LocalContext.current
-            val isAdmin0 = isAdminDevice(drawerCtx0)
-            var membershipOpen by remember { mutableStateOf(false) }
-            if (!isAdmin0) {
-                NavEntry(MikaIcons.Heart, "会员", onClick = { membershipOpen = true })
-            }
-            // 管理员:在这台手机上生成激活码发给会员
-            // 只有管理员机(本机)才有入口;分发到别的手机不会出现
-            val drawerCtx = androidx.compose.ui.platform.LocalContext.current
-            // 管理员入口给管理员机(作者自用的包整包都是管理员机;发给别人的分支自行关掉 ADMIN_FOR_THIS_BUILD)
-            if (isAdminDevice(drawerCtx)) {
-                var adminOpen by remember { mutableStateOf(false) }
-                NavEntry(MikaIcons.Gear, "管理员", onClick = { adminOpen = true })
-                if (adminOpen) AdminCodeDialog(isAdmin = true) { adminOpen = false }
-            }
-            if (membershipOpen) MembershipDialog { membershipOpen = false }
-            // 和上面几项隔开一点:这是把 ACS 整个停下来,不是换一页
-            Box(Modifier.padding(top = 4.dp)) {
-                NavEntry(MikaIcons.Power, stringResource(R.string.quit_title), onClick = onQuit)
-            }
-        }
         // 侧栏关着时列表只剩末尾那一项;打开时对话插在它前面,列表会按原来那一项停在最底下。最上面一项变了就回到顶上
         val list = rememberLazyListState()
         val first = when {
@@ -588,15 +559,6 @@ fun ChatDrawer(
         if (selecting) {
             SelectBar(selectedCount, allSelected, onSelectAll, archivedView, onArchiveSelected, onUnarchiveSelected, onDeleteSelected)
         } else {
-            // 设置和关于并排固定在侧栏最底下,对话再多也不被挤走:设置靠左,关于靠右,中间留空
-            Row(
-                Modifier.fillMaxWidth().drawBehind { drawLine(c.hair, Offset(0f, 0f), Offset(size.width, 0f), 0.5.dp.toPx()) }
-                    .padding(horizontal = 12.dp, vertical = 6.dp).testTag("drawer-footer"),
-                horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-                NavEntry(MikaIcons.Gear, stringResource(R.string.settings_title), Modifier, onClick = onSettings)
-                NavEntry(MikaIcons.Info, AboutCopy.TITLE, Modifier, dot = aboutDot, onClick = onAbout)
-            }
         }
     }
 }
