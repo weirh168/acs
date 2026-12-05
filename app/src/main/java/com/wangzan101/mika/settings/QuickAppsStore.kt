@@ -15,7 +15,7 @@ object QuickAppsStore {
     private const val FILE = "quick-apps"
     private const val KEY = "order"
     private const val USE_PREFIX = "u:"
-    private const val HALF_LIFE_DAYS = 7.0
+    private const val HALF_LIFE_DAYS = 3.0
 
     /** 默认候选:只列出常见的那几个,装了才显示。 */
     val DEFAULTS = listOf(
@@ -89,7 +89,7 @@ object QuickAppsStore {
 
     /**
      * 一个 App 的常用分:越近越高,次数再加成。
-     * 半衰期 7 天 —— 上周天天用、这周没碰会自然掉下去,不会永远霸着第一位。
+     * 半衰期 3 天 —— 用过的这两三天内靠前,一周不碰基本沉到底,不会永远霸着第一位。
      */
     fun usageScore(context: Context, packageName: String, now: Long = System.currentTimeMillis()): Double {
         var last = 0L
