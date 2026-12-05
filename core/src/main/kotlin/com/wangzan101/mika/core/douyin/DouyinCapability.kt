@@ -35,6 +35,10 @@ internal class DouyinCapability(
     private val publishLog: (() -> String)? = null,
     /** 按需核对:去抖音主页看最近作品里有没有标题对得上的。 */
     private val verifyPublish: (suspend (String) -> String)? = null,
+    /** 采集别人视频的评论区(手机端无障碍读,存台账)。 */
+    private val readComments: (suspend (String, Int) -> String)? = null,
+    /** 读评论台账。 */
+    private val commentsLedger: ((String?, Int) -> String)? = null,
 ) : Capability {
 
     override val id = DOUYIN
@@ -45,24 +49,31 @@ internal class DouyinCapability(
         else -> CapabilityStatus.Available
     }
 
-    override fun tools(): List<AgentTool> {
-        val local = shareToApp?.let { share -> listOf(DouyinPublishViaAppTool { path, title, publish -> share(path, title, publish) }) }
-            ?: emptyList()
-        if (port == null) return local
-        return local + listOf(
-            DouyinStatusTool { port.status() },
-            DouyinProfileTool { port.profile() },
-            DouyinWorksTool { n -> port.works(n) },
-            DouyinCommentsTool { id, n -> port.comments(id, n) },
-            DouyinCommentDraftTool { id, text -> port.commentDraft(id, text) },
-            DouyinCommentSendTool { id, text -> port.commentSend(id, text) },
-            DouyinLocalVideosTool { port.localVideos() },
-            DouyinPublishPlanTool { file, title -> port.publishPlan(file, title) },
-            DouyinPublishConfirmTool { file, title -> port.publishConfirm(file, title) },
-            DouyinPhoneVideosTool { port.phoneVideos() },
-            DouyinPhonePublishPlanTool { path, title -> port.phonePublishPlan(path, title) },
-            DouyinPhonePublishConfirmTool { path, title -> port.phonePublishConfirm(path, title) },
-        )
+    override fun tools(): List<AgentTool> = buildList {
+        // 手机侧:不依赖电脑桥的部分先放进来(发布、平台规则、评论采集、台账、核对)
+        shareToApp?.let { share ->
+            add(DouyinPublishViaAppTool { path, title, publish -> share(path, title, publish) })
+            add(DouyinPlatformRulesTool())
+        }
+        readComments?.let { add(DouyinCommentsReadTool(it)) }
+        commentsLedger?.let { add(DouyinCommentsLedgerTool(it)) }
+        publishLog?.let { add(DouyinPublishLogTool(it)) }
+        verifyPublish?.let { add(DouyinVerifyPublishTool(it)) }
+
+        // 电脑桥侧:没有桥就只有上面那些
+        val p = port ?: return@buildList
+        add(DouyinStatusTool { p.status() })
+        add(DouyinProfileTool { p.profile() })
+        add(DouyinWorksTool { n -> p.works(n) })
+        add(DouyinCommentsTool { id, n -> p.comments(id, n) })
+        add(DouyinCommentDraftTool { id, text -> p.commentDraft(id, text) })
+        add(DouyinCommentSendTool { id, text -> p.commentSend(id, text) })
+        add(DouyinLocalVideosTool { p.localVideos() })
+        add(DouyinPublishPlanTool { file, title -> p.publishPlan(file, title) })
+        add(DouyinPublishConfirmTool { file, title -> p.publishConfirm(file, title) })
+        add(DouyinPhoneVideosTool { p.phoneVideos() })
+        add(DouyinPhonePublishPlanTool { path, title -> p.phonePublishPlan(path, title) })
+        add(DouyinPhonePublishConfirmTool { path, title -> p.phonePublishConfirm(path, title) })
     }
 
     override fun sections(env: PromptEnv): List<String> = listOf(SECTION)
@@ -461,4 +472,79 @@ internal class DouyinPublishLogTool(private val recent: () -> String) : AgentToo
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
         ToolExecution(content = buildJsonObject { put("summary", recent()) })
+}
+
+/** 按需核对:去抖音主页看最近作品里有没有标题对得上的。 */
+internal class DouyinVerifyPublishTool(private val verify: suspend (String) -> String) : AgentTool {
+    override val name = "douyin_verify_publish"
+    override val verb = Verb.Observe
+    override val label = "核对发布"
+    override val risk = Risk.Read
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "去抖音「我 → 作品」核对最近一条作品在不在(按标题比对)。用户问「发出去没有」时调用;返回 ok=确认看到,mismatch=没对上,unknown=这次没能确认。",
+        mapOf("title" to str("刚发布时用的标题")),
+        listOf("title"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val title = a.str("title", max = 200)?.trim().orEmpty()
+        if (title.isEmpty()) return fail("bad_title", "要给当时发布的标题")
+        return ToolExecution(content = buildJsonObject { put("summary", verify(title)) })
+    }
+}
+
+/** 采集某条视频的评论区(手机端读,存台账)。 */
+internal class DouyinCommentsReadTool(
+    private val read: suspend (String, Int) -> String,
+) : AgentTool {
+    override val name = "douyin_comments_read"
+    override val verb = Verb.Observe
+    override val label = "采评论"
+    override val risk = Risk.Read
+    override val offScreen = false
+    override val def = ToolDef(
+        name,
+        "采集某条抖音视频的评论区并存成台账(手机端直接读,不依赖已下线的开放接口)。" +
+            "video 可以是 www.douyin.com/video/<数字> 链接或直接给数字 id;limit 是想要多少条(默认 100)。只读:不发评论、不点赞。",
+        mapOf(
+            "video" to str("视频链接或 id"),
+            "limit" to int("要采多少条,默认 100", 10, 500),
+        ),
+        listOf("video"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val video = a.str("video", max = 400)?.trim().orEmpty()
+        if (video.isEmpty()) return fail("bad_video", "要给视频链接或 id")
+        val limit = a.int("limit", 10, 500) ?: 100
+        return ToolExecution(content = buildJsonObject { put("summary", read(video, limit)) })
+    }
+}
+
+/** 读评论台账(聚类交给模型)。 */
+internal class DouyinCommentsLedgerTool(
+    private val ledger: (String?, Int) -> String,
+) : AgentTool {
+    override val name = "douyin_comments_ledger"
+    override val verb = Verb.Query
+    override val label = "看评论台账"
+    override val risk = Risk.Read
+    override val offScreen = true
+    override val def = ToolDef(
+        name,
+        "读评论台账:不传 video 就是全部,传了就只看那个视频。用来做选题聚类。",
+        mapOf(
+            "video" to str("只看某个视频 id,留空=全部"),
+            "limit" to int("最多读多少条,默认 200", 10, 1000),
+        ),
+        emptyList(),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val video = a.str("video", max = 400)?.trim()?.takeIf { it.isNotEmpty() }
+        val limit = a.int("limit", 10, 1000) ?: 200
+        return ToolExecution(content = buildJsonObject { put("summary", ledger(video, limit)) })
+    }
 }

@@ -1040,6 +1040,20 @@ class TaskRun(
             douyinShare = { path, title, publish -> com.wangzan101.mika.douyin.DouyinAppPublish.run(service, path, title, publish) },
             douyinPublishLog = { com.wangzan101.mika.douyin.DouyinPublishLog.recent(service) },
             douyinVerifyPublish = { title -> com.wangzan101.mika.douyin.DouyinPublishVerify.verify(service, title) },
+            douyinReadComments = { video, limit ->
+                val r = com.wangzan101.mika.douyin.DouyinComments.run(service, video, limit)
+                buildString {
+                    append(if (r.ok) "采到 " else "没采到 ")
+                    append(r.collected).append(" 条")
+                    if (r.total > 0) append("(评论区共 ").append(r.total).append(" 条)")
+                    if (r.ok) {
+                        append(";台账已存。前几条示例:" + "\n")
+                        r.sample.forEach { c -> append("- ").append(c.user).append(": ").append(c.text).append("\n") }
+                    }
+                    r.notes.forEach { n -> append("\n").append(n) }
+                }
+            },
+            douyinCommentsLedger = { video, limit -> com.wangzan101.mika.douyin.DouyinComments.ledger(service, video, limit) },
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },

@@ -128,6 +128,33 @@ class MacroTestReceiver : BroadcastReceiver() {
                 MacroStore.of(context).put(macro)
                 note(context, "seeded " + macro.name + " label=" + label)
             }
+            // 读评论台账:--es video <id>(留空=全部)
+            "commentsledger" -> {
+                val app = context.applicationContext
+                val video = intent.getStringExtra("video")?.takeIf { it.isNotBlank() }
+                val limit = intent.getStringExtra("limit")?.toIntOrNull() ?: intent.getIntExtra("limit", 200)
+                val text = com.wangzan101.mika.douyin.DouyinComments.ledger(app, video, limit)
+                com.wangzan101.mika.task.ReminderLog.append(app, "ledger:\n" + text)
+                note(context, "commentsledger: done")
+            }
+            // 采集评论区:--es video <id 或链接> --ei limit 100
+            "readcomments" -> {
+                val app = context.applicationContext
+                val video = intent.getStringExtra("video").orEmpty()
+                val limit = intent.getStringExtra("limit")?.toIntOrNull() ?: intent.getIntExtra("limit", 100)
+                Thread {
+                    val r = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.douyin.DouyinComments.run(app, video, limit)
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app,
+                        "readcomments result: ok=" + r.ok + " total=" + r.total + " collected=" + r.collected +
+                            " ledger=" + r.ledger + "\n" + r.notes.joinToString("\n") +
+                            "\n" + r.sample.joinToString("\n") { "- " + it.user + ": " + it.text },
+                    )
+                }.start()
+                note(context, "readcomments: started")
+            }
             // 批量删作品:--es keyword 关键词 --es count 最多几条 --es dry 1=只看不删
             "batchdel" -> {
                 val app = context.applicationContext
