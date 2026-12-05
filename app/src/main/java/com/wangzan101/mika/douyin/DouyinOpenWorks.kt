@@ -36,24 +36,11 @@ object DouyinOpenWorks {
         }
         delay(4000)
 
-        // 真实屏幕尺寸:displayMetrics 去掉系统栏、无障碍根节点可能只是个小窗,都不准
-        val real = runCatching {
-            val wm = app.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
-                val b = wm.currentWindowMetrics.bounds
-                Pair(b.width(), b.height())
-            } else {
-                val dm2 = android.util.DisplayMetrics()
-                @Suppress("DEPRECATION")
-                wm.defaultDisplay.getRealMetrics(dm2)
-                Pair(dm2.widthPixels, dm2.heightPixels)
-            }
-        }.getOrNull()
-        val w = real?.first?.takeIf { it > 0 } ?: app.resources.displayMetrics.widthPixels
-        val h = real?.second?.takeIf { it > 0 } ?: app.resources.displayMetrics.heightPixels
-        val meX = (w * 0.918f).toInt()
-        val meY = (h * 0.917f).toInt()
-        log("screen=" + w + "x" + h)
+        // 屏幕几何统一走 ScreenGeo:含系统栏、扣掉安全区,换机型也对得上
+        val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
+        log("geo=" + geo)
+        // 底部导航「我」在可用区最右一列
+        val (meX, meY) = geo.at(0.918f, 1.0f - 0.052f)
         repeat(3) {
             if (onMePage(a11y)) return@repeat
             log("tap 我 (" + meX + "," + meY + ")")

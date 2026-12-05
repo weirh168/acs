@@ -53,18 +53,22 @@ object DouyinDeleteWork {
 
         repeat(maxCount) { idx ->
             val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return@repeat
-            val dm = app.resources.displayMetrics
+            // 几何走 ScreenGeo:换机型、刘海机都按可用区算,不再用去掉系统栏的 displayMetrics
+            val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
             val tab = findText(root, "作品")
             val gridY = if (tab != null) {
                 val r = Rect()
                 tab.getBoundsInScreen(r)
-                (r.bottom + 420).coerceAtMost(dm.heightPixels - 400)
+                (r.bottom + 200).coerceAtMost(geo.height - geo.bottomInset - 120)
             } else {
-                (dm.heightPixels * 0.74).toInt()
+                geo.at(0f, 0.62f).second
             }
             // 第 idx 条:三列从左到右
-            val cx = intArrayOf(dm.widthPixels / 6, dm.widthPixels / 2, dm.widthPixels * 5 / 6)
-                .getOrElse(idx) { dm.widthPixels / 6 }
+            val cx = intArrayOf(
+                geo.at(1f / 6f, 0f).first,
+                geo.at(0.5f, 0f).first,
+                geo.at(5f / 6f, 0f).first,
+            ).getOrElse(idx) { geo.at(1f / 6f, 0f).first }
             a11y.taps(0, cx.toFloat(), gridY.toFloat(), 1, 60, 0)
             delay(3500)
 

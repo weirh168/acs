@@ -118,6 +118,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -835,22 +836,27 @@ private fun EmptyState(
         }
         val pm = quickCtx.packageManager
         var appPage by remember { mutableStateOf(0) }
+        // 列数按可用宽度算:小屏 3 列、常见屏 4 列、折叠屏/平板 5-6 列,不用固定 4 列硬挤
+        val cell = 64.dp
+        val gap = 16.dp
+        val paneWidth = LocalConfiguration.current.screenWidthDp.dp
+        val columns = (((paneWidth - 32.dp) / (cell + gap)).toInt()).coerceIn(3, 6)
         if (installed.isNotEmpty()) {
             androidx.compose.foundation.layout.Row(
                 Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text("打开", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
-                if (installed.size > 4) {
+                if (installed.size > columns) {
                     Text("换一批", Modifier.clickable(role = Role.Button) { appPage++ },
                         style = ExampleText, color = c.accent)
                 }
             }
             Row(
                 Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
-                val size = 4
+                val size = columns
                 val start = (appPage * size) % installed.size
                 installed.drop(start).plus(installed.take(start)).take(size).forEach { (pkg, label) ->
                     val icon = remember(pkg) {

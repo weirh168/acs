@@ -48,20 +48,20 @@ object DouyinPublishVerify {
             log("拿不到界面")
             return "unknown"
         }
-        val dm = app.resources.displayMetrics
-        val screenW = dm.widthPixels
-        val screenH = dm.heightPixels
+        val geo = com.wangzan101.mika.cap.phone.a11y.ScreenGeo.of(app)
+        val screenW = geo.width
+        val screenH = geo.height
 
         // 作品网格的第一排:三列各点一次,谁的描述和标题对得上就是它
         val tab = findText(root, "作品")
         val gridY = if (tab != null) {
             val r = Rect()
             tab.getBoundsInScreen(r)
-            (r.bottom + 420).coerceAtMost(screenH - 400)
+            (r.bottom + 200).coerceAtMost(geo.height - geo.bottomInset - 120)
         } else {
-            (screenH * 0.74).toInt()
+            geo.at(0f, 0.62f).second
         }
-        val columns = intArrayOf(screenW / 6, screenW / 2, screenW * 5 / 6)
+        val columns = intArrayOf(geo.at(1f / 6f, 0f).first, geo.at(0.5f, 0f).first, geo.at(5f / 6f, 0f).first)
         var seen = ""
         for (cx in columns) {
             log("tap cell (" + cx + "," + gridY + ")")
