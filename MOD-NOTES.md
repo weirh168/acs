@@ -2706,3 +2706,30 @@ douyin following: rounds=4 people=9      ← 之前是 1
 douyin follow-candidates: 关注列表当前 5 人:仙桃,太阳东升,甄洁,布可星球博物世界,国翠儿
 douyin follow-candidates: 甄洁 已在关注列表,跳过
 ```
+## ACS:技能模型(只读展示,2026-12-06)
+
+**问题**:ACS 的模型选择只有全局一层(我的 → 设置 → AI 引擎,按用途选),
+技能没有独立模型层级;而电脑上的 `xin-liuhe-jineng` 支持「按角色选模型 + 继承 + 可关掉」。
+手机上完全看不到那个技能到底用了什么模型。
+
+**做法(只读展示,不动 ACS 调用行为)**:
+1. 电脑:`llm.py export` 把 roles 表导出成 `skill-models.json`(含 configured/resolved/status);
+2. `adb push` 到 `files/skill-models.json`;
+3. ACS:`我的 → 设置 → AI 引擎` 最下面多一块「技能模型」,原样显示。
+
+真机证据(2026-12-06 11:32):
+```
+技能模型
+  新澳六合 23 码（电脑版）
+  xin-liuhe-jineng · 导出 2026-12-06 11:29
+  主模型 · 写叙述　配置 deepseek      → deepseek / deepseek-chat
+  轻量模型 · 短问答　配置 same_as_main → deepseek / deepseek-chat
+  看图模型 · 本技能不用　配置 off      → 不用
+```
+缺文件时(把 json 移走验证过)显示:「还没有技能模型表 / 在电脑上运行：llm.py export,然后把
+skill-models.json 推到这台手机的 …/files/ 下」——不报错、不影响其它设置。
+
+实现:`ui/SkillModelsSection.kt`(新增,读 json + 渲染),在 `ui/ModelSetupScreen.kt`
+的非上手分支里插在 ProvidersSection 之后。
+注意:Compose 的 a11y 文本坐标和实际渲染位置偏移约 600px,真机点按要用截图坐标,
+不能用 uiautomator dump 的 y。
