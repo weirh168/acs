@@ -34,15 +34,27 @@ _a = _ap.parse_args()
 
 DDIR = _a.dir or D_.base_dir()
 def _writable_out_dir():
-    """报表写到能落盘的地方：/workspace/qmx > 当前目录/qmx > cwd。技能目录是只读的，绝不能写那儿。"""
-    for b in ("/workspace", os.getcwd()):
-        d = os.path.join(b, "qmx") if os.path.abspath(b) != os.path.abspath(DDIR) else None
-        if d:
-            try:
-                os.makedirs(d, exist_ok=True)
-                return d
-            except OSError:
-                pass
+    """挑一个真能写进去的目录：手机上是 /workspace/qmx，其余用当前目录/qmx。
+
+    判据不是「目录存在」，而是「能建目录且能写探针文件」——避免在 Windows 上
+    因为 C:\workspace 存在而写到盘根，也避免写进只读的技能目录。
+    """
+    cands = []
+    if os.sep == "/":
+        cands.append("/workspace/qmx")
+    cands.append(os.path.join(os.getcwd(), "qmx"))
+    cands.append(os.getcwd())
+    for d in cands:
+        if os.path.abspath(d) == os.path.abspath(DDIR):
+            continue
+        try:
+            os.makedirs(d, exist_ok=True)
+            probe = os.path.join(d, ".probe_write")
+            open(probe, "w").close()
+            os.remove(probe)
+            return d
+        except OSError:
+            continue
     return os.getcwd()
 
 

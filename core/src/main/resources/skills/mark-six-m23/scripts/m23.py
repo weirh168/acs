@@ -86,6 +86,8 @@ def hot_codes(d, window=120, k=23, period=None):
     但结果里一定标明「用了多少期、截止哪一期、多久前」，不许冒充当期。
     """
     import m23data as D
+    if period is not None and not str(period).isdigit():
+        raise SystemExit("期号必须是纯数字（收到 %r）" % (period,))
     rows = D.load(d)
     if period:
         rows = [r for r in rows if int(r["issue"]) < int(period)]

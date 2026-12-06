@@ -36,10 +36,9 @@ def arg(argv, name, default=None):
 
 
 def load(d):
-    p = os.path.join(d, "draws.json")
-    if not os.path.exists(p):
-        raise SystemExit("找不到 %s：先把开奖数据补进来" % p)
-    return json.load(open(p, encoding="utf-8"))
+    """取开奖数据：交给 m23data.load，指定目录没数据时自动回退随包快照。"""
+    import m23data as _D
+    return _D.load(d)
 
 
 FROZEN = [3, 4, 9, 10, 11, 12, 14, 15, 19, 20, 22, 23, 24,

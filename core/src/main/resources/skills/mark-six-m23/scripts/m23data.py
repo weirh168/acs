@@ -71,10 +71,26 @@ def read_jsonl(p):
 
 
 def load(d):
+    """读开奖数据。指定目录没有 draws.json 时回退随包快照（不再直接返回空）。
+
+    2026-12-06 加固：手机上 /workspace/qmx 可能建了目录但没数据，
+    这时应该用随包快照继续出码，而不是让任务失败。
+    """
     p, _ = paths(d)
     if not os.path.exists(p):
-        return []
-    rows = json.load(open(p, encoding="utf-8"))
+        seed_p = os.path.join(SEED_DIR, "draws.json")
+        if os.path.exists(seed_p) and os.path.abspath(p) != os.path.abspath(seed_p):
+            p = seed_p
+        else:
+            return []
+    try:
+        rows = json.load(open(p, encoding="utf-8"))
+    except (ValueError, OSError) as e:
+        raise SystemExit("开奖数据读不了（%s）：%s" % (p, e))
+    if not isinstance(rows, list):
+        raise SystemExit("开奖数据格式不对（应为数组）：%s" % p)
+    rows = [r for r in rows if isinstance(r, dict) and r.get("issue") is not None
+            and r.get("regular") is not None and r.get("special") is not None]
     rows.sort(key=lambda r: str(r["issue"]))
     return rows
 
