@@ -26,5 +26,12 @@
   "needs": [
    "apk:python3"
   ]
+ } ,
+ {
+  "file": "scripts/m23verify.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
  }
 ]

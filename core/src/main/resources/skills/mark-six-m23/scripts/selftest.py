@@ -202,6 +202,15 @@ def ck(name, cond, detail=""):
         print("  FAIL  " + name + ("：" + detail if detail else ""))
 
 
+def zrun2(args):
+    """跑 m23verify.py 取 JSON。"""
+    cmd = [PY, os.path.join(HERE, "m23verify.py")] + list(args)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout)[-200:])
+    return json.loads(r.stdout)
+
+
 def run(args, d=None):
     cmd = [PY, os.path.join(HERE, "m23.py")] + args
     if d:
@@ -296,6 +305,30 @@ def main():
            str([v["type"] for v in g["violations"]]))
     g = zrun("guard", "--request", "按纪律平铺 23 码")
     ck("正常请求不误拦", not g["refused"], g["response"][:40])
+
+    print()
+    print("=" * 60)
+    print("D. 逆推验证（最近 30 期，对着电脑版 verify 的汇总）")
+    print("=" * 60)
+
+    if d:
+        v = zrun2(["--last", "30", "--dir", d])
+        idx = {s["method"]: s for s in v["summary"]}
+        fz, ht, s4 = idx["冻结23码"], idx["热榜TOP23"], idx["S4top3全买"]
+        # 电脑版 verify --last 30 的汇总（2026-12-06 取样）
+        ck("冻结23码 命中 14/30", fz["hits"] == 14, str(fz["hits"]))
+        ck("冻结23码 净额 -320", fz["net"] == -320, str(fz["net"]))
+        ck("冻结23码 z ≈ -0.03", abs(fz["z"] + 0.03) <= 0.02, str(fz["z"]))
+        ck("热榜TOP23 命中 19/30", ht["hits"] == 19, str(ht["hits"]))
+        ck("热榜TOP23 净额 +2030", ht["net"] == 2030, str(ht["net"]))
+        ck("热榜TOP23 z ≈ 1.80", abs(ht["z"] - 1.80) <= 0.02, str(ht["z"]))
+        ck("S4top3 命中 10/30", s4["hits"] == 10, str(s4["hits"]))
+        ck("z 按各方案自身覆盖面算(S4≈24.8%)", abs(s4["coverage_pct"] - 24.76) <= 0.1,
+           str(s4["coverage_pct"]))
+        ck("三个方案的 z 都不显著", all(not x["significant"] for x in v["summary"]),
+           str([(x["method"], x["z"]) for x in v["summary"]]))
+        ck("验证窗口就是最近 30 期", v["periods"] == 30 and v["to"] == "2026339",
+           "%s..%s" % (v["from"], v["to"]))
 
     print()
     print("=" * 60)
