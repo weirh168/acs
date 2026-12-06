@@ -336,7 +336,10 @@ object DouyinSearchFollow {
         if (x.isEmpty() || y.isEmpty()) return false
         if (x == y) return true
         if (x.startsWith(y) || y.startsWith(x)) return true
-        return editDistance(x, y) <= 1
+        // OCR 会吃掉/多写一个字符(实测 hgl1234561ingD → hgl123456ing,少了一个 1),
+        // 长号允许 2 个字符误差,短号仍只允许 1 个,免得把两个人认成同一个。
+        val tolerance = if (minOf(x.length, y.length) >= 8) 2 else 1
+        return editDistance(x, y) <= tolerance
     }
 
     /**

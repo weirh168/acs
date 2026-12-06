@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityNodeInfo
 import com.wangzan101.mika.cap.phone.a11y.PhoneOcr
+import com.wangzan101.mika.core.uistate.VisibleTextLine
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.a11y.ScreenGeo
 import com.wangzan101.mika.task.ReminderLog
@@ -160,43 +161,73 @@ object DouyinEngage {
      * 抖音视频页的无障碍基本是空的,所以整屏 OCR:
      * 作者是 `@名字 · 日期` 那行,文案是它下面最长的那些行(排掉 UI 字样)。
      */
+    /**
+     * 读当前视频页的「作者 + 文案」——生成评论要用。
+     *
+     * 抖音视频页的无障碍基本是空的(而且视频一直在播,`uiautomator dump` 永远拿不到 idle 状态),
+     * 所以只能整屏 OCR。以前按"最长行"猜文案,会抓到平台提示语(「疑似使用了 AI 生成技术」)
+     * 和系统弹窗 —— 现在改成**按位置取**:
+     *
+     * 实测布局(左上角起算):
+     *   @作者 · 09月14日        ← 锚点
+     *   飞檐斗拱,一砖一瓦皆是东方风骨…   ← 正文就在锚点**正下方**,左侧一栏
+     *   疑似使用了 AI 生成技术…  ← 提示语,在正文下面
+     *   相关搜索·一巡
+     *
+     * 做法:找到 @ 那行的 y,取它下面一段、左侧区域的所有行(排除提示语/UI),按 y 拼起来。
+     */
     suspend fun videoText(context: Context): Pair<String, String> {
         val a11y = ScreenAccessibility.instance.value ?: return "" to ""
         val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return "" to ""
         if (shot !is ScreenAccessibility.MainShot.Ok) return "" to ""
         val bmp = shot.bitmap
-        val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull()
+        val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull().orEmpty()
         runCatching { bmp.recycle() }
-        val texts = lines.orEmpty().map { it.text.trim() }.filter { it.isNotEmpty() }
-        val author = texts.firstOrNull { it.startsWith("@") }
-            ?.removePrefix("@")?.split("·", " ")?.firstOrNull()?.trim().orEmpty()
-        // 这些是界面/提示语,不是内容 —— 上线踩过坑:模型拿「内容真实性存疑,请注意甄别」当视频内容评论了
+
+        // bounds 是 0..999 的归一化坐标
+        fun top(l: VisibleTextLine) = l.bounds.getOrNull(1) ?: 0
+        fun left(l: VisibleTextLine) = l.bounds.getOrNull(0) ?: 0
+        fun txt(l: VisibleTextLine) = l.text.trim()
+
+        val anchor = lines.filter { txt(it).startsWith("@") }.minByOrNull { top(it) }
+        val author = anchor?.let { l ->
+            txt(l).removePrefix("@").split("·", " ").firstOrNull()?.trim().orEmpty()
+        }.orEmpty()
+
         val ui = listOf(
-            "首页", "朋友", "消息", "全屏观看", "留下你的友善评论", "条评论", "大家都在搜", "展开",
-            "下一集", "合集", "作者", "点赞", "评论", "分享", "收藏", "关注", "搜索",
-            "内容真实性存疑", "请注意甄别", "去汽水听", "拍同款", "AI生成", "音乐", "视频", "直播",
-            "合拍", "转发", "下载", "举报", "不感兴趣", "复制链接", "已关注", "回关", "私信",
-            "推荐抖音精选", "相关搜", "搜素", "精选内容", "大家都在", "去汽水",
+            "疑似", "AI 生成", "AI生成", "甄别", "酌情", "展开", "相关搜", "抖音精选", "拍同款",
+            "留下你的友善评论", "条评论", "大家都在", "全屏观看", "音乐", "合集", "下一集",
+            "首页", "朋友", "消息", "搜索", "分享", "收藏", "评论", "点赞", "关注", "观看",
         )
-        // 「像不像正文」:中文占比高、长度够、不像平台提示
-        fun looksLikeCaption(t: String): Boolean {
-            if (t.startsWith("@") || t.length < 8) return false
-            // OCR 常把图标认成 Q/白/〉 之类,出现在行首的基本都是界面元素
-            if (t[0] in "Qq白\u203a\u2039<《") return false
-            if (ui.any { t.contains(it) }) return false
-            if (t.contains("疑似") || t.contains("AI生成") || t.contains("AI 生成")) return false
-            if (t.contains("请") && (t.contains("甄别") || t.contains("酌情"))) return false
-            val cjk = t.count { it in '\u4e00'..'\u9fa5' }
-            return cjk.toDouble() / t.length >= 0.6
+        fun clean(t: String): Boolean =
+            t.length >= 4 && ui.none { t.contains(it) } &&
+                t.count { it in '\u4e00'..'\u9fa5' } * 1.0 / t.length >= 0.5
+
+        val caption = if (anchor != null) {
+            val ay = top(anchor)
+            lines
+                .filter { top(it) > ay && top(it) < ay + 140 }   // 锚点下方一段(≈330px)
+                .filter { left(it) < 700 }                        // 左侧文本栏
+                .filter { clean(txt(it)) }
+                .sortedBy { top(it) }
+                .joinToString("") { txt(it) }
+        } else {
+            // 没找到 @ 锚点(有时 OCR 认不出):退化成"左侧中段最像正文的几行"
+            lines
+                .filter { top(it) in 550..750 && left(it) < 700 }
+                .filter { clean(txt(it)) }
+                .sortedBy { top(it) }
+                .joinToString("") { txt(it) }
         }
-        val candidates = texts
-            .filter { looksLikeCaption(it) }
-            .sortedByDescending { it.length }
-            .take(3)
-        val caption = candidates.joinToString(" / ")
-        ReminderLog.append(context.applicationContext, "douyin video-text: author=" + author + " caption=" + caption.take(80))
+
+        ReminderLog.append(
+            context.applicationContext,
+            "douyin video-text: author=" + author + " anchorY=" + (anchor?.let { top(it) } ?: -1) +
+                " caption=" + caption.take(90),
+        )
         return author to caption
     }
+
     private suspend fun authorName(a11y: ScreenAccessibility, app: Context, geo: ScreenGeo.Geo): String? {
         val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return null
         if (shot !is ScreenAccessibility.MainShot.Ok) return null

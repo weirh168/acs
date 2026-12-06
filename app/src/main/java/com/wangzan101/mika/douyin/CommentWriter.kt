@@ -110,7 +110,13 @@ object CommentWriter {
             "求关注", "互赞", "互关", "私信", "加我", "链接", "课程", "带货", "学习了", "太美了", "涨知识了",
         )
         if (banned.any { t.contains(it) }) return null
-        if (t.none { it in '\u4e00'..'\u9fa5' || it.isLetterOrDigit() }) return null
+        // 纯表情/纯符号不算评论:先去掉 [笑哭R] 这类表情代码和表情符号,再要求至少 4 个中文
+        val plain = t
+            .replace(Regex("\\[[^\\]]{1,10}\\]"), "")
+            .replace(Regex("[\\uD83C\\uDF00-\\uDBFF\\uDC00-\\uDFFF\\u2600-\\u27BF]"), "")
+            .replace(Regex("\\s+"), "")
+        val cjk = plain.count { it in '\u4e00'..'\u9fa5' }
+        if (cjk < 4) return null
         return t
     }
 }
