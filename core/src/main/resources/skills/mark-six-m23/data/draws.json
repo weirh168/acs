@@ -1,0 +1,6962 @@
+[
+{
+"issue": "2025240",
+"regular": [
+4,
+42,
+25,
+24,
+22,
+9
+],
+"special": 28,
+"date": "2025-08-28",
+"recorded": "2025-08-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025241",
+"regular": [
+22,
+38,
+11,
+29,
+43,
+9
+],
+"special": 1,
+"date": "2025-08-29",
+"recorded": "2025-08-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025242",
+"regular": [
+46,
+33,
+26,
+9,
+5,
+7
+],
+"special": 34,
+"date": "2025-08-30",
+"recorded": "2025-08-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025244",
+"regular": [
+4,
+16,
+25,
+7,
+22,
+12
+],
+"special": 24,
+"date": "2025-09-01",
+"recorded": "2025-09-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025245",
+"regular": [
+34,
+37,
+19,
+29,
+14,
+38
+],
+"special": 44,
+"date": "2025-09-02",
+"recorded": "2025-09-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025246",
+"regular": [
+14,
+18,
+16,
+26,
+1,
+23
+],
+"special": 6,
+"date": "2025-09-03",
+"recorded": "2025-09-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025247",
+"regular": [
+38,
+10,
+1,
+44,
+15,
+3
+],
+"special": 25,
+"date": "2025-09-04",
+"recorded": "2025-09-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025248",
+"regular": [
+27,
+42,
+24,
+34,
+20,
+39
+],
+"special": 12,
+"date": "2025-09-05",
+"recorded": "2025-09-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025249",
+"regular": [
+37,
+19,
+48,
+9,
+4,
+1
+],
+"special": 2,
+"date": "2025-09-06",
+"recorded": "2025-09-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025250",
+"regular": [
+47,
+3,
+34,
+11,
+33,
+35
+],
+"special": 12,
+"date": "2025-09-07",
+"recorded": "2025-09-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025251",
+"regular": [
+6,
+18,
+12,
+36,
+5,
+15
+],
+"special": 35,
+"date": "2025-09-08",
+"recorded": "2025-09-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025252",
+"regular": [
+1,
+43,
+49,
+10,
+35,
+40
+],
+"special": 23,
+"date": "2025-09-09",
+"recorded": "2025-09-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025253",
+"regular": [
+6,
+39,
+19,
+8,
+30,
+37
+],
+"special": 33,
+"date": "2025-09-10",
+"recorded": "2025-09-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025254",
+"regular": [
+27,
+12,
+29,
+32,
+44,
+19
+],
+"special": 17,
+"date": "2025-09-11",
+"recorded": "2025-09-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025255",
+"regular": [
+15,
+21,
+20,
+25,
+24,
+39
+],
+"special": 42,
+"date": "2025-09-12",
+"recorded": "2025-09-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025256",
+"regular": [
+42,
+36,
+11,
+9,
+45,
+5
+],
+"special": 48,
+"date": "2025-09-13",
+"recorded": "2025-09-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025257",
+"regular": [
+23,
+21,
+4,
+1,
+30,
+11
+],
+"special": 28,
+"date": "2025-09-14",
+"recorded": "2025-09-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025258",
+"regular": [
+1,
+26,
+35,
+25,
+47,
+17
+],
+"special": 38,
+"date": "2025-09-15",
+"recorded": "2025-09-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025259",
+"regular": [
+8,
+38,
+30,
+45,
+9,
+42
+],
+"special": 47,
+"date": "2025-09-16",
+"recorded": "2025-09-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025260",
+"regular": [
+44,
+11,
+40,
+24,
+12,
+28
+],
+"special": 3,
+"date": "2025-09-17",
+"recorded": "2025-09-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025261",
+"regular": [
+37,
+34,
+9,
+46,
+16,
+30
+],
+"special": 33,
+"date": "2025-09-18",
+"recorded": "2025-09-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025262",
+"regular": [
+16,
+27,
+28,
+33,
+12,
+38
+],
+"special": 44,
+"date": "2025-09-19",
+"recorded": "2025-09-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025263",
+"regular": [
+39,
+48,
+3,
+20,
+25,
+43
+],
+"special": 38,
+"date": "2025-09-20",
+"recorded": "2025-09-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025264",
+"regular": [
+23,
+33,
+6,
+32,
+19,
+47
+],
+"special": 43,
+"date": "2025-09-21",
+"recorded": "2025-09-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025265",
+"regular": [
+44,
+34,
+48,
+6,
+23,
+1
+],
+"special": 10,
+"date": "2025-09-22",
+"recorded": "2025-09-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025266",
+"regular": [
+1,
+18,
+13,
+43,
+26,
+40
+],
+"special": 41,
+"date": "2025-09-23",
+"recorded": "2025-09-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025267",
+"regular": [
+7,
+9,
+5,
+25,
+48,
+40
+],
+"special": 29,
+"date": "2025-09-24",
+"recorded": "2025-09-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025268",
+"regular": [
+39,
+27,
+1,
+45,
+5,
+31
+],
+"special": 10,
+"date": "2025-09-25",
+"recorded": "2025-09-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025269",
+"regular": [
+17,
+2,
+33,
+38,
+46,
+21
+],
+"special": 31,
+"date": "2025-09-26",
+"recorded": "2025-09-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025270",
+"regular": [
+5,
+11,
+31,
+46,
+3,
+10
+],
+"special": 35,
+"date": "2025-09-27",
+"recorded": "2025-09-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025271",
+"regular": [
+48,
+3,
+44,
+27,
+8,
+9
+],
+"special": 6,
+"date": "2025-09-28",
+"recorded": "2025-09-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025272",
+"regular": [
+1,
+4,
+29,
+41,
+10,
+21
+],
+"special": 36,
+"date": "2025-09-29",
+"recorded": "2025-09-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025273",
+"regular": [
+2,
+43,
+19,
+34,
+22,
+49
+],
+"special": 4,
+"date": "2025-09-30",
+"recorded": "2025-09-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025274",
+"regular": [
+41,
+20,
+19,
+22,
+39,
+40
+],
+"special": 44,
+"date": "2025-10-01",
+"recorded": "2025-10-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025275",
+"regular": [
+34,
+47,
+25,
+21,
+28,
+5
+],
+"special": 45,
+"date": "2025-10-02",
+"recorded": "2025-10-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025276",
+"regular": [
+16,
+22,
+34,
+13,
+21,
+25
+],
+"special": 9,
+"date": "2025-10-03",
+"recorded": "2025-10-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025277",
+"regular": [
+46,
+11,
+41,
+33,
+48,
+37
+],
+"special": 16,
+"date": "2025-10-04",
+"recorded": "2025-10-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025278",
+"regular": [
+4,
+18,
+33,
+34,
+45,
+39
+],
+"special": 28,
+"date": "2025-10-05",
+"recorded": "2025-10-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025279",
+"regular": [
+37,
+1,
+26,
+42,
+39,
+30
+],
+"special": 27,
+"date": "2025-10-06",
+"recorded": "2025-10-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025280",
+"regular": [
+36,
+49,
+44,
+32,
+35,
+28
+],
+"special": 42,
+"date": "2025-10-07",
+"recorded": "2025-10-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025281",
+"regular": [
+37,
+7,
+10,
+13,
+23,
+36
+],
+"special": 47,
+"date": "2025-10-08",
+"recorded": "2025-10-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025282",
+"regular": [
+4,
+33,
+25,
+30,
+38,
+12
+],
+"special": 41,
+"date": "2025-10-09",
+"recorded": "2025-10-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025283",
+"regular": [
+21,
+24,
+35,
+8,
+29,
+18
+],
+"special": 45,
+"date": "2025-10-10",
+"recorded": "2025-10-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025284",
+"regular": [
+21,
+6,
+12,
+13,
+49,
+38
+],
+"special": 41,
+"date": "2025-10-11",
+"recorded": "2025-10-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025285",
+"regular": [
+46,
+25,
+37,
+15,
+41,
+28
+],
+"special": 24,
+"date": "2025-10-12",
+"recorded": "2025-10-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025286",
+"regular": [
+25,
+27,
+24,
+16,
+15,
+42
+],
+"special": 3,
+"date": "2025-10-13",
+"recorded": "2025-10-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025287",
+"regular": [
+5,
+42,
+49,
+10,
+40,
+36
+],
+"special": 34,
+"date": "2025-10-14",
+"recorded": "2025-10-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025288",
+"regular": [
+44,
+8,
+17,
+1,
+2,
+47
+],
+"special": 14,
+"date": "2025-10-15",
+"recorded": "2025-10-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025289",
+"regular": [
+35,
+4,
+23,
+10,
+44,
+24
+],
+"special": 42,
+"date": "2025-10-16",
+"recorded": "2025-10-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025290",
+"regular": [
+40,
+18,
+25,
+5,
+2,
+17
+],
+"special": 19,
+"date": "2025-10-17",
+"recorded": "2025-10-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025291",
+"regular": [
+43,
+24,
+6,
+10,
+30,
+25
+],
+"special": 44,
+"date": "2025-10-18",
+"recorded": "2025-10-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025292",
+"regular": [
+31,
+4,
+28,
+40,
+37,
+10
+],
+"special": 2,
+"date": "2025-10-19",
+"recorded": "2025-10-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025293",
+"regular": [
+18,
+11,
+20,
+46,
+1,
+14
+],
+"special": 47,
+"date": "2025-10-20",
+"recorded": "2025-10-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025294",
+"regular": [
+11,
+8,
+35,
+14,
+10,
+38
+],
+"special": 18,
+"date": "2025-10-21",
+"recorded": "2025-10-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025295",
+"regular": [
+18,
+4,
+45,
+33,
+42,
+38
+],
+"special": 5,
+"date": "2025-10-22",
+"recorded": "2025-10-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025296",
+"regular": [
+31,
+29,
+23,
+5,
+49,
+17
+],
+"special": 22,
+"date": "2025-10-23",
+"recorded": "2025-10-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025297",
+"regular": [
+43,
+24,
+11,
+41,
+1,
+19
+],
+"special": 44,
+"date": "2025-10-24",
+"recorded": "2025-10-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025298",
+"regular": [
+22,
+20,
+49,
+37,
+39,
+35
+],
+"special": 23,
+"date": "2025-10-25",
+"recorded": "2025-10-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025299",
+"regular": [
+33,
+39,
+35,
+13,
+31,
+19
+],
+"special": 49,
+"date": "2025-10-26",
+"recorded": "2025-10-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025300",
+"regular": [
+17,
+32,
+39,
+26,
+29,
+24
+],
+"special": 40,
+"date": "2025-10-27",
+"recorded": "2025-10-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025301",
+"regular": [
+47,
+10,
+9,
+38,
+41,
+45
+],
+"special": 5,
+"date": "2025-10-28",
+"recorded": "2025-10-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025302",
+"regular": [
+7,
+27,
+6,
+45,
+29,
+42
+],
+"special": 22,
+"date": "2025-10-29",
+"recorded": "2025-10-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025303",
+"regular": [
+2,
+18,
+31,
+27,
+47,
+36
+],
+"special": 15,
+"date": "2025-10-30",
+"recorded": "2025-10-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025304",
+"regular": [
+12,
+47,
+43,
+34,
+39,
+19
+],
+"special": 48,
+"date": "2025-10-31",
+"recorded": "2025-10-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025305",
+"regular": [
+33,
+24,
+29,
+45,
+11,
+27
+],
+"special": 42,
+"date": "2025-11-01",
+"recorded": "2025-11-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025306",
+"regular": [
+10,
+22,
+7,
+9,
+38,
+4
+],
+"special": 17,
+"date": "2025-11-02",
+"recorded": "2025-11-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025307",
+"regular": [
+21,
+44,
+4,
+24,
+29,
+1
+],
+"special": 20,
+"date": "2025-11-03",
+"recorded": "2025-11-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025308",
+"regular": [
+45,
+48,
+46,
+14,
+40,
+1
+],
+"special": 39,
+"date": "2025-11-04",
+"recorded": "2025-11-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025309",
+"regular": [
+49,
+7,
+16,
+13,
+32,
+4
+],
+"special": 6,
+"date": "2025-11-05",
+"recorded": "2025-11-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025310",
+"regular": [
+49,
+4,
+9,
+17,
+10,
+43
+],
+"special": 16,
+"date": "2025-11-06",
+"recorded": "2025-11-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025311",
+"regular": [
+6,
+39,
+32,
+4,
+7,
+2
+],
+"special": 37,
+"date": "2025-11-07",
+"recorded": "2025-11-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025312",
+"regular": [
+46,
+18,
+47,
+35,
+3,
+1
+],
+"special": 14,
+"date": "2025-11-08",
+"recorded": "2025-11-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025313",
+"regular": [
+3,
+29,
+10,
+39,
+49,
+22
+],
+"special": 38,
+"date": "2025-11-09",
+"recorded": "2025-11-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025314",
+"regular": [
+29,
+44,
+37,
+19,
+26,
+38
+],
+"special": 23,
+"date": "2025-11-10",
+"recorded": "2025-11-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025315",
+"regular": [
+19,
+43,
+20,
+15,
+8,
+37
+],
+"special": 4,
+"date": "2025-11-11",
+"recorded": "2025-11-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025316",
+"regular": [
+20,
+29,
+40,
+42,
+17,
+25
+],
+"special": 24,
+"date": "2025-11-12",
+"recorded": "2025-11-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025317",
+"regular": [
+5,
+10,
+3,
+6,
+1,
+32
+],
+"special": 18,
+"date": "2025-11-13",
+"recorded": "2025-11-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025318",
+"regular": [
+26,
+22,
+20,
+30,
+46,
+7
+],
+"special": 6,
+"date": "2025-11-14",
+"recorded": "2025-11-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025319",
+"regular": [
+29,
+22,
+16,
+31,
+21,
+17
+],
+"special": 45,
+"date": "2025-11-15",
+"recorded": "2025-11-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025320",
+"regular": [
+33,
+40,
+20,
+48,
+34,
+7
+],
+"special": 28,
+"date": "2025-11-16",
+"recorded": "2025-11-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025321",
+"regular": [
+28,
+8,
+34,
+25,
+24,
+10
+],
+"special": 23,
+"date": "2025-11-17",
+"recorded": "2025-11-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025322",
+"regular": [
+46,
+6,
+34,
+17,
+33,
+29
+],
+"special": 47,
+"date": "2025-11-18",
+"recorded": "2025-11-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025323",
+"regular": [
+48,
+28,
+29,
+36,
+46,
+19
+],
+"special": 9,
+"date": "2025-11-19",
+"recorded": "2025-11-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025324",
+"regular": [
+49,
+30,
+31,
+38,
+10,
+28
+],
+"special": 15,
+"date": "2025-11-20",
+"recorded": "2025-11-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025325",
+"regular": [
+12,
+2,
+33,
+5,
+17,
+49
+],
+"special": 4,
+"date": "2025-11-21",
+"recorded": "2025-11-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025326",
+"regular": [
+23,
+4,
+46,
+11,
+33,
+31
+],
+"special": 19,
+"date": "2025-11-22",
+"recorded": "2025-11-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025327",
+"regular": [
+13,
+44,
+9,
+21,
+31,
+22
+],
+"special": 37,
+"date": "2025-11-23",
+"recorded": "2025-11-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025328",
+"regular": [
+28,
+34,
+13,
+8,
+22,
+15
+],
+"special": 3,
+"date": "2025-11-24",
+"recorded": "2025-11-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025329",
+"regular": [
+46,
+13,
+44,
+37,
+45,
+19
+],
+"special": 17,
+"date": "2025-11-25",
+"recorded": "2025-11-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025330",
+"regular": [
+20,
+37,
+32,
+1,
+11,
+6
+],
+"special": 36,
+"date": "2025-11-26",
+"recorded": "2025-11-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025331",
+"regular": [
+42,
+24,
+2,
+22,
+47,
+21
+],
+"special": 26,
+"date": "2025-11-27",
+"recorded": "2025-11-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025332",
+"regular": [
+44,
+23,
+45,
+30,
+19,
+8
+],
+"special": 26,
+"date": "2025-11-28",
+"recorded": "2025-11-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025333",
+"regular": [
+43,
+31,
+36,
+11,
+37,
+27
+],
+"special": 6,
+"date": "2025-11-29",
+"recorded": "2025-11-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025334",
+"regular": [
+35,
+29,
+41,
+33,
+1,
+49
+],
+"special": 46,
+"date": "2025-11-30",
+"recorded": "2025-11-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025335",
+"regular": [
+34,
+35,
+46,
+31,
+13,
+3
+],
+"special": 44,
+"date": "2025-12-01",
+"recorded": "2025-12-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025336",
+"regular": [
+20,
+6,
+15,
+10,
+13,
+42
+],
+"special": 17,
+"date": "2025-12-02",
+"recorded": "2025-12-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025337",
+"regular": [
+13,
+44,
+42,
+24,
+32,
+14
+],
+"special": 9,
+"date": "2025-12-03",
+"recorded": "2025-12-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025338",
+"regular": [
+41,
+48,
+34,
+15,
+25,
+10
+],
+"special": 8,
+"date": "2025-12-04",
+"recorded": "2025-12-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025339",
+"regular": [
+24,
+22,
+40,
+36,
+39,
+31
+],
+"special": 48,
+"date": "2025-12-05",
+"recorded": "2025-12-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025340",
+"regular": [
+45,
+17,
+15,
+28,
+22,
+10
+],
+"special": 16,
+"date": "2025-12-06",
+"recorded": "2025-12-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025341",
+"regular": [
+5,
+34,
+42,
+7,
+35,
+12
+],
+"special": 6,
+"date": "2025-12-07",
+"recorded": "2025-12-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025342",
+"regular": [
+41,
+19,
+17,
+15,
+24,
+8
+],
+"special": 4,
+"date": "2025-12-08",
+"recorded": "2025-12-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025343",
+"regular": [
+11,
+45,
+41,
+28,
+46,
+35
+],
+"special": 38,
+"date": "2025-12-09",
+"recorded": "2025-12-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025344",
+"regular": [
+11,
+21,
+42,
+10,
+47,
+40
+],
+"special": 27,
+"date": "2025-12-10",
+"recorded": "2025-12-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025345",
+"regular": [
+41,
+23,
+9,
+11,
+32,
+3
+],
+"special": 24,
+"date": "2025-12-11",
+"recorded": "2025-12-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025346",
+"regular": [
+11,
+26,
+40,
+46,
+34,
+20
+],
+"special": 3,
+"date": "2025-12-12",
+"recorded": "2025-12-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025347",
+"regular": [
+30,
+8,
+26,
+37,
+28,
+24
+],
+"special": 13,
+"date": "2025-12-13",
+"recorded": "2025-12-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025348",
+"regular": [
+31,
+26,
+44,
+21,
+22,
+34
+],
+"special": 16,
+"date": "2025-12-14",
+"recorded": "2025-12-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025349",
+"regular": [
+33,
+11,
+39,
+4,
+40,
+46
+],
+"special": 22,
+"date": "2025-12-15",
+"recorded": "2025-12-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025350",
+"regular": [
+7,
+22,
+42,
+35,
+16,
+47
+],
+"special": 49,
+"date": "2025-12-16",
+"recorded": "2025-12-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025351",
+"regular": [
+16,
+15,
+3,
+12,
+10,
+11
+],
+"special": 4,
+"date": "2025-12-17",
+"recorded": "2025-12-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025352",
+"regular": [
+25,
+9,
+29,
+26,
+10,
+2
+],
+"special": 44,
+"date": "2025-12-18",
+"recorded": "2025-12-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025353",
+"regular": [
+38,
+6,
+16,
+46,
+26,
+48
+],
+"special": 1,
+"date": "2025-12-19",
+"recorded": "2025-12-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025354",
+"regular": [
+21,
+15,
+4,
+5,
+28,
+48
+],
+"special": 30,
+"date": "2025-12-20",
+"recorded": "2025-12-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025355",
+"regular": [
+43,
+9,
+6,
+28,
+15,
+30
+],
+"special": 8,
+"date": "2025-12-21",
+"recorded": "2025-12-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025356",
+"regular": [
+40,
+11,
+8,
+36,
+13,
+3
+],
+"special": 24,
+"date": "2025-12-22",
+"recorded": "2025-12-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025357",
+"regular": [
+41,
+35,
+2,
+13,
+43,
+24
+],
+"special": 49,
+"date": "2025-12-23",
+"recorded": "2025-12-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025358",
+"regular": [
+26,
+22,
+43,
+42,
+18,
+35
+],
+"special": 7,
+"date": "2025-12-24",
+"recorded": "2025-12-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025359",
+"regular": [
+37,
+38,
+6,
+23,
+45,
+42
+],
+"special": 11,
+"date": "2025-12-25",
+"recorded": "2025-12-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025360",
+"regular": [
+27,
+6,
+44,
+15,
+39,
+12
+],
+"special": 41,
+"date": "2025-12-26",
+"recorded": "2025-12-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025361",
+"regular": [
+30,
+11,
+2,
+38,
+33,
+20
+],
+"special": 24,
+"date": "2025-12-27",
+"recorded": "2025-12-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025362",
+"regular": [
+45,
+11,
+37,
+6,
+30,
+8
+],
+"special": 23,
+"date": "2025-12-28",
+"recorded": "2025-12-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025363",
+"regular": [
+23,
+21,
+13,
+4,
+9,
+15
+],
+"special": 26,
+"date": "2025-12-29",
+"recorded": "2025-12-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025364",
+"regular": [
+31,
+22,
+2,
+11,
+43,
+28
+],
+"special": 12,
+"date": "2025-12-30",
+"recorded": "2025-12-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2025365",
+"regular": [
+49,
+20,
+29,
+33,
+10,
+16
+],
+"special": 26,
+"date": "2025-12-31",
+"recorded": "2025-12-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026001",
+"regular": [
+27,
+8,
+43,
+33,
+42,
+11
+],
+"special": 29,
+"date": "2026-01-01",
+"recorded": "2026-01-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026002",
+"regular": [
+48,
+7,
+4,
+3,
+15,
+11
+],
+"special": 22,
+"date": "2026-01-02",
+"recorded": "2026-01-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026003",
+"regular": [
+30,
+44,
+7,
+15,
+42,
+17
+],
+"special": 9,
+"date": "2026-01-03",
+"recorded": "2026-01-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026004",
+"regular": [
+22,
+19,
+7,
+35,
+49,
+36
+],
+"special": 45,
+"date": "2026-01-04",
+"recorded": "2026-01-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026005",
+"regular": [
+46,
+19,
+20,
+36,
+13,
+17
+],
+"special": 43,
+"date": "2026-01-05",
+"recorded": "2026-01-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026006",
+"regular": [
+35,
+41,
+15,
+6,
+46,
+21
+],
+"special": 13,
+"date": "2026-01-06",
+"recorded": "2026-01-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026007",
+"regular": [
+28,
+40,
+45,
+34,
+44,
+15
+],
+"special": 41,
+"date": "2026-01-07",
+"recorded": "2026-01-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026008",
+"regular": [
+5,
+39,
+36,
+19,
+29,
+45
+],
+"special": 21,
+"date": "2026-01-08",
+"recorded": "2026-01-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026009",
+"regular": [
+17,
+18,
+6,
+49,
+7,
+22
+],
+"special": 28,
+"date": "2026-01-09",
+"recorded": "2026-01-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026010",
+"regular": [
+23,
+38,
+24,
+49,
+11,
+30
+],
+"special": 27,
+"date": "2026-01-10",
+"recorded": "2026-01-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026011",
+"regular": [
+32,
+10,
+7,
+5,
+48,
+15
+],
+"special": 11,
+"date": "2026-01-11",
+"recorded": "2026-01-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026012",
+"regular": [
+25,
+26,
+33,
+20,
+41,
+45
+],
+"special": 11,
+"date": "2026-01-12",
+"recorded": "2026-01-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026013",
+"regular": [
+9,
+19,
+44,
+27,
+37,
+6
+],
+"special": 1,
+"date": "2026-01-13",
+"recorded": "2026-01-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026014",
+"regular": [
+38,
+13,
+12,
+8,
+43,
+31
+],
+"special": 26,
+"date": "2026-01-14",
+"recorded": "2026-01-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026015",
+"regular": [
+10,
+8,
+30,
+20,
+15,
+33
+],
+"special": 31,
+"date": "2026-01-15",
+"recorded": "2026-01-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026016",
+"regular": [
+34,
+12,
+48,
+26,
+40,
+38
+],
+"special": 6,
+"date": "2026-01-16",
+"recorded": "2026-01-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026017",
+"regular": [
+44,
+18,
+31,
+41,
+33,
+2
+],
+"special": 32,
+"date": "2026-01-17",
+"recorded": "2026-01-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026018",
+"regular": [
+40,
+42,
+43,
+31,
+25,
+15
+],
+"special": 39,
+"date": "2026-01-18",
+"recorded": "2026-01-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026019",
+"regular": [
+42,
+22,
+45,
+19,
+7,
+25
+],
+"special": 46,
+"date": "2026-01-19",
+"recorded": "2026-01-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026020",
+"regular": [
+9,
+37,
+14,
+47,
+11,
+24
+],
+"special": 12,
+"date": "2026-01-20",
+"recorded": "2026-01-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026021",
+"regular": [
+47,
+45,
+33,
+7,
+24,
+10
+],
+"special": 42,
+"date": "2026-01-21",
+"recorded": "2026-01-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026022",
+"regular": [
+39,
+8,
+20,
+37,
+46,
+30
+],
+"special": 18,
+"date": "2026-01-22",
+"recorded": "2026-01-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026023",
+"regular": [
+6,
+29,
+36,
+38,
+18,
+31
+],
+"special": 47,
+"date": "2026-01-23",
+"recorded": "2026-01-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026024",
+"regular": [
+10,
+45,
+25,
+15,
+23,
+44
+],
+"special": 28,
+"date": "2026-01-24",
+"recorded": "2026-01-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026025",
+"regular": [
+46,
+10,
+41,
+6,
+9,
+14
+],
+"special": 37,
+"date": "2026-01-25",
+"recorded": "2026-01-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026026",
+"regular": [
+44,
+34,
+24,
+13,
+37,
+42
+],
+"special": 19,
+"date": "2026-01-26",
+"recorded": "2026-01-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026027",
+"regular": [
+11,
+16,
+46,
+10,
+18,
+49
+],
+"special": 45,
+"date": "2026-01-27",
+"recorded": "2026-01-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026028",
+"regular": [
+17,
+47,
+28,
+39,
+32,
+49
+],
+"special": 3,
+"date": "2026-01-28",
+"recorded": "2026-01-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026029",
+"regular": [
+47,
+8,
+5,
+4,
+3,
+18
+],
+"special": 1,
+"date": "2026-01-29",
+"recorded": "2026-01-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026030",
+"regular": [
+3,
+6,
+47,
+1,
+35,
+4
+],
+"special": 41,
+"date": "2026-01-30",
+"recorded": "2026-01-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026031",
+"regular": [
+38,
+25,
+7,
+19,
+11,
+5
+],
+"special": 26,
+"date": "2026-01-31",
+"recorded": "2026-01-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026032",
+"regular": [
+23,
+17,
+11,
+20,
+10,
+39
+],
+"special": 6,
+"date": "2026-02-01",
+"recorded": "2026-02-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026033",
+"regular": [
+14,
+22,
+46,
+33,
+8,
+11
+],
+"special": 41,
+"date": "2026-02-02",
+"recorded": "2026-02-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026034",
+"regular": [
+38,
+45,
+35,
+24,
+30,
+23
+],
+"special": 19,
+"date": "2026-02-03",
+"recorded": "2026-02-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026035",
+"regular": [
+32,
+47,
+44,
+36,
+19,
+41
+],
+"special": 27,
+"date": "2026-02-04",
+"recorded": "2026-02-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026036",
+"regular": [
+44,
+39,
+11,
+20,
+27,
+48
+],
+"special": 1,
+"date": "2026-02-05",
+"recorded": "2026-02-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026037",
+"regular": [
+34,
+42,
+39,
+13,
+44,
+45
+],
+"special": 43,
+"date": "2026-02-06",
+"recorded": "2026-02-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026038",
+"regular": [
+6,
+40,
+49,
+34,
+12,
+20
+],
+"special": 42,
+"date": "2026-02-07",
+"recorded": "2026-02-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026039",
+"regular": [
+31,
+20,
+8,
+29,
+10,
+4
+],
+"special": 11,
+"date": "2026-02-08",
+"recorded": "2026-02-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026040",
+"regular": [
+46,
+6,
+29,
+27,
+11,
+49
+],
+"special": 28,
+"date": "2026-02-09",
+"recorded": "2026-02-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026041",
+"regular": [
+2,
+8,
+17,
+44,
+32,
+27
+],
+"special": 36,
+"date": "2026-02-10",
+"recorded": "2026-02-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026042",
+"regular": [
+38,
+22,
+17,
+19,
+1,
+18
+],
+"special": 16,
+"date": "2026-02-11",
+"recorded": "2026-02-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026043",
+"regular": [
+9,
+35,
+42,
+40,
+33,
+3
+],
+"special": 13,
+"date": "2026-02-12",
+"recorded": "2026-02-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026044",
+"regular": [
+46,
+17,
+39,
+47,
+48,
+38
+],
+"special": 19,
+"date": "2026-02-13",
+"recorded": "2026-02-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026045",
+"regular": [
+20,
+38,
+22,
+13,
+42,
+27
+],
+"special": 1,
+"date": "2026-02-14",
+"recorded": "2026-02-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026046",
+"regular": [
+13,
+9,
+20,
+22,
+39,
+36
+],
+"special": 3,
+"date": "2026-02-15",
+"recorded": "2026-02-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026047",
+"regular": [
+40,
+35,
+23,
+42,
+46,
+47
+],
+"special": 39,
+"date": "2026-02-16",
+"recorded": "2026-02-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026048",
+"regular": [
+8,
+38,
+29,
+32,
+46,
+16
+],
+"special": 24,
+"date": "2026-02-17",
+"recorded": "2026-02-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026049",
+"regular": [
+28,
+42,
+22,
+49,
+12,
+31
+],
+"special": 13,
+"date": "2026-02-18",
+"recorded": "2026-02-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026050",
+"regular": [
+10,
+13,
+30,
+37,
+33,
+44
+],
+"special": 23,
+"date": "2026-02-19",
+"recorded": "2026-02-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026051",
+"regular": [
+40,
+42,
+44,
+6,
+14,
+38
+],
+"special": 1,
+"date": "2026-02-20",
+"recorded": "2026-02-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026052",
+"regular": [
+15,
+46,
+14,
+13,
+40,
+35
+],
+"special": 38,
+"date": "2026-02-21",
+"recorded": "2026-02-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026053",
+"regular": [
+16,
+12,
+33,
+17,
+41,
+18
+],
+"special": 15,
+"date": "2026-02-22",
+"recorded": "2026-02-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026054",
+"regular": [
+37,
+30,
+11,
+19,
+49,
+32
+],
+"special": 48,
+"date": "2026-02-23",
+"recorded": "2026-02-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026055",
+"regular": [
+31,
+28,
+20,
+21,
+39,
+9
+],
+"special": 14,
+"date": "2026-02-24",
+"recorded": "2026-02-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026056",
+"regular": [
+45,
+9,
+6,
+7,
+10,
+26
+],
+"special": 48,
+"date": "2026-02-25",
+"recorded": "2026-02-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026057",
+"regular": [
+21,
+29,
+40,
+30,
+26,
+34
+],
+"special": 23,
+"date": "2026-02-26",
+"recorded": "2026-02-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026058",
+"regular": [
+20,
+38,
+13,
+21,
+33,
+40
+],
+"special": 31,
+"date": "2026-02-27",
+"recorded": "2026-02-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026059",
+"regular": [
+29,
+19,
+24,
+43,
+28,
+12
+],
+"special": 10,
+"date": "2026-02-28",
+"recorded": "2026-02-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026060",
+"regular": [
+5,
+27,
+40,
+34,
+39,
+1
+],
+"special": 9,
+"date": "2026-03-01",
+"recorded": "2026-03-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026061",
+"regular": [
+46,
+17,
+8,
+25,
+2,
+37
+],
+"special": 29,
+"date": "2026-03-02",
+"recorded": "2026-03-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026062",
+"regular": [
+46,
+29,
+6,
+49,
+35,
+42
+],
+"special": 24,
+"date": "2026-03-03",
+"recorded": "2026-03-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026063",
+"regular": [
+36,
+26,
+37,
+2,
+44,
+31
+],
+"special": 28,
+"date": "2026-03-04",
+"recorded": "2026-03-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026064",
+"regular": [
+8,
+23,
+40,
+44,
+34,
+2
+],
+"special": 18,
+"date": "2026-03-05",
+"recorded": "2026-03-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026065",
+"regular": [
+2,
+45,
+17,
+38,
+33,
+24
+],
+"special": 5,
+"date": "2026-03-06",
+"recorded": "2026-03-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026066",
+"regular": [
+24,
+20,
+36,
+44,
+2,
+28
+],
+"special": 37,
+"date": "2026-03-07",
+"recorded": "2026-03-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026067",
+"regular": [
+15,
+30,
+6,
+1,
+26,
+9
+],
+"special": 5,
+"date": "2026-03-08",
+"recorded": "2026-03-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026068",
+"regular": [
+49,
+2,
+1,
+26,
+38,
+21
+],
+"special": 23,
+"date": "2026-03-09",
+"recorded": "2026-03-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026069",
+"regular": [
+23,
+16,
+10,
+34,
+8,
+36
+],
+"special": 24,
+"date": "2026-03-10",
+"recorded": "2026-03-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026070",
+"regular": [
+47,
+17,
+23,
+10,
+41,
+7
+],
+"special": 25,
+"date": "2026-03-11",
+"recorded": "2026-03-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026071",
+"regular": [
+44,
+30,
+25,
+5,
+41,
+8
+],
+"special": 48,
+"date": "2026-03-12",
+"recorded": "2026-03-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026072",
+"regular": [
+12,
+28,
+1,
+42,
+25,
+44
+],
+"special": 46,
+"date": "2026-03-13",
+"recorded": "2026-03-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026073",
+"regular": [
+7,
+29,
+1,
+33,
+36,
+14
+],
+"special": 34,
+"date": "2026-03-14",
+"recorded": "2026-03-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026074",
+"regular": [
+12,
+31,
+49,
+25,
+24,
+32
+],
+"special": 10,
+"date": "2026-03-15",
+"recorded": "2026-03-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026075",
+"regular": [
+19,
+22,
+26,
+20,
+41,
+27
+],
+"special": 33,
+"date": "2026-03-16",
+"recorded": "2026-03-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026076",
+"regular": [
+12,
+7,
+24,
+22,
+3,
+41
+],
+"special": 2,
+"date": "2026-03-17",
+"recorded": "2026-03-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026077",
+"regular": [
+37,
+32,
+46,
+25,
+39,
+30
+],
+"special": 29,
+"date": "2026-03-18",
+"recorded": "2026-03-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026078",
+"regular": [
+18,
+17,
+10,
+33,
+2,
+8
+],
+"special": 46,
+"date": "2026-03-19",
+"recorded": "2026-03-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026079",
+"regular": [
+49,
+34,
+6,
+20,
+4,
+43
+],
+"special": 35,
+"date": "2026-03-20",
+"recorded": "2026-03-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026080",
+"regular": [
+21,
+18,
+17,
+48,
+9,
+42
+],
+"special": 3,
+"date": "2026-03-21",
+"recorded": "2026-03-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026081",
+"regular": [
+4,
+36,
+14,
+15,
+35,
+41
+],
+"special": 17,
+"date": "2026-03-22",
+"recorded": "2026-03-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026082",
+"regular": [
+3,
+21,
+33,
+37,
+41,
+25
+],
+"special": 27,
+"date": "2026-03-23",
+"recorded": "2026-03-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026083",
+"regular": [
+46,
+8,
+23,
+36,
+30,
+1
+],
+"special": 5,
+"date": "2026-03-24",
+"recorded": "2026-03-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026084",
+"regular": [
+7,
+24,
+2,
+5,
+20,
+31
+],
+"special": 16,
+"date": "2026-03-25",
+"recorded": "2026-03-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026085",
+"regular": [
+14,
+13,
+27,
+33,
+6,
+20
+],
+"special": 19,
+"date": "2026-03-26",
+"recorded": "2026-03-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026086",
+"regular": [
+15,
+36,
+14,
+24,
+26,
+34
+],
+"special": 12,
+"date": "2026-03-27",
+"recorded": "2026-03-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026087",
+"regular": [
+17,
+1,
+21,
+29,
+47,
+2
+],
+"special": 26,
+"date": "2026-03-28",
+"recorded": "2026-03-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026088",
+"regular": [
+16,
+46,
+18,
+10,
+12,
+42
+],
+"special": 27,
+"date": "2026-03-29",
+"recorded": "2026-03-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026089",
+"regular": [
+26,
+44,
+34,
+5,
+21,
+22
+],
+"special": 49,
+"date": "2026-03-30",
+"recorded": "2026-03-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026090",
+"regular": [
+48,
+29,
+20,
+17,
+37,
+8
+],
+"special": 36,
+"date": "2026-03-31",
+"recorded": "2026-03-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026091",
+"regular": [
+8,
+17,
+32,
+5,
+42,
+24
+],
+"special": 37,
+"date": "2026-04-01",
+"recorded": "2026-04-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026092",
+"regular": [
+46,
+42,
+25,
+47,
+38,
+19
+],
+"special": 6,
+"date": "2026-04-02",
+"recorded": "2026-04-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026093",
+"regular": [
+13,
+18,
+26,
+47,
+48,
+4
+],
+"special": 40,
+"date": "2026-04-03",
+"recorded": "2026-04-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026094",
+"regular": [
+16,
+25,
+4,
+28,
+43,
+38
+],
+"special": 17,
+"date": "2026-04-04",
+"recorded": "2026-04-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026095",
+"regular": [
+15,
+39,
+1,
+38,
+21,
+48
+],
+"special": 35,
+"date": "2026-04-05",
+"recorded": "2026-04-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026096",
+"regular": [
+35,
+37,
+26,
+5,
+25,
+15
+],
+"special": 43,
+"date": "2026-04-06",
+"recorded": "2026-04-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026097",
+"regular": [
+28,
+8,
+44,
+26,
+29,
+46
+],
+"special": 11,
+"date": "2026-04-07",
+"recorded": "2026-04-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026098",
+"regular": [
+24,
+8,
+3,
+14,
+32,
+49
+],
+"special": 17,
+"date": "2026-04-08",
+"recorded": "2026-04-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026099",
+"regular": [
+10,
+32,
+22,
+18,
+28,
+17
+],
+"special": 12,
+"date": "2026-04-09",
+"recorded": "2026-04-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026100",
+"regular": [
+24,
+45,
+4,
+32,
+3,
+48
+],
+"special": 33,
+"date": "2026-04-10",
+"recorded": "2026-04-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026101",
+"regular": [
+22,
+8,
+2,
+34,
+20,
+12
+],
+"special": 39,
+"date": "2026-04-11",
+"recorded": "2026-04-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026102",
+"regular": [
+47,
+3,
+32,
+46,
+39,
+36
+],
+"special": 20,
+"date": "2026-04-12",
+"recorded": "2026-04-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026103",
+"regular": [
+34,
+3,
+1,
+30,
+39,
+4
+],
+"special": 6,
+"date": "2026-04-13",
+"recorded": "2026-04-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026104",
+"regular": [
+20,
+45,
+39,
+49,
+3,
+48
+],
+"special": 1,
+"date": "2026-04-14",
+"recorded": "2026-04-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026105",
+"regular": [
+32,
+44,
+17,
+19,
+11,
+36
+],
+"special": 28,
+"date": "2026-04-15",
+"recorded": "2026-04-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026106",
+"regular": [
+31,
+48,
+5,
+11,
+46,
+40
+],
+"special": 22,
+"date": "2026-04-16",
+"recorded": "2026-04-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026107",
+"regular": [
+35,
+10,
+41,
+43,
+34,
+6
+],
+"special": 49,
+"date": "2026-04-17",
+"recorded": "2026-04-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026108",
+"regular": [
+6,
+30,
+26,
+14,
+48,
+40
+],
+"special": 45,
+"date": "2026-04-18",
+"recorded": "2026-04-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026109",
+"regular": [
+38,
+7,
+19,
+24,
+43,
+8
+],
+"special": 16,
+"date": "2026-04-19",
+"recorded": "2026-04-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026110",
+"regular": [
+40,
+3,
+43,
+29,
+45,
+19
+],
+"special": 30,
+"date": "2026-04-20",
+"recorded": "2026-04-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026111",
+"regular": [
+24,
+23,
+21,
+41,
+38,
+33
+],
+"special": 1,
+"date": "2026-04-21",
+"recorded": "2026-04-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026112",
+"regular": [
+15,
+19,
+30,
+7,
+44,
+10
+],
+"special": 9,
+"date": "2026-04-22",
+"recorded": "2026-04-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026113",
+"regular": [
+42,
+22,
+15,
+17,
+32,
+49
+],
+"special": 2,
+"date": "2026-04-23",
+"recorded": "2026-04-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026114",
+"regular": [
+45,
+41,
+10,
+1,
+36,
+25
+],
+"special": 30,
+"date": "2026-04-24",
+"recorded": "2026-04-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026115",
+"regular": [
+21,
+16,
+25,
+29,
+8,
+7
+],
+"special": 4,
+"date": "2026-04-25",
+"recorded": "2026-04-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026116",
+"regular": [
+15,
+46,
+16,
+10,
+48,
+33
+],
+"special": 22,
+"date": "2026-04-26",
+"recorded": "2026-04-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026117",
+"regular": [
+45,
+2,
+46,
+33,
+19,
+7
+],
+"special": 16,
+"date": "2026-04-27",
+"recorded": "2026-04-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026118",
+"regular": [
+38,
+37,
+22,
+46,
+49,
+40
+],
+"special": 8,
+"date": "2026-04-28",
+"recorded": "2026-04-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026119",
+"regular": [
+38,
+18,
+32,
+22,
+30,
+40
+],
+"special": 11,
+"date": "2026-04-29",
+"recorded": "2026-04-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026120",
+"regular": [
+18,
+24,
+7,
+23,
+48,
+20
+],
+"special": 6,
+"date": "2026-04-30",
+"recorded": "2026-04-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026121",
+"regular": [
+45,
+21,
+35,
+48,
+6,
+20
+],
+"special": 44,
+"date": "2026-05-01",
+"recorded": "2026-05-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026122",
+"regular": [
+18,
+23,
+15,
+22,
+25,
+45
+],
+"special": 1,
+"date": "2026-05-02",
+"recorded": "2026-05-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026123",
+"regular": [
+39,
+23,
+49,
+17,
+42,
+44
+],
+"special": 46,
+"date": "2026-05-03",
+"recorded": "2026-05-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026124",
+"regular": [
+46,
+5,
+10,
+17,
+12,
+22
+],
+"special": 39,
+"date": "2026-05-04",
+"recorded": "2026-05-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026125",
+"regular": [
+16,
+19,
+7,
+30,
+38,
+39
+],
+"special": 31,
+"date": "2026-05-05",
+"recorded": "2026-05-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026126",
+"regular": [
+15,
+9,
+5,
+3,
+1,
+10
+],
+"special": 49,
+"date": "2026-05-06",
+"recorded": "2026-05-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026127",
+"regular": [
+14,
+8,
+27,
+3,
+7,
+29
+],
+"special": 45,
+"date": "2026-05-07",
+"recorded": "2026-05-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026128",
+"regular": [
+25,
+46,
+2,
+7,
+45,
+42
+],
+"special": 37,
+"date": "2026-05-08",
+"recorded": "2026-05-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026129",
+"regular": [
+34,
+7,
+40,
+21,
+17,
+25
+],
+"special": 41,
+"date": "2026-05-09",
+"recorded": "2026-05-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026130",
+"regular": [
+41,
+26,
+9,
+11,
+5,
+25
+],
+"special": 29,
+"date": "2026-05-10",
+"recorded": "2026-05-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026131",
+"regular": [
+12,
+40,
+21,
+32,
+1,
+25
+],
+"special": 7,
+"date": "2026-05-11",
+"recorded": "2026-05-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026132",
+"regular": [
+48,
+11,
+20,
+44,
+39,
+35
+],
+"special": 30,
+"date": "2026-05-12",
+"recorded": "2026-05-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026133",
+"regular": [
+38,
+14,
+23,
+1,
+26,
+44
+],
+"special": 7,
+"date": "2026-05-13",
+"recorded": "2026-05-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026134",
+"regular": [
+24,
+46,
+40,
+44,
+22,
+49
+],
+"special": 37,
+"date": "2026-05-14",
+"recorded": "2026-05-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026135",
+"regular": [
+8,
+35,
+9,
+20,
+18,
+47
+],
+"special": 30,
+"date": "2026-05-15",
+"recorded": "2026-05-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026136",
+"regular": [
+1,
+14,
+24,
+17,
+15,
+12
+],
+"special": 48,
+"date": "2026-05-16",
+"recorded": "2026-05-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026137",
+"regular": [
+24,
+20,
+32,
+5,
+19,
+7
+],
+"special": 26,
+"date": "2026-05-17",
+"recorded": "2026-05-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026138",
+"regular": [
+38,
+22,
+6,
+24,
+20,
+46
+],
+"special": 49,
+"date": "2026-05-18",
+"recorded": "2026-05-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026139",
+"regular": [
+41,
+45,
+48,
+1,
+36,
+30
+],
+"special": 24,
+"date": "2026-05-19",
+"recorded": "2026-05-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026140",
+"regular": [
+13,
+10,
+42,
+4,
+46,
+34
+],
+"special": 16,
+"date": "2026-05-20",
+"recorded": "2026-05-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026141",
+"regular": [
+43,
+8,
+17,
+2,
+34,
+32
+],
+"special": 33,
+"date": "2026-05-21",
+"recorded": "2026-05-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026142",
+"regular": [
+45,
+15,
+26,
+21,
+18,
+35
+],
+"special": 23,
+"date": "2026-05-22",
+"recorded": "2026-05-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026143",
+"regular": [
+13,
+26,
+18,
+32,
+2,
+33
+],
+"special": 44,
+"date": "2026-05-23",
+"recorded": "2026-05-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026144",
+"regular": [
+47,
+31,
+29,
+33,
+22,
+26
+],
+"special": 43,
+"date": "2026-05-24",
+"recorded": "2026-05-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026145",
+"regular": [
+36,
+43,
+25,
+32,
+37,
+18
+],
+"special": 5,
+"date": "2026-05-25",
+"recorded": "2026-05-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026146",
+"regular": [
+11,
+30,
+20,
+19,
+5,
+16
+],
+"special": 42,
+"date": "2026-05-26",
+"recorded": "2026-05-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026147",
+"regular": [
+29,
+40,
+6,
+18,
+31,
+10
+],
+"special": 13,
+"date": "2026-05-27",
+"recorded": "2026-05-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026148",
+"regular": [
+28,
+24,
+31,
+23,
+4,
+27
+],
+"special": 48,
+"date": "2026-05-28",
+"recorded": "2026-05-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026149",
+"regular": [
+28,
+30,
+44,
+45,
+4,
+20
+],
+"special": 27,
+"date": "2026-05-29",
+"recorded": "2026-05-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026150",
+"regular": [
+11,
+4,
+22,
+25,
+44,
+19
+],
+"special": 9,
+"date": "2026-05-30",
+"recorded": "2026-05-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026151",
+"regular": [
+27,
+15,
+29,
+42,
+20,
+41
+],
+"special": 31,
+"date": "2026-05-31",
+"recorded": "2026-05-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026152",
+"regular": [
+34,
+47,
+16,
+36,
+44,
+1
+],
+"special": 45,
+"date": "2026-06-01",
+"recorded": "2026-06-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026153",
+"regular": [
+1,
+38,
+33,
+28,
+6,
+40
+],
+"special": 41,
+"date": "2026-06-02",
+"recorded": "2026-06-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026154",
+"regular": [
+46,
+28,
+42,
+31,
+23,
+34
+],
+"special": 41,
+"date": "2026-06-03",
+"recorded": "2026-06-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026155",
+"regular": [
+21,
+37,
+46,
+13,
+40,
+47
+],
+"special": 7,
+"date": "2026-06-04",
+"recorded": "2026-06-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026156",
+"regular": [
+31,
+16,
+11,
+3,
+37,
+12
+],
+"special": 1,
+"date": "2026-06-05",
+"recorded": "2026-06-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026157",
+"regular": [
+43,
+25,
+11,
+31,
+17,
+10
+],
+"special": 40,
+"date": "2026-06-06",
+"recorded": "2026-06-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026158",
+"regular": [
+43,
+48,
+3,
+1,
+12,
+23
+],
+"special": 16,
+"date": "2026-06-07",
+"recorded": "2026-06-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026159",
+"regular": [
+12,
+4,
+28,
+17,
+20,
+46
+],
+"special": 39,
+"date": "2026-06-08",
+"recorded": "2026-06-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026160",
+"regular": [
+8,
+16,
+26,
+1,
+29,
+30
+],
+"special": 2,
+"date": "2026-06-09",
+"recorded": "2026-06-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026161",
+"regular": [
+36,
+40,
+42,
+19,
+34,
+46
+],
+"special": 8,
+"date": "2026-06-10",
+"recorded": "2026-06-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026162",
+"regular": [
+23,
+41,
+24,
+26,
+33,
+7
+],
+"special": 32,
+"date": "2026-06-11",
+"recorded": "2026-06-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026163",
+"regular": [
+39,
+8,
+10,
+33,
+7,
+41
+],
+"special": 37,
+"date": "2026-06-12",
+"recorded": "2026-06-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026164",
+"regular": [
+46,
+4,
+38,
+12,
+3,
+2
+],
+"special": 21,
+"date": "2026-06-13",
+"recorded": "2026-06-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026165",
+"regular": [
+11,
+47,
+9,
+49,
+2,
+1
+],
+"special": 3,
+"date": "2026-06-14",
+"recorded": "2026-06-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026166",
+"regular": [
+20,
+15,
+1,
+4,
+21,
+28
+],
+"special": 6,
+"date": "2026-06-15",
+"recorded": "2026-06-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026167",
+"regular": [
+23,
+3,
+40,
+39,
+7,
+11
+],
+"special": 19,
+"date": "2026-06-16",
+"recorded": "2026-06-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026168",
+"regular": [
+27,
+11,
+24,
+5,
+40,
+33
+],
+"special": 15,
+"date": "2026-06-17",
+"recorded": "2026-06-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026169",
+"regular": [
+44,
+37,
+30,
+8,
+40,
+22
+],
+"special": 24,
+"date": "2026-06-18",
+"recorded": "2026-06-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026170",
+"regular": [
+27,
+46,
+6,
+38,
+20,
+34
+],
+"special": 3,
+"date": "2026-06-19",
+"recorded": "2026-06-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026171",
+"regular": [
+24,
+38,
+40,
+31,
+42,
+46
+],
+"special": 28,
+"date": "2026-06-20",
+"recorded": "2026-06-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026172",
+"regular": [
+28,
+34,
+42,
+37,
+45,
+8
+],
+"special": 44,
+"date": "2026-06-21",
+"recorded": "2026-06-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026173",
+"regular": [
+39,
+6,
+16,
+40,
+13,
+19
+],
+"special": 26,
+"date": "2026-06-22",
+"recorded": "2026-06-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026174",
+"regular": [
+15,
+8,
+34,
+13,
+28,
+21
+],
+"special": 41,
+"date": "2026-06-23",
+"recorded": "2026-06-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026175",
+"regular": [
+7,
+19,
+30,
+29,
+28,
+25
+],
+"special": 26,
+"date": "2026-06-24",
+"recorded": "2026-06-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026176",
+"regular": [
+30,
+31,
+2,
+36,
+38,
+15
+],
+"special": 10,
+"date": "2026-06-25",
+"recorded": "2026-06-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026177",
+"regular": [
+19,
+21,
+5,
+1,
+2,
+44
+],
+"special": 14,
+"date": "2026-06-26",
+"recorded": "2026-06-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026178",
+"regular": [
+26,
+46,
+22,
+44,
+31,
+17
+],
+"special": 18,
+"date": "2026-06-27",
+"recorded": "2026-06-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026179",
+"regular": [
+10,
+11,
+26,
+6,
+31,
+9
+],
+"special": 15,
+"date": "2026-06-28",
+"recorded": "2026-06-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026180",
+"regular": [
+14,
+10,
+37,
+30,
+49,
+19
+],
+"special": 21,
+"date": "2026-06-29",
+"recorded": "2026-06-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026181",
+"regular": [
+17,
+29,
+6,
+34,
+47,
+15
+],
+"special": 19,
+"date": "2026-06-30",
+"recorded": "2026-06-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026182",
+"regular": [
+15,
+23,
+9,
+45,
+24,
+39
+],
+"special": 41,
+"date": "2026-07-01",
+"recorded": "2026-07-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026183",
+"regular": [
+23,
+9,
+46,
+37,
+42,
+3
+],
+"special": 24,
+"date": "2026-07-02",
+"recorded": "2026-07-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026184",
+"regular": [
+44,
+24,
+11,
+36,
+25,
+20
+],
+"special": 1,
+"date": "2026-07-03",
+"recorded": "2026-07-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026185",
+"regular": [
+18,
+35,
+9,
+41,
+12,
+30
+],
+"special": 36,
+"date": "2026-07-04",
+"recorded": "2026-07-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026186",
+"regular": [
+17,
+29,
+22,
+1,
+5,
+38
+],
+"special": 23,
+"date": "2026-07-05",
+"recorded": "2026-07-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026187",
+"regular": [
+23,
+12,
+36,
+38,
+27,
+22
+],
+"special": 1,
+"date": "2026-07-06",
+"recorded": "2026-07-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026188",
+"regular": [
+38,
+5,
+19,
+10,
+14,
+1
+],
+"special": 16,
+"date": "2026-07-07",
+"recorded": "2026-07-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026189",
+"regular": [
+45,
+12,
+37,
+20,
+38,
+43
+],
+"special": 15,
+"date": "2026-07-08",
+"recorded": "2026-07-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026190",
+"regular": [
+14,
+16,
+19,
+29,
+37,
+48
+],
+"special": 46,
+"date": "2026-07-09",
+"recorded": "2026-07-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026191",
+"regular": [
+16,
+24,
+26,
+29,
+39,
+43
+],
+"special": 19,
+"date": "2026-07-10",
+"recorded": "2026-07-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026192",
+"regular": [
+27,
+30,
+45,
+8,
+1,
+37
+],
+"special": 25,
+"date": "2026-07-11",
+"recorded": "2026-07-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026193",
+"regular": [
+2,
+49,
+25,
+11,
+45,
+29
+],
+"special": 9,
+"date": "2026-07-12",
+"recorded": "2026-07-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026194",
+"regular": [
+30,
+21,
+22,
+15,
+4,
+34
+],
+"special": 26,
+"date": "2026-07-13",
+"recorded": "2026-07-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026195",
+"regular": [
+46,
+23,
+39,
+4,
+9,
+19
+],
+"special": 25,
+"date": "2026-07-14",
+"recorded": "2026-07-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026196",
+"regular": [
+3,
+37,
+24,
+10,
+41,
+19
+],
+"special": 39,
+"date": "2026-07-15",
+"recorded": "2026-07-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026197",
+"regular": [
+40,
+19,
+30,
+48,
+44,
+28
+],
+"special": 8,
+"date": "2026-07-16",
+"recorded": "2026-07-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026198",
+"regular": [
+48,
+35,
+45,
+21,
+12,
+24
+],
+"special": 7,
+"date": "2026-07-17",
+"recorded": "2026-07-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026199",
+"regular": [
+17,
+49,
+42,
+45,
+5,
+38
+],
+"special": 36,
+"date": "2026-07-18",
+"recorded": "2026-07-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026200",
+"regular": [
+43,
+46,
+5,
+32,
+35,
+29
+],
+"special": 39,
+"date": "2026-07-19",
+"recorded": "2026-07-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026201",
+"regular": [
+46,
+28,
+19,
+38,
+31,
+25
+],
+"special": 32,
+"date": "2026-07-20",
+"recorded": "2026-07-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026202",
+"regular": [
+21,
+15,
+25,
+47,
+13,
+45
+],
+"special": 40,
+"date": "2026-07-21",
+"recorded": "2026-07-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026203",
+"regular": [
+12,
+11,
+31,
+3,
+44,
+37
+],
+"special": 25,
+"date": "2026-07-22",
+"recorded": "2026-07-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026204",
+"regular": [
+11,
+12,
+17,
+26,
+10,
+7
+],
+"special": 5,
+"date": "2026-07-23",
+"recorded": "2026-07-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026205",
+"regular": [
+30,
+17,
+39,
+12,
+11,
+28
+],
+"special": 3,
+"date": "2026-07-24",
+"recorded": "2026-07-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026206",
+"regular": [
+9,
+49,
+37,
+3,
+40,
+35
+],
+"special": 47,
+"date": "2026-07-25",
+"recorded": "2026-07-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026207",
+"regular": [
+9,
+40,
+26,
+23,
+44,
+13
+],
+"special": 31,
+"date": "2026-07-26",
+"recorded": "2026-07-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026208",
+"regular": [
+7,
+48,
+40,
+35,
+23,
+28
+],
+"special": 19,
+"date": "2026-07-27",
+"recorded": "2026-07-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026209",
+"regular": [
+44,
+5,
+39,
+14,
+21,
+22
+],
+"special": 8,
+"date": "2026-07-28",
+"recorded": "2026-07-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026210",
+"regular": [
+40,
+37,
+15,
+17,
+42,
+48
+],
+"special": 49,
+"date": "2026-07-29",
+"recorded": "2026-07-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026211",
+"regular": [
+13,
+12,
+39,
+37,
+38,
+8
+],
+"special": 1,
+"date": "2026-07-30",
+"recorded": "2026-07-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026212",
+"regular": [
+43,
+32,
+16,
+39,
+19,
+27
+],
+"special": 6,
+"date": "2026-07-31",
+"recorded": "2026-07-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026213",
+"regular": [
+9,
+5,
+12,
+22,
+1,
+15
+],
+"special": 35,
+"date": "2026-08-01",
+"recorded": "2026-08-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026214",
+"regular": [
+29,
+30,
+27,
+38,
+43,
+31
+],
+"special": 4,
+"date": "2026-08-02",
+"recorded": "2026-08-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026215",
+"regular": [
+19,
+38,
+30,
+13,
+1,
+11
+],
+"special": 14,
+"date": "2026-08-03",
+"recorded": "2026-08-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026216",
+"regular": [
+18,
+41,
+32,
+44,
+36,
+45
+],
+"special": 37,
+"date": "2026-08-04",
+"recorded": "2026-08-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026217",
+"regular": [
+34,
+12,
+11,
+30,
+42,
+7
+],
+"special": 26,
+"date": "2026-08-05",
+"recorded": "2026-08-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026218",
+"regular": [
+2,
+13,
+47,
+38,
+46,
+23
+],
+"special": 17,
+"date": "2026-08-06",
+"recorded": "2026-08-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026219",
+"regular": [
+31,
+41,
+7,
+8,
+29,
+22
+],
+"special": 43,
+"date": "2026-08-07",
+"recorded": "2026-08-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026220",
+"regular": [
+27,
+39,
+4,
+12,
+38,
+25
+],
+"special": 48,
+"date": "2026-08-08",
+"recorded": "2026-08-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026221",
+"regular": [
+24,
+14,
+18,
+48,
+46,
+28
+],
+"special": 1,
+"date": "2026-08-09",
+"recorded": "2026-08-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026222",
+"regular": [
+49,
+14,
+47,
+27,
+18,
+38
+],
+"special": 26,
+"date": "2026-08-10",
+"recorded": "2026-08-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026223",
+"regular": [
+21,
+43,
+1,
+38,
+29,
+44
+],
+"special": 23,
+"date": "2026-08-11",
+"recorded": "2026-08-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026224",
+"regular": [
+25,
+19,
+8,
+49,
+18,
+36
+],
+"special": 9,
+"date": "2026-08-12",
+"recorded": "2026-08-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026225",
+"regular": [
+7,
+34,
+27,
+10,
+19,
+38
+],
+"special": 1,
+"date": "2026-08-13",
+"recorded": "2026-08-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026226",
+"regular": [
+1,
+11,
+29,
+38,
+4,
+33
+],
+"special": 17,
+"date": "2026-08-14",
+"recorded": "2026-08-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026227",
+"regular": [
+23,
+24,
+29,
+7,
+13,
+31
+],
+"special": 16,
+"date": "2026-08-15",
+"recorded": "2026-08-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026228",
+"regular": [
+38,
+26,
+8,
+6,
+29,
+18
+],
+"special": 23,
+"date": "2026-08-16",
+"recorded": "2026-08-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026229",
+"regular": [
+11,
+7,
+15,
+13,
+33,
+16
+],
+"special": 38,
+"date": "2026-08-17",
+"recorded": "2026-08-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026230",
+"regular": [
+28,
+26,
+47,
+14,
+49,
+10
+],
+"special": 16,
+"date": "2026-08-18",
+"recorded": "2026-08-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026231",
+"regular": [
+39,
+46,
+23,
+11,
+8,
+13
+],
+"special": 20,
+"date": "2026-08-19",
+"recorded": "2026-08-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026232",
+"regular": [
+29,
+10,
+17,
+4,
+46,
+20
+],
+"special": 42,
+"date": "2026-08-20",
+"recorded": "2026-08-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026233",
+"regular": [
+18,
+41,
+5,
+49,
+4,
+34
+],
+"special": 7,
+"date": "2026-08-21",
+"recorded": "2026-08-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026234",
+"regular": [
+25,
+30,
+37,
+19,
+7,
+17
+],
+"special": 39,
+"date": "2026-08-22",
+"recorded": "2026-08-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026235",
+"regular": [
+27,
+26,
+35,
+17,
+44,
+21
+],
+"special": 32,
+"date": "2026-08-23",
+"recorded": "2026-08-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026236",
+"regular": [
+26,
+35,
+42,
+9,
+14,
+17
+],
+"special": 11,
+"date": "2026-08-24",
+"recorded": "2026-08-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026237",
+"regular": [
+47,
+36,
+14,
+6,
+41,
+25
+],
+"special": 12,
+"date": "2026-08-25",
+"recorded": "2026-08-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026238",
+"regular": [
+35,
+44,
+23,
+4,
+7,
+21
+],
+"special": 17,
+"date": "2026-08-26",
+"recorded": "2026-08-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026239",
+"regular": [
+47,
+43,
+34,
+17,
+22,
+7
+],
+"special": 5,
+"date": "2026-08-27",
+"recorded": "2026-08-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026240",
+"regular": [
+2,
+34,
+22,
+26,
+28,
+37
+],
+"special": 27,
+"date": "2026-08-28",
+"recorded": "2026-08-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026241",
+"regular": [
+29,
+45,
+27,
+21,
+42,
+41
+],
+"special": 49,
+"date": "2026-08-29",
+"recorded": "2026-08-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026242",
+"regular": [
+29,
+35,
+46,
+32,
+13,
+31
+],
+"special": 9,
+"date": "2026-08-30",
+"recorded": "2026-08-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026243",
+"regular": [
+42,
+17,
+12,
+46,
+9,
+24
+],
+"special": 21,
+"date": "2026-08-31",
+"recorded": "2026-08-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026244",
+"regular": [
+9,
+14,
+3,
+17,
+33,
+40
+],
+"special": 46,
+"date": "2026-09-01",
+"recorded": "2026-09-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026245",
+"regular": [
+22,
+23,
+14,
+2,
+13,
+38
+],
+"special": 18,
+"date": "2026-09-02",
+"recorded": "2026-09-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026246",
+"regular": [
+22,
+24,
+19,
+10,
+20,
+1
+],
+"special": 30,
+"date": "2026-09-03",
+"recorded": "2026-09-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026247",
+"regular": [
+3,
+9,
+43,
+29,
+46,
+4
+],
+"special": 40,
+"date": "2026-09-04",
+"recorded": "2026-09-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026248",
+"regular": [
+43,
+26,
+49,
+39,
+14,
+27
+],
+"special": 20,
+"date": "2026-09-05",
+"recorded": "2026-09-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026249",
+"regular": [
+41,
+22,
+13,
+36,
+26,
+29
+],
+"special": 23,
+"date": "2026-09-06",
+"recorded": "2026-09-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026250",
+"regular": [
+10,
+6,
+39,
+47,
+37,
+17
+],
+"special": 14,
+"date": "2026-09-07",
+"recorded": "2026-09-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026251",
+"regular": [
+9,
+6,
+11,
+25,
+8,
+45
+],
+"special": 30,
+"date": "2026-09-08",
+"recorded": "2026-09-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026252",
+"regular": [
+33,
+41,
+43,
+13,
+6,
+48
+],
+"special": 22,
+"date": "2026-09-09",
+"recorded": "2026-09-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026253",
+"regular": [
+5,
+35,
+15,
+28,
+13,
+49
+],
+"special": 16,
+"date": "2026-09-10",
+"recorded": "2026-09-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026254",
+"regular": [
+26,
+44,
+35,
+6,
+16,
+10
+],
+"special": 2,
+"date": "2026-09-11",
+"recorded": "2026-09-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026255",
+"regular": [
+36,
+22,
+6,
+47,
+39,
+11
+],
+"special": 44,
+"date": "2026-09-12",
+"recorded": "2026-09-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026256",
+"regular": [
+40,
+15,
+9,
+37,
+7,
+3
+],
+"special": 1,
+"date": "2026-09-13",
+"recorded": "2026-09-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026257",
+"regular": [
+8,
+46,
+47,
+39,
+27,
+45
+],
+"special": 7,
+"date": "2026-09-14",
+"recorded": "2026-09-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026258",
+"regular": [
+3,
+23,
+21,
+35,
+5,
+19
+],
+"special": 46,
+"date": "2026-09-15",
+"recorded": "2026-09-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026259",
+"regular": [
+43,
+33,
+49,
+36,
+19,
+30
+],
+"special": 22,
+"date": "2026-09-16",
+"recorded": "2026-09-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026260",
+"regular": [
+25,
+26,
+44,
+32,
+6,
+48
+],
+"special": 20,
+"date": "2026-09-17",
+"recorded": "2026-09-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026261",
+"regular": [
+6,
+25,
+43,
+46,
+29,
+47
+],
+"special": 24,
+"date": "2026-09-18",
+"recorded": "2026-09-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026262",
+"regular": [
+38,
+22,
+33,
+47,
+36,
+7
+],
+"special": 30,
+"date": "2026-09-19",
+"recorded": "2026-09-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026263",
+"regular": [
+44,
+28,
+3,
+2,
+24,
+13
+],
+"special": 9,
+"date": "2026-09-20",
+"recorded": "2026-09-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026264",
+"regular": [
+10,
+6,
+8,
+31,
+22,
+24
+],
+"special": 21,
+"date": "2026-09-21",
+"recorded": "2026-09-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026265",
+"regular": [
+5,
+46,
+40,
+23,
+26,
+44
+],
+"special": 49,
+"date": "2026-09-22",
+"recorded": "2026-09-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026266",
+"regular": [
+38,
+42,
+37,
+29,
+45,
+18
+],
+"special": 8,
+"date": "2026-09-23",
+"recorded": "2026-09-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026267",
+"regular": [
+16,
+20,
+25,
+22,
+9,
+41
+],
+"special": 40,
+"date": "2026-09-24",
+"recorded": "2026-09-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026268",
+"regular": [
+48,
+34,
+11,
+21,
+19,
+36
+],
+"special": 40,
+"date": "2026-09-25",
+"recorded": "2026-09-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026269",
+"regular": [
+19,
+40,
+36,
+5,
+38,
+16
+],
+"special": 22,
+"date": "2026-09-26",
+"recorded": "2026-09-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026270",
+"regular": [
+39,
+34,
+20,
+24,
+17,
+6
+],
+"special": 19,
+"date": "2026-09-27",
+"recorded": "2026-09-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026271",
+"regular": [
+25,
+2,
+5,
+22,
+20,
+31
+],
+"special": 35,
+"date": "2026-09-28",
+"recorded": "2026-09-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026272",
+"regular": [
+43,
+15,
+4,
+6,
+32,
+36
+],
+"special": 2,
+"date": "2026-09-29",
+"recorded": "2026-09-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026273",
+"regular": [
+30,
+3,
+25,
+28,
+6,
+17
+],
+"special": 5,
+"date": "2026-09-30",
+"recorded": "2026-09-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026274",
+"regular": [
+12,
+16,
+32,
+5,
+39,
+36
+],
+"special": 33,
+"date": "2026-10-01",
+"recorded": "2026-10-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026275",
+"regular": [
+42,
+49,
+4,
+47,
+14,
+43
+],
+"special": 17,
+"date": "2026-10-02",
+"recorded": "2026-10-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026276",
+"regular": [
+2,
+21,
+17,
+40,
+11,
+24
+],
+"special": 14,
+"date": "2026-10-03",
+"recorded": "2026-10-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026277",
+"regular": [
+41,
+23,
+14,
+31,
+13,
+32
+],
+"special": 11,
+"date": "2026-10-04",
+"recorded": "2026-10-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026278",
+"regular": [
+6,
+40,
+24,
+29,
+44,
+1
+],
+"special": 2,
+"date": "2026-10-05",
+"recorded": "2026-10-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026279",
+"regular": [
+29,
+32,
+47,
+38,
+6,
+26
+],
+"special": 10,
+"date": "2026-10-06",
+"recorded": "2026-10-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026280",
+"regular": [
+1,
+26,
+28,
+29,
+3,
+5
+],
+"special": 15,
+"date": "2026-10-07",
+"recorded": "2026-10-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026281",
+"regular": [
+22,
+19,
+21,
+32,
+48,
+38
+],
+"special": 10,
+"date": "2026-10-08",
+"recorded": "2026-10-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026282",
+"regular": [
+44,
+3,
+37,
+46,
+29,
+20
+],
+"special": 23,
+"date": "2026-10-09",
+"recorded": "2026-10-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026283",
+"regular": [
+35,
+8,
+15,
+6,
+21,
+1
+],
+"special": 18,
+"date": "2026-10-10",
+"recorded": "2026-10-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026284",
+"regular": [
+4,
+35,
+22,
+48,
+3,
+18
+],
+"special": 32,
+"date": "2026-10-11",
+"recorded": "2026-10-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026285",
+"regular": [
+46,
+45,
+43,
+39,
+20,
+40
+],
+"special": 19,
+"date": "2026-10-12",
+"recorded": "2026-10-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026286",
+"regular": [
+37,
+49,
+28,
+8,
+29,
+1
+],
+"special": 24,
+"date": "2026-10-13",
+"recorded": "2026-10-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026287",
+"regular": [
+19,
+47,
+38,
+35,
+6,
+17
+],
+"special": 8,
+"date": "2026-10-14",
+"recorded": "2026-10-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026288",
+"regular": [
+14,
+48,
+5,
+17,
+46,
+21
+],
+"special": 25,
+"date": "2026-10-15",
+"recorded": "2026-10-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026289",
+"regular": [
+12,
+29,
+19,
+28,
+47,
+34
+],
+"special": 38,
+"date": "2026-10-16",
+"recorded": "2026-10-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026290",
+"regular": [
+8,
+9,
+17,
+15,
+7,
+2
+],
+"special": 40,
+"date": "2026-10-17",
+"recorded": "2026-10-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026291",
+"regular": [
+32,
+10,
+41,
+38,
+22,
+2
+],
+"special": 17,
+"date": "2026-10-18",
+"recorded": "2026-10-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026292",
+"regular": [
+39,
+10,
+18,
+23,
+16,
+4
+],
+"special": 36,
+"date": "2026-10-19",
+"recorded": "2026-10-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026293",
+"regular": [
+38,
+10,
+48,
+49,
+13,
+9
+],
+"special": 5,
+"date": "2026-10-20",
+"recorded": "2026-10-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026294",
+"regular": [
+29,
+43,
+10,
+2,
+34,
+27
+],
+"special": 28,
+"date": "2026-10-21",
+"recorded": "2026-10-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026295",
+"regular": [
+22,
+28,
+33,
+17,
+13,
+47
+],
+"special": 25,
+"date": "2026-10-22",
+"recorded": "2026-10-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026296",
+"regular": [
+14,
+43,
+26,
+45,
+3,
+31
+],
+"special": 23,
+"date": "2026-10-23",
+"recorded": "2026-10-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026297",
+"regular": [
+27,
+40,
+25,
+26,
+33,
+9
+],
+"special": 13,
+"date": "2026-10-24",
+"recorded": "2026-10-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026298",
+"regular": [
+31,
+36,
+40,
+34,
+37,
+43
+],
+"special": 8,
+"date": "2026-10-25",
+"recorded": "2026-10-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026299",
+"regular": [
+12,
+19,
+28,
+32,
+5,
+42
+],
+"special": 23,
+"date": "2026-10-26",
+"recorded": "2026-10-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026300",
+"regular": [
+1,
+29,
+23,
+17,
+18,
+42
+],
+"special": 38,
+"date": "2026-10-27",
+"recorded": "2026-10-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026301",
+"regular": [
+27,
+41,
+23,
+11,
+2,
+43
+],
+"special": 17,
+"date": "2026-10-28",
+"recorded": "2026-10-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026302",
+"regular": [
+10,
+2,
+14,
+13,
+11,
+12
+],
+"special": 45,
+"date": "2026-10-29",
+"recorded": "2026-10-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026303",
+"regular": [
+8,
+28,
+40,
+3,
+38,
+49
+],
+"special": 17,
+"date": "2026-10-30",
+"recorded": "2026-10-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026304",
+"regular": [
+23,
+24,
+10,
+43,
+13,
+36
+],
+"special": 21,
+"date": "2026-10-31",
+"recorded": "2026-10-31T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026305",
+"regular": [
+31,
+49,
+29,
+44,
+18,
+40
+],
+"special": 26,
+"date": "2026-11-01",
+"recorded": "2026-11-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026306",
+"regular": [
+39,
+13,
+28,
+9,
+14,
+32
+],
+"special": 15,
+"date": "2026-11-02",
+"recorded": "2026-11-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026307",
+"regular": [
+48,
+38,
+49,
+9,
+13,
+3
+],
+"special": 42,
+"date": "2026-11-03",
+"recorded": "2026-11-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026308",
+"regular": [
+25,
+16,
+28,
+8,
+6,
+40
+],
+"special": 46,
+"date": "2026-11-04",
+"recorded": "2026-11-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026309",
+"regular": [
+34,
+39,
+18,
+46,
+4,
+38
+],
+"special": 13,
+"date": "2026-11-05",
+"recorded": "2026-11-05T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026310",
+"regular": [
+37,
+11,
+34,
+2,
+40,
+44
+],
+"special": 46,
+"date": "2026-11-06",
+"recorded": "2026-11-06T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026311",
+"regular": [
+32,
+40,
+49,
+14,
+19,
+16
+],
+"special": 34,
+"date": "2026-11-07",
+"recorded": "2026-11-07T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026312",
+"regular": [
+31,
+46,
+4,
+43,
+32,
+15
+],
+"special": 38,
+"date": "2026-11-08",
+"recorded": "2026-11-08T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026313",
+"regular": [
+33,
+39,
+45,
+15,
+7,
+20
+],
+"special": 43,
+"date": "2026-11-09",
+"recorded": "2026-11-09T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026314",
+"regular": [
+13,
+26,
+9,
+37,
+34,
+44
+],
+"special": 31,
+"date": "2026-11-10",
+"recorded": "2026-11-10T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026315",
+"regular": [
+6,
+9,
+25,
+27,
+33,
+22
+],
+"special": 48,
+"date": "2026-11-11",
+"recorded": "2026-11-11T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026316",
+"regular": [
+14,
+4,
+10,
+46,
+45,
+49
+],
+"special": 3,
+"date": "2026-11-12",
+"recorded": "2026-11-12T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026317",
+"regular": [
+31,
+49,
+30,
+22,
+43,
+24
+],
+"special": 26,
+"date": "2026-11-13",
+"recorded": "2026-11-13T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026318",
+"regular": [
+2,
+9,
+10,
+26,
+36,
+37
+],
+"special": 38,
+"date": "2026-11-14",
+"recorded": "2026-11-14T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026319",
+"regular": [
+3,
+6,
+13,
+15,
+25,
+45
+],
+"special": 5,
+"date": "2026-11-15",
+"recorded": "2026-11-15T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026320",
+"regular": [
+14,
+17,
+24,
+32,
+34,
+46
+],
+"special": 20,
+"date": "2026-11-16",
+"recorded": "2026-11-16T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026321",
+"regular": [
+8,
+15,
+23,
+45,
+47,
+49
+],
+"special": 41,
+"date": "2026-11-17",
+"recorded": "2026-11-17T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026322",
+"regular": [
+8,
+17,
+30,
+31,
+43,
+47
+],
+"special": 7,
+"date": "2026-11-18",
+"recorded": "2026-11-18T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026323",
+"regular": [
+2,
+8,
+9,
+15,
+33,
+41
+],
+"special": 47,
+"date": "2026-11-19",
+"recorded": "2026-11-19T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026324",
+"regular": [
+4,
+12,
+14,
+19,
+21,
+34
+],
+"special": 43,
+"date": "2026-11-20",
+"recorded": "2026-11-20T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026325",
+"regular": [
+1,
+10,
+17,
+27,
+37,
+41
+],
+"special": 3,
+"date": "2026-11-21",
+"recorded": "2026-11-21T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026326",
+"regular": [
+5,
+9,
+16,
+22,
+36,
+47
+],
+"special": 23,
+"date": "2026-11-22",
+"recorded": "2026-11-22T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026327",
+"regular": [
+7,
+21,
+36,
+41,
+46,
+49
+],
+"special": 45,
+"date": "2026-11-23",
+"recorded": "2026-11-23T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026328",
+"regular": [
+5,
+12,
+15,
+21,
+31,
+47
+],
+"special": 6,
+"date": "2026-11-24",
+"recorded": "2026-11-24T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026329",
+"regular": [
+6,
+31,
+33,
+40,
+45,
+46
+],
+"special": 44,
+"date": "2026-11-25",
+"recorded": "2026-11-25T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026330",
+"regular": [
+8,
+20,
+22,
+25,
+30,
+35
+],
+"special": 26,
+"date": "2026-11-26",
+"recorded": "2026-11-26T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026331",
+"regular": [
+3,
+14,
+16,
+18,
+27,
+47
+],
+"special": 13,
+"date": "2026-11-27",
+"recorded": "2026-11-27T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026332",
+"regular": [
+7,
+9,
+16,
+22,
+35,
+42
+],
+"special": 13,
+"date": "2026-11-28",
+"recorded": "2026-11-28T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026333",
+"regular": [
+6,
+8,
+15,
+19,
+33,
+37
+],
+"special": 43,
+"date": "2026-11-29",
+"recorded": "2026-11-29T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026334",
+"regular": [
+14,
+20,
+28,
+29,
+41,
+45
+],
+"special": 24,
+"date": "2026-11-30",
+"recorded": "2026-11-30T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026335",
+"regular": [
+5,
+7,
+9,
+10,
+12,
+46
+],
+"special": 22,
+"date": "2026-12-01",
+"recorded": "2026-12-01T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026336",
+"regular": [
+7,
+17,
+25,
+33,
+42,
+46
+],
+"special": 2,
+"date": "2026-12-02",
+"recorded": "2026-12-02T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026337",
+"regular": [
+3,
+11,
+25,
+26,
+33,
+48
+],
+"special": 2,
+"date": "2026-12-03",
+"recorded": "2026-12-03T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026338",
+"regular": [
+2,
+9,
+19,
+22,
+40,
+46
+],
+"special": 42,
+"date": "2026-12-04",
+"recorded": "2026-12-04T21:30:00",
+"source": "snapshot"
+},
+{
+"issue": "2026339",
+"regular": [
+3,
+16,
+24,
+25,
+30,
+38
+],
+"special": 14,
+"date": "2026-12-05",
+"recorded": "2026-12-05T21:30:00",
+"source": "snapshot"
+}
+]

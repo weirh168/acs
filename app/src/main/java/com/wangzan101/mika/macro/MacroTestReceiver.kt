@@ -503,6 +503,48 @@ class MacroTestReceiver : BroadcastReceiver() {
                 note(context, "delwork: started")
             }
             // 调试:把当前界面的无障碍节点(文字/描述/类名/坐标)打到日志
+            "settext" -> {
+                // 往当前界面里第一个可编辑输入框写文本（中文 adb input text 写不了，只能走无障碍 ACTION_SET_TEXT）
+                val app = context.applicationContext
+                val txt = intent.getStringExtra("text") ?: ""
+                val pkgHint = intent.getStringExtra("pkg")
+                Thread {
+                    val a11y = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                    if (a11y == null) {
+                        com.wangzan101.mika.task.ReminderLog.append(app, "settext: 无障碍没连上")
+                        return@Thread
+                    }
+                    val root = a11y.rootInActiveWindow
+                    if (root == null) {
+                        com.wangzan101.mika.task.ReminderLog.append(app, "settext: 没有活动窗口")
+                        return@Thread
+                    }
+                    // 先找聚焦的输入框，找不到就广度优先找第一个 editable
+                    fun findEditable(n: android.view.accessibility.AccessibilityNodeInfo?, d: Int): android.view.accessibility.AccessibilityNodeInfo? {
+                        if (n == null || d > 20) return null
+                        if (n.isEditable) return n
+                        for (i in 0 until n.childCount) {
+                            val f = findEditable(n.getChild(i), d + 1)
+                            if (f != null) return f
+                        }
+                        return null
+                    }
+                    val target = root.findFocus(android.view.accessibility.AccessibilityNodeInfo.FOCUS_INPUT)
+                        ?.takeIf { it.isEditable && (pkgHint == null || it.packageName == pkgHint) }
+                        ?: findEditable(root, 0)
+                    if (target == null) {
+                        com.wangzan101.mika.task.ReminderLog.append(app, "settext: 界面上没有输入框")
+                        return@Thread
+                    }
+                    val args = android.os.Bundle()
+                    args.putCharSequence(
+                        android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, txt)
+                    val ok = target.performAction(
+                        android.view.accessibility.AccessibilityNodeInfo.ACTION_SET_TEXT, args)
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app, "settext pkg=${target.packageName} ok=$ok text=${txt.take(40)}")
+                }.start()
+            }
             "dumptree" -> {
                 val app = context.applicationContext
                 Thread {

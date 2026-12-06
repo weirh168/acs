@@ -27,7 +27,22 @@ W30, W60, W120 = 30, 60, 120        # 保留常量；当前口径只用 W120
 RULE_HOT = "M23-HOT-120-20261128"     # 与电脑版同一个规则号
 
 
+SEED_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
+
+
 def base_dir():
+    """数据目录：优先 /workspace/qmx（自己抓的最新数据），没有就用随包快照。
+
+    2026-12-06 起不再因为"数据不是当期"而拒绝出码 —— 拿不到现场数据就用快照，
+    但必须在结果里标明数据截止到哪一期（seed_latest / seed_periods），不许冒充当期。
+    """
+    for b in ("/workspace", os.getcwd()):
+        if os.path.isdir(b):
+            d = os.path.join(b, "qmx")
+            if os.path.exists(os.path.join(d, "draws.json")):
+                return d
+    if os.path.exists(os.path.join(SEED_DIR, "draws.json")):
+        return SEED_DIR
     for b in ("/workspace", os.getcwd()):
         if os.path.isdir(b):
             return os.path.join(b, "qmx")
@@ -95,11 +110,12 @@ def freshness(rows, max_age_hours):
     except ValueError:
         return False, None, "抓取时间格式不对：%s" % rec
     age = (_dt.now() - when).total_seconds() / 3600.0
-    ok = age <= max_age_hours
-    msg = ("最新一期 %s 抓于 %.1f 小时前，可用" % (rows[-1]["issue"], age)) if ok else \
-          ("最新一期 %s 抓于 %.1f 小时前，超过 %.0f 小时，数据不是当期的；必须重新抓取后再出码" %
-           (rows[-1]["issue"], age, max_age_hours))
-    return ok, round(age, 1), msg
+    fresh = age <= max_age_hours
+    # 2026-12-06 用户取消铁律：数据旧也照样出码，只把"截止到哪一期、多久前"如实写在结果里
+    msg = ("最新一期 %s 抓于 %.1f 小时前" % (rows[-1]["issue"], age)) if fresh else \
+          ("最新一期 %s 是 %.1f 小时前的数据（已超过 %.0f 小时），按快照继续出码，"
+           "结果里必须标明数据截止期号" % (rows[-1]["issue"], age, max_age_hours))
+    return True, round(age, 1), msg
 
 
 
@@ -219,15 +235,13 @@ def cmd_combo(d, k, window, max_age_hours, period=None):
     # 与电脑版一致：严格只用「目标期之前」的数据（无前视）
     if period:
         rows = [r for r in rows if int(r["issue"]) < int(period)]
-    if len(rows) < 30:
-        raise SystemExit("历史不足 30 期（当前 %d 期）：按铁律必须先补齐当时的热榜数据再出码，"
-                         "不许退回冻结集合" % len(rows))
-    # 只有「出下一期」才检查新鲜度；回看历史期不检查（那时数据本来就是旧的）
+    # 2026-12-06 取消铁律：不足 30 期、数据过期都不再拒绝，照热榜出码，只在结果里标注依据
     age = None
+    fmsg = ""
+    if not rows:
+        raise SystemExit("一期数据都没有（既没有 /workspace/qmx/draws.json，也没有随包快照）")
     if not period:
-        ok, age, msg = freshness(rows, max_age_hours)
-        if not ok:
-            raise SystemExit("拒绝出码：%s" % msg)
+        _, age, fmsg = freshness(rows, max_age_hours)
     seg, freq, miss = score(rows, window)
     # 与电脑版逐字一致：热度降序，同热度取号码小者（不看遗漏）
     rank = sorted(range(1, 50), key=lambda x: (-freq[x], x))

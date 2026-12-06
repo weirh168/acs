@@ -33,5 +33,9 @@
   "needs": [
    "apk:python3"
   ]
+ } ,
+ {
+  "file": "data/draws.json",
+  "runnable": false
  }
 ]
