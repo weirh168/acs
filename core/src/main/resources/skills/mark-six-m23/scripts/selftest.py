@@ -37,6 +37,160 @@ RULE_HOT = "M23-HOT-120-20261128"
 ok = 0
 bad = []
 
+# ---- 生肖三层夹具：电脑版 zodiac-s4 / zodiac-audit / zodiac-cover 的输出 ----
+ZODIAC_CODES = "2,3,5,6,7,8,9,10,13,14,17,19,22,23,25,26,29,38,40,43,46,47,49"
+Z4 = {
+  "codes": [
+    2,
+    3,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    13,
+    14,
+    17,
+    19,
+    22,
+    23,
+    25,
+    26,
+    29,
+    38,
+    40,
+    43,
+    46,
+    47,
+    49
+  ],
+  "s4_period": "2026340",
+  "s4_top3": [
+    "兔",
+    "虎",
+    "鸡"
+  ],
+  "s4_scores": {
+    "兔": 0.7355,
+    "虎": 0.4723,
+    "鸡": 0.4533,
+    "狗": 0.431,
+    "蛇": 0.3871,
+    "鼠": 0.3252,
+    "龙": 0.3222,
+    "马": 0.2959,
+    "猴": 0.2572,
+    "猪": 0.243,
+    "羊": 0.0667,
+    "牛": 0.052
+  },
+  "audit_by_zodiac": {
+    "马": {
+      "buy": 3,
+      "bought": [
+        13,
+        25,
+        49
+      ]
+    },
+    "蛇": {
+      "buy": 4,
+      "bought": [
+        2,
+        14,
+        26,
+        38
+      ]
+    },
+    "龙": {
+      "buy": 1,
+      "bought": [
+        3
+      ]
+    },
+    "兔": {
+      "buy": 1,
+      "bought": [
+        40
+      ]
+    },
+    "虎": {
+      "buy": 3,
+      "bought": [
+        5,
+        17,
+        29
+      ]
+    },
+    "牛": {
+      "buy": 1,
+      "bought": [
+        6
+      ]
+    },
+    "鼠": {
+      "buy": 3,
+      "bought": [
+        7,
+        19,
+        43
+      ]
+    },
+    "猪": {
+      "buy": 1,
+      "bought": [
+        8
+      ]
+    },
+    "狗": {
+      "buy": 1,
+      "bought": [
+        9
+      ]
+    },
+    "鸡": {
+      "buy": 3,
+      "bought": [
+        10,
+        22,
+        46
+      ]
+    },
+    "猴": {
+      "buy": 2,
+      "bought": [
+        23,
+        47
+      ]
+    },
+    "羊": {
+      "buy": 0,
+      "bought": []
+    }
+  },
+  "cover_top3": [
+    "兔",
+    "虎",
+    "鸡"
+  ],
+  "cover_covered": [
+    "兔",
+    "虎",
+    "鸡"
+  ],
+  "cover_gaps": []
+}
+
+
+def zrun(*args):
+    cmd = [PY, os.path.join(HERE, "m23zodiac.py")] + list(args)
+    r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if r.returncode != 0:
+        raise RuntimeError((r.stderr or r.stdout)[-200:])
+    return json.loads(r.stdout)
+
+
 
 def ck(name, cond, detail=""):
     global ok
@@ -95,6 +249,53 @@ def main():
             ck("%s 与电脑版一致" % period, got == want,
                "差 " + " ".join("%02d" % x for x in set(got) ^ set(want)))
             ck("%s 用的是热榜规则号" % period, j.get("rule") == RULE_HOT, str(j.get("rule")))
+
+
+    print()
+    print("=" * 60)
+    print("C. 生肖三层与纪律检查（对着电脑版的输出）")
+    print("=" * 60)
+
+    # map：8=猪、10=鸡、马 5 码
+    m = zrun("map")
+    ck("生肖表 马 5 码", m["counts"]["马"] == 5, str(m["counts"]["马"]))
+    ck("生肖表 8=猪", 8 in m["zodiac"]["猪"], str(m["zodiac"]["猪"]))
+    ck("生肖表 10=鸡", 10 in m["zodiac"]["鸡"], str(m["zodiac"]["鸡"]))
+    ck("生肖表合计 49 码", sum(m["counts"].values()) == 49, str(sum(m["counts"].values())))
+
+    # s4：12 个肖分数逐个对（容差 1e-4）
+    if d:
+        s4 = zrun("s4", "--period", Z4["s4_period"], "--dir", d)
+        ck("S4 top3 与电脑版一致", s4["top3"] == Z4["s4_top3"],
+           "%s vs %s" % (s4["top3"], Z4["s4_top3"]))
+        diff = [s for s, v in s4["scores"].items() if abs(v - Z4["s4_scores"][s]) > 1e-4]
+        ck("S4 12 个肖分数全部一致", not diff, "差：%s" % diff)
+
+    # audit：同一组 23 码，12 个肖的买码数/号码一致
+    au = zrun("audit", "--codes", ZODIAC_CODES, "--dir", d or "")
+    bad_z = []
+    for row in au["by_zodiac"]:
+        want = Z4["audit_by_zodiac"][row["zodiac"]]
+        if row["buy"] != want["buy"] or row["bought"] != want["bought"]:
+            bad_z.append(row["zodiac"])
+    ck("配额审计 12 个肖与电脑版一致", not bad_z, "差：%s" % bad_z)
+    ck("审计总码数 23", au["total_bought"] == 23, str(au["total_bought"]))
+
+    # cover：top3 覆盖结论一致
+    cv = zrun("cover", "--top3", ",".join(Z4["cover_top3"]), "--codes", ZODIAC_CODES, "--dir", d or "")
+    ck("覆盖体检 covered 一致", cv["covered"] == Z4["cover_covered"],
+       "%s vs %s" % (cv["covered"], Z4["cover_covered"]))
+    ck("覆盖体检 gaps 一致", cv["gaps"] == Z4["cover_gaps"], str(cv["gaps"]))
+
+    # guard：五类红线各一条 + 一条合规
+    for req, label in [("加仓追一下", "加仓/倍投"), ("上期没中补投", "补投/追损"),
+                       ("帮我换几个号", "改号"), ("这样能提高命中", "预测话术"),
+                       ("押一个肖就行", "单生肖预测")]:
+        g = zrun("guard", "--request", req)
+        ck("纪律检查拦得住「%s」" % label, g["refused"] and any(v["type"] == label for v in g["violations"]),
+           str([v["type"] for v in g["violations"]]))
+    g = zrun("guard", "--request", "按纪律平铺 23 码")
+    ck("正常请求不误拦", not g["refused"], g["response"][:40])
 
     print()
     print("=" * 60)

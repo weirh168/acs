@@ -12,5 +12,19 @@
   "needs": [
    "apk:python3"
   ]
+ } ,
+ {
+  "file": "scripts/m23zodiac.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ },
+ {
+  "file": "scripts/selftest.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
  }
 ]
