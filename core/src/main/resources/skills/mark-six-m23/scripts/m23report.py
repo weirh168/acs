@@ -697,6 +697,25 @@ for k, v, col in points:
 
 doc.add_paragraph()
 doc.save(OUT)
+# ---------- 把当期几组号码直接打到标准输出（定时任务要原样念给用户） ----------
+def _fmt(cs):
+    return " ".join("%02d" % x for x in sorted(cs))
+
+
+_p = _PEND or {}
+_t3nums = _p.get("top3nums") or []
+print("=" * 46)
+print("第 %s 期（数据截止 %s，共 %d 期，来源：%s）" % (
+    _p.get("p") or str(int(ks[-1]) + 1), ks[-1], len(ks),
+    "随包快照" if os.path.abspath(DDIR) == os.path.abspath(D_.SEED_DIR) else "现场数据"))
+print("热榜 TOP23  ：" + _fmt(_p.get("hot") or []))
+print("冷榜 TOP26  ：" + _fmt(_p.get("coldnums") or []))
+print("S4 top%d 肖  ：%s" % (TOPK, "/".join(_p.get("top5") or [])))
+print("三交集∩top3 ：" + _fmt([x for x in _t3nums if x in (_p.get("hot") or [])]))
+print("S4 top%d 号码：%s" % (TOPK, _fmt(_p.get("s4nums") or [])))
+print("交集号码    ：" + _fmt(_p.get("inter") or []))
+print("每码 ¥10 合计 ¥230 ｜ 命中收回 ¥470 净 +¥240 ｜ 未中 −¥230 ｜ 期望 −¥9.39 ｜ 覆盖 46.94%")
+print("=" * 46)
 print(f"已生成：{OUT}")
 print(f"  期数 {n}   热榜中 {n_hot}   交集中 {n_int}")
 print(f"  热榜均 {sum_hot_codes/n:.1f} 码   top{TOPK}均 {t5codes/n:.1f} 码   交集均 {sum_int_codes/n:.1f} 码")
