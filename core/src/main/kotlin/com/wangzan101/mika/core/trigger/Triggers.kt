@@ -47,6 +47,14 @@ data class TriggerDefinition(
     val calendarTimes: List<String> = emptyList(),
     /** 计划是谁建的:用户手动 / 模型 / 外部脚本,只影响展示与追溯。 */
     val source: TriggerSource = TriggerSource.Model,
+    /**
+     * 每次触发都新开一个对话,不沿用上一次的历史。
+     *
+     * 2026-12-06 加:AI 任务的对话历史会一直累积,一条每晚跑的计划跑几天就涨到
+     * 上百万 token,每次要 2~3 分钟。开着这个开关,每次从干净上下文开始(约 40 秒)。
+     * 提醒类([reminderText] 非空)不启动模型,用不到这个字段。
+     */
+    val freshThread: Boolean = true,
 ) {
     init {
         require(id.isNotBlank() && threadId.isNotBlank() && goal.isNotBlank())

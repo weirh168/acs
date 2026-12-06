@@ -40,6 +40,8 @@ data class PlanDraft(
     val enabled: Boolean = true,
     val notifyWhen: ConditionNotify = ConditionNotify.BecomesMet,
     val cooldownMinutes: String = "",
+    /** 每次新开对话(默认开):不带历史,跑得快。关掉则沿用同一个对话。 */
+    val freshThread: Boolean = true,
 )
 
 private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
@@ -87,6 +89,7 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
         enabled = enabled,
         notifyWhen = notifyWhen,
         cooldownMinutes = cooldownMs?.let { (it / 60_000).toString() }.orEmpty(),
+        freshThread = freshThread,
     )
 }
 
@@ -190,6 +193,7 @@ fun editedTrigger(
         calendarTimes = calendarTimes,
         notifyWhen = draft.notifyWhen,
         cooldownMs = cooldownMs,
+        freshThread = draft.freshThread,
     )
     return if (original == null) updated else updated.withConditionHistoryFrom(original)
 }

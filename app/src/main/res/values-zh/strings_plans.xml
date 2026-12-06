@@ -39,6 +39,7 @@
     <string name="plans_notify_change">条件刚满足时</string>
     <string name="plans_notify_each">每次满足时</string>
     <string name="plans_cooldown_minutes">两次执行至少间隔多少分钟（可选）</string>
+    <string name="plans_fresh_thread">每次新开对话(更快)</string>
     <string name="plans_when_idle">仅在 ACS 空闲时执行</string>
     <string name="plans_enabled">启用</string>
     <string name="plans_error_content">请输入任务或提醒内容</string>

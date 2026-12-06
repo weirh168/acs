@@ -195,6 +195,16 @@ fun PlanEditorDialog(
                         }
                     }
                     PlanSwitch(tr(R.string.plans_when_idle), draft.whenIdle, { draft = draft.copy(whenIdle = it) }, "plan-editor-idle")
+                    // 每次新开对话：AI 任务的历史会累积，一条每晚跑的计划几天就涨到百万 token；
+                    // 开着这个（默认）每次从干净上下文开始。提醒模式不启动模型，不显示。
+                    if (!draft.reminder) {
+                        PlanSwitch(
+                            tr(R.string.plans_fresh_thread),
+                            draft.freshThread,
+                            { draft = draft.copy(freshThread = it) },
+                            "plan-editor-fresh-thread",
+                        )
+                    }
                     PlanSwitch(tr(R.string.plans_enabled), draft.enabled, { draft = draft.copy(enabled = it) }, "plan-editor-enabled")
 
                     preview?.let { plan ->

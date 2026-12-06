@@ -39,6 +39,7 @@
     <string name="plans_notify_change">On change</string>
     <string name="plans_notify_each">Every time</string>
     <string name="plans_cooldown_minutes">Minimum minutes between runs (optional)</string>
+    <string name="plans_fresh_thread">Fresh chat each run (faster)</string>
     <string name="plans_when_idle">Run only while ACS is idle</string>
     <string name="plans_enabled">Enabled</string>
     <string name="plans_error_content">Enter a task or reminder</string>

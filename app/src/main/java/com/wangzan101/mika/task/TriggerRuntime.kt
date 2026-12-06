@@ -235,9 +235,10 @@ object TriggerRuntime {
         val trigger = store.get(id) ?: error(tr(R.string.trigger_deleted))
         val window = store.claimNow(id, System.currentTimeMillis()) ?: error(tr(R.string.trigger_busy))
         try {
-            if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
-            else TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
-                trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal)
+            val live = freshThreadOf(context, store, trigger)
+            if (live.reminderText != null) deliverReminder(context, store, live, window.key)
+            else TaskService.startTrigger(context, live.goal, live.threadId, window.key,
+                live.conditionCheckGoal(ZoneId.systemDefault()), live.conditionGoal)
             store.mark(window.key, TriggerWindowState.Dispatched)
         } catch (e: Exception) {
             reportStartFailure(context, store, trigger, window.key, e)
@@ -245,6 +246,21 @@ object TriggerRuntime {
         } finally {
             engine(context, store).rearm(System.currentTimeMillis())
         }
+    }
+
+    /**
+     * 要跑这一趟用的对话 id。
+     *
+     * [TriggerDefinition.freshThread] 开着（默认）就新开一个对话并把计划的 threadId 挪过去——
+     * 这样「看对话」永远打开最近一次运行，而不是越攒越长的旧对话。提醒类不启动模型，直接原样返回。
+     */
+    private fun freshThreadOf(context: Context, store: FileTriggerStore, trigger: TriggerDefinition): TriggerDefinition {
+        if (!trigger.freshThread || trigger.reminderText != null) return trigger
+        val id = runCatching { ConversationStore.shared(context).newConversation() }.getOrNull()
+            ?: return trigger
+        val moved = trigger.copy(threadId = id)
+        store.edit(moved)
+        return moved
     }
 
     private fun store(context: Context): FileTriggerStore {
@@ -270,10 +286,11 @@ object TriggerRuntime {
 
     private fun engine(context: Context, store: FileTriggerStore) = TriggerEngine(store,
         { at -> arm(context, at) }, isIdle = { !((context.applicationContext as MikaApp).taskState.busy.value) }) { trigger, window ->
-            if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
-            else try { TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
-                    trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal) }
-                catch (e: Exception) { reportStartFailure(context, store, trigger, window.key, e); throw e }
+            val live = freshThreadOf(context, store, trigger)
+            if (live.reminderText != null) deliverReminder(context, store, live, window.key)
+            else try { TaskService.startTrigger(context, live.goal, live.threadId, window.key,
+                    live.conditionCheckGoal(ZoneId.systemDefault()), live.conditionGoal) }
+                catch (e: Exception) { reportStartFailure(context, store, live, window.key, e); throw e }
         }
 
     private fun deliverReminder(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String) {
