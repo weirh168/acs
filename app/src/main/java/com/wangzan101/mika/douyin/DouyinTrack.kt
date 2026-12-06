@@ -31,8 +31,39 @@ object DouyinTrack {
         val events = mutableListOf<Event>()
         val notes = mutableListOf<String>()
         var checked = 0
+
+        // 捷径:关注名单里的人都在「我 → 关注列表」里,直接点进去比搜索稳得多
+        // (实测搜索 → 用户 tab → 找行 这条路约一半会打不开主页)
+        val listReady = runCatching { DouyinFollowing.openList(app) }.getOrDefault(false) &&
+            runCatching { DouyinFollowing.current().isNotEmpty() }.getOrDefault(false)
+        log("关注列表可用=" + listReady)
+
         for (t in todo) {
-            val opened = DouyinSearchFollow.openProfile(app, t.name)
+            var opened: DouyinSearchFollow.Opened? = null
+
+            if (listReady) {
+                val tapped = runCatching { DouyinFollowing.tapPerson(t.name) }.getOrDefault(false)
+                if (tapped) {
+                    val read = DouyinSearchFollow.readOpenProfile(app)
+                    if (read != null) {
+                        // 名字可能重名:有存过抖音号就核对,对不上当没打开
+                        if (t.douyinId.isNotBlank() && read.id != null &&
+                            !DouyinSearchFollow.sameDouyinId(t.douyinId, read.id)
+                        ) {
+                            log(t.name + " 关注列表里点到的号不一致(" + read.id + " vs " + t.douyinId + "),改用搜索")
+                        } else {
+                            opened = read
+                            log(t.name + " 走关注列表进入 ok id=" + (read.id ?: "-"))
+                        }
+                    }
+                    // 退回列表继续找下一个
+                    runCatching { DouyinFollowing.openList(app) }
+                }
+            }
+
+            if (opened == null) {
+                opened = DouyinSearchFollow.openProfile(app, t.name)
+            }
             if (opened == null) {
                 notes.add(t.name + ":没能打开主页")
                 log(t.name + " 打开失败")

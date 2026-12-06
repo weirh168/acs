@@ -96,6 +96,23 @@ object DouyinSearchFollow {
     /** 打开某个人的主页,返回 (抖音号, 作品数)。给「新作品追踪」复用。 */
     data class Opened(val id: String?, val works: Int)
 
+    /** 公开的抖音号比对(关注列表那条捷径要用)。 */
+    fun sameDouyinId(a: String, b: String): Boolean = sameId(a, b)
+
+    /**
+     * 只读**当前已经在屏幕上的主页**(不做任何导航)。
+     *
+     * 用途:关注名单追踪可以走「我 → 关注列表 → 点某个人」这条捷径进去,
+     * 比"搜索 → 用户 tab → 找行"稳定得多(实测搜索那条路约一半会打不开)。
+     */
+    suspend fun readOpenProfile(context: Context): Opened? {
+        val app = context.applicationContext
+        val a11y = ScreenAccessibility.instance.value ?: return null
+        val geo = ScreenGeo.of(app)
+        if (pageOf(a11y, app, geo, { _ -> }, "ro") != Page.Profile) return null
+        return Opened(douyinId(a11y, app, geo), worksCount(a11y, app, geo))
+    }
+
     suspend fun openProfile(context: Context, name: String): Opened? {
         val app = context.applicationContext
         fun log(s: String) = ReminderLog.append(app, "douyin open-profile: " + s)
