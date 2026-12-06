@@ -21,6 +21,7 @@ import sys
 from datetime import datetime
 
 RULE = "M23-FROZEN-20261112"
+RULE_HOT = "M23-HOT-120-20261128"   # 与电脑版同一个规则号（默认出号用它）
 FROZEN = [3, 4, 9, 10, 11, 12, 14, 15, 19, 20, 22, 23, 24,
           29, 30, 31, 32, 34, 36, 39, 42, 43, 46]
 UNBOUGHT = [n for n in range(1, 50) if n not in FROZEN]
@@ -66,21 +67,56 @@ def payout_net(payout, stake):
     return stake * payout - stake * len(FROZEN)
 
 
-def pick(period, stake, payout, d):
+def hot_codes(d, window=120, k=23, period=None):
+    """按电脑版同一口径（M23-HOT-120）算 23 码：等权热度降序，同热度取号码小者。
+
+    只用手头数据里「目标期之前」的期数（无前视）；不传 period 就是出下一期。
+    数据不足 30 期，或出下一期而最新一期抓取超 72 小时 → 拒绝出码。
+    """
+    import m23data as D
+    rows = D.load(d)
+    if period:
+        rows = [r for r in rows if int(r["issue"]) < int(period)]
+    if len(rows) < 30:
+        raise SystemExit("历史不足 30 期（当前 %d 期）：先补齐当时的热榜数据再出码" % len(rows))
+    age = None
+    if not period:
+        ok, age, msg = D.freshness(rows, 72)
+        if not ok:
+            raise SystemExit("拒绝出码：%s" % msg)
+    seg, freq, miss = D.score(rows, window)
+    rank = sorted(range(1, 50), key=lambda x: (-freq[x], x))
+    return sorted(rank[:k]), {"draws": len(rows), "window": len(seg),
+                              "latest_issue": str(seg[-1]["issue"]),
+                              "recorded": rows[-1].get("recorded"), "age_hours": age}
+
+
+def pick(period, stake, payout, d, rule="hot"):
+    """出号。rule=hot（默认，与电脑版同算法）或 frozen（旧冻结集合，仅作对照）。"""
+    if rule == "frozen":
+        codes, basis = FROZEN, None
+        rule_no = RULE
+    else:
+        codes, basis = hot_codes(d, period=period)
+        rule_no = RULE_HOT
+
+    k = len(codes)
+    total = stake * k
     row = {
         "ts": datetime.now().isoformat(timespec="seconds"),
         "period": period,
-        "rule": RULE,
-        "codes": FROZEN,
-        "k": len(FROZEN),
+        "rule": rule_no,
+        "codes": codes,
+        "k": k,
         "stake_per_code": stake,
-        "total_stake": stake * len(FROZEN),
-        "coverage_pct": round(len(FROZEN) / 49 * 100, 2),
+        "total_stake": total,
+        "coverage_pct": round(k / 49 * 100, 2),
         "payout": payout,
         "hit_net": payout_net(payout, stake),
-        "miss_net": -stake * len(FROZEN),
-        "ev": round(len(FROZEN) / 49 * stake * payout - stake * len(FROZEN), 2),
-        "zodiac_dist": {z: sum(1 for n in FROZEN if zodiac(n) == z) for z in
+        "miss_net": -total,
+        "ev": round(k / 49 * stake * payout - total, 2),
+        "basis": basis,
+        "zodiac_dist": {z: sum(1 for n in codes if zodiac(n) == z) for z in
                         ["马", "蛇", "龙", "兔", "虎", "牛", "鼠", "猪", "狗", "鸡", "猴", "羊"]},
     }
     if period:
@@ -88,14 +124,29 @@ def pick(period, stake, payout, d):
     print(json.dumps({"ok": True, **row}, ensure_ascii=False))
 
 
+def _picked_codes(period, d):
+    """该期实际出的 23 码：取 picks.jsonl 里**最后一条**（重出号时以最新的为准）。"""
+    found = (None, None)
+    for r in load(d, "picks.jsonl"):
+        if str(r.get("period")) == str(period) and r.get("codes"):
+            found = (sorted(int(x) for x in r["codes"]), r.get("rule"))
+    return found
+
+
 def settle(period, special, payout, stake, d):
-    hit = special in FROZEN
+    codes, rule_no = _picked_codes(period, d)
+    note = None
+    if codes is None:
+        codes, rule_no = FROZEN, RULE
+        note = "该期没有出码记录，按冻结集合判定（不要用记忆里的号码反推）"
+    hit = special in codes
+    k = len(codes)
     log = [r for r in load(d, "settlements.jsonl") if r.get("period") != period]
-    net = payout_net(payout, stake) if hit else -stake * len(FROZEN)
+    net = payout_net(payout, stake) if hit else -stake * k
     log.append({
         "ts": datetime.now().isoformat(timespec="seconds"),
         "period": period, "special": special, "zodiac": zodiac(special),
-        "hit": hit, "net": net, "rule": RULE, "payout": payout,
+        "hit": hit, "net": net, "rule": rule_no, "payout": payout, "k": k,
     })
     store(d)
     with open(os.path.join(d, "settlements.jsonl"), "w", encoding="utf-8") as f:
@@ -103,13 +154,16 @@ def settle(period, special, payout, stake, d):
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     cum = sum(r["net"] for r in log)
     hits = sum(1 for r in log if r["hit"])
-    print(json.dumps({
+    out = {
         "ok": True, "period": period, "special": special, "zodiac": zodiac(special),
         "hit": hit, "net": net, "cumulative_net": cum,
         "periods": len(log), "hits": hits,
         "hit_rate_pct": round(hits / len(log) * 100, 2) if log else 0,
-        "theoretical_pct": round(len(FROZEN) / 49 * 100, 2),
-    }, ensure_ascii=False))
+        "theoretical_pct": round(k / 49 * 100, 2),
+    }
+    if note:
+        out["note"] = note
+    print(json.dumps(out, ensure_ascii=False))
 
 
 def stats(last, payout, stake, d):
@@ -121,7 +175,7 @@ def stats(last, payout, stake, d):
         print(json.dumps({"ok": True, "periods": 0, "note": "还没有结算记录"}, ensure_ascii=False))
         return
     hits = sum(1 for r in rows if r["hit"])
-    p = len(FROZEN) / 49
+    p = 23 / 49
     z = (hits - n * p) / ((n * p * (1 - p)) ** 0.5) if n else 0
     print(json.dumps({
         "ok": True, "periods": n, "hits": hits,
@@ -131,20 +185,24 @@ def stats(last, payout, stake, d):
         "significant": abs(z) >= 1.96,
         "net": sum(r["net"] for r in rows),
         "avg_net": round(sum(r["net"] for r in rows) / n, 2),
-        "ev_per_period": round(p * stake * payout - stake * len(FROZEN), 2),
+        "ev_per_period": round(p * stake * payout - stake * 23, 2),
     }, ensure_ascii=False))
 
 
 def bill(period, stake, d):
-    codes = " ".join("%02d" % n for n in FROZEN)
+    cs, rule_no = _picked_codes(period, d)
+    if cs is None:
+        cs, _ = hot_codes(d)
+        rule_no = RULE_HOT
+    codes = " ".join("%02d" % n for n in cs)
     lines = [
         "# 新澳六合 · 23 码投注单",
         "",
         "- 期号：%s" % (period or "待定"),
-        "- 规则：%s（冻结，号码不得变更）" % RULE,
+        "- 规则：%s（本期号码由该规则算出，出票后不得变更）" % rule_no,
         "- 玩法：新澳门六合彩 · 特码",
-        "- 号码（%d 码）：%s" % (len(FROZEN), codes),
-        "- 单码：¥%d　合计：¥%d" % (stake, stake * len(FROZEN)),
+        "- 号码（%d 码）：%s" % (len(cs), codes),
+        "- 单码：¥%d　合计：¥%d" % (stake, stake * len(cs)),
         "- 方式：平铺，不加仓、不补投、不换号",
         "",
         "未买（%d 码）：%s" % (len(UNBOUGHT), " ".join("%02d" % n for n in UNBOUGHT)),
@@ -155,8 +213,8 @@ def bill(period, stake, d):
     out = os.path.join(store(d), "bill_%s.md" % (period or "draft"))
     with open(out, "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
-    print(json.dumps({"ok": True, "file": out, "period": period, "codes": FROZEN,
-                      "total_stake": stake * len(FROZEN)}, ensure_ascii=False))
+    print(json.dumps({"ok": True, "file": out, "period": period, "rule": rule_no, "codes": cs,
+                      "total_stake": stake * len(cs)}, ensure_ascii=False))
 
 
 def audit(codes):
@@ -186,7 +244,7 @@ def main(argv):
     stake = int(arg(argv, "--stake", 10))
     payout = int(arg(argv, "--payout", 47))
     if cmd == "pick":
-        pick(arg(argv, "--period"), stake, payout, d)
+        pick(arg(argv, "--period"), stake, payout, d, arg(argv, "--rule", "hot"))
     elif cmd == "settle":
         period = arg(argv, "--period")
         special = arg(argv, "--special")

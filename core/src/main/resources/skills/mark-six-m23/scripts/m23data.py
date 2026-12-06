@@ -23,7 +23,8 @@ import os
 import sys
 from datetime import datetime
 
-W30, W60, W120 = 30, 60, 120
+W30, W60, W120 = 30, 60, 120        # 保留常量；当前口径只用 W120
+RULE_HOT = "M23-HOT-120-20261128"     # 与电脑版同一个规则号
 
 
 def base_dir():
@@ -167,19 +168,20 @@ def cmd_record(d, issue, regular, special):
 
 
 def score(rows, window):
-    """热榜分：近 30 期权重 1.0、31-60 期 0.5、61-120 期 0.25；全部号码(正码+特码)口径。"""
+    """热榜分：**与电脑版 xin-liuhe-jineng 同一口径（M23-HOT-120-20261128）**。
+
+    窗口 W=120；热度 = 该号在窗口内 正码(6)+特码(1) 的出现次数（等权计数，不加时间权重）；
+    排序 = 热度降序，同热度取号码小者。只用「目标期之前」的数据（无前视）。
+    """
     seg = rows[-window:] if window else rows
-    n = len(seg)
-    freq = {x: 0.0 for x in range(1, 50)}
-    for i, r in enumerate(seg):
-        back = n - 1 - i
-        w = 1.0 if back < W30 else (0.5 if back < W60 else 0.25)
+    freq = {x: 0 for x in range(1, 50)}
+    for r in seg:
         for x in list(r.get("regular") or []) + [r["special"]]:
-            freq[x] += w
+            freq[int(x)] += 1
     last = {}
     for i, r in enumerate(rows):
         for x in list(r.get("regular") or []) + [r["special"]]:
-            last[x] = i
+            last[int(x)] = i
     miss = {x: (len(rows) - 1 - last[x]) if x in last else len(rows) for x in range(1, 50)}
     return seg, freq, miss
 
@@ -212,30 +214,32 @@ def cmd_analyze(d, window):
     }, ensure_ascii=False))
 
 
-def cmd_combo(d, k, window, max_age_hours):
+def cmd_combo(d, k, window, max_age_hours, period=None):
     rows = load(d)
+    # 与电脑版一致：严格只用「目标期之前」的数据（无前视）
+    if period:
+        rows = [r for r in rows if int(r["issue"]) < int(period)]
     if len(rows) < 30:
         raise SystemExit("历史不足 30 期（当前 %d 期）：按铁律必须先补齐当时的热榜数据再出码，"
                          "不许退回冻结集合" % len(rows))
-    ok, age, msg = freshness(rows, max_age_hours)
-    if not ok:
-        raise SystemExit("拒绝出码：%s" % msg)
+    # 只有「出下一期」才检查新鲜度；回看历史期不检查（那时数据本来就是旧的）
+    age = None
+    if not period:
+        ok, age, msg = freshness(rows, max_age_hours)
+        if not ok:
+            raise SystemExit("拒绝出码：%s" % msg)
     seg, freq, miss = score(rows, window)
-    rank = sorted(range(1, 50), key=lambda x: (-freq[x], -miss[x]))
+    # 与电脑版逐字一致：热度降序，同热度取号码小者（不看遗漏）
+    rank = sorted(range(1, 50), key=lambda x: (-freq[x], x))
     codes = sorted(rank[:k])
-    cold_tails = [t for t, _ in sorted(
-        {t: sum(freq[x] for x in range(1, 50) if x % 10 == t) for t in range(10)}.items(),
-        key=lambda kv: kv[1])][:2]
-    covered = [x for x in codes if x % 10 in cold_tails]
     print(json.dumps({
-        "ok": True, "rule": "M23-DATA-v1", "k": k, "codes": codes,
+        "ok": True, "rule": RULE_HOT, "k": k, "codes": codes,
         "coverage_pct": round(k / 49 * 100, 2),
         "basis": {"draws": len(rows), "window": len(seg), "latest_issue": str(seg[-1]["issue"]),
                   "recorded": rows[-1].get("recorded"), "age_hours": age},
-        "top_scores": {str(x): round(freq[x], 2) for x in rank[:k]},
-        "cold_tails_avoided": cold_tails,
-        "codes_in_cold_tails": covered,
-        "note": "按加权热榜取前 %d 码；命中概率仍是 %d/49，期望为负" % (k, k),
+        "top_scores": {str(x): freq[x] for x in rank[:k]},
+        "tie_break": "同热度取号码小者",
+        "note": "按热榜 TOP%d 取号（与电脑版同一算法）；命中概率仍是 %d/49，期望为负" % (k, k),
     }, ensure_ascii=False))
 
 
@@ -336,7 +340,7 @@ def main(argv):
         cmd_analyze(d, int(arg(argv, "--window", 120) or 120))
     elif cmd == "combo":
         cmd_combo(d, int(arg(argv, "--k", 23) or 23), int(arg(argv, "--window", 120) or 120),
-                  float(arg(argv, "--max-age-hours", 72) or 72))
+                  float(arg(argv, "--max-age-hours", 72) or 72), arg(argv, "--period"))
     elif cmd == "status":
         cmd_status(d)
     elif cmd == "set-pick":
