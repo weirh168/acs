@@ -37,6 +37,9 @@ object DouyinFollowing {
 
         if (!DouyinNav.ensureForeground(a11y, app)) return Result(false, emptyList(), "抖音没能到前台")
 
+        // 0) 先回首页:上一次操作可能停在任何页面,没底部导航时「我」必然点不到
+        DouyinNav.goHome(a11y, app)
+
         // 1) 回「我」页
         if (!DouyinNav.tapLabel(a11y, app, "我", 6_000)) {
             return Result(false, emptyList(), "找不到底部「我」")
@@ -146,9 +149,25 @@ object DouyinFollowing {
             withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
         }
         delay(3500)
-        repeat(10) {
+        // 只认「我的关注」这个标题 —— 以前只要读到"整行 desc"就算成功,
+        // 结果在**自己主页**上就把「私密作品」当成一个人读了出来(2026-12-06 踩到)。
+        repeat(12) {
             val root = runCatching { a11y.rootInActiveWindow }.getOrNull()
-            if (root != null && (hasText(root, "我的关注") || readPeople(root).isNotEmpty())) return true
+            if (root != null && hasText(root, "我的关注")) {
+                // 列表是懒加载的:再等它把行渲染出来(数量连续两次不变才认为稳定)
+                // 要求**连续 3 次**数量相同才算稳定(实测只等 2 次会读到半截:9 人只拿到 5 人)
+                var last = -1
+                var same = 0
+                repeat(16) {
+                    val r2 = runCatching { a11y.rootInActiveWindow }.getOrNull()
+                    val n = if (r2 == null) 0 else readPeople(r2).size
+                    if (n > 0 && n == last) same++ else same = 0
+                    last = n
+                    if (n > 0 && same >= 2) return true
+                    delay(700)
+                }
+                return true
+            }
             delay(700)
         }
         return false
@@ -184,6 +203,17 @@ object DouyinFollowing {
         delay(3000)
         return true
     }
+    /**
+     * 关注列表页里那些"看起来像一个人"的界面行,必须排除。
+     *
+     * 注意只能**精确匹配**:行描述里经常带附加信息(「太阳东升,3个作品未看」「仙桃,5个群聊」),
+     * 早先这里用 contains("作品") 过滤,结果把「3个作品未看」的行全误杀,9 个人只读出 1 个。
+     */
+    private val UI_ROWS = setOf(
+        "私密作品", "添加朋友", "一起去看看", "我的关注", "搜索用户", "综合排序", "粉丝指数",
+        "全部", "互关", "粉丝", "更新", "直播", "橱窗", "商品橱窗", "推荐", "可能认识",
+    )
+
     fun readPeople(root: AccessibilityNodeInfo): List<Person> {
         val out = mutableListOf<Person>()
         fun walk(n: AccessibilityNodeInfo?, d: Int) {
@@ -193,7 +223,8 @@ object DouyinFollowing {
                 val r = Rect()
                 n.getBoundsInScreen(r)
                 val fullRow = r.width() > 900 && r.height() in 150..400
-                if (fullRow && !desc.endsWith("头像") && !desc.contains("已关注") && desc.length in 1..40) {
+                val uiRow = desc in UI_ROWS
+                if (fullRow && !uiRow && !desc.endsWith("头像") && !desc.contains("已关注") && desc.length in 1..40) {
                     // 行描述可能带附加信息(「布可星球博物世界,5个群聊」),名字只取逗号前
                     out.add(Person(desc.substringBefore(",").trim()))
                 }

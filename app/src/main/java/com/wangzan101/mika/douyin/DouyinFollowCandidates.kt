@@ -80,10 +80,24 @@ object DouyinFollowCandidates {
 
         var used = todayCount(app)
         val items = mutableListOf<Item>()
+
+        // 先把「关注列表」读出来,做两件事:
+        // 1) 已经关注过的人直接跳过(不用再搜索,省时间也少一次失败机会);
+        // 2) 关完之后回来核对 —— 关注列表是**唯一权威**的证据(搜索那条路约一半会打不开)。
+        val before = runCatching {
+            if (DouyinFollowing.openList(app)) DouyinFollowing.current().map { it.name } else emptyList()
+        }.getOrDefault(emptyList())
+        log("关注列表当前 " + before.size + " 人:" + before.joinToString(","))
+
         for (c in todo) {
             if (used >= DAY_MAX) {
                 items.add(Item(c.name, false, false, null, "今天已经关注 " + used + " 个,到上限了"))
                 break
+            }
+            if (before.any { it.trim() == c.name.trim() }) {
+                items.add(Item(c.name, true, false, null, "已经在关注列表里,跳过"))
+                log(c.name + " 已在关注列表,跳过")
+                continue
             }
             val r = DouyinSearchFollow.run(app, c.name)
             val note = r.summary
@@ -98,12 +112,40 @@ object DouyinFollowCandidates {
             if (items.size < todo.size) delay(GAP_MS)
         }
 
+        // 回关注列表核对:谁真的进去了,谁没有。搜索说他"已关注"不算数,列表里有才算。
+        val attempted = items.filter { !it.note.startsWith("已经在关注列表") && !it.note.startsWith("今天已经") }
+        var verified = mapOf<String, Boolean>()
+        if (attempted.isNotEmpty()) {
+            val after = runCatching {
+                if (DouyinFollowing.openList(app)) DouyinFollowing.current().map { it.name } else emptyList()
+            }.getOrDefault(emptyList())
+            if (after.isNotEmpty()) {
+                verified = attempted.associate { it.name to after.any { a -> a.trim() == it.name.trim() } }
+                log("关注列表核对:" + verified.entries.joinToString(",") { it.key + "=" + it.value })
+                // 搜索说成功但列表里没有 → 以列表为准,记一条否决
+                for (v in verified) {
+                    if (!v.value) {
+                        val it0 = items.firstOrNull { it.name == v.key } ?: continue
+                        items[items.indexOf(it0)] = it0.copy(
+                            ok = false, followed = false,
+                            note = it0.note + " —— 但关注列表里没有,按没关注算",
+                        )
+                        append(app, items.first { it.name == v.key })
+                    }
+                }
+            } else {
+                log("核对用的关注列表没读到,只能信搜索结果")
+            }
+        }
+
         val sb = StringBuilder("关注候选处理结果(候选 " + candidates.size + ",这次 " + todo.size + "):\n")
         for (i in items) {
             sb.append("- ").append(i.name).append(":")
             sb.append(if (i.followed) " 已关注" else if (i.ok) " 已在关注状态" else " 没关注")
             if (i.id != null) sb.append("(").append(i.id).append(")")
-            sb.append(" — ").append(i.note).append('\n')
+            sb.append(" — ").append(i.note)
+            verified[i.name]?.let { sb.append(if (it) " [关注列表已确认]" else " [关注列表未确认]") }
+            sb.append('\n')
         }
         sb.append("今天累计关注 ").append(used).append(" 个(上限 ").append(DAY_MAX).append(")")
         return Result(items.any { it.followed }, items, sb.toString())
