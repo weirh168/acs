@@ -37,5 +37,12 @@
  {
   "file": "data/draws.json",
   "runnable": false
+ } ,
+ {
+  "file": "scripts/m23report.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
  }
 ]
