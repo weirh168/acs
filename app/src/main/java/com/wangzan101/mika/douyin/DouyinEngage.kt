@@ -176,10 +176,10 @@ object DouyinEngage {
      *
      * 做法:找到 @ 那行的 y,取它下面一段、左侧区域的所有行(排除提示语/UI),按 y 拼起来。
      */
-    suspend fun videoText(context: Context): Pair<String, String> {
-        val a11y = ScreenAccessibility.instance.value ?: return "" to ""
-        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return "" to ""
-        if (shot !is ScreenAccessibility.MainShot.Ok) return "" to ""
+    suspend fun videoText(context: Context): Pair<String, String?> {
+        val a11y = ScreenAccessibility.instance.value ?: return "" to null
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull() ?: return "" to null
+        if (shot !is ScreenAccessibility.MainShot.Ok) return "" to null
         val bmp = shot.bitmap
         val lines = runCatching { PhoneOcr.read(bmp) }.getOrNull().orEmpty()
         runCatching { bmp.recycle() }
@@ -212,18 +212,15 @@ object DouyinEngage {
                 .sortedBy { top(it) }
                 .joinToString("") { txt(it) }
         } else {
-            // 没找到 @ 锚点(有时 OCR 认不出):退化成"左侧中段最像正文的几行"
-            lines
-                .filter { top(it) in 550..750 && left(it) < 700 }
-                .filter { clean(txt(it)) }
-                .sortedBy { top(it) }
-                .joinToString("") { txt(it) }
+            // 没有 @ 锚点 = 这一屏不是视频详情页,或者 OCR 全乱了。
+            // 以前这里会"猜一段最像正文的",结果拿噪声生成出「你这字体编码乱码吧」这种评论 —— 现在直接给 null。
+            null
         }
 
         ReminderLog.append(
             context.applicationContext,
             "douyin video-text: author=" + author + " anchorY=" + (anchor?.let { top(it) } ?: -1) +
-                " caption=" + caption.take(90),
+                " caption=" + (caption?.take(90) ?: "(无锚点,不生成)"),
         )
         return author to caption
     }

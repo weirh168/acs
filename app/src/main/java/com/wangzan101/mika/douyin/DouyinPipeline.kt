@@ -106,14 +106,17 @@ object DouyinPipeline {
                 // 没给文案就**按这条视频的内容生成**(和抖音那边的固定文案说再见)
                 var finalText = commentText?.takeIf { it.isNotBlank() }
                 if (finalText == null) {
-                    val (author, caption) = DouyinEngage.videoText(app)
-                    log("视频内容 author=" + author + " caption=" + caption.take(40))
+                    val (author, captionOrNull) = DouyinEngage.videoText(app)
+                    val caption = captionOrNull.orEmpty()
+                    log("视频内容 author=" + author + " 有锚点=" + (captionOrNull != null) + " caption=" + caption.take(40))
                     // 抖音的文案来自整屏 OCR,噪声很大。干净中文不够就**不生成** ——
                     // 宁可不评论,也不去评论"可进入设置>隐私"这种平台提示语(踩过)。
-                    val cleanCjk = caption.count { it >= '\u4e00' && it <= '\u9fa5' }
-                    if (cleanCjk < 12) {
-                        sb.append("【评论】OCR 文案太脏(干净中文 ").append(cleanCjk).append(" 字),今天不发\n")
-                        log("caption 太脏(" + cleanCjk + "),跳过评论")
+                    val cleanCjk = caption.count { it in '\u4e00'..'\u9fa5' }
+                    // 没锚点 = 这一屏不是视频详情页或 OCR 全乱 → 绝不生成
+                    if (captionOrNull == null || cleanCjk < 12) {
+                        sb.append("【评论】文案不可靠(有锚点=").append(captionOrNull != null)
+                            .append(",中文 ").append(cleanCjk).append(" 字),今天不发\n")
+                        log("caption 不可靠 有锚点=" + (captionOrNull != null) + " cjk=" + cleanCjk + ",跳过评论")
                     } else {
                     finalText = CommentWriter.write(
                         app,
