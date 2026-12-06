@@ -2733,3 +2733,20 @@ skill-models.json 推到这台手机的 …/files/ 下」——不报错、不�
 的非上手分支里插在 ProvidersSection 之后。
 注意:Compose 的 a11y 文本坐标和实际渲染位置偏移约 600px,真机点按要用截图坐标,
 不能用 uiautomator dump 的 y。
+### 技能模型表「为空」的修复(2026-12-06 11:40)
+
+现象:电脑侧文件已经推到手机,ACS 里仍显示「还没有技能模型表」,必须杀进程才刷新。
+
+根因:`remember(context)` 把首次读到的空快照缓存住了 —— 文件是**后补**进来的,
+页面重组合也不会重读。
+
+三处修改:
+1. **回到前台自动重读**:`DisposableEffect` + `ON_RESUME` 触发 `tick++`,`LaunchedEffect(tick)` 重读;
+   页面上另加「刷新 / 重新读取」按钮(空状态也有)。
+2. **多路径查找**(按优先):外部 `files/skill-models.json` → 内部 `filesDir/skill-models.json` → `files/sandbox/skills/skill-models.json`。
+3. **空状态可诊断**:列出每条候选路径的存在与否 + 大小 + 修改时间,并给出 `llm.py export` 的提示。
+
+真机验证:把 json 移走 → 点「重新读取」→ 立刻变空状态并列出 3 条 ✗ 路径;放回 → 再点 → 表格恢复,全程没重启 App。
+
+配套优化(电脑侧):`llm.py export --push` 导完直接 adb push 到手机
+(默认读 `QMX_ADB` / `QMX_ADB_SERIAL`,可 `--serial` 指定),成功后提示去 ACS 点「刷新」。
