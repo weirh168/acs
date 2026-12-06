@@ -102,12 +102,49 @@ object DouyinFollowing {
     suspend fun openList(context: Context): Boolean {
         val app = context.applicationContext
         val a11y = ScreenAccessibility.instance.value ?: return false
-        if (!DouyinNav.ensureForeground(a11y, app)) return false
+        // 先回首页:上一次操作可能把页面停在别人主页/视频详情,那里没有底部导航
+        if (!DouyinNav.goHome(a11y, app)) return false
         if (!DouyinNav.tapLabel(a11y, app, "我", 6_000)) return false
         delay(2500)
         val geo = ScreenGeo.of(app)
-        val (x, y) = geo.at(0.405f, 0.292f)
-        withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+
+        // 点「N关注」那个数字。
+        // 以前按固定比例(0.405, 0.292)点 —— 主页布局一变就点空,连我们自己主页也点不进去。
+        // 现在用 OCR:统计行常被读成一行(「2604.2万获赞438关注174.7万粉丝」),
+        // 就按"关注"在这行里的字符位置折算横向坐标。
+        var tapped = false
+        val shot = runCatching { a11y.takeMainScreenshot() }.getOrNull()
+        if (shot is ScreenAccessibility.MainShot.Ok) {
+            val bmp = shot.bitmap
+            val lines = runCatching { com.wangzan101.mika.cap.phone.a11y.PhoneOcr.read(bmp) }.getOrNull().orEmpty()
+            runCatching { bmp.recycle() }
+            val stats = lines.firstOrNull { l ->
+                val t = l.text
+                t.contains("关注") && (t.contains("粉丝") || t.contains("获赞") || t.contains("荻赞"))
+            }
+            if (stats != null) {
+                val t = stats.text
+                val idx = t.indexOf("关注").coerceAtLeast(0)
+                val ratio = (idx + 0.5f) / t.length.toFloat()
+                val b = stats.bounds
+                if (b.size >= 4) {
+                    val xN = b[0] + (b[2] - b[0]) * ratio
+                    val yN = (b[1] + b[3]) / 2f
+                    val (px, _) = geo.at(0f, 0f)
+                    val (px2, _) = geo.at(999f, 999f)
+                    val x = (xN / 999f * px2).toInt()
+                    val y = (yN / 999f * geo.at(0f, 999f).second).toInt()
+                    ReminderLog.append(app, "douyin openList: 统计行[" + t.take(24) + "] 点(" + x + "," + y + ")")
+                    withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+                    tapped = true
+                }
+            }
+        }
+        if (!tapped) {
+            ReminderLog.append(app, "douyin openList: 没读到统计行,退回固定比例")
+            val (x, y) = geo.at(0.405f, 0.292f)
+            withTimeoutOrNull(2_500) { a11y.taps(0, x.toFloat(), y.toFloat(), 1, 60, 0) }
+        }
         delay(3500)
         repeat(10) {
             val root = runCatching { a11y.rootInActiveWindow }.getOrNull()

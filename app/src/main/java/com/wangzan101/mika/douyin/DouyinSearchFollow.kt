@@ -120,6 +120,8 @@ object DouyinSearchFollow {
         val target = name.trim()
         if (target.length < 2) return null
         if (!DouyinNav.ensureForeground(a11y, app)) return null
+        // 回到首页再走 deeplink:否则可能拿"上一次停留的页面"当搜索结果页,判据全错
+        DouyinNav.goHome(a11y, app)
         val geo = ScreenGeo.of(app)
 
         openResults(app, target)
@@ -210,8 +212,9 @@ object DouyinSearchFollow {
         fun any(vararg keys: String) = keys.any { k -> texts.any { it.contains(k) } }
         // 主页判据:有「作品 N」(主页才有这个 tab)或「IP:」;
         // 不再依赖「获赞」—— 实测 OCR 会把「获赞」认成「荻赞」,害得主页被当成未知页。
-        if (texts.any { Regex("作品\\\\s*\\\\d").containsMatchIn(it) } || any("IP:", "IP：")) return Page.Profile
-        if (any("粉丝") && (any("获赞") || any("荻赞") || any("互关"))) return Page.Profile
+        if (texts.any { Regex("作品\\s*\\d").containsMatchIn(it) } || any("IP:", "IP：")) return Page.Profile
+        if (any("获赞", "荻赞", "获賛")) return Page.Profile
+        if (any("粉丝", "万丝") && any("关注", "关汪")) return Page.Profile
         if (any("筛选") || any("综合") || any("用户")) return Page.Results
         log(tag + " unknown: " + texts.take(8).joinToString("|"))
         return Page.Unknown

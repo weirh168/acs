@@ -1,6 +1,7 @@
 package com.wangzan101.mika.douyin
 
 import android.content.Context
+import android.content.Intent
 import android.graphics.Rect
 import com.wangzan101.mika.cap.phone.a11y.PhoneOcr
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -20,6 +21,37 @@ import kotlinx.coroutines.delay
 object DouyinNav {
 
     /** 点一个文字标签;节点 → OCR → false。 */
+    /**
+     * 回到抖音首页(底部导航可见的那一屏)。
+     *
+     * 为什么要它:实测经常出现"上一次操作把页面停在别人主页/视频详情",这时没有底部导航,
+     * `tapLabel("我")` 必然命中 0,后面所有步骤全崩(2026-12-06 追踪 4 个账号全失败就是这原因)。
+     * 做法:先试点「我」;点不到就按返回(最多 3 次);还不行就直接拉起抖音主界面。
+     */
+    suspend fun goHome(a11y: ScreenAccessibility, app: Context): Boolean {
+        if (!ensureForeground(a11y, app)) return false
+        repeat(3) { round ->
+            if (visible(a11y, app, "我") || visible(a11y, app, "首页")) return true
+            // 不在首页:按返回
+            runCatching {
+                a11y.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            }
+            delay(1400)
+            ReminderLog.append(app, "douyin nav: 回首页 第 " + (round + 1) + " 次按返回")
+        }
+        if (visible(a11y, app, "我") || visible(a11y, app, "首页")) return true
+        // 兜底:直接拉起主界面
+        runCatching {
+            val i = app.packageManager.getLaunchIntentForPackage(DOUYIN_PKG)
+            if (i != null) {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                app.startActivity(i)
+            }
+        }
+        delay(4000)
+        ReminderLog.append(app, "douyin nav: 回首页 兜底重启后 visible=" + visible(a11y, app, "我"))
+        return visible(a11y, app, "我") || visible(a11y, app, "首页")
+    }
     suspend fun tapLabel(a11y: ScreenAccessibility, app: Context, label: String, timeoutMs: Long = 4_000): Boolean {
         // 不在抖音就别动手,免得点到别的东西上
         if (currentPkg(a11y) != DOUYIN_PKG) {
