@@ -113,8 +113,13 @@ class ToolDispatcherFrameTest {
     @Test fun everyScreenChangingToolAttaches() = runTest {
         val s = FrameScreen()
         val d = toolDispatcher(s, visionEnabled = true)
-        for ((name, args) in listOf("phone_back" to "{}", "phone_launch_app" to """{"package":"com.x"}""", "phone_swipe" to """{"startX":1,"startY":1,"endX":9,"endY":9}""")) {
-            assertEquals(name, 1, d.execute(call(name, args)).images.size)
+        // 返回/点这类"效果只能从画面看出来"的动作附一帧;开 App 要等落地(启动画面没用),
+        // 滑动前后几乎一样,这两样不附——各自的结果里另有 changed/effect 说明改了什么。
+        assertEquals("phone_back", 1, d.execute(call("phone_back")).images.size)
+        for ((name, args) in listOf("phone_launch_app" to """{"package":"com.x"}""", "phone_swipe" to """{"startX":1,"startY":1,"endX":9,"endY":9}""")) {
+            val r = d.execute(call(name, args))
+            assertEquals(name, 0, r.images.size)
+            assertEquals(name, "true", r.content.s("ok"))
         }
         // 只读的工具不附
         assertTrue(d.execute(call("phone_list_apps")).images.isEmpty())
@@ -162,8 +167,8 @@ class ToolDispatcherFrameTest {
 
         val action = d.execute(call("phone_back"))
         assertTrue(action.images.isEmpty())
-        assertEquals(ScreenDiagnosis.DISPLAY_CAPTURE_UNAVAILABLE,
-            (action.content["screen"] as JsonObject).s("captureError"))
+        // 截图坏了之后读屏走"只看元素"的模式:动作结果不再带 screen 块,改用 interfaceStale 说清界面不可信
+        assertEquals("true", action.content.s("interfaceStale"))
         assertEquals(0, s.shots)
     }
 
