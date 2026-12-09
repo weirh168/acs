@@ -250,6 +250,8 @@ class AppAccessScreenPortTest {
         val OWN = setOf("getAppAccess", "checkAppAccess")
 
         /** 不碰任何 App 界面、原样转交的成员;按目标挑 App 的系统动作由端口自己看名单。加进来要说得出为什么。 */
-        val PASS_THROUGH = setOf("systemAction", "systemCommand", "bulkCalendarInsert", "listApps", "otherProfiles", "appCopies", "getAfterTask")
+        val PASS_THROUGH = setOf("systemAction", "systemCommand", "bulkCalendarInsert", "listApps", "otherProfiles", "appCopies", "getAfterTask",
+            // 只回包名(元数据),不采集界面内容;真去读那一屏时 snapshot/动作自己还会被核对
+            "foregroundPackages", "userForegroundPackages")
     }
 }

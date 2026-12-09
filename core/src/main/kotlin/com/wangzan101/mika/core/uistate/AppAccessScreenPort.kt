@@ -134,6 +134,9 @@ class AppAccessScreenPort(
     /** 直接问下面那个端口;拿不到就 null,由调用方当作「不知道」。 */
     override suspend fun foregroundPackages(): List<String?>? = inner.foregroundPackages()
 
+    /** 用户主屏那份,同上:只读包名、不碰界面内容,否则每次判断「要开的 App 已在不在前台」都要过一遍边界。 */
+    override suspend fun userForegroundPackages(): List<String?>? = inner.userForegroundPackages()
+
     override suspend fun openAppCopy(packageName: String, userId: Int, cold: Boolean): ActionResult {
         target(packageName)
         return inner.openAppCopy(packageName, userId, cold)
