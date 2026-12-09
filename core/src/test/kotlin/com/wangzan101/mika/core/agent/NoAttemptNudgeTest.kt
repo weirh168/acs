@@ -45,7 +45,7 @@ class NoAttemptNudgeTest {
             com.wangzan101.mika.core.testing.answerReply("我做不到"),
         )
         val loop = AgentLoop(m, toolDispatcher(screen), "BASE")
-        loop.run("看看这个按钮")
+        loop.run("打开这个按钮")
         // 失败后第一次文字回答被退回(历史里带失败提示),第二次才允许收尾
                 val nudged = m.requests.any { req ->
             req.flatMap { it.parts }.any { p ->

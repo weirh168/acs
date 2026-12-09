@@ -459,7 +459,7 @@ class AgentLoop(
         var acted = false
         // 首字之前的状态里放一句填充语,用户知道听见了(模型首 token 常 1 秒以上)
         var sawText = false
-        fun fillerPreview(p: String?): String? = if (p.isNullOrBlank() && !sawText) "好，我看一下。" else p
+        fun fillerPreview(p: String?): String? = if (p.isNullOrBlank() && !sawText) FILLER_PREVIEW else p
         var paymentHandedOver = false
         // 用户回答了追问、还没做别的事:这时就要交回答,先提醒一次照做(见 [owedFollowUp])
         var answered: String? = null
@@ -702,8 +702,9 @@ class AgentLoop(
                         "这是定位任务:必须调用 phone_find_visually 在屏幕上框出目标(不是 phone_find),再按返回的框报位置。只打开 App 或只描述界面不算完成。")
                     continue
                 }
-                // 只读屏不算动手:仅在"已经调用过工具"时才追这一条;一句话都没动手的走原有空回复提醒
-                if (actNudges < 1 && acted && !didAction && looksDoable(task)) {
+                // 只读屏不算动手:仅在"已经调用过工具"时才追这一条;一句话都没动手的走原有空回复提醒。
+                // 上一步是失败动作时不追这条:失败有更准的话要说(见下面的 failNudges),别拿"没动手"盖过去
+                if (actNudges < 1 && acted && !didAction && !lastActionFailed && looksDoable(task)) {
                     actNudges++
                     history += ctx.notice("operation_result",
                         if (actNudges == 1)
@@ -712,7 +713,8 @@ class AgentLoop(
                             "再说一次:不要解释,不要道歉,现在就做这一个动作。只观察不操作会被判为没完成。")
                     continue
                 }
-                // 2.上一次动作失败后又想用文字收尾:要求要么换做法重试一次,要么明确报做不到
+                // 2.上一次动作失败后又想用文字收尾:要求要么换做法重试一次,要么明确报做不到。
+                // 只在"看起来是能做的事"时追:被关卡拦下(问用户/接管)不算失败,别拿这条盖过去
                 if (failNudges < 1 && lastActionFailed && looksDoable(task)) {
                     failNudges++
                     history += ctx.notice("operation_result",
@@ -806,10 +808,13 @@ class AgentLoop(
                         (if (verdicts.isEmpty()) emptyMap() else mapOf("guard" to JsonArray(verdicts.map { it.toJson() }))) +
                         (advice?.let { mapOf("advice" to JsonPrimitive(it)) } ?: emptyMap()))
                     val isError = (e.content["ok"] as? JsonPrimitive)?.booleanOrNull == false
-                    // 1/2:只有"真的动了屏幕/系统"的成功动作才算动手;失败要等一次成功动作才清掉
+                    // 1/2:只有"真的动了屏幕/系统"的成功动作才算动手;失败要等一次成功动作才清掉。
+                    // 组合动作(phone_run / do_steps)自己不动屏,动的是里面的子步,但它们跑的就是动作,也算动手——
+                    // 不算的话模型做完一整批还会被判"只读屏不算",白挨一次提醒多问一轮。
                     val verbNow = tools.verb(first.name)
-                    if (!isError && verbNow in ACTION_VERBS) didAction = true
-                    if (!isError && verbNow in ACTION_VERBS) lastActionFailed = false
+                    val actedNow = !isError && (verbNow in ACTION_VERBS || tools.composite(first.name))
+                    if (actedNow) didAction = true
+                    if (actedNow) lastActionFailed = false
                     if (isError) lastActionFailed = true
                     runCatching { PromptMetrics.toolResult(step, first.name, isError, content.toString()) }
                     // 2.31:写动作幂等守卫:同一调用(工具+参数)失败两次后不再重试,改为要求换做法/说明。
@@ -1016,7 +1021,8 @@ class AgentLoop(
         val steers = inbox?.takeSteers().orEmpty()
         interruptedStep = step
         val current = _state.value as? TaskState.Running
-        val partial = current?.takeIf { it.step == step }?.preview?.trim()
+        // 填充语("好，我看一下。")是我们自己塞给界面的,不是模型说的话:用户没看到模特模型真的写出字来时,不记进历史
+        val partial = current?.takeIf { it.step == step }?.preview?.trim()?.takeIf { it != FILLER_PREVIEW }
         if (current?.preview != null) _state.value = current.copy(preview = null)
         if (!partial.isNullOrEmpty() && steers.isNotEmpty()) {
             history += Message(Role.Assistant, listOf(Part.Text(partial)), Author.Mika)
@@ -1233,6 +1239,8 @@ class AgentLoop(
 
     companion object {
         const val STEER_MARKER = "<user_interjection>"
+        /** 首字之前先放一句填充语,用户知道听见了(模型首 token 常 1 秒以上);它不是模型说的话。 */
+        private const val FILLER_PREVIEW = "好，我看一下。"
         const val DEFAULT_MAX_STEPS = 60
         /** 正常任务没有固定步数截止；显式步数预算只用于评测和指定上限的子任务。 */
         const val UNLIMITED_STEPS = Int.MAX_VALUE

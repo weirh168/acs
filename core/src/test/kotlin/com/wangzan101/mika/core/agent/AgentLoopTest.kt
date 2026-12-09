@@ -174,7 +174,7 @@ class AgentLoopTest {
         val end = AgentLoop(model, toolDispatcher(port, inlineScreen = true, recordFrames = true), "BASE", sink = object : RunSink {
             override fun event(e: RunEvent) { events += e }
         }).run("打开消息")
-        assertTrue(end is TaskState.Succeeded)
+        assertTrue("$end", end is TaskState.Succeeded)
         assertEquals(2, model.requests.size)
         assertEquals(2, screen.calls.size)
         assertEquals(0, screenshots)
