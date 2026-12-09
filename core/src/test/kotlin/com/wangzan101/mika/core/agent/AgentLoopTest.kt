@@ -812,8 +812,15 @@ class AgentLoopTest {
         }
         l = AgentLoop(spy, toolDispatcher(FakeScreen()), "B")
         l.run("t")
-        assertEquals(TaskState.Running(1, ""), seen[0])
-        assertEquals(TaskState.Running(2, "打开设置"), seen[1])
+        val first = seen[0] as TaskState.Running
+        assertEquals(1, first.step)
+        assertEquals("", first.note)
+        // 首 token 之前先放一句填充语(见 AgentLoop.fillerPreview):模型首字常要等一秒以上,
+        // 这一句让用户知道听见了。整段提示语不该进 note/narration,所以只断言前两个字段。
+        assertTrue("首字之前应有填充语: $first", !first.preview.isNullOrBlank())
+        val second = seen[1] as TaskState.Running
+        assertEquals(2, second.step)
+        assertEquals("打开设置", second.note)
     }
 
     private fun distinctWaits(n: Int, from: Int = 1) = (from until from + n).map { tools(call("wait", """{"seconds":${it / 10.0}}""")) }
