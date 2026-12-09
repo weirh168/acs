@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/m23report.py [--last N] [--top-k N] [--dir DIR] [--out FILE]
 # -*- coding: utf-8 -*-
 """导出「热榜TOP23 × S4 top-k 交集」对比表为彩色 DOCX。
 

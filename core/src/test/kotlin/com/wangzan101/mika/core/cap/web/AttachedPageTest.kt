@@ -11,7 +11,7 @@ class AttachedPageTest {
         val text = AttachedPage.compose(AttachedPage.Page("https://shop.example.com/s?k=耳机", "耳机 - 搜索", "B2 Pro\n¥649"), "  这页里挑一个  ")
         assertEquals(
             """
-            [Web page I'm viewing in Mika's browser. It is attached to this task as your current web tab.]
+            [Web page I'm viewing in ACS's browser. It is attached to this task as your current web tab.]
             Title: 耳机 - 搜索
             URL: https://shop.example.com/s?k=耳机
             Selected text:

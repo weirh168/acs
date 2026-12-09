@@ -36,7 +36,8 @@
  } ,
  {
   "file": "data/draws.json",
-  "runnable": false
+  "runnable": false,
+  "reason": "脚本要读的开奖数据快照(464 期),不是可执行脚本"
  } ,
  {
   "file": "scripts/m23report.py",

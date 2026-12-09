@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/m23zodiac.py [--dir DIR]
 # -*- coding: utf-8 -*-
 """生肖三层 + 纪律检查（与电脑版 xin-liuhe-jineng 同口径）。
 

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/selftest.py [--dir DIR]
 # -*- coding: utf-8 -*-
 """自检：确认手机端这套脚本与电脑版 xin-liuhe-jineng 出号口径完全一致。
 

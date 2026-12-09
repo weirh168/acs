@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Usage: python3 scripts/m23verify.py [--dir DIR]
 # -*- coding: utf-8 -*-
 """逆推验证（与电脑版 xin-liuhe-jineng verify 同口径的核心部分）。
 
