@@ -224,7 +224,9 @@ class ToolDispatcher internal constructor(
 
     /** 只读的调用(读屏、报失败一类):工具声明会改变屏幕、页面或沙箱的一律拒绝,那些只能经执行入口做。 */
     suspend fun executeRead(call: Part.ToolCall, step: Int? = null): ToolExecution {
-        val tool = registry.declared(call.name)
+        // 查和 dispatch 同一张表:只在"列给模型"的那张表里查,登记了但没列的写工具(如生图/生视频)
+        // 会从读通道溜过去照常执行。名字不认识的仍交给 dispatch 报 unknown。
+        val tool = registry[call.name]
         if (tool != null && (!tool.readOnly || !tool.readOnly(parseArgs(call.argsJson)))) {
             return fail("not_a_read", Feedback.format("not_a_read", "tool" to call.name), recoverable = false)
         }
