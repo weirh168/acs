@@ -120,8 +120,9 @@ class ActionExecutor(
         var call = given
         var args = givenArgs
         var note: JsonObject? = null
-        tools.interfaces.checkAppAccess(tools.declared(call.name))
-        when (val d = tools.interfaces.described(tools.declared(call.name), args)) {
+        val declared = tools.declared(call.name)
+        tools.interfaces.checkAppAccess(declared)
+        when (val d = tools.interfaces.described(declared, args)) {
             is Described.Failed -> return ran(Step(call, args, origin, emptyList(), writing = false, offScreen, verb, null, followUp, reads, preset = d.result))
             is Described.Resolved -> { args = d.args; call = call.copy(argsJson = d.args.toString()); note = d.note }
             null -> Unit
@@ -159,7 +160,11 @@ class ActionExecutor(
         }
         // 用户已经在确认卡片上批过(或本任务已授权/自主执行):直接视作 confirmed,
         // 不再让 RiskyActions 为同一个动作二次询问。
-        if (decision.cardApproved && (args["confirmed"] as? JsonPrimitive)?.booleanOrNull != true) {
+        // 只给**声明了** confirmed 的工具补(点是其中最典型的,见 Tap/CompositeTools);
+        // 别的工具的参数校验会把多出来的字段当未知参数整条拒掉——
+        // 自主执行时每个调用都会中,表现成"任务一开始就 invalid_arguments"。
+        val takesConfirmed = declared?.def?.allowed?.contains("confirmed") == true
+        if (decision.cardApproved && takesConfirmed && (args["confirmed"] as? JsonPrimitive)?.booleanOrNull != true) {
             args = JsonObject(args + ("confirmed" to JsonPrimitive(true)))
             call = call.copy(argsJson = args.toString())
         }
