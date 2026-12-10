@@ -273,6 +273,8 @@
     <string name="trace_confirm_body">Request bodies are stored and may contain private content such as call text. Logs stay on this device and can be cleared at any time.</string>
     <string name="trace_confirm_ok">Turn on</string>
     <string name="calls_pick_use">Fill number</string>
+    <string name="calls_guard_title">AI calls cannot be answered right now</string>
+    <string name="calls_guard_body">The built-in helper or background standby is not up. Open ACS › AI calls › answer, and follow the hint (connect the computer once or turn on wireless debugging). It recovers by itself once the helper is back.</string>
 </resources>
 
 

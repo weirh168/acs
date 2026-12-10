@@ -25,9 +25,11 @@ class CallStandbyPolicyTest {
         assertTrue(CallStandbyPolicy.optedIn(enabled, userUnlocked = true))
         assertFalse(CallStandbyPolicy.optedIn(enabled, userUnlocked = false))
         assertFalse(CallStandbyPolicy.optedIn(enabled.copy(autoAnswer = false), userUnlocked = true))
-        // 音频「已实测」不再当开关的前置条件(见 CallPolicy.callerAllowed 的说明:验证标记会随通道/升级丢失,
-        // 拿它当门会让自动接听静默变成已关闭,用户只会以为坏了);待机照常判定,缺失只在界面上提示
-        assertTrue(CallStandbyPolicy.optedIn(enabled.copy(audioVerified = false), userUnlocked = true))
+        // 待机必须和"来电到底接不接"同口径(autoAnswerBlocker 先看 audioVerified):
+        // 否则会出现"待机在跑、每通来电都被挡"的空转
+        assertFalse(CallStandbyPolicy.optedIn(enabled.copy(audioVerified = false), userUnlocked = true))
+        // 而"没有可接的号码来源"同样接不了,待机也不该算数
+        assertFalse(CallStandbyPolicy.optedIn(enabled.copy(preset = CallPreset.LIST, allowedIncomingNumbers = emptySet()), userUnlocked = true))
         assertFalse(CallStandbyPolicy.optedIn(enabled.copy(credentialsConfigured = false), userUnlocked = true))
     }
 

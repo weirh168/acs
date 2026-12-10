@@ -143,4 +143,6 @@
     <string name="calls_notification_connecting_audio">Подключение звука звонка</string>
     <string name="calls_notification_connected_waiting">ИИ подключён. Ожидание речи собеседника. Вы можете перехватить звонок в любой момент.</string>
     <string name="calls_notification_connected">ИИ подключён. Вы можете перехватить звонок в любой момент.</string>
+    <string name="calls_guard_title">ИИ-звонки сейчас не принимаются</string>
+    <string name="calls_guard_body">Встроенный помощник или фоновый режим ожидания не запущены. Откройте ACS › ИИ-звонки › приём и следуйте подсказке (подключите компьютер один раз или включите беспроводную отладку). Восстановится автоматически, когда помощник вернётся.</string>
 </resources>

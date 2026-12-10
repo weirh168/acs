@@ -106,12 +106,49 @@ object CallGuard {
                 " standby=" + standby + " tries=" + tries + " creds=" + creds +
                 (failure?.let { " failure=$it" } ?: "")
             ReminderLog.append(app, summary)
+            // 起不来就明说:用户最怕的是"电话不接、又不知道为什么"。6 小时内只提醒一次。
+            if (authorized && !standby) notifyBroken(app)
             summary
         }
     }
 
-    /** 装一次 15 分钟巡检;重复调用只会更新同一个 PendingIntent。 */
-    fun scheduleWatchdog(context: Context) {
+    /** 起不来时发一条通知(6 小时内只提醒一次):别让用户靠"电话没接"才发现。 */
+    private fun notifyBroken(context: Context) {
+        runCatching {
+            val p = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            if (now - p.getLong("broken_notice_at", 0L) < 6 * 60 * 60 * 1000L) return
+            val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+            val channel = "acs_call_guard"
+            if (Build.VERSION.SDK_INT >= 26) {
+                manager.createNotificationChannel(
+                    android.app.NotificationChannel(
+                        channel, context.getString(com.wangzan101.mika.R.string.calls_title),
+                        android.app.NotificationManager.IMPORTANCE_DEFAULT,
+                    ),
+                )
+            }
+            val open = PendingIntent.getActivity(
+                context, 0,
+                Intent(context, com.wangzan101.mika.ui.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+            val body = context.getString(com.wangzan101.mika.R.string.calls_guard_body)
+            val note = android.app.Notification.Builder(context, channel)
+                .setSmallIcon(android.R.drawable.stat_sys_phone_call)
+                .setContentTitle(context.getString(com.wangzan101.mika.R.string.calls_guard_title))
+                .setContentText(body)
+                .setStyle(android.app.Notification.BigTextStyle().bigText(body))
+                .setContentIntent(open)
+                .setAutoCancel(true)
+                .build()
+            manager.notify(90_120, note)
+            p.edit().putLong("broken_notice_at", now).apply()
+        }
+    }
+
+    /** 装一次 15 分钟巡检;重复调用只会更新同一个 PendingIntent。 */    fun scheduleWatchdog(context: Context) {
         val app = context.applicationContext ?: return
         runCatching {
             val manager = app.getSystemService(AlarmManager::class.java) ?: return

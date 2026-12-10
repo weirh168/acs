@@ -197,8 +197,16 @@ class CallStandbyService : Service() {
 }
 
 internal object CallStandbyPolicy {
+    /**
+     * 常驻待命算不算"用户真的开了"。
+     *
+     * 必须和 [com.wangzan101.mika.calls.CallRuntime] 里挡自动接听的那几道门同口径
+     * (autoAnswerBlocker:音频已实测 → 有可接的号码来源 → 其余前置),
+     * 否则会出现"待机显示在跑、来电却每一通都被挡"的空转,用户只会以为功能坏了。
+     */
     fun optedIn(config: CallConfig, userUnlocked: Boolean): Boolean =
-        userUnlocked && config.enabled && config.autoAnswer && config.credentialsConfigured
+        userUnlocked && config.enabled && config.autoAnswer && config.audioVerified &&
+            config.credentialsConfigured && CallPolicy.answersSomeCallers(config)
 
     fun interactiveForeground(visible: Boolean, interactive: Boolean, keyguardShowing: Boolean): Boolean =
         visible && interactive && !keyguardShowing

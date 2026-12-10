@@ -143,4 +143,6 @@
     <string name="calls_notification_connecting_audio">A ligar o áudio da chamada</string>
     <string name="calls_notification_connected_waiting">IA ligada. A aguardar que a outra pessoa fale. Pode assumir a chamada a qualquer momento.</string>
     <string name="calls_notification_connected">IA ligada. Pode falar pessoalmente a qualquer momento.</string>
+    <string name="calls_guard_title">As chamadas de IA não podem ser atendidas agora</string>
+    <string name="calls_guard_body">O assistente integrado ou o modo de espera em segundo plano não está ativo. Abra ACS › Chamadas de IA › atender e siga a dica (conecte o computador uma vez ou ative a depuração sem fio). Recupera sozinho quando o assistente volta.</string>
 </resources>

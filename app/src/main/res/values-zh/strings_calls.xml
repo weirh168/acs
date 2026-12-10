@@ -273,6 +273,8 @@
     <string name="trace_confirm_body">会保存请求正文，可能包含通话内容等隐私信息。日志只留在本机，可随时关闭并清空。</string>
     <string name="trace_confirm_ok">知道了，打开</string>
     <string name="calls_pick_use">填入号码</string>
+    <string name="calls_guard_title">AI 电话暂时接不了</string>
+    <string name="calls_guard_body">内置助手或后台待命没起来。打开 ACS 的「AI 接打电话」页，按提示连一次电脑或打开无线调试；助手一回来会自动恢复。</string>
 </resources>
 
 
