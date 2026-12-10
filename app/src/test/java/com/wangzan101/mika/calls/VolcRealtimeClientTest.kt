@@ -115,12 +115,10 @@ class VolcRealtimeClientTest {
             withTimeout(3_000) {
                 assertEquals(VolcRealtimeEvent.AssistantAudioStarted, observed.receive())
                 assertArrayEquals(byteArrayOf(1, 2), (observed.receive() as VolcRealtimeEvent.Audio).pcm)
-                // 打断后旧响应的残余帧可能还会到一帧(协议没保证丢弃);跳过音频帧后比"说话/转写"的顺序
-                suspend fun nextNonAudio(): VolcRealtimeEvent {
-                    while (true) { val e = observed.receive(); if (e !is VolcRealtimeEvent.Audio) return e }
-                }
-                assertEquals(VolcRealtimeEvent.UserSpeaking, nextNonAudio())
-                assertEquals(VolcRealtimeEvent.UserTranscript("你好", false), nextNonAudio())
+                // 对方插话不打断 AI 这一句(产品有意:让 AI 把话说完),所以这一帧照常播
+                assertEquals(VolcRealtimeEvent.UserSpeaking, observed.receive())
+                assertArrayEquals(byteArrayOf(2, 2), (observed.receive() as VolcRealtimeEvent.Audio).pcm)
+                assertEquals(VolcRealtimeEvent.UserTranscript("你好", false), observed.receive())
                 assertEquals(VolcRealtimeEvent.UserTranscript("你好呀", false), observed.receive())
                 assertEquals(VolcRealtimeEvent.UserTranscript("你好呀。", true), observed.receive())
                 assertEquals(VolcRealtimeEvent.UserSpeechEnded, observed.receive())
