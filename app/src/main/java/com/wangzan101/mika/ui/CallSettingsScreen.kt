@@ -1008,9 +1008,12 @@ private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolea
     ) {
         Text("自动接听暂时用不了", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.warn)
         if (!shellConnected && usbCommand != null) {
+            // 挡自动接听的可能不止一条:内置助手没跑、音频没确认、接听范围为空……
+            // 以前这一支只讲助手,用户把助手连上后还是接不了,却看不出还差哪一步。先照实说原因。
             Text(
-                "内置助手没在跑,电话这一路就没法工作。把手机的 USB 数据线插到电脑上,在电脑里双击 acs-helper.cmd," +
-                    "或者跑下面这条命令;助手一连上会自动补好配置、自动开始待命,这里不用再点按钮。",
+                "$reason。内置助手没在跑,电话这一路就没法工作。" +
+                    "把手机的 USB 数据线插到电脑上,在电脑里双击 acs-helper.cmd,或者跑下面这条命令;" +
+                    "助手一连上会自动补好配置、自动开始待命。连上后如果还提示音频没确认,把下面「已实测本机通话双方均能听到声音」勾上。",
                 fontSize = 13.sp, color = MikaTheme.colors.ink2,
             )
             Text(
