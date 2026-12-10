@@ -90,12 +90,9 @@ class StatusCopyTest {
         val b = StatusCopy.banner(both)
         // 卡片上只留频道名(短标题),完整说明在 detail 里
         assertEquals("「需要你处理」", b.title)
-        assertEquals(
-            "要你接手或同意时，这类通知现在只安静地进通知栏，容易错过。「任务结果」的通知也一样。点「去打开」，打开「在屏幕上弹出」。\n" +
-                "系统设置 › 应用 › ACS › 通知 › 需要你处理 › 在屏幕上弹出（有的系统叫「横幅」「悬浮通知」）",
-            b.detail,
-        )
-        assertEquals("去打开", b.link)
+        // 卡片上只留短标题 + 一个动作;完整说明在 explain()(详情页)里,别在横幅上再铺一遍
+        assertEquals("", b.detail)
+        assertEquals("看看怎么改", b.link)
         assertEquals(Fix.OpenAttentionChannel, StatusCopy.directFix(both))
         assertEquals(Fix.OpenAttentionChannel, StatusCopy.explain(both, "14").fix)
 
@@ -103,8 +100,10 @@ class StatusCopyTest {
         assertFalse(attentionOnly.detail.contains("也一样"))
 
         val resultOnly = Problem.AttentionLowered(attention = false, result = true)
-        assertEquals("「任务结果」的通知不会弹出", StatusCopy.banner(resultOnly).title)
-        assertTrue(StatusCopy.banner(resultOnly).detail.contains("通知 › 任务结果 › 在屏幕上弹出"))
+        val r = StatusCopy.banner(resultOnly)
+        assertEquals("「任务结果」", r.title)
+        // 横幅只留短标题 + 动作;完整说明在 explain()(详情页)里,不再铺在卡片上
+        assertEquals("", r.detail)
         assertEquals(Fix.OpenResultChannel, StatusCopy.directFix(resultOnly))
         val e = StatusCopy.explain(resultOnly, "14")
         assertEquals("去打开", e.action)
