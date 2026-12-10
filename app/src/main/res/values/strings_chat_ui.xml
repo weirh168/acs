@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">Browser</string>
     <string name="chat_ui_ai_calls_desc">AI call answering</string>
     <string name="chat_ui_contact_author">Contact the author</string>
-    <string name="chat_ui_contact_author_sub">Scan to add on WeChat · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">Scan with WeChat to add “破局有道”</string>
+    <string name="chat_ui_contact_author_sub">Scan to add on WeChat</string>
+    <string name="chat_ui_wechat_scan_add">Scan with WeChat to add this account</string>
     <string name="chat_ui_author_qr_desc">Author’s WeChat QR code; long-press to save it and open WeChat scan</string>
     <string name="chat_ui_qr_saved_opening">Saved to gallery · Opening WeChat scan</string>
     <string name="chat_ui_qr_long_press_hint">Long-press the QR code: save it to the gallery and open WeChat scan</string>

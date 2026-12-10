@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">Navegador</string>
     <string name="chat_ui_ai_calls_desc">Atendimento de chamadas com IA</string>
     <string name="chat_ui_contact_author">Falar com o autor</string>
-    <string name="chat_ui_contact_author_sub">Escaneie para adicionar no WeChat · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">Escaneie com o WeChat para adicionar “破局有道”</string>
+    <string name="chat_ui_contact_author_sub">Escaneie para adicionar no WeChat</string>
+    <string name="chat_ui_wechat_scan_add">Escaneie com o WeChat para adicionar this account</string>
     <string name="chat_ui_author_qr_desc">QR code de WeChat do autor; toque e segure para salvar e abrir o leitor do WeChat</string>
     <string name="chat_ui_qr_saved_opening">Salvo na galeria · Abrindo o leitor do WeChat</string>
     <string name="chat_ui_qr_long_press_hint">Toque e segure o QR code: salve na galeria e abra o leitor do WeChat</string>

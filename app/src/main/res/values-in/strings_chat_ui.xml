@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">Peramban</string>
     <string name="chat_ui_ai_calls_desc">Penjawaban panggilan AI</string>
     <string name="chat_ui_contact_author">Hubungi penulis</string>
-    <string name="chat_ui_contact_author_sub">Pindai untuk menambah di WeChat · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">Pindai dengan WeChat untuk menambah “破局有道”</string>
+    <string name="chat_ui_contact_author_sub">Pindai untuk menambah di WeChat</string>
+    <string name="chat_ui_wechat_scan_add">Pindai dengan WeChat untuk menambah this account</string>
     <string name="chat_ui_author_qr_desc">Kode QR WeChat penulis; tekan lama untuk menyimpan dan membuka pemindai WeChat</string>
     <string name="chat_ui_qr_saved_opening">Tersimpan di galeri · Membuka pemindai WeChat</string>
     <string name="chat_ui_qr_long_press_hint">Tekan lama kode QR: simpan ke galeri dan buka pemindai WeChat</string>

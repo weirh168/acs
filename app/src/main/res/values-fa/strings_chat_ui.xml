@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">مرورگر</string>
     <string name="chat_ui_ai_calls_desc">پاسخ به تماس با هوش مصنوعی</string>
     <string name="chat_ui_contact_author">تماس با نویسنده</string>
-    <string name="chat_ui_contact_author_sub">برای افزودن در WeChat اسکن کنید · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">با WeChat اسکن کنید تا «破局有道» اضافه شود</string>
+    <string name="chat_ui_contact_author_sub">برای افزودن در WeChat اسکن کنید</string>
+    <string name="chat_ui_wechat_scan_add">با WeChat اسکن کنید تا this account اضافه شود</string>
     <string name="chat_ui_author_qr_desc">کد QR WeChat نویسنده؛ برای ذخیره و باز کردن اسکنر WeChat نگه دارید</string>
     <string name="chat_ui_qr_saved_opening">در گالری ذخیره شد · اسکنر WeChat در حال باز شدن است</string>
     <string name="chat_ui_qr_long_press_hint">روی کد QR نگه دارید: در گالری ذخیره و اسکنر WeChat باز شود</string>

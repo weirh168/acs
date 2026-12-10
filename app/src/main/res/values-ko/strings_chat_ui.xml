@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">브라우저</string>
     <string name="chat_ui_ai_calls_desc">AI 통화 응답</string>
     <string name="chat_ui_contact_author">작성자에게 연락</string>
-    <string name="chat_ui_contact_author_sub">스캔해서 WeChat 추가 · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">WeChat으로 스캔하여 “破局有道” 추가</string>
+    <string name="chat_ui_contact_author_sub">스캔해서 WeChat 추가</string>
+    <string name="chat_ui_wechat_scan_add">WeChat으로 스캔하여 this account 추가</string>
     <string name="chat_ui_author_qr_desc">작성자 WeChat QR 코드. 길게 누르면 저장하고 WeChat 스캔을 엽니다</string>
     <string name="chat_ui_qr_saved_opening">앨범에 저장했습니다 · WeChat 스캔을 여는 중</string>
     <string name="chat_ui_qr_long_press_hint">QR 코드를 길게 누르세요: 앨범에 저장하고 WeChat 스캔을 엽니다</string>

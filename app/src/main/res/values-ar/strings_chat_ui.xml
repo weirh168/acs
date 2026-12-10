@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">المتصفح</string>
     <string name="chat_ui_ai_calls_desc">الرد على المكالمات بالذكاء الاصطناعي</string>
     <string name="chat_ui_contact_author">التواصل مع المؤلف</string>
-    <string name="chat_ui_contact_author_sub">امسح الرمز لإضافة WeChat · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">امسح باستخدام WeChat لإضافة «破局有道»</string>
+    <string name="chat_ui_contact_author_sub">امسح الرمز لإضافة WeChat</string>
+    <string name="chat_ui_wechat_scan_add">امسح باستخدام WeChat لإضافة this account</string>
     <string name="chat_ui_author_qr_desc">رمز QR لـ WeChat الخاص بالمؤلف؛ اضغط مطولًا لحفظه وفتح ماسح WeChat</string>
     <string name="chat_ui_qr_saved_opening">حُفظ في المعرض · جارٍ فتح ماسح WeChat</string>
     <string name="chat_ui_qr_long_press_hint">اضغط مطولًا على رمز QR: احفظه في المعرض وافتح ماسح WeChat</string>

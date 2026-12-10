@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">ブラウザ</string>
     <string name="chat_ui_ai_calls_desc">AI 電話応答</string>
     <string name="chat_ui_contact_author">作者に連絡</string>
-    <string name="chat_ui_contact_author_sub">QR をスキャンして WeChat を追加 · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">WeChat でスキャンして「破局有道」を追加</string>
+    <string name="chat_ui_contact_author_sub">QR をスキャンして WeChat を追加</string>
+    <string name="chat_ui_wechat_scan_add">WeChat でスキャンしてthis accountを追加</string>
     <string name="chat_ui_author_qr_desc">作者の WeChat QR コード。長押しで保存し、WeChat のスキャンを開きます</string>
     <string name="chat_ui_qr_saved_opening">アルバムに保存しました · WeChat のスキャンを開いています</string>
     <string name="chat_ui_qr_long_press_hint">QR コードを長押し:アルバムに保存して WeChat のスキャンを開く</string>

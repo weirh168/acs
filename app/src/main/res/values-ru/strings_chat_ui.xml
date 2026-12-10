@@ -21,8 +21,8 @@
     <string name="chat_ui_browser">Браузер</string>
     <string name="chat_ui_ai_calls_desc">Ответ на звонки с ИИ</string>
     <string name="chat_ui_contact_author">Связаться с автором</string>
-    <string name="chat_ui_contact_author_sub">Отсканируйте, чтобы добавить в WeChat · 破局有道</string>
-    <string name="chat_ui_wechat_scan_add">Отсканируйте в WeChat, чтобы добавить «破局有道»</string>
+    <string name="chat_ui_contact_author_sub">Отсканируйте, чтобы добавить в WeChat</string>
+    <string name="chat_ui_wechat_scan_add">Отсканируйте в WeChat, чтобы добавить this account</string>
     <string name="chat_ui_author_qr_desc">QR-код автора в WeChat; нажмите и удерживайте, чтобы сохранить и открыть сканер WeChat</string>
     <string name="chat_ui_qr_saved_opening">Сохранено в галерее · Открываем сканер WeChat</string>
     <string name="chat_ui_qr_long_press_hint">Нажмите и удерживайте QR-код: сохраните в галерею и откройте сканер WeChat</string>
