@@ -25,6 +25,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.douyin.DouyinClient
+import com.wangzan101.mika.douyin.describeUi
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.PageScaffold
@@ -59,7 +60,7 @@ fun DouyinScreen(onBack: () -> Unit) {
 
     suspend fun refresh() {
         val st = withContext(Dispatchers.IO) { client.status() }
-        statusLine = st.describe()
+        statusLine = st.describeUi()
     }
 
     LaunchedEffect(Unit) { runCatching { refresh() } }

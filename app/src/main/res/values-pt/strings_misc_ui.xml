@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">Apaga apenas os registros; não afeta o histórico de chamadas</string>
     <string name="misc_ui_trace_clear_confirm_title">Apagar todos os registros?</string>
     <string name="misc_ui_trace_clear_confirm_body">O registro detalhado será desligado e as execuções salvas serão apagadas. O histórico de chamadas não é afetado.</string>
+    <!-- Texto de Meus dados -->
+    <string name="misc_ui_my_data_headline_chats">%1$d conversas</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d memórias</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d acessos a sites</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">Ainda não lembra de nada</string>
+    <string name="misc_ui_my_data_row_memories_none">Memórias: nenhuma</string>
+    <string name="misc_ui_my_data_row_memories">Memórias: %1$d</string>
+    <string name="misc_ui_my_data_row_logins">Acessos: %1$d</string>
+    <string name="misc_ui_my_data_count_none">Nenhum</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">Ainda não resumiu nenhum hábito</string>
+    <string name="misc_ui_my_data_learned_hint">Hábitos de uso que ele resumiu sozinho</string>
+
+    <!-- Estado da autorização do Douyin e passos da autorização automática -->
+    <string name="misc_ui_douyin_status_unreachable">Não foi possível conectar à ponte do Douyin no computador: %1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">O Douyin ainda não está autorizado (ou a autorização expirou); é preciso ler o código de novo no computador</string>
+    <string name="misc_ui_douyin_status_ok">Douyin autorizado%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">, válido até %1$s</string>
+    <string name="misc_ui_douyin_auto_error">Erro na autorização automática: %1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">A acessibilidade não está conectada e a autorização automática precisa dela para tocar em «Confirmar login»</string>
+    <string name="misc_ui_douyin_auto_begin_failed">Não foi possível fazer o computador gerar o link de login: %1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">A autorização atual ainda é válida; não é preciso entrar de novo</string>
+    <string name="misc_ui_douyin_auto_no_link">O computador não forneceu um link de login</string>
+    <string name="misc_ui_douyin_auto_no_verification">A CLI deste computador não deu um link de confirmação, então só dá para ler o código</string>
+    <string name="misc_ui_douyin_auto_opening">Abrindo a página de confirmação no Douyin…</string>
+    <string name="misc_ui_douyin_auto_open_failed">Não foi possível abrir o Douyin; verifique se ele está instalado neste telefone</string>
+    <string name="misc_ui_douyin_auto_waiting">Aguardando o Douyin mostrar «Confirmar login»…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">O botão «Confirmar login» não apareceu no Douyin; talvez você não tenha entrado no Douyin ou a versão seja diferente</string>
+    <string name="misc_ui_douyin_auto_finishing">O Douyin confirmou; finalizando…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">O Douyin aceitou o toque, mas o computador não concluiu a confirmação; tente mais tarde</string>
 </resources>

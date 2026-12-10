@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">只删日志，不影响通话记录</string>
     <string name="misc_ui_trace_clear_confirm_title">清空全部日志？</string>
     <string name="misc_ui_trace_clear_confirm_body">会关闭详细日志并删掉已保存的运行记录，通话记录不受影响。</string>
+    <!-- 我的数据文案拼装 -->
+    <string name="misc_ui_my_data_headline_chats">%1$d 段对话</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d 条记忆</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d 个网站登录</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">还没有记住任何东西</string>
+    <string name="misc_ui_my_data_row_memories_none">记住的事 没有</string>
+    <string name="misc_ui_my_data_row_memories">记住的事 %1$d 条</string>
+    <string name="misc_ui_my_data_row_logins">登录网站 %1$d 个</string>
+    <string name="misc_ui_my_data_count_none">没有</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">还没有总结出习惯</string>
+    <string name="misc_ui_my_data_learned_hint">它自己总结的操作习惯</string>
+
+    <!-- 抖音授权状态与自动授权步骤 -->
+    <string name="misc_ui_douyin_status_unreachable">连不上电脑上的抖音桥：%1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">抖音还没授权（或授权已过期），需要在电脑上重新扫码</string>
+    <string name="misc_ui_douyin_status_ok">抖音已授权%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">，有效到 %1$s</string>
+    <string name="misc_ui_douyin_auto_error">自动授权出错：%1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">无障碍没连上，自动授权需要它来点「确认登录」</string>
+    <string name="misc_ui_douyin_auto_begin_failed">让电脑生成登录链接失败：%1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">当前授权还有效，不用重新登录</string>
+    <string name="misc_ui_douyin_auto_no_link">电脑没给出登录链接</string>
+    <string name="misc_ui_douyin_auto_no_verification">这台电脑的 CLI 没给确认链接，只能扫码</string>
+    <string name="misc_ui_douyin_auto_opening">正在抖音里打开确认页…</string>
+    <string name="misc_ui_douyin_auto_open_failed">打不开抖音，确认它装在这台手机上</string>
+    <string name="misc_ui_douyin_auto_waiting">等抖音显示「确认登录」…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">抖音里没出现「确认登录」按钮，可能没登录抖音或版本不同</string>
+    <string name="misc_ui_douyin_auto_finishing">抖音已确认，正在收尾…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">抖音点了确认，但电脑那边没确认成功，稍后再试</string>
 </resources>

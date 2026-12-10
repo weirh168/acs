@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">ログだけを削除し、通話履歴には影響しません</string>
     <string name="misc_ui_trace_clear_confirm_title">すべてのログを削除しますか？</string>
     <string name="misc_ui_trace_clear_confirm_body">詳細ログを停止し、保存済みの実行記録を削除します。通話履歴は影響を受けません。</string>
+    <!-- 自分のデータの文言 -->
+    <string name="misc_ui_my_data_headline_chats">%1$d 件の会話</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d 件の記憶</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d 件のサイトログイン</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">まだ何も覚えていません</string>
+    <string name="misc_ui_my_data_row_memories_none">覚えていること なし</string>
+    <string name="misc_ui_my_data_row_memories">覚えていること %1$d 件</string>
+    <string name="misc_ui_my_data_row_logins">サイトログイン %1$d 件</string>
+    <string name="misc_ui_my_data_count_none">なし</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">まだ習慣をまとめていません</string>
+    <string name="misc_ui_my_data_learned_hint">自分でまとめた操作の習慣</string>
+
+    <!-- 抖音の認可状態と自動認可のステップ -->
+    <string name="misc_ui_douyin_status_unreachable">パソコン上の抖音ブリッジに接続できません：%1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">抖音はまだ認可されていません（または期限切れ）。パソコンで読み取り直してください</string>
+    <string name="misc_ui_douyin_status_ok">抖音は認可済みです%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">、有効期限 %1$s</string>
+    <string name="misc_ui_douyin_auto_error">自動認可でエラー：%1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">アクセシビリティが未接続です。自動認可では「確認ログイン」を押すのに必要です</string>
+    <string name="misc_ui_douyin_auto_begin_failed">パソコンでログインリンクを作れませんでした：%1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">現在の認可はまだ有効です。再ログインは不要です</string>
+    <string name="misc_ui_douyin_auto_no_link">パソコンがログインリンクを返しませんでした</string>
+    <string name="misc_ui_douyin_auto_no_verification">このパソコンの CLI が確認リンクを返さないため、読み取りしかできません</string>
+    <string name="misc_ui_douyin_auto_opening">抖音で確認ページを開いています…</string>
+    <string name="misc_ui_douyin_auto_open_failed">抖音を開けません。この端末に入っているか確認してください</string>
+    <string name="misc_ui_douyin_auto_waiting">抖音が「確認ログイン」を表示するのを待っています…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">抖音に「確認ログイン」ボタンが出ません。抖音に未ログインか、バージョンが違う可能性があります</string>
+    <string name="misc_ui_douyin_auto_finishing">抖音が確認しました。仕上げています…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">抖音は確認を押しましたが、パソコン側で確認できませんでした。後でもう一度お試しください</string>
 </resources>

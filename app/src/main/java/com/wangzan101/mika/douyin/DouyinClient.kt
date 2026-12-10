@@ -1,8 +1,10 @@
 package com.wangzan101.mika.douyin
 
 import android.content.Context
+import com.wangzan101.mika.R
 import com.wangzan101.mika.core.douyin.DouyinPort
 import com.wangzan101.mika.core.douyin.DouyinStatus
+import com.wangzan101.mika.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -359,4 +361,19 @@ class DouyinClient(private val context: Context) : DouyinPort {
             }
         }
     }
+}
+
+/**
+ * 设置页上那一行授权状态。
+ *
+ * [DouyinStatus.describe] 在 core 模块里、拿不到界面文字资源,它那句是给 douyin_status 工具当 summary 用的;
+ * 界面上要按 App 语言显示,所以这里另给一条。
+ */
+fun DouyinStatus.describeUi(): String = when {
+    !reachable -> tr(R.string.misc_ui_douyin_status_unreachable, detail)
+    !loggedIn -> tr(R.string.misc_ui_douyin_status_logged_out)
+    else -> tr(
+        R.string.misc_ui_douyin_status_ok,
+        expiresAt?.let { tr(R.string.misc_ui_douyin_status_valid_until, it) } ?: "",
+    )
 }

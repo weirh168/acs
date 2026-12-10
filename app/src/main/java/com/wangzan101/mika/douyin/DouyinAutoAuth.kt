@@ -3,7 +3,9 @@ package com.wangzan101.mika.douyin
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.task.ReminderLog
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -28,7 +30,7 @@ object DouyinAutoAuth {
                 context.applicationContext,
                 "douyin autoauth: 异常 " + (e.message ?: e.javaClass.simpleName),
             )
-            onStep("自动授权出错:" + (e.message ?: e.javaClass.simpleName))
+            onStep(tr(R.string.misc_ui_douyin_auto_error, e.message ?: e.javaClass.simpleName))
             false
         }
 
@@ -41,29 +43,29 @@ object DouyinAutoAuth {
         val a11y = ScreenAccessibility.instance.value
         if (a11y == null) {
             log("无障碍没连上,没法自动点确认")
-            onStep("无障碍没连上,自动授权需要它来点「确认登录」")
+            onStep(tr(R.string.misc_ui_douyin_auto_no_a11y))
             return false
         }
 
         val began = runCatching { client.loginBegin() }.getOrElse {
             log("begin 失败 " + it.message)
-            onStep("让电脑生成登录链接失败:" + (it.message ?: ""))
+            onStep(tr(R.string.misc_ui_douyin_auto_begin_failed, it.message ?: ""))
             return false
         }
         if (!began.hasQr) {
             // 授权还有效时 CLI 直接复用,没有链接要开
             log("不需要授权(reused=" + began.reused + ")")
-            onStep(if (began.reused) "当前授权还有效,不用重新登录" else "电脑没给出登录链接")
+            onStep(if (began.reused) tr(R.string.misc_ui_douyin_auto_still_valid) else tr(R.string.misc_ui_douyin_auto_no_link))
             return false
         }
         val url = began.verificationUrl
         if (url.isNullOrBlank()) {
             log("没有 verification_url,只能扫码")
-            onStep("这台电脑的 CLI 没给确认链接,只能扫码")
+            onStep(tr(R.string.misc_ui_douyin_auto_no_verification))
             return false
         }
         log("打开抖音确认页 url_len=" + url.length)
-        onStep("正在抖音里打开确认页…")
+        onStep(tr(R.string.misc_ui_douyin_auto_opening))
 
         // 1) 交给抖音的 webview 打开
         val opened = runCatching {
@@ -74,12 +76,12 @@ object DouyinAutoAuth {
         }.getOrDefault(false)
         if (!opened) {
             log("打不开抖音 webview")
-            onStep("打不开抖音,确认它装在这台手机上")
+            onStep(tr(R.string.misc_ui_douyin_auto_open_failed))
             return false
         }
 
         // 2) 等「确认登录」出现并点它(最多 25 秒)
-        onStep("等抖音显示「确认登录」…")
+        onStep(tr(R.string.misc_ui_douyin_auto_waiting))
         val displayId = 0
         var tapped = false
         var waited = 0
@@ -102,22 +104,22 @@ object DouyinAutoAuth {
         }
         if (!tapped) {
             log("25 秒内没找到「确认登录」")
-            onStep("抖音里没出现「确认登录」按钮,可能没登录抖音或版本不同")
+            onStep(tr(R.string.misc_ui_douyin_auto_no_confirm))
             return false
         }
 
         // 3) 收尾:让 CLI 确认这次登录
-        onStep("抖音已确认,正在收尾…")
+        onStep(tr(R.string.misc_ui_douyin_auto_finishing))
         repeat(6) { i ->
             delay(1500)
             val r = runCatching { client.loginComplete() }.getOrDefault("error")
             log("complete#" + (i + 1) + " -> " + r)
             if (r == "success") {
-                onStep("授权成功")
+                onStep(tr(R.string.misc_ui_douyin_auth_ok))
                 return true
             }
         }
-        onStep("抖音点了确认,但电脑那边没确认成功,稍后再试")
+        onStep(tr(R.string.misc_ui_douyin_auto_not_confirmed))
         return false
     }
 

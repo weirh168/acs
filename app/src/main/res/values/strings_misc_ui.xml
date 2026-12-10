@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">Deletes logs only; call records are not affected</string>
     <string name="misc_ui_trace_clear_confirm_title">Clear all logs?</string>
     <string name="misc_ui_trace_clear_confirm_body">Detailed logging will be turned off and saved run records deleted. Call records are not affected.</string>
+    <!-- My data summary text -->
+    <string name="misc_ui_my_data_headline_chats">%1$d conversations</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d memories</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d website sign-ins</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">Nothing remembered yet</string>
+    <string name="misc_ui_my_data_row_memories_none">Memories: none</string>
+    <string name="misc_ui_my_data_row_memories">Memories: %1$d</string>
+    <string name="misc_ui_my_data_row_logins">Sign-ins: %1$d</string>
+    <string name="misc_ui_my_data_count_none">None</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">No habits summarized yet</string>
+    <string name="misc_ui_my_data_learned_hint">Usage habits it summarized itself</string>
+
+    <!-- Douyin authorization status and automatic authorization steps -->
+    <string name="misc_ui_douyin_status_unreachable">Cannot reach the Douyin bridge on the computer: %1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">Douyin is not authorized, or the authorization expired; scan the code on the computer again</string>
+    <string name="misc_ui_douyin_status_ok">Douyin is authorized%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">, valid until %1$s</string>
+    <string name="misc_ui_douyin_auto_error">Automatic authorization failed: %1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">Accessibility is not connected, and automatic authorization needs it to tap “Confirm sign-in”</string>
+    <string name="misc_ui_douyin_auto_begin_failed">Could not make the computer generate a sign-in link: %1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">The current authorization is still valid; no new sign-in is needed</string>
+    <string name="misc_ui_douyin_auto_no_link">The computer did not provide a sign-in link</string>
+    <string name="misc_ui_douyin_auto_no_verification">The CLI on this computer did not provide a confirmation link, so scanning is the only way</string>
+    <string name="misc_ui_douyin_auto_opening">Opening the confirmation page in Douyin…</string>
+    <string name="misc_ui_douyin_auto_open_failed">Could not open Douyin; check that it is installed on this phone</string>
+    <string name="misc_ui_douyin_auto_waiting">Waiting for Douyin to show “Confirm sign-in”…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">The “Confirm sign-in” button did not appear in Douyin; Douyin may not be signed in or the version may differ</string>
+    <string name="misc_ui_douyin_auto_finishing">Douyin confirmed; finishing up…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">Douyin accepted the tap, but the computer did not finish confirming; try again later</string>
 </resources>

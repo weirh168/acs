@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">يحذف السجلات فقط، ولا يؤثر على سجل المكالمات</string>
     <string name="misc_ui_trace_clear_confirm_title">هل تريد مسح كل السجلات؟</string>
     <string name="misc_ui_trace_clear_confirm_body">سيُوقف السجل المفصّل وتُحذف سجلات التشغيل المحفوظة. سجل المكالمات غير متأثر.</string>
+    <!-- نصوص بياناتي -->
+    <string name="misc_ui_my_data_headline_chats">%1$d محادثة</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d ذكرى</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d تسجيل دخول لموقع</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">لم يتذكر أي شيء بعد</string>
+    <string name="misc_ui_my_data_row_memories_none">ما يتذكره: لا شيء</string>
+    <string name="misc_ui_my_data_row_memories">ما يتذكره: %1$d</string>
+    <string name="misc_ui_my_data_row_logins">تسجيلات الدخول: %1$d</string>
+    <string name="misc_ui_my_data_count_none">لا شيء</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">لم يلخّص أي عادة بعد</string>
+    <string name="misc_ui_my_data_learned_hint">عادات الاستخدام التي لخّصها بنفسه</string>
+
+    <!-- حالة تخويل دوين وخطوات التخويل التلقائي -->
+    <string name="misc_ui_douyin_status_unreachable">تعذّر الاتصال بجسر دوين على الحاسوب: %1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">دوين غير مخوّل بعد (أو انتهت صلاحية التخويل)، ويلزم مسح الرمز من جديد على الحاسوب</string>
+    <string name="misc_ui_douyin_status_ok">دوين مخوّل%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">، صالح حتى %1$s</string>
+    <string name="misc_ui_douyin_auto_error">خطأ في التخويل التلقائي: %1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">إمكانية الوصول غير متصلة، والتخويل التلقائي يحتاجها للضغط على «تأكيد تسجيل الدخول»</string>
+    <string name="misc_ui_douyin_auto_begin_failed">تعذّر جعل الحاسوب ينشئ رابط تسجيل الدخول: %1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">التخويل الحالي ما زال صالحًا؛ لا حاجة لتسجيل الدخول من جديد</string>
+    <string name="misc_ui_douyin_auto_no_link">لم يوفّر الحاسوب رابط تسجيل دخول</string>
+    <string name="misc_ui_douyin_auto_no_verification">لم يعطِ الـ CLI على هذا الحاسوب رابط تأكيد، لذا لا يبقى سوى المسح</string>
+    <string name="misc_ui_douyin_auto_opening">جارٍ فتح صفحة التأكيد في دوين…</string>
+    <string name="misc_ui_douyin_auto_open_failed">تعذّر فتح دوين؛ تأكد من أنه مثبّت على هذا الهاتف</string>
+    <string name="misc_ui_douyin_auto_waiting">في انتظار أن يعرض دوين «تأكيد تسجيل الدخول»…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">لم يظهر زر «تأكيد تسجيل الدخول» في دوين؛ ربما لم تسجّل الدخول إلى دوين أو أن الإصدار مختلف</string>
+    <string name="misc_ui_douyin_auto_finishing">أكّد دوين؛ جارٍ الإنهاء…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">قبل دوين الضغط، لكن الحاسوب لم يُكمل التأكيد؛ أعد المحاولة لاحقًا</string>
 </resources>

@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">Hanya menghapus log; riwayat panggilan tidak terpengaruh</string>
     <string name="misc_ui_trace_clear_confirm_title">Hapus semua log?</string>
     <string name="misc_ui_trace_clear_confirm_body">Log detail akan dimatikan dan catatan proses yang tersimpan dihapus. Riwayat panggilan tidak terpengaruh.</string>
+    <!-- Teks data saya -->
+    <string name="misc_ui_my_data_headline_chats">%1$d percakapan</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d ingatan</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d login situs</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">Belum ada yang diingat</string>
+    <string name="misc_ui_my_data_row_memories_none">Yang diingat: tidak ada</string>
+    <string name="misc_ui_my_data_row_memories">Yang diingat: %1$d</string>
+    <string name="misc_ui_my_data_row_logins">Login: %1$d</string>
+    <string name="misc_ui_my_data_count_none">Tidak ada</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">Belum merangkum kebiasaan apa pun</string>
+    <string name="misc_ui_my_data_learned_hint">Kebiasaan pemakaian yang dirangkumnya sendiri</string>
+
+    <!-- Status otorisasi Douyin dan langkah otorisasi otomatis -->
+    <string name="misc_ui_douyin_status_unreachable">Tidak bisa terhubung ke jembatan Douyin di komputer: %1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">Douyin belum diotorisasi (atau otorisasinya kedaluwarsa); perlu dipindai ulang di komputer</string>
+    <string name="misc_ui_douyin_status_ok">Douyin sudah diotorisasi%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">, berlaku hingga %1$s</string>
+    <string name="misc_ui_douyin_auto_error">Kesalahan otorisasi otomatis: %1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">Aksesibilitas belum tersambung dan otorisasi otomatis memerlukannya untuk menekan “Konfirmasi masuk”</string>
+    <string name="misc_ui_douyin_auto_begin_failed">Komputer gagal membuat tautan masuk: %1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">Otorisasi saat ini masih berlaku; tidak perlu masuk lagi</string>
+    <string name="misc_ui_douyin_auto_no_link">Komputer tidak memberikan tautan masuk</string>
+    <string name="misc_ui_douyin_auto_no_verification">CLI di komputer ini tidak memberi tautan konfirmasi, jadi hanya bisa memindai</string>
+    <string name="misc_ui_douyin_auto_opening">Membuka halaman konfirmasi di Douyin…</string>
+    <string name="misc_ui_douyin_auto_open_failed">Douyin tidak bisa dibuka; pastikan aplikasinya terpasang di ponsel ini</string>
+    <string name="misc_ui_douyin_auto_waiting">Menunggu Douyin menampilkan “Konfirmasi masuk”…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">Tombol “Konfirmasi masuk” tidak muncul di Douyin; mungkin Anda belum masuk ke Douyin atau versinya berbeda</string>
+    <string name="misc_ui_douyin_auto_finishing">Douyin sudah mengonfirmasi; menyelesaikan…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">Douyin menerima ketukan, tetapi komputer tidak menyelesaikan konfirmasi; coba lagi nanti</string>
 </resources>

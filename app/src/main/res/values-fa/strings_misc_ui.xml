@@ -70,4 +70,34 @@
     <string name="misc_ui_trace_clear_note">فقط گزارش‌ها حذف می‌شوند؛ تاریخچه تماس‌ها دست‌نخورده می‌ماند</string>
     <string name="misc_ui_trace_clear_confirm_title">همه گزارش‌ها پاک شود؟</string>
     <string name="misc_ui_trace_clear_confirm_body">گزارش تفصیلی خاموش و اجراهای ذخیره‌شده حذف می‌شود. تاریخچه تماس‌ها تأثیر نمی‌گیرد.</string>
+    <!-- متن داده‌های من -->
+    <string name="misc_ui_my_data_headline_chats">%1$d گفت‌وگو</string>
+    <string name="misc_ui_my_data_headline_memories">%1$d یاد</string>
+    <string name="misc_ui_my_data_headline_logins">%1$d ورود به سایت</string>
+    <string name="misc_ui_my_data_row_subtitle_empty">هنوز چیزی به یاد ندارد</string>
+    <string name="misc_ui_my_data_row_memories_none">چیزهایی که به یاد می‌آورد: هیچ</string>
+    <string name="misc_ui_my_data_row_memories">چیزهایی که به یاد می‌آورد: %1$d</string>
+    <string name="misc_ui_my_data_row_logins">ورودها: %1$d</string>
+    <string name="misc_ui_my_data_count_none">هیچ</string>
+    <string name="misc_ui_my_data_count">%1$d %2$s</string>
+    <string name="misc_ui_my_data_learned_none">هنوز عادتی را جمع‌بندی نکرده است</string>
+    <string name="misc_ui_my_data_learned_hint">عادت‌های کاری که خودش جمع‌بندی کرده</string>
+
+    <!-- وضعیت مجوز دوئین و مراحل مجوزدهی خودکار -->
+    <string name="misc_ui_douyin_status_unreachable">اتصال به پل دوئین روی رایانه ممکن نشد: %1$s</string>
+    <string name="misc_ui_douyin_status_logged_out">دوئین هنوز مجوز نگرفته است (یا مجوز منقضی شده)؛ باید روی رایانه دوباره اسکن شود</string>
+    <string name="misc_ui_douyin_status_ok">دوئین مجاز است%1$s</string>
+    <string name="misc_ui_douyin_status_valid_until">، معتبر تا %1$s</string>
+    <string name="misc_ui_douyin_auto_error">خطا در مجوزدهی خودکار: %1$s</string>
+    <string name="misc_ui_douyin_auto_no_a11y">دسترسی‌پذیری وصل نیست و مجوزدهی خودکار برای زدن «تأیید ورود» به آن نیاز دارد</string>
+    <string name="misc_ui_douyin_auto_begin_failed">رایانه نتوانست پیوند ورود بسازد: %1$s</string>
+    <string name="misc_ui_douyin_auto_still_valid">مجوز فعلی هنوز معتبر است؛ نیازی به ورود دوباره نیست</string>
+    <string name="misc_ui_douyin_auto_no_link">رایانه پیوند ورودی نداد</string>
+    <string name="misc_ui_douyin_auto_no_verification">CLI این رایانه پیوند تأیید نداد، پس تنها راه اسکن است</string>
+    <string name="misc_ui_douyin_auto_opening">در حال باز کردن صفحه تأیید در دوئین…</string>
+    <string name="misc_ui_douyin_auto_open_failed">دوئین باز نشد؛ بررسی کنید روی این گوشی نصب است</string>
+    <string name="misc_ui_douyin_auto_waiting">در انتظار نمایش «تأیید ورود» در دوئین…</string>
+    <string name="misc_ui_douyin_auto_no_confirm">دکمه «تأیید ورود» در دوئین ظاهر نشد؛ شاید به دوئین وارد نشده‌اید یا نسخه متفاوت است</string>
+    <string name="misc_ui_douyin_auto_finishing">دوئین تأیید کرد؛ در حال جمع‌بندی…</string>
+    <string name="misc_ui_douyin_auto_not_confirmed">دوئین فشار را پذیرفت، اما رایانه تأیید را کامل نکرد؛ بعداً دوباره امتحان کنید</string>
 </resources>
