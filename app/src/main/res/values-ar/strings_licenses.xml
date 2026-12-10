@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">يُوزَّع PRoot (GPL-2.0-or-later) وtalloc (LGPL-3.0-or-later) مع حزمة ACS كبرنامجين مستقلين، ولا يرتبط بهما ACS. ويُنشر كودهما المصدري الكامل والرقع التي يطبقها ACS ونصوص البناء الخاصة بهما مع كل إصدار على صفحة إصدارات ACS باسم الملف mika-&lt;version&gt;-gpl-sources.tar.gz؛ كما يضم المجلد tools/sandbox/ في مستودع الكود عناوين الكود المصدري وقيم التحقق والرقع ونصوص البناء، فيمكنك إعادة بناءهما بنفسك.</string>
+    <string name="licenses_runtime_note">يُوزَّع النظام الذي يستخدمه ACS لتشغيل Python وNode وغيرهما داخل حزمة ACS، وهو مأخوذ من Alpine Linux 3.22؛ وتُدرج الحزم والتراخيص التي يحتويها واحدة واحدة أدناه. ويوجد الكود المصدري لحزم GPL وLGPL وMPL بينها (وصفات بناء Alpine والمصادر الأصلية) أيضًا في mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_package_note">الإصدار %1$s. %2$s</string>
+    <string name="licenses_license_per_package">ترخيص كل حزمة على حدة</string>
+    <string name="licenses_name_kotlin_stdlib">مكتبة Kotlin القياسية</string>
+    <string name="licenses_name_androidx">AndroidX (بما فيها Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (تجلبها مكتبات AndroidX)</string>
+    <string name="licenses_name_calls">تنفيذ ميزة المكالمات (calls/)</string>
+    <string name="licenses_note_acs">ACS نفسه، بما في ذلك مشغّل بيئة التشغيل وأمر mika ونصوص المهارات داخله. النص الكامل للترخيص في أعلى هذه الصفحة.</string>
+    <string name="licenses_note_proot">البيئة التي يستخدمها ACS لتشغيل Python وNode وغيرهما؛ الإصدار 5.4.0 مع رقعة واحدة (ينهي PRoot جميع العمليات الفرعية عند خروجه). %1$s</string>
+    <string name="licenses_note_talloc">الإصدار 2.4.3، دون تعديل، مربوط ساكنًا داخل برنامج PRoot. يمكنك إعادة ربطه بالكود المصدري والنصوص في tools/sandbox/.</string>
+    <string name="licenses_note_commons_compress">يفك ضغط بيئة التشغيل المرفقة عند أول تشغيل. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">اعتماد على Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">اعتماد على Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">اعتماد على Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 وغيره، إضافة إلى JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">الإصدار 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">الإصدار 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">تعريفات رسائل OTLP للتتبعات التفصيلية. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">ترميز Protobuf للتتبعات التفصيلية. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">الإصدار 4.12.0، يُستخدم للوصول إلى واجهات النماذج. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">الإصدار 3.6.0، اعتماد على OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6 وMaterial3 1.3.1 وActivity 1.9.3 وLifecycle 2.8.3 وCore 1.13.1 وWebKit 1.12.1 وغيرها من مكتبات الواجهة والنظام. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">طريقة الحصول على سياق النظام بهوية shell مقتدية بـ scrcpy، وتحتفظ ملفات المصدر ذات الصلة بالإسناد الأصلي في ترويستها.</string>
+    <string name="licenses_note_calls">تتضمن ميزة المكالمات (الاتصال والرد والإنهاء والرد بالذكاء الاصطناعي والتولي اليدوي وجسر صوت PCM وعميل الصوت الفوري) بموجب Apache-2.0؛ ويمر الصوت الفوري عبر واجهة WebSocket من Volcengine.</string>
+    <string name="licenses_note_xz_java">الإصدار 1.10، يفك ضغط بيئة التشغيل المرفقة عند أول تشغيل. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">الإصدار 3.5.3، يولّد رمز QR لربط WeChat على الجهاز. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">الإصدار 0.30.1 (مع إضافتي الجداول والشطب)؛ يحوّل Markdown في الردود إلى بنية للعرض. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">الإصدار 5.5.0 (و@xterm/addon-fit 0.10.0)؛ محاكي الطرفية في صفحة طرفية المستخدم. https://github.com/xtermjs/xterm.js</string>
+</resources>

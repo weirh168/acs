@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 开源许可页(LicensesScreen.kt)的合规说明与表格行文字;许可证名、包名、URL、文件名与版本号照原样保留。 -->
+<resources>
+    <!-- PRoot / talloc 的 GPL 源码提供方式 -->
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) and talloc (LGPL-3.0-or-later) are published with the ACS package as separate programs; ACS does not link against them. Their complete source code, the patches ACS applies and their build scripts are published with every release on the ACS release page under the file name mika-&lt;version&gt;-gpl-sources.tar.gz; the tools/sandbox/ directory of the source repository also has the source URLs, checksums, patches and build scripts, so you can rebuild them yourself.</string>
+    <!-- Alpine Linux 软件包清单的说明 -->
+    <string name="licenses_runtime_note">The system ACS uses to run Python, Node and other programs is published inside the ACS package and comes from Alpine Linux 3.22; the packages and licenses it contains are listed one by one below. The source code of the GPL, LGPL and MPL packages among them (Alpine build recipes and upstream sources) is likewise in mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_package_note">Version %1$s. %2$s</string>
+    <string name="licenses_license_per_package">Each package’s own license</string>
+    <string name="licenses_name_kotlin_stdlib">Kotlin standard library</string>
+    <string name="licenses_name_androidx">AndroidX (including Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (pulled in by AndroidX libraries)</string>
+    <string name="licenses_name_calls">Call feature (calls/) implementation</string>
+    <string name="licenses_note_acs">ACS itself, including the launcher for the runtime and the mika command and skill scripts inside it. The full license text is at the top of this page.</string>
+    <string name="licenses_note_proot">The environment ACS uses to run Python, Node and other programs; version 5.4.0 with one patch applied (PRoot ends all child processes when it exits). %1$s</string>
+    <string name="licenses_note_talloc">Version 2.4.3, unmodified, statically linked into the PRoot program. You can relink it with the sources and scripts in tools/sandbox/.</string>
+    <string name="licenses_note_commons_compress">Unpacks the bundled runtime on first launch. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">A dependency of Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">A dependency of Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">A dependency of Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 and others, plus JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">Version 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">Version 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">OTLP message definitions for detailed traces. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">Protobuf encoding for detailed traces. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">Version 4.12.0, used to reach model APIs. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">Version 3.6.0, a dependency of OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1 and other UI and system libraries. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">The way it obtains a system context as the shell user follows scrcpy; the relevant source files keep the original attribution in their headers.</string>
+    <string name="licenses_note_calls">The call feature (dialing, answering, hanging up, AI answering, manual takeover, the PCM audio bridge and the real-time voice client) is incorporated under Apache-2.0; real-time voice goes through the WebSocket API of Volcengine.</string>
+    <string name="licenses_note_xz_java">Version 1.10, decompresses the bundled runtime on first launch. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">Version 3.5.3, generates the WeChat binding QR code on the device. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">Version 0.30.1 (with the table and strikethrough extensions); turns Markdown in answers into a structure for display. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">Version 5.5.0 (and @xterm/addon-fit 0.10.0); the terminal emulator on the user terminal page. https://github.com/xtermjs/xterm.js</string>
+    <!-- 组件名照原样保留:与 licenses/THIRD_PARTY_NOTICES.md 的标题一一对应,不翻译 -->
+    <string name="licenses_name_acs" translatable="false">ACS</string>
+    <string name="licenses_name_proot" translatable="false">PRoot</string>
+    <string name="licenses_name_talloc" translatable="false">talloc</string>
+    <string name="licenses_name_commons_compress" translatable="false">Apache Commons Compress</string>
+    <string name="licenses_name_commons_codec" translatable="false">Apache Commons Codec</string>
+    <string name="licenses_name_commons_io" translatable="false">Apache Commons IO</string>
+    <string name="licenses_name_commons_lang" translatable="false">Apache Commons Lang</string>
+    <string name="licenses_name_kotlinx_coroutines" translatable="false">kotlinx.coroutines</string>
+    <string name="licenses_name_kotlinx_serialization" translatable="false">kotlinx.serialization</string>
+    <string name="licenses_name_opentelemetry" translatable="false">OpenTelemetry</string>
+    <string name="licenses_name_protobuf" translatable="false">Protocol Buffers</string>
+    <string name="licenses_name_okhttp" translatable="false">OkHttp</string>
+    <string name="licenses_name_okio" translatable="false">Okio</string>
+    <string name="licenses_name_scrcpy" translatable="false">scrcpy</string>
+    <string name="licenses_name_alpine" translatable="false">Alpine Linux</string>
+    <string name="licenses_name_xz_java" translatable="false">XZ for Java</string>
+    <string name="licenses_name_zxing" translatable="false">ZXing</string>
+    <string name="licenses_name_commonmark" translatable="false">commonmark-java</string>
+    <string name="licenses_name_xterm" translatable="false">xterm.js</string>
+</resources>

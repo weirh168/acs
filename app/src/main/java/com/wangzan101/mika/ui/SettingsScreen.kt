@@ -85,6 +85,28 @@ import kotlinx.coroutines.withContext
 private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
 
 /**
+ * 设置首页每行的搜索别名:前几个是原来就有的中文关键词,后面追加英文同义词,英文界面也搜得到。
+ * 匹配还是 [SettingsContent] 里的 hit(...) 做(contains,不分大小写),这里只放词表。
+ */
+private object SettingsSearchAliases {
+    val CALLS = arrayOf("打电话", "接电话", "call", "calls", "phone", "dial", "answer")
+    val PHONE_OPS = arrayOf("无障碍", "权限", "accessibility", "permission", "phone control")
+    val DURING_WORK = arrayOf("节奏", "声音", "pace", "rhythm", "sound", "voice")
+    val CAPSULE = arrayOf("悬浮", "胶囊", "capsule", "floating", "overlay")
+    val LANGUAGE = arrayOf("字体", "深浅色", "font", "theme", "dark", "light", "appearance")
+    val PERSONAL_START = arrayOf("启动", "首屏", "launch", "startup", "start", "boot")
+    val MODEL = arrayOf("大模型", "服务商", "Token", "model", "provider", "llm")
+    val WECHAT = arrayOf("微信", "wechat", "weixin")
+    val NOTIFICATIONS = arrayOf("弹窗", "通知", "notification", "popup", "alert")
+    val MEMORY = arrayOf("记忆", "数据", "memory", "data")
+    val ARCHIVE = arrayOf("归档", "收起", "archive", "collapse")
+    val APP_ACCESS = arrayOf("权限", "屏幕", "permission", "screen", "access")
+    val RECOMMENDATIONS = arrayOf("推荐", "首页", "recommend", "suggestion", "suggest")
+    val ADVANCED = arrayOf("代理", "其他", "proxy", "advanced", "other")
+    val ABOUT = arrayOf("版本", "更新", "version", "update")
+}
+
+/**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
  * 模型页由 [onOpenModels]、记忆与数据由 [onOpenMemory]、关于页由 [onOpenAbout] 交给 Activity。
  * 修复动作由 [onFix] 交给 Activity 去做(请求权限、跳转系统设置)。
@@ -504,19 +526,19 @@ fun SettingsContent(
         val tAdvanced = stringResource(R.string.settings_advanced)
         val tAbout = stringResource(R.string.settings_about)
         // 我的数据 / 其他 也纳入搜索:搜「记忆」「归档」「推荐」都能命中
-        val dataShown = hit(tMemory, "记忆", "数据") || hit(tArchive, "归档", "收起") || hit(tAppAccess, "权限", "屏幕")
-        val otherShown = hit(tRecommend, "推荐", "首页") || hit(tAdvanced, "代理", "其他") || hit(tAbout, "版本", "更新")
+        val dataShown = hit(tMemory, *SettingsSearchAliases.MEMORY) || hit(tArchive, *SettingsSearchAliases.ARCHIVE) || hit(tAppAccess, *SettingsSearchAliases.APP_ACCESS)
+        val otherShown = hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS) || hit(tAdvanced, *SettingsSearchAliases.ADVANCED) || hit(tAbout, *SettingsSearchAliases.ABOUT)
         // 用和行内一致的判定(含别名),否则别名命中时还会误报「没有匹配」
         val anyShown = listOf(
-            hit(tCalls, "打电话", "接电话"),
-            hit(tPhoneOps, "无障碍", "权限"),
-            hit(tDuringWork, "节奏", "声音"),
-            hit(tCapsule, "悬浮", "胶囊"),
-            hit(tLanguage, "字体", "深浅色"),
-            hit(tPersonalStart, "启动", "首屏"),
-            hit(tModel, "大模型", "服务商", "Token"),
-            hit(tWechat, "微信"),
-            hit(tNotif, "弹窗", "通知"),
+            hit(tCalls, *SettingsSearchAliases.CALLS),
+            hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS),
+            hit(tDuringWork, *SettingsSearchAliases.DURING_WORK),
+            hit(tCapsule, *SettingsSearchAliases.CAPSULE),
+            hit(tLanguage, *SettingsSearchAliases.LANGUAGE),
+            hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START),
+            hit(tModel, *SettingsSearchAliases.MODEL),
+            hit(tWechat, *SettingsSearchAliases.WECHAT),
+            hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS),
             dataShown, otherShown,
         ).any { it }
 
@@ -527,9 +549,9 @@ fun SettingsContent(
         }
 
         // 组内一行都没命中时,组名也不显示
-        val aiShown = hit(tCalls, "打电话", "接电话") || hit(tPhoneOps, "无障碍", "权限") || hit(tDuringWork, "节奏", "声音")
-        val handyShown = hit(tCapsule, "悬浮", "胶囊") || hit(tLanguage, "字体", "深浅色") || hit(tPersonalStart, "启动", "首屏")
-        val connShown = hit(tModel, "大模型", "服务商", "Token") || hit(tWechat, "微信") || hit(tNotif, "弹窗", "通知")
+        val aiShown = hit(tCalls, *SettingsSearchAliases.CALLS) || hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS) || hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)
+        val handyShown = hit(tCapsule, *SettingsSearchAliases.CAPSULE) || hit(tLanguage, *SettingsSearchAliases.LANGUAGE) || hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START)
+        val connShown = hit(tModel, *SettingsSearchAliases.MODEL) || hit(tWechat, *SettingsSearchAliases.WECHAT) || hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS)
         // 三组按「我想干什么」排,不按模块名排;AI 接打电话是核心能力,放第一行
         // 自检卡:搜索时藏起来,免得挡结果
         if (q.isEmpty()) {
@@ -546,7 +568,7 @@ fun SettingsContent(
         }
         if (aiShown) GroupLabel(stringResource(R.string.settings_group_ai))
         GroupCard {
-            if (hit(tCalls, "打电话", "接电话")) {
+            if (hit(tCalls, *SettingsSearchAliases.CALLS)) {
                 ListRow(MikaIcons.Phone, tCalls, stringResource(R.string.calls_entry_sub), first = true, onClick = onOpenCalls) {
                     // 彩色胶囊只表示健康;开关状态用灰字值
                     callsEnabled?.let { RowValue(if (it) stringResource(R.string.state_on) else stringResource(R.string.state_off)) }
@@ -560,7 +582,7 @@ fun SettingsContent(
                 (status.builtinShell == BuiltinShellStatus.Running && a11yLiveNow) ||
                     (com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() && a11yLiveNow)
                 )
-            if (hit(tPhoneOps, "无障碍", "权限")) {
+            if (hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS)) {
                 ListRow(MikaIcons.Phone, tPhoneOps, stringResource(R.string.settings_phone_ops_sub), onClick = onOpenPhoneOps) {
                     PhoneOpsPill(status)
                     // 没通时行内直接给动作,不用点进子页才知道要补什么
@@ -572,27 +594,27 @@ fun SettingsContent(
                     RowChevron()
                 }
             }
-            if (hit(tDuringWork, "节奏", "声音")) {
+            if (hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)) {
                 ListRow(MikaIcons.Moon, tDuringWork, stringResource(R.string.settings_during_work_sub), onClick = onOpenDuringWork) { RowChevron() }
             }
         }
 
         if (handyShown) GroupLabel(stringResource(R.string.sweep_ui_settings_group_handy))
         GroupCard {
-            if (hit(tCapsule, "悬浮", "胶囊")) {
+            if (hit(tCapsule, *SettingsSearchAliases.CAPSULE)) {
                 ListRow(MikaIcons.Message, tCapsule, CapsuleSettingsCopy.SUBTITLE, first = true, onClick = onOpenCapsule) {
                     RowValue(CapsuleSettingsCopy.label(capsuleMode))
                     RowChevron()
                 }
             }
-            if (hit(tLanguage, "字体", "深浅色")) {
+            if (hit(tLanguage, *SettingsSearchAliases.LANGUAGE)) {
                 ListRow(MikaIcons.Globe, tLanguage, stringResource(R.string.settings_language_sub), onClick = onOpenLanguage) {
                     RowValue(languageLabel(language))
                     RowChevron()
                 }
             }
             onPersonalStart?.let { change ->
-                if (hit(tPersonalStart, "启动", "首屏")) {
+                if (hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START)) {
                     ListRow(MikaIcons.Spark, tPersonalStart, stringResource(R.string.settings_personal_start_sub)) {
                         MikaSwitch(personalStart, change, Modifier.semantics { contentDescription = tPersonalStart })
                     }
@@ -602,7 +624,7 @@ fun SettingsContent(
 
         if (connShown) GroupLabel(stringResource(R.string.settings_group_connect))
         GroupCard {
-            if (hit(tModel, "大模型", "服务商", "Token")) {
+            if (hit(tModel, *SettingsSearchAliases.MODEL)) {
                 ListRow(MikaIcons.Spark, tModel, stringResource(R.string.settings_model_sub), first = true, onClick = onOpenModels) {
                     RowValue(mainModel ?: stringResource(R.string.settings_not_set))
                     RowChevron()
@@ -620,14 +642,14 @@ fun SettingsContent(
                     )
                 }
             }
-            if (hit(tWechat, "微信")) {
+            if (hit(tWechat, *SettingsSearchAliases.WECHAT)) {
                 ListRow(MikaIcons.Chats, tWechat, stringResource(R.string.wechat_settings_sub), onClick = onOpenWechat) {
                     WechatEntryStatus(wechatState, wechatBound)
                     RowChevron()
                 }
             }
             val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
-            if (hit(tNotif, "弹窗", "通知")) {
+            if (hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS)) {
                 ListRow(MikaIcons.Bell, tNotif, stringResource(R.string.settings_notif_sub), onClick = onOpenNotifications) {
                     RowValue(notifText, notifTone)
                     RowChevron()
@@ -638,11 +660,11 @@ fun SettingsContent(
         if (dataShown) GroupLabel(stringResource(R.string.settings_privacy))
         GroupCard {
             onOpenMemory?.let {
-                if (hit(tMemory, "记忆", "数据")) {
+                if (hit(tMemory, *SettingsSearchAliases.MEMORY)) {
                     ListRow(MikaIcons.Heart, tMemory, stringResource(R.string.settings_memory_sub), first = true, onClick = it) { RowChevron() }
                 }
             }
-            if (hit(tArchive, "归档", "收起")) ListRow(
+            if (hit(tArchive, *SettingsSearchAliases.ARCHIVE)) ListRow(
                 MikaIcons.Archive,
                 stringResource(R.string.settings_auto_archive),
                 stringResource(R.string.settings_auto_archive_sub),
@@ -655,22 +677,22 @@ fun SettingsContent(
                 )
                 RowChevron()
             }
-            if (hit(tAppAccess, "权限", "屏幕")) {
+            if (hit(tAppAccess, *SettingsSearchAliases.APP_ACCESS)) {
                 ListRow(MikaIcons.Shield, tAppAccess, stringResource(R.string.appaccess_row_sub), onClick = onOpenAppAccess) { RowChevron() }
             }
         }
 
         if (otherShown) GroupLabel(stringResource(R.string.settings_other))
         GroupCard {
-            if (hit(tRecommend, "推荐", "首页")) {
+            if (hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS)) {
                 ListRow(MikaIcons.Message, tRecommend, stringResource(R.string.sweep_ui_settings_recommend_sub), first = true, onClick = onOpenRecommendations) { RowChevron() }
             }
-            if (hit(tAdvanced, "代理", "其他")) {
+            if (hit(tAdvanced, *SettingsSearchAliases.ADVANCED)) {
                 ListRow(MikaIcons.Wrench, tAdvanced, stringResource(R.string.settings_advanced_sub), onClick = onOpenAdvanced) { RowChevron() }
             }
         }
         GroupCard {
-            if (hit(tAbout, "版本", "更新")) ListRow(MikaIcons.Info, tAbout, first = true, onClick = onOpenAbout) {
+            if (hit(tAbout, *SettingsSearchAliases.ABOUT)) ListRow(MikaIcons.Info, tAbout, first = true, onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
                 RowChevron()
             }

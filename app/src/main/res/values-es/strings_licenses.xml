@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) y talloc (LGPL-3.0-or-later) se distribuyen junto con el paquete de ACS como programas independientes; ACS no enlaza con ellos. Su código fuente completo, los parches que aplica ACS y sus scripts de compilación se publican con cada versión en la página de versiones de ACS con el nombre de archivo mika-&lt;version&gt;-gpl-sources.tar.gz; el directorio tools/sandbox/ del repositorio de código también contiene las direcciones del código fuente, las sumas de verificación, los parches y los scripts de compilación, así que puedes recompilarlos tú mismo.</string>
+    <string name="licenses_runtime_note">El sistema que ACS usa para ejecutar Python, Node y otros programas se distribuye dentro del paquete de ACS y proviene de Alpine Linux 3.22; los paquetes y las licencias que contiene se enumeran uno por uno a continuación. El código fuente de los paquetes GPL, LGPL y MPL entre ellos (recetas de compilación de Alpine y fuentes originales) también está en mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_package_note">Versión %1$s. %2$s</string>
+    <string name="licenses_license_per_package">La licencia propia de cada paquete</string>
+    <string name="licenses_name_kotlin_stdlib">Biblioteca estándar de Kotlin</string>
+    <string name="licenses_name_androidx">AndroidX (incluido Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (incluido por las bibliotecas de AndroidX)</string>
+    <string name="licenses_name_calls">Implementación de la función de llamadas (calls/)</string>
+    <string name="licenses_note_acs">El propio ACS, incluido el lanzador del entorno de ejecución y el comando mika y los scripts de habilidades que contiene. El texto completo de la licencia está al principio de esta página.</string>
+    <string name="licenses_note_proot">El entorno que ACS usa para ejecutar Python, Node y otros programas; versión 5.4.0, con un parche aplicado (PRoot termina todos los procesos hijos cuando se cierra). %1$s</string>
+    <string name="licenses_note_talloc">Versión 2.4.3, sin modificar, enlazada estáticamente en el programa PRoot. Puedes volver a enlazarla con el código fuente y los scripts de tools/sandbox/.</string>
+    <string name="licenses_note_commons_compress">Descomprime el entorno de ejecución incluido en el primer inicio. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Dependencia de Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Dependencia de Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Dependencia de Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 y otros, además de JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">Versión 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">Versión 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">Definiciones de mensajes OTLP para las trazas detalladas. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">Codificación Protobuf para las trazas detalladas. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">Versión 4.12.0, se usa para acceder a las interfaces de los modelos. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">Versión 3.6.0, dependencia de OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1 y otras bibliotecas de interfaz y de sistema. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">La forma de obtener un contexto de sistema como usuario shell sigue a scrcpy; los archivos fuente correspondientes conservan la atribución original en su cabecera.</string>
+    <string name="licenses_note_calls">La función de llamadas (marcar, responder, colgar, respuesta con IA, toma de control manual, el puente de audio PCM y el cliente de voz en tiempo real) se incorpora bajo Apache-2.0; la voz en tiempo real pasa por la interfaz WebSocket de Volcengine.</string>
+    <string name="licenses_note_xz_java">Versión 1.10, descomprime el entorno de ejecución incluido en el primer inicio. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">Versión 3.5.3, genera en el dispositivo el código QR de vinculación de WeChat. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">Versión 0.30.1 (con las extensiones de tablas y tachado); convierte el Markdown de las respuestas en una estructura para mostrarla. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">Versión 5.5.0 (y @xterm/addon-fit 0.10.0); el emulador de terminal de la página de terminal del usuario. https://github.com/xtermjs/xterm.js</string>
+</resources>

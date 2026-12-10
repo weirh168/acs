@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">PRoot(GPL-2.0-or-later)と talloc(LGPL-3.0-or-later)は独立したプログラムとして ACS のパッケージに同梱されており、ACS はこれらにリンクしていません。両者の完全なソースコード、ACS が当てたパッチ、ビルドスクリプトは、バージョンごとに ACS のリリースページへファイル名 mika-&lt;version&gt;-gpl-sources.tar.gz として公開されます。ソースリポジトリの tools/sandbox/ にもソースの取得先、チェックサム、パッチ、ビルドスクリプトがあるので、ご自身で再ビルドできます。</string>
+    <string name="licenses_runtime_note">Python や Node などのプログラムを動かすためのシステムは ACS のパッケージに同梱されており、Alpine Linux 3.22 由来です。含まれるパッケージとライセンスを以下に一つずつ示します。そのうち GPL、LGPL、MPL のパッケージのソースコード(Alpine のビルドレシピと上流のソース)も mika-&lt;version&gt;-gpl-sources.tar.gz に含まれています。</string>
+    <string name="licenses_package_note">バージョン %1$s。%2$s</string>
+    <string name="licenses_license_per_package">各パッケージ固有のライセンス</string>
+    <string name="licenses_name_kotlin_stdlib">Kotlin 標準ライブラリ</string>
+    <string name="licenses_name_androidx">AndroidX(Jetpack Compose を含む)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture(AndroidX のライブラリ経由で導入)</string>
+    <string name="licenses_name_calls">通話機能(calls/)の実装</string>
+    <string name="licenses_note_acs">ACS 本体です。実行環境のランチャー、そこに含まれる mika コマンドとスキルスクリプトを含みます。ライセンス全文はこのページの冒頭にあります。</string>
+    <string name="licenses_note_proot">Python や Node などのプログラムを動かすための環境です。バージョン 5.4.0 で、パッチを 1 つ当てています(PRoot の終了時にすべての子プロセスを終了させます)。%1$s</string>
+    <string name="licenses_note_talloc">バージョン 2.4.3、未改変で、PRoot のプログラムに静的リンクされています。tools/sandbox/ のソースとスクリプトで再リンクできます。</string>
+    <string name="licenses_note_commons_compress">初回起動時に同梱の実行環境を展開します。Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Apache Commons Compress の依存ライブラリです。Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Apache Commons Compress の依存ライブラリです。Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Apache Commons Compress の依存ライブラリです。Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 など、および JetBrains annotations 23.0.0。https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">バージョン 1.9.0。https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">バージョン 1.7.3。https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">詳細 Trace の OTLP メッセージ定義です。https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">詳細 Trace の Protobuf エンコーディングです。https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">バージョン 4.12.0。モデルの API へのアクセスに使っています。https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">バージョン 3.6.0、OkHttp の依存ライブラリです。https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6、Material3 1.3.1、Activity 1.9.3、Lifecycle 2.8.3、Core 1.13.1、WebKit 1.12.1 などの UI・システムコンポーネントライブラリです。https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0。https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">shell 権限でシステムのコンテキストを取得する方法は scrcpy に倣っており、該当するソースファイルの先頭に出典を残しています。</string>
+    <string name="licenses_note_calls">通話機能(発信、応答、切断、AI 応答、手動での引き継ぎ、PCM 音声ブリッジ、リアルタイム音声クライアント)は Apache-2.0 で取り込んでいます。リアルタイム音声は Volcengine(火山引擎)の WebSocket インターフェースを経由します。</string>
+    <string name="licenses_note_xz_java">バージョン 1.10。初回起動時に同梱の実行環境を展開します。https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">バージョン 3.5.3。端末上で WeChat 連携用の QR コードを生成します。https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">バージョン 0.30.1(表と取り消し線の拡張を含む)。回答内の Markdown を構造に解析して表示します。Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">バージョン 5.5.0(@xterm/addon-fit 0.10.0 を含む)。ユーザー向けターミナルページの端末エミュレーターです。https://github.com/xtermjs/xterm.js</string>
+</resources>

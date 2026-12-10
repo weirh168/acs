@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) و talloc (LGPL-3.0-or-later) به‌صورت برنامه‌های مستقل همراه بستهٔ ACS منتشر می‌شوند و ACS به آن‌ها پیوند نمی‌زند. کد منبع کامل آن‌ها، وصله‌هایی که ACS اعمال می‌کند و اسکریپت‌های ساختشان با هر نسخه در صفحهٔ انتشار ACS با نام فایل mika-&lt;version&gt;-gpl-sources.tar.gz منتشر می‌شود؛ پوشهٔ tools/sandbox/ در مخزن کد هم نشانی کد منبع، مقادیر بررسی، وصله‌ها و اسکریپت‌های ساخت را دارد، پس می‌توانید خودتان آن‌ها را دوباره کامپایل کنید.</string>
+    <string name="licenses_runtime_note">سیستمی که ACS برای اجرای Python، Node و برنامه‌های دیگر به کار می‌برد همراه بستهٔ ACS منتشر می‌شود و از Alpine Linux 3.22 می‌آید؛ بسته‌ها و اجازه‌نامه‌های درون آن در زیر یک‌به‌یک فهرست شده‌اند. کد منبع بسته‌های GPL، LGPL و MPL میان آن‌ها (دستورهای ساخت Alpine و منابع بالادستی) نیز در mika-&lt;version&gt;-gpl-sources.tar.gz قرار دارد.</string>
+    <string name="licenses_package_note">نسخهٔ %1$s. %2$s</string>
+    <string name="licenses_license_per_package">اجازه‌نامهٔ اختصاصی هر بسته</string>
+    <string name="licenses_name_kotlin_stdlib">کتابخانهٔ استاندارد Kotlin</string>
+    <string name="licenses_name_androidx">AndroidX (شامل Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (واردشده توسط کتابخانه‌های AndroidX)</string>
+    <string name="licenses_name_calls">پیاده‌سازی قابلیت تماس (calls/)</string>
+    <string name="licenses_note_acs">خود ACS، شامل راه‌انداز محیط اجرا و فرمان mika و اسکریپت‌های مهارت درون آن. متن کامل اجازه‌نامه در بالای همین صفحه است.</string>
+    <string name="licenses_note_proot">محیطی که ACS برای اجرای Python، Node و برنامه‌های دیگر به کار می‌برد؛ نسخهٔ 5.4.0 با یک وصله (PRoot هنگام خروج همهٔ فرایندهای فرزند را پایان می‌دهد). %1$s</string>
+    <string name="licenses_note_talloc">نسخهٔ 2.4.3، بدون تغییر، به‌صورت ایستا در برنامهٔ PRoot پیوند شده است. می‌توانید آن را با کد منبع و اسکریپت‌های tools/sandbox/ دوباره پیوند بزنید.</string>
+    <string name="licenses_note_commons_compress">محیط اجرای همراه را در نخستین اجرا باز می‌کند. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">وابستگی Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">وابستگی Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">وابستگی Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 و دیگران، به‌همراه JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">نسخهٔ 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">نسخهٔ 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">تعریف‌های پیام OTLP برای Traceهای دقیق. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">کدگذاری Protobuf برای Traceهای دقیق. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">نسخهٔ 4.12.0، برای دسترسی به رابط‌های مدل. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">نسخهٔ 3.6.0، وابستگی OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6، Material3 1.3.1، Activity 1.9.3، Lifecycle 2.8.3، Core 1.13.1، WebKit 1.12.1 و دیگر کتابخانه‌های رابط کاربری و سیستمی. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">روش گرفتن زمینهٔ سیستم با هویت shell از scrcpy الگو گرفته است؛ فایل‌های منبع مربوط، منبع اصلی را در سرصفحهٔ خود نگه می‌دارند.</string>
+    <string name="licenses_note_calls">قابلیت تماس (شماره‌گیری، پاسخ، قطع تماس، پاسخ با هوش مصنوعی، تحویل دستی، پل صوتی PCM و کلاینت گفتار زنده) زیر Apache-2.0 ادغام شده است؛ گفتار زنده از رابط WebSocket وولک‌انجین (Volcengine) عبور می‌کند.</string>
+    <string name="licenses_note_xz_java">نسخهٔ 1.10، محیط اجرای همراه را در نخستین اجرا از حالت فشرده خارج می‌کند. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">نسخهٔ 3.5.3، کد QR اتصال WeChat را روی دستگاه می‌سازد. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">نسخهٔ 0.30.1 (با افزونه‌های جدول و خط‌خوردگی)؛ Markdown موجود در پاسخ‌ها را به ساختار تبدیل و نمایش می‌دهد. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">نسخهٔ 5.5.0 (و @xterm/addon-fit 0.10.0)؛ شبیه‌ساز ترمینال در صفحهٔ ترمینال کاربر. https://github.com/xtermjs/xterm.js</string>
+</resources>

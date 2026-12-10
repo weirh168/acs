@@ -1,11 +1,16 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.i18n.ChineseTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import java.io.File
 
 class LicensesTest {
+    /** 文案来自资源,断言写的是中文,所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
+
     /** 单元测试的工作目录是 app/;仓库根目录在上一级。 */
     private val notices = File("../licenses/THIRD_PARTY_NOTICES.md").takeIf { it.isFile } ?: File("licenses/THIRD_PARTY_NOTICES.md")
 

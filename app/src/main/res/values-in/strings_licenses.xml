@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) dan talloc (LGPL-3.0-or-later) dirilis bersama paket ACS sebagai program terpisah; ACS tidak menautkannya. Kode sumber lengkap keduanya, tambalan yang diterapkan ACS, dan skrip build-nya dirilis pada setiap versi di halaman rilis ACS dengan nama berkas mika-&lt;version&gt;-gpl-sources.tar.gz; direktori tools/sandbox/ di repositori sumber juga memuat alamat sumber, checksum, tambalan, dan skrip build, jadi Anda bisa membangunnya ulang sendiri.</string>
+    <string name="licenses_runtime_note">Sistem yang dipakai ACS untuk menjalankan Python, Node, dan program lain dirilis di dalam paket ACS dan berasal dari Alpine Linux 3.22; paket dan lisensi di dalamnya dicantumkan satu per satu di bawah. Kode sumber paket GPL, LGPL, dan MPL di antaranya (resep build Alpine dan sumber upstream) juga ada di mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_package_note">Versi %1$s. %2$s</string>
+    <string name="licenses_license_per_package">Lisensi masing-masing paket</string>
+    <string name="licenses_name_kotlin_stdlib">Pustaka standar Kotlin</string>
+    <string name="licenses_name_androidx">AndroidX (termasuk Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (ditarik oleh pustaka AndroidX)</string>
+    <string name="licenses_name_calls">Implementasi fitur panggilan (calls/)</string>
+    <string name="licenses_note_acs">ACS itu sendiri, termasuk peluncur lingkungan, perintah mika, dan skrip keterampilan di dalamnya. Teks lengkap lisensi ada di bagian atas halaman ini.</string>
+    <string name="licenses_note_proot">Lingkungan yang dipakai ACS untuk menjalankan Python, Node, dan program lain; versi 5.4.0 dengan satu tambalan (PRoot mengakhiri semua proses anak saat keluar). %1$s</string>
+    <string name="licenses_note_talloc">Versi 2.4.3, tanpa perubahan, ditautkan secara statis ke program PRoot. Anda bisa menautkannya ulang dengan kode sumber dan skrip di tools/sandbox/.</string>
+    <string name="licenses_note_commons_compress">Membongkar lingkungan bawaan saat pertama kali dijalankan. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Dependensi Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Dependensi Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Dependensi Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 dan lain-lain, serta JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">Versi 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">Versi 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">Definisi pesan OTLP untuk Trace terperinci. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">Pengodean Protobuf untuk Trace terperinci. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">Versi 4.12.0, dipakai untuk mengakses antarmuka model. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">Versi 3.6.0, dependensi OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1, dan pustaka antarmuka serta sistem lainnya. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">Cara memperoleh konteks sistem sebagai pengguna shell meniru scrcpy; berkas sumber terkait tetap mencantumkan atribusi aslinya di kepala berkas.</string>
+    <string name="licenses_note_calls">Fitur panggilan (menghubungi, menjawab, menutup, jawaban AI, pengambilalihan manual, jembatan audio PCM, dan klien suara real-time) disertakan di bawah Apache-2.0; suara real-time melalui antarmuka WebSocket dari Volcengine.</string>
+    <string name="licenses_note_xz_java">Versi 1.10, mengekstrak lingkungan bawaan saat pertama kali dijalankan. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">Versi 3.5.3, membuat kode QR penautan WeChat di perangkat. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">Versi 0.30.1 (dengan ekstensi tabel dan coret); mengurai Markdown pada jawaban menjadi struktur untuk ditampilkan. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">Versi 5.5.0 (dan @xterm/addon-fit 0.10.0); emulator terminal di halaman terminal pengguna. https://github.com/xtermjs/xterm.js</string>
+</resources>
