@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">信任这个定位模型</string>
     <string name="ui_misc_grounding_trust_note">开着：框到就用，不再多花一次视觉请求复核（快一倍）；关着：每次都要红框复看确认。</string>
     <string name="ui_misc_grounding_stats">本机累计：命中 %1$d / 尝试 %2$d（%3$d%%），纯看图 %4$d</string>
+
+    <!-- 设置 · 高级:行内副标题、调试分组与能力标签 -->
+    <string name="ui_misc_proxy_row_sub">填了就走代理，不填就直连</string>
+    <string name="ui_misc_proxy_off">关掉</string>
+    <string name="ui_misc_sandbox_row_sub">已就绪，不用管</string>
+    <string name="ui_misc_mcp_row_sub">0 个也能正常用</string>
+    <string name="ui_misc_group_debug">调试</string>
+    <string name="ui_misc_computer_row_sub">只有排查问题才要用</string>
+    <string name="ui_misc_douyin_row_sub">官方 CLI · 看资料/作品/评论，授权过期在这里重新扫码</string>
+    <string name="ui_misc_abilities_screen_ok">能看屏幕</string>
+    <string name="ui_misc_abilities_screen_bad">屏幕操作没通</string>
+    <string name="ui_misc_abilities_calls_ok">能接电话</string>
+    <string name="ui_misc_abilities_calls_off">接电话已关</string>
+    <string name="ui_misc_abilities_wechat">连着微信</string>
+    <string name="ui_misc_status_ai_ready">AI 现在能用</string>
+    <string name="ui_misc_douyin_title">抖音</string>
 </resources>

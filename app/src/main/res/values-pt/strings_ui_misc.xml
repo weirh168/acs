@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">Confiar neste modelo de grounding</string>
     <string name="ui_misc_grounding_trust_note">Ativado: a caixa é usada como está, sem outra requisição de visão para revisar (duas vezes mais rápido). Desativado: revisa com caixa vermelha toda vez.</string>
     <string name="ui_misc_grounding_stats">Neste telefone: %1$d acertos / %2$d tentativas (%3$d%%), só por imagem %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">Preenchido, passa pelo proxy; vazio, conecta direto</string>
+    <string name="ui_misc_proxy_off">Desligar</string>
+    <string name="ui_misc_sandbox_row_sub">Pronto, não precisa fazer nada</string>
+    <string name="ui_misc_mcp_row_sub">Funciona normal com 0</string>
+    <string name="ui_misc_group_debug">Depuração</string>
+    <string name="ui_misc_computer_row_sub">Só é preciso ao investigar problemas</string>
+    <string name="ui_misc_douyin_row_sub">CLI oficial · perfis, obras e comentários; escaneie de novo aqui quando a autorização expirar</string>
+    <string name="ui_misc_abilities_screen_ok">Vê a tela</string>
+    <string name="ui_misc_abilities_screen_bad">O controle da tela não responde</string>
+    <string name="ui_misc_abilities_calls_ok">Atende ligações</string>
+    <string name="ui_misc_abilities_calls_off">Atender ligações está desligado</string>
+    <string name="ui_misc_abilities_wechat">WeChat conectado</string>
+    <string name="ui_misc_status_ai_ready">A IA está pronta para usar</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>

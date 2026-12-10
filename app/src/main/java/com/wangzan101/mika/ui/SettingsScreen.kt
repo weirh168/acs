@@ -700,6 +700,9 @@ fun SettingsContent(
     }
 }
 
+/** 一条探测结果:分区名、给人看的摘要,以及这一项到底通不通。成败只看 [reachable],不看文案。 */
+private data class ProbeLine(val label: String, val summary: String, val reachable: Boolean)
+
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
 @Composable
 fun AdvancedSettingsContent(
@@ -735,14 +738,14 @@ fun AdvancedSettingsContent(
         if (proxy != null || webSearch != null || sandboxRow != null || computerAccess != null || mcpServersCount != null || showRoot) {
         // 结论卡:先回答「通不通」,再让人改设置
         var probing by remember { mutableStateOf(false) }
-        var probeLines by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+        var probeLines by remember { mutableStateOf<List<ProbeLine>?>(null) }
         // 结论看结构化结果,不再靠文案里有没有"秒"(翻译后会失效)
         var probeOk by remember { mutableStateOf(true) }
         // 最近几次失败的时间点:5 分钟内两次就给个主动提示
         var failureTimes by remember { mutableStateOf<List<Long>>(emptyList()) }
         val probeScope = rememberCoroutineScope()
         val probeContext = LocalContext.current
-        // 分区名既是给人看的文案,也是「哪一项失败」的判定依据,所以统一取资源,保证两处永远一致
+        // 分区名只用来显示;「哪一项失败」看每条记录里的 reachable,不再从文案里猜
         val probeModelsLabel = stringResource(R.string.ui_misc_probe_models)
         val probeSearchLabel = stringResource(R.string.ui_misc_probe_web_search)
         val probeUpdateLabel = stringResource(R.string.ui_misc_probe_update)
@@ -752,12 +755,12 @@ fun AdvancedSettingsContent(
         val runProbe: () -> Unit = {
             probing = true
             probeScope.launch {
-                val lines = mutableListOf<Pair<String, String>>()
+                val lines = mutableListOf<ProbeLine>()
                 var ok = true
                 modelBaseUrl?.takeIf { it.isNotBlank() }?.let { base ->
                     // 模型服务只要连得上就算通(401/403 也说明网络到了)
                     val r = com.wangzan101.mika.net.NetworkProbe.head(base) { it in 100..499 }
-                    lines += probeModelsLabel to com.wangzan101.mika.net.ProbeResult.summary(r)
+                    lines += ProbeLine(probeModelsLabel, com.wangzan101.mika.net.ProbeResult.summary(r), r.reachable)
                     if (!r.reachable) ok = false
                 }
                 val searchSettings = com.wangzan101.mika.settings.WebSearchSettings.get(probeContext)
@@ -766,11 +769,12 @@ fun AdvancedSettingsContent(
                 when {
                     searchService != null -> {
                         val s = com.wangzan101.mika.net.SearchProbe.run(searchService)
-                        lines += probeSearchLabel to com.wangzan101.mika.net.ProbeResult.summary(s)
+                        lines += ProbeLine(probeSearchLabel, com.wangzan101.mika.net.ProbeResult.summary(s), s.reachable)
                         if (!s.reachable) ok = false
                     }
-                    searchConfig?.enabled != true -> lines += probeSearchLabel to probeSearchOff
-                    else -> lines += probeSearchLabel to probeSearchIncomplete
+                    // 没配好搜索就没有「通」这回事:记成没通,与旧文案判定(未启用/没填完整都算失败)一致
+                    searchConfig?.enabled != true -> lines += ProbeLine(probeSearchLabel, probeSearchOff, false)
+                    else -> lines += ProbeLine(probeSearchLabel, probeSearchIncomplete, false)
                 }
                 // GitHub 的 release 接口不认 HEAD(会回 404),用 GET 只取状态码
                 val d = com.wangzan101.mika.net.NetworkProbe.head(
@@ -778,7 +782,7 @@ fun AdvancedSettingsContent(
                     method = "GET",
                     accept = { it in 200..399 || it == 403 || it == 404 },
                 )
-                lines += probeUpdateLabel to com.wangzan101.mika.net.ProbeResult.summary(d)
+                lines += ProbeLine(probeUpdateLabel, com.wangzan101.mika.net.ProbeResult.summary(d), d.reachable)
                 if (!d.reachable) ok = false
                 probeLines = lines
                 probing = false
@@ -793,7 +797,7 @@ fun AdvancedSettingsContent(
                     allOk -> stringResource(R.string.ui_misc_net_state_ok)
                     else -> stringResource(R.string.ui_misc_net_state_bad)
                 },
-                probeLines?.joinToString(" · ") { it.first + " " + it.second }
+                probeLines?.joinToString(" · ") { it.label + " " + it.summary }
                     ?: stringResource(R.string.ui_misc_net_hint_idle),
                 first = true,
             ) {
@@ -820,7 +824,8 @@ fun AdvancedSettingsContent(
                 }
             }
             if (probeLines != null && !allOk) {
-                val searchFailed = probeLines?.any { it.first == probeSearchLabel && !it.second.endsWith("秒") } == true
+                // 搜索这一项通不通,看探测时记下的 reachable:文案翻译后长短不一,靠后缀"秒"会误判
+                val searchFailed = probeLines?.firstOrNull { it.label == probeSearchLabel }?.reachable == false
                 if (proxy?.isNotBlank() == true) {
                     NetProbeRetryRow(
                         stringResource(R.string.ui_misc_net_proxy_suspect),
@@ -843,12 +848,12 @@ fun AdvancedSettingsContent(
                 var first = true
                 fun take(): Boolean = first.also { first = false }
                 proxy?.let {
-                    ListRow(MikaIcons.Link, NetProxyCopy.TITLE, "填了就走代理，不填就直连", first = take(), onClick = onOpenProxy) {
+                    ListRow(MikaIcons.Link, NetProxyCopy.TITLE, stringResource(R.string.ui_misc_proxy_row_sub), first = take(), onClick = onOpenProxy) {
                         RowValue(NetProxyCopy.value(it))
                         // 代理坏了要能立刻关掉,不用点进子页
                         if (it.isNotBlank()) {
                             TextButton(onClick = onClearProxy, modifier = Modifier.testTag("net-proxy-off")) {
-                                Text("关掉", fontSize = 13.sp)
+                                Text(stringResource(R.string.ui_misc_proxy_off), fontSize = 13.sp)
                             }
                         }
                         RowChevron()
@@ -860,12 +865,12 @@ fun AdvancedSettingsContent(
                     }
                 }
                 if (sandboxRow != null) {
-                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), "已就绪，不用管", first = take(), onClick = onOpenSandbox) {
+                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), stringResource(R.string.ui_misc_sandbox_row_sub), first = take(), onClick = onOpenSandbox) {
                         RowValue(sandboxValue(sandboxRow)); RowChevron()
                     }
                 }
                 mcpServersCount?.let { count ->
-                    ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_title), "0 个也能正常用", first = take(), onClick = onOpenMcpServers) {
+                    ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_title), stringResource(R.string.ui_misc_mcp_row_sub), first = take(), onClick = onOpenMcpServers) {
                         RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                     }
                 }
@@ -878,9 +883,9 @@ fun AdvancedSettingsContent(
         }
         // 连接电脑属于调试通道,不属于「网络」
         computerAccess?.let { on ->
-            GroupLabel("调试")
+            GroupLabel(stringResource(R.string.ui_misc_group_debug))
             GroupCard {
-                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), "只有排查问题才要用", first = true,
+                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), stringResource(R.string.ui_misc_computer_row_sub), first = true,
                     onClick = onOpenComputerAccess) {
                     RowValue(stringResource(if (on) R.string.state_on else R.string.state_off)); RowChevron()
                 }
@@ -891,7 +896,7 @@ fun AdvancedSettingsContent(
             GroupCard {
                 ListRow(MikaIcons.Wrench, stringResource(R.string.settings_recovery), first = true, onClick = onOpenRecovery) { RowChevron() }
                 ListRow(MikaIcons.Spark, stringResource(R.string.macro_title), stringResource(R.string.macro_intro_sub), onClick = onOpenMacro) { RowChevron() }
-                ListRow(MikaIcons.Globe, "抖音", "官方 CLI · 看资料/作品/评论,授权过期在这里重新扫码", onClick = onOpenDouyin) { RowChevron() }
+                ListRow(MikaIcons.Globe, stringResource(R.string.ui_misc_douyin_title), stringResource(R.string.ui_misc_douyin_row_sub), onClick = onOpenDouyin) { RowChevron() }
                 ListRow(MikaIcons.Code, stringResource(R.string.settings_diagnostics), onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
@@ -957,13 +962,14 @@ private fun StatusSummary(
         onlyLoweredNotifications -> Unit
         problem == null -> {
             // 一句人话说清「现在能干什么」,不让人滚到底才发现问题
-            val abilities = buildList {
-                add(if (phoneOpsReady) "能看屏幕" else "屏幕操作没通")
-                if (callsEnabled != null) add(if (callsEnabled) "能接电话" else "接电话已关")
-                if (wechatConnected) add("连着微信")
-            }
+            val screenLine = if (phoneOpsReady) stringResource(R.string.ui_misc_abilities_screen_ok)
+            else stringResource(R.string.ui_misc_abilities_screen_bad)
+            val abilities = mutableListOf(screenLine)
+            if (callsEnabled == true) abilities += stringResource(R.string.ui_misc_abilities_calls_ok)
+            if (callsEnabled == false) abilities += stringResource(R.string.ui_misc_abilities_calls_off)
+            if (wechatConnected) abilities += stringResource(R.string.ui_misc_abilities_wechat)
             StateCard(
-                MikaIcons.Check, "AI 现在能用", abilities.joinToString(" · "),
+                MikaIcons.Check, stringResource(R.string.ui_misc_status_ai_ready), abilities.joinToString(" · "),
                 TileTone.Ok, Modifier.testTag("settings-status"),
             )
         }
@@ -989,7 +995,7 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         androidx.compose.material3.Text(
-            "看起来是代理的问题，要不要先关掉再试？",
+            stringResource(R.string.ui_misc_net_proxy_suspect),
             fontSize = 13.sp,
             color = MikaTheme.colors.ink2,
             modifier = Modifier.weight(1f),

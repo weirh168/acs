@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">اعتماد به این مدل کادرگذاری</string>
     <string name="ui_misc_grounding_trust_note">روشن: کادر همان‌طور که هست استفاده می‌شود و درخواست بینایی دیگری برای بررسی نمی‌رود (دو برابر سریع‌تر). خاموش: هر بار با کادر قرمز بازبینی می‌شود.</string>
     <string name="ui_misc_grounding_stats">در این گوشی: %1$d موفق / %2$d تلاش (%3$d%%)، فقط با تصویر %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">اگر پر شود از پروکسی می‌گذرد، اگر خالی بماند مستقیم وصل می‌شود</string>
+    <string name="ui_misc_proxy_off">خاموش کردن</string>
+    <string name="ui_misc_sandbox_row_sub">آماده است، کاری لازم نیست</string>
+    <string name="ui_misc_mcp_row_sub">با 0 مورد هم بی‌مشکل کار می‌کند</string>
+    <string name="ui_misc_group_debug">اشکال‌زدایی</string>
+    <string name="ui_misc_computer_row_sub">فقط برای عیب‌یابی لازم است</string>
+    <string name="ui_misc_douyin_row_sub">CLI رسمی · پروفایل، آثار و دیدگاه‌ها؛ با پایان مجوز اینجا دوباره اسکن کنید</string>
+    <string name="ui_misc_abilities_screen_ok">صفحه را می‌بیند</string>
+    <string name="ui_misc_abilities_screen_bad">کنترل صفحه وصل نیست</string>
+    <string name="ui_misc_abilities_calls_ok">می‌تواند پاسخ تماس بدهد</string>
+    <string name="ui_misc_abilities_calls_off">پاسخ به تماس خاموش است</string>
+    <string name="ui_misc_abilities_wechat">WeChat متصل است</string>
+    <string name="ui_misc_status_ai_ready">هوش مصنوعی اکنون کار می‌کند</string>
+    <string name="ui_misc_douyin_title">دویین</string>
 </resources>

@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">الوثوق بنموذج التأطير هذا</string>
     <string name="ui_misc_grounding_trust_note">مفعّل: يُستخدم الإطار كما هو دون طلب رؤية إضافي للفحص (أسرع بالضعف). موقوف: يُراجع بإطار أحمر في كل مرة.</string>
     <string name="ui_misc_grounding_stats">على هذا الهاتف: %1$d إصابة / %2$d محاولة (%3$d%%)، بالصورة فقط %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">إذا ملأته يمُرّ عبر الوكيل، وإن تركته فارغًا يتصل مباشرة</string>
+    <string name="ui_misc_proxy_off">إيقاف</string>
+    <string name="ui_misc_sandbox_row_sub">جاهز، لا حاجة لأي إجراء</string>
+    <string name="ui_misc_mcp_row_sub">يعمل بشكل طبيعي حتى مع 0</string>
+    <string name="ui_misc_group_debug">تصحيح الأخطاء</string>
+    <string name="ui_misc_computer_row_sub">لا تحتاجه إلا عند تشخيص المشكلات</string>
+    <string name="ui_misc_douyin_row_sub">CLI الرسمي · الملف الشخصي والأعمال والتعليقات، أعد المسح هنا عند انتهاء التصريح</string>
+    <string name="ui_misc_abilities_screen_ok">يستطيع رؤية الشاشة</string>
+    <string name="ui_misc_abilities_screen_bad">التحكم بالشاشة لا يعمل</string>
+    <string name="ui_misc_abilities_calls_ok">يستطيع الرد على المكالمات</string>
+    <string name="ui_misc_abilities_calls_off">الرد على المكالمات متوقف</string>
+    <string name="ui_misc_abilities_wechat">WeChat متصل</string>
+    <string name="ui_misc_status_ai_ready">الذكاء الاصطناعي يعمل الآن</string>
+    <string name="ui_misc_douyin_title">دوين</string>
 </resources>

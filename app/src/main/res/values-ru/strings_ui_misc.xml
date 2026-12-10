@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">Доверять этой модели разметки</string>
     <string name="ui_misc_grounding_trust_note">Включено: рамка используется как есть, без отдельного запроса к зрению для проверки (вдвое быстрее). Выключено: каждый раз перепроверка по красной рамке.</string>
     <string name="ui_misc_grounding_stats">На этом телефоне: попаданий %1$d / попыток %2$d (%3$d%%), только по картинке %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">Если заполнено, трафик идёт через прокси; если пусто — прямое подключение</string>
+    <string name="ui_misc_proxy_off">Выключить</string>
+    <string name="ui_misc_sandbox_row_sub">Готово, ничего делать не нужно</string>
+    <string name="ui_misc_mcp_row_sub">Работает и с 0 серверов</string>
+    <string name="ui_misc_group_debug">Отладка</string>
+    <string name="ui_misc_computer_row_sub">Нужно только для поиска проблем</string>
+    <string name="ui_misc_douyin_row_sub">Официальный CLI · профиль, работы, комментарии; при истечении авторизации отсканируйте здесь заново</string>
+    <string name="ui_misc_abilities_screen_ok">Видит экран</string>
+    <string name="ui_misc_abilities_screen_bad">Управление экраном не работает</string>
+    <string name="ui_misc_abilities_calls_ok">Отвечает на звонки</string>
+    <string name="ui_misc_abilities_calls_off">Ответ на звонки выключен</string>
+    <string name="ui_misc_abilities_wechat">WeChat подключён</string>
+    <string name="ui_misc_status_ai_ready">ИИ сейчас работает</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>

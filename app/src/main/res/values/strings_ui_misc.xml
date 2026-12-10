@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">Trust this grounding model</string>
     <string name="ui_misc_grounding_trust_note">On: use the box as is, no extra vision request to recheck (twice as fast). Off: recheck with a red box every time.</string>
     <string name="ui_misc_grounding_stats">On this phone: %1$d hits / %2$d attempts (%3$d%%), by sight only %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">Set it to go through a proxy; leave it empty to connect directly</string>
+    <string name="ui_misc_proxy_off">Turn off</string>
+    <string name="ui_misc_sandbox_row_sub">Ready, nothing to do</string>
+    <string name="ui_misc_mcp_row_sub">Works fine with 0 servers</string>
+    <string name="ui_misc_group_debug">Debug</string>
+    <string name="ui_misc_computer_row_sub">Only needed when troubleshooting</string>
+    <string name="ui_misc_douyin_row_sub">Official CLI · profiles, posts and comments; rescan here when authorization expires</string>
+    <string name="ui_misc_abilities_screen_ok">Can see the screen</string>
+    <string name="ui_misc_abilities_screen_bad">Screen control is down</string>
+    <string name="ui_misc_abilities_calls_ok">Can answer calls</string>
+    <string name="ui_misc_abilities_calls_off">Call answering is off</string>
+    <string name="ui_misc_abilities_wechat">WeChat connected</string>
+    <string name="ui_misc_status_ai_ready">AI is ready to use</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>

@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">이 그라운딩 모델 신뢰</string>
     <string name="ui_misc_grounding_trust_note">켜짐: 박스가 잡히면 그대로 쓰고 비전 요청으로 재확인하지 않습니다(두 배 빠름). 꺼짐: 매번 빨간 박스로 다시 확인합니다.</string>
     <string name="ui_misc_grounding_stats">이 기기 누적: 적중 %1$d / 시도 %2$d(%3$d%%), 화면만으로 %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">입력하면 프록시를 거치고, 비우면 직접 연결합니다</string>
+    <string name="ui_misc_proxy_off">끄기</string>
+    <string name="ui_misc_sandbox_row_sub">준비 완료, 따로 할 일 없습니다</string>
+    <string name="ui_misc_mcp_row_sub">0개여도 정상 작동합니다</string>
+    <string name="ui_misc_group_debug">디버깅</string>
+    <string name="ui_misc_computer_row_sub">문제를 찾을 때만 필요합니다</string>
+    <string name="ui_misc_douyin_row_sub">공식 CLI · 프로필/작품/댓글 확인, 인증이 만료되면 여기서 다시 스캔</string>
+    <string name="ui_misc_abilities_screen_ok">화면을 볼 수 있음</string>
+    <string name="ui_misc_abilities_screen_bad">화면 조작이 연결되지 않음</string>
+    <string name="ui_misc_abilities_calls_ok">전화를 받을 수 있음</string>
+    <string name="ui_misc_abilities_calls_off">전화 받기가 꺼져 있음</string>
+    <string name="ui_misc_abilities_wechat">WeChat 연결됨</string>
+    <string name="ui_misc_status_ai_ready">AI를 지금 사용할 수 있습니다</string>
+    <string name="ui_misc_douyin_title">더우인</string>
 </resources>

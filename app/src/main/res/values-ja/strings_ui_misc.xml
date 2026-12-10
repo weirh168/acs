@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">このグラウンディングモデルを信頼する</string>
     <string name="ui_misc_grounding_trust_note">オン：枠が取れたらそのまま使い、視覚リクエストでの再確認を省きます（2 倍速い）。オフ：毎回赤枠で見直して確認します。</string>
     <string name="ui_misc_grounding_stats">この端末の累計：命中 %1$d / 試行 %2$d（%3$d%%）、画像のみ %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">入れておくとプロキシ経由、空なら直接接続</string>
+    <string name="ui_misc_proxy_off">オフにする</string>
+    <string name="ui_misc_sandbox_row_sub">準備完了。何もしなくて大丈夫です</string>
+    <string name="ui_misc_mcp_row_sub">0 個でも問題なく使えます</string>
+    <string name="ui_misc_group_debug">デバッグ</string>
+    <string name="ui_misc_computer_row_sub">問題の切り分けにだけ使います</string>
+    <string name="ui_misc_douyin_row_sub">公式 CLI · プロフィール・作品・コメントを表示。認可が切れたらここで再スキャン</string>
+    <string name="ui_misc_abilities_screen_ok">画面を見られます</string>
+    <string name="ui_misc_abilities_screen_bad">画面操作がつながっていません</string>
+    <string name="ui_misc_abilities_calls_ok">電話に出られます</string>
+    <string name="ui_misc_abilities_calls_off">電話対応はオフ</string>
+    <string name="ui_misc_abilities_wechat">WeChat 接続中</string>
+    <string name="ui_misc_status_ai_ready">AI は今すぐ使えます</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>

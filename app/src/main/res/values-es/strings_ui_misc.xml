@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">Confiar en este modelo de grounding</string>
     <string name="ui_misc_grounding_trust_note">Activado: se usa el recuadro tal cual, sin otra petición de visión para revisar (el doble de rápido). Desactivado: se revisa con caja roja cada vez.</string>
     <string name="ui_misc_grounding_stats">En este teléfono: %1$d aciertos / %2$d intentos (%3$d%%), solo por imagen %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">Si lo rellenas, va por el proxy; si lo dejas vacío, se conecta directo</string>
+    <string name="ui_misc_proxy_off">Desactivar</string>
+    <string name="ui_misc_sandbox_row_sub">Listo, no hace falta hacer nada</string>
+    <string name="ui_misc_mcp_row_sub">Funciona igual con 0</string>
+    <string name="ui_misc_group_debug">Depuración</string>
+    <string name="ui_misc_computer_row_sub">Solo hace falta para buscar problemas</string>
+    <string name="ui_misc_douyin_row_sub">CLI oficial · perfiles, obras y comentarios; vuelve a escanear aquí cuando caduque la autorización</string>
+    <string name="ui_misc_abilities_screen_ok">Puede ver la pantalla</string>
+    <string name="ui_misc_abilities_screen_bad">El control de la pantalla no responde</string>
+    <string name="ui_misc_abilities_calls_ok">Puede contestar llamadas</string>
+    <string name="ui_misc_abilities_calls_off">Contestar llamadas está desactivado</string>
+    <string name="ui_misc_abilities_wechat">WeChat conectado</string>
+    <string name="ui_misc_status_ai_ready">La IA ya funciona</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>

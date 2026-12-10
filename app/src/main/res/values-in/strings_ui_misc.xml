@@ -69,4 +69,20 @@
     <string name="ui_misc_grounding_trust_title">Percaya pada model grounding ini</string>
     <string name="ui_misc_grounding_trust_note">Aktif: kotak dipakai apa adanya, tanpa permintaan visi tambahan untuk memeriksa (dua kali lebih cepat). Nonaktif: diperiksa ulang dengan kotak merah setiap kali.</string>
     <string name="ui_misc_grounding_stats">Di ponsel ini: %1$d tepat / %2$d percobaan (%3$d%%), hanya dari gambar %4$d</string>
+
+    <!-- Settings > Advanced: row subtitles, debug group and ability labels -->
+    <string name="ui_misc_proxy_row_sub">Diisi berarti lewat proxy, dikosongkan berarti langsung</string>
+    <string name="ui_misc_proxy_off">Matikan</string>
+    <string name="ui_misc_sandbox_row_sub">Sudah siap, tidak perlu diapa-apakan</string>
+    <string name="ui_misc_mcp_row_sub">Tetap berfungsi normal dengan 0</string>
+    <string name="ui_misc_group_debug">Debug</string>
+    <string name="ui_misc_computer_row_sub">Hanya perlu saat menelusuri masalah</string>
+    <string name="ui_misc_douyin_row_sub">CLI resmi · profil/karya/komentar; pindai ulang di sini saat otorisasi kedaluwarsa</string>
+    <string name="ui_misc_abilities_screen_ok">Bisa melihat layar</string>
+    <string name="ui_misc_abilities_screen_bad">Kontrol layar belum tersambung</string>
+    <string name="ui_misc_abilities_calls_ok">Bisa menjawab panggilan</string>
+    <string name="ui_misc_abilities_calls_off">Menjawab panggilan mati</string>
+    <string name="ui_misc_abilities_wechat">WeChat tersambung</string>
+    <string name="ui_misc_status_ai_ready">AI sekarang bisa dipakai</string>
+    <string name="ui_misc_douyin_title">Douyin</string>
 </resources>
