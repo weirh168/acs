@@ -59,6 +59,8 @@ class CallSettings(
         if (config.enabled && config.autoAnswer) {
             runCatching { prefs.edit().putBoolean("user_disabled", false).apply() }
         }
+        // 把"运行时算出来的凭据结论"落盘:read() 冷启动时先用它,避免 false 窗口让 guard 放弃授权
+        runCatching { prefs.edit().putBoolean("credentials_configured_v2", config.credentialsConfigured).apply() }
         val audioVerified = config.audioVerified && config.audioMode == previous.audioMode
         val next = config.copy(
             allowedIncomingNumbers = numbers,
@@ -233,7 +235,10 @@ class CallSettings(
             maxCallSeconds = prefs.getInt("max_seconds", CallPolicy.DEFAULT_SECONDS).coerceIn(15, CallPolicy.MAX_SECONDS),
             audioMode = prefs.getString("audio_mode", null)?.let(CallAudioMode::valueOf) ?: defaults.audioMode,
             audioVerified = verified,
-            credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,
+            // 凭据是否已配置:旧版 blob 之外,还要认"运行时算出来的结论"(见 save 里落盘的 credentials_configured_v2),
+            // 否则每次冷启动都有一段 false 窗口,guard 恰好在窗口里判成"没配置"而放弃授权
+            credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null ||
+                prefs.getBoolean("credentials_configured_v2", false),
             summaryEnabled = prefs.getBoolean("summary_enabled", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
                 .take(CallPolicy.MAX_GREETING_CHARS),
@@ -252,8 +257,5 @@ class CallSettings(
             CallSettings(context.getSharedPreferences("mika_call_settings", Context.MODE_PRIVATE))
     }
 }
-
-
-
 
 
