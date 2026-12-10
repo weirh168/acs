@@ -205,8 +205,7 @@ internal object CallStandbyPolicy {
      * 否则会出现"待机显示在跑、来电却每一通都被挡"的空转,用户只会以为功能坏了。
      */
     fun optedIn(config: CallConfig, userUnlocked: Boolean): Boolean =
-        userUnlocked && config.enabled && config.autoAnswer && config.audioVerified &&
-            config.credentialsConfigured && CallPolicy.answersSomeCallers(config)
+        userUnlocked && CallReadiness.configReady(config)
 
     fun interactiveForeground(visible: Boolean, interactive: Boolean, keyguardShowing: Boolean): Boolean =
         visible && interactive && !keyguardShowing
