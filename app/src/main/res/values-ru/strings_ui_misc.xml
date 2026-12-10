@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Настройки > Дополнительно: карточка результата проверки сети -->
+    <string name="ui_misc_probe_models">Сервис модели</string>
+    <string name="ui_misc_probe_web_search">Веб-поиск</string>
+    <string name="ui_misc_probe_update">Загрузка обновления</string>
+    <string name="ui_misc_probe_search_off">Не включено</string>
+    <string name="ui_misc_probe_search_incomplete">Заполнено не полностью</string>
+    <string name="ui_misc_net_state_unknown">Сеть</string>
+    <string name="ui_misc_net_state_ok">Сеть в порядке</string>
+    <string name="ui_misc_net_state_bad">Есть проблемы с сетью</string>
+    <string name="ui_misc_net_hint_idle">Нажать кнопку справа, чтобы проверить модель, поиск и обновления</string>
+    <string name="ui_misc_net_probing">Проверка…</string>
+    <string name="ui_misc_net_probe">Проверить</string>
+    <string name="ui_misc_net_repeat_fail">Два сбоя за пять минут, возможно дело в прокси</string>
+    <string name="ui_misc_net_turn_off_proxy">Сначала выключить прокси</string>
+    <string name="ui_misc_net_open_search_settings">Перейти к настройкам поиска</string>
+    <string name="ui_misc_net_proxy_suspect">Похоже, проблема в прокси. Выключить и попробовать ещё раз?</string>
+    <string name="ui_misc_net_proxy_retry">Выключить прокси и проверить ещё раз</string>
+    <string name="ui_misc_net_search_broken">Веб-поиск не отвечает, возможно проблема в сервисе или квоте</string>
+
+    <!-- Диалог подписки -->
+    <string name="ui_misc_license_needed">Нужна активация</string>
+    <string name="ui_misc_license_title">Подписка</string>
+    <string name="ui_misc_license_needed_body">Пробный период закончился или активация не выполнена. Отправить код устройства ниже автору и вставить полученный код активации.</string>
+    <string name="ui_misc_license_state_none">Не активировано</string>
+    <string name="ui_misc_license_state_expired">Истёк</string>
+    <string name="ui_misc_license_state_trial">Пробный период</string>
+    <string name="ui_misc_license_state_monthly">Тариф за 10 юаней активен</string>
+    <string name="ui_misc_license_state_pro">Подписка за 30 юаней активна</string>
+    <string name="ui_misc_license_remaining_days">Осталось дней: %1$d · %2$s</string>
+    <string name="ui_misc_license_model_any">любая модель</string>
+    <string name="ui_misc_license_model_agnes_only">только модели AGNES</string>
+    <string name="ui_misc_license_device_code">Код этого устройства</string>
+    <string name="ui_misc_license_send_to_author">(отправить автору, чтобы получить код)</string>
+    <string name="ui_misc_license_code_label">Код активации</string>
+    <string name="ui_misc_license_code_hint">напр. P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">Активировано</string>
+    <string name="ui_misc_license_bad_format">Неверный формат кода</string>
+    <string name="ui_misc_license_bad_signature">Код недействителен</string>
+    <string name="ui_misc_license_wrong_device">Этот код от другого устройства</string>
+    <string name="ui_misc_license_code_expired">Срок действия кода истёк</string>
+    <string name="ui_misc_license_activate">Активировать</string>
+    <string name="ui_misc_license_plans">Бесплатный пробный период 15 дней · 10 юаней/мес (только AGNES) · подписка 30 юаней/мес (любая модель)</string>
+    <string name="ui_misc_common_close">Закрыть</string>
+
+    <!-- Диалог администратора для создания кодов -->
+    <string name="ui_misc_admin_title">Администратор · создание кода</string>
+    <string name="ui_misc_admin_password_prompt">Ввод пароля администратора</string>
+    <string name="ui_misc_admin_password_wrong">Неверный пароль</string>
+    <string name="ui_misc_admin_enter">Войти</string>
+    <string name="ui_misc_admin_device_prompt">Код устройства от пользователя (6 символов на его странице подписки)</string>
+    <string name="ui_misc_admin_device_hint">напр. BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">Пробный</string>
+    <string name="ui_misc_admin_plan_monthly">10 юаней/мес</string>
+    <string name="ui_misc_admin_plan_pro">30 юаней/мес</string>
+    <string name="ui_misc_admin_days">Дней</string>
+    <string name="ui_misc_admin_invalid_input">Код устройства должен быть из 6 символов, а число дней больше 0</string>
+    <string name="ui_misc_admin_generate">Создать</string>
+    <string name="ui_misc_admin_copy">Копировать</string>
+    <string name="ui_misc_admin_copied">Скопировано</string>
+
+    <!-- Модели: доверие к модели разметки -->
+    <string name="ui_misc_grounding_trust_dialog_title">Включить «доверять этой модели разметки»?</string>
+    <string name="ui_misc_grounding_trust_dialog_text">На этом телефоне рамка верна %1$d из %2$d раз. Если включено, повторная проверка по красной рамке пропускается и работает вдвое быстрее; если выключено, проверка каждый раз, медленнее, но осторожнее.</string>
+    <string name="ui_misc_grounding_trust_accept">Включить доверие</string>
+    <string name="ui_misc_grounding_trust_later">Не сейчас</string>
+    <string name="ui_misc_grounding_trust_group">Доверие</string>
+    <string name="ui_misc_grounding_trust_title">Доверять этой модели разметки</string>
+    <string name="ui_misc_grounding_trust_note">Включено: рамка используется как есть, без отдельного запроса к зрению для проверки (вдвое быстрее). Выключено: каждый раз перепроверка по красной рамке.</string>
+    <string name="ui_misc_grounding_stats">На этом телефоне: попаданий %1$d / попыток %2$d (%3$d%%), только по картинке %4$d</string>
+</resources>

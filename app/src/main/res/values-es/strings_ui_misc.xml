@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ajustes > Avanzado: tarjeta de resultado del diagnóstico de red -->
+    <string name="ui_misc_probe_models">Servicio del modelo</string>
+    <string name="ui_misc_probe_web_search">Búsqueda web</string>
+    <string name="ui_misc_probe_update">Descargar actualización</string>
+    <string name="ui_misc_probe_search_off">Sin activar</string>
+    <string name="ui_misc_probe_search_incomplete">Incompleto</string>
+    <string name="ui_misc_net_state_unknown">Red</string>
+    <string name="ui_misc_net_state_ok">La red funciona</string>
+    <string name="ui_misc_net_state_bad">La red tiene algún problema</string>
+    <string name="ui_misc_net_hint_idle">Pulsa el botón de la derecha para ver si llegan el modelo, la búsqueda y las actualizaciones</string>
+    <string name="ui_misc_net_probing">Comprobando…</string>
+    <string name="ui_misc_net_probe">Comprobar</string>
+    <string name="ui_misc_net_repeat_fail">Dos fallos en cinco minutos; puede que el proxy tenga la culpa</string>
+    <string name="ui_misc_net_turn_off_proxy">Primero desactiva el proxy</string>
+    <string name="ui_misc_net_open_search_settings">Cambiar ajustes de búsqueda</string>
+    <string name="ui_misc_net_proxy_suspect">Parece cosa del proxy. ¿Lo desactivas y pruebas otra vez?</string>
+    <string name="ui_misc_net_proxy_retry">Desactivar proxy y comprobar otra vez</string>
+    <string name="ui_misc_net_search_broken">La búsqueda web no responde; puede ser el servicio o la cuota</string>
+
+    <!-- Diálogo de membresía -->
+    <string name="ui_misc_license_needed">Hace falta activar</string>
+    <string name="ui_misc_license_title">Membresía</string>
+    <string name="ui_misc_license_needed_body">La prueba ha terminado o todavía no se ha activado. Envía el código de dispositivo de abajo al autor y pega el código de activación que recibas.</string>
+    <string name="ui_misc_license_state_none">Sin activar</string>
+    <string name="ui_misc_license_state_expired">Caducada</string>
+    <string name="ui_misc_license_state_trial">En prueba</string>
+    <string name="ui_misc_license_state_monthly">Plan de 10 CNY activo</string>
+    <string name="ui_misc_license_state_pro">Suscripción de 30 CNY activa</string>
+    <string name="ui_misc_license_remaining_days">Días restantes: %1$d · %2$s</string>
+    <string name="ui_misc_license_model_any">cualquier modelo</string>
+    <string name="ui_misc_license_model_agnes_only">solo modelos AGNES</string>
+    <string name="ui_misc_license_device_code">Código del dispositivo</string>
+    <string name="ui_misc_license_send_to_author">(envíalo al autor para recibir un código)</string>
+    <string name="ui_misc_license_code_label">Código de activación</string>
+    <string name="ui_misc_license_code_hint">p. ej. P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">Activación correcta</string>
+    <string name="ui_misc_license_bad_format">El formato del código no es correcto</string>
+    <string name="ui_misc_license_bad_signature">Código no válido</string>
+    <string name="ui_misc_license_wrong_device">Este código pertenece a otro dispositivo</string>
+    <string name="ui_misc_license_code_expired">Este código ha caducado</string>
+    <string name="ui_misc_license_activate">Activar</string>
+    <string name="ui_misc_license_plans">Prueba gratuita de 15 días · 10 CNY/mes (solo AGNES) · suscripción de 30 CNY/mes (cualquier modelo)</string>
+    <string name="ui_misc_common_close">Cerrar</string>
+
+    <!-- Diálogo del administrador para generar códigos -->
+    <string name="ui_misc_admin_title">Administrador · generar código</string>
+    <string name="ui_misc_admin_password_prompt">Introduce la contraseña de administrador</string>
+    <string name="ui_misc_admin_password_wrong">Contraseña incorrecta</string>
+    <string name="ui_misc_admin_enter">Entrar</string>
+    <string name="ui_misc_admin_device_prompt">Código del dispositivo que envió el miembro (6 caracteres en su página de membresía)</string>
+    <string name="ui_misc_admin_device_hint">p. ej. BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">Prueba</string>
+    <string name="ui_misc_admin_plan_monthly">10 CNY/mes</string>
+    <string name="ui_misc_admin_plan_pro">30 CNY/mes</string>
+    <string name="ui_misc_admin_days">Días</string>
+    <string name="ui_misc_admin_invalid_input">El código de dispositivo debe tener 6 caracteres y los días deben ser mayores que 0</string>
+    <string name="ui_misc_admin_generate">Generar</string>
+    <string name="ui_misc_admin_copy">Copiar</string>
+    <string name="ui_misc_admin_copied">Copiado</string>
+
+    <!-- Modelos: confiar en el modelo de grounding -->
+    <string name="ui_misc_grounding_trust_dialog_title">¿Activar “confiar en este modelo de grounding”?</string>
+    <string name="ui_misc_grounding_trust_dialog_text">En este teléfono se ha encuadrado bien %1$d de %2$d veces. Activado se salta la revisión con caja roja y va el doble de rápido; desactivado revisa siempre, más lento pero más prudente.</string>
+    <string name="ui_misc_grounding_trust_accept">Activar la confianza</string>
+    <string name="ui_misc_grounding_trust_later">Ahora no</string>
+    <string name="ui_misc_grounding_trust_group">Confianza</string>
+    <string name="ui_misc_grounding_trust_title">Confiar en este modelo de grounding</string>
+    <string name="ui_misc_grounding_trust_note">Activado: se usa el recuadro tal cual, sin otra petición de visión para revisar (el doble de rápido). Desactivado: se revisa con caja roja cada vez.</string>
+    <string name="ui_misc_grounding_stats">En este teléfono: %1$d aciertos / %2$d intentos (%3$d%%), solo por imagen %4$d</string>
+</resources>

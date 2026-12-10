@@ -17,9 +17,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.settings.LicenseCode
 import com.wangzan101.mika.settings.LicensePlan
@@ -40,21 +43,24 @@ fun MembershipDialog(forced: Boolean = false, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = { if (!forced) onDismiss() }) {
         androidx.compose.material3.Surface(shape = RoundedCornerShape(18.dp), color = c.surface) {
             Column(Modifier.padding(18.dp)) {
-                Text(if (forced) "需要激活才能使用" else "会员", fontSize = 16.sp, color = c.ink, fontWeight = FontWeight.Medium)
+                Text(
+                    if (forced) stringResource(R.string.ui_misc_license_needed) else stringResource(R.string.ui_misc_license_title),
+                    fontSize = 16.sp, color = c.ink, fontWeight = FontWeight.Medium,
+                )
                 if (forced) {
                     Text(
-                        "试用已结束或还没有激活。把下面的设备码发给作者，拿到激活码后填入即可继续使用。",
+                        stringResource(R.string.ui_misc_license_needed_body),
                         fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 6.dp),
                     )
                 }
 
                 val lic = license
                 val statusText = when {
-                    lic == null -> "未激活"
-                    !lic.active() -> "已过期"
-                    lic.plan == LicensePlan.Trial -> "试用中"
-                    lic.plan == LicensePlan.Monthly -> "已开通 10 元版"
-                    else -> "已开通 30 元订阅"
+                    lic == null -> stringResource(R.string.ui_misc_license_state_none)
+                    !lic.active() -> stringResource(R.string.ui_misc_license_state_expired)
+                    lic.plan == LicensePlan.Trial -> stringResource(R.string.ui_misc_license_state_trial)
+                    lic.plan == LicensePlan.Monthly -> stringResource(R.string.ui_misc_license_state_monthly)
+                    else -> stringResource(R.string.ui_misc_license_state_pro)
                 }
                 Text(
                     statusText,
@@ -63,8 +69,11 @@ fun MembershipDialog(forced: Boolean = false, onDismiss: () -> Unit) {
                     modifier = Modifier.padding(top = 8.dp).testTag("license-status"),
                 )
                 if (lic?.active() == true) {
+                    val modelChoice = stringResource(
+                        if (lic.canPickModel()) R.string.ui_misc_license_model_any else R.string.ui_misc_license_model_agnes_only,
+                    )
                     Text(
-                        "剩余 " + lic.daysLeft() + " 天 · " + if (lic.canPickModel()) "可自选模型" else "仅 AGNES 模型",
+                        stringResource(R.string.ui_misc_license_remaining_days, lic.daysLeft(), modelChoice),
                         fontSize = 11.sp, color = c.ink3, modifier = Modifier.padding(top = 2.dp),
                     )
                 }
@@ -75,52 +84,55 @@ fun MembershipDialog(forced: Boolean = false, onDismiss: () -> Unit) {
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("本机设备码", fontSize = 12.sp, color = c.ink2)
+                    Text(stringResource(R.string.ui_misc_license_device_code), fontSize = 12.sp, color = c.ink2)
                     Text(
                         device,
                         fontSize = 15.sp, color = c.ink, fontWeight = FontWeight.Medium,
                         modifier = Modifier.padding(start = 10.dp).testTag("device-code"),
                     )
                     Text(
-                        "（发给作者换激活码）",
+                        stringResource(R.string.ui_misc_license_send_to_author),
                         fontSize = 10.sp, color = c.ink3, modifier = Modifier.padding(start = 6.dp),
                     )
                 }
 
-                Text("激活码", fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 14.dp))
+                Text(
+                    stringResource(R.string.ui_misc_license_code_label),
+                    fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 14.dp),
+                )
                 androidx.compose.material3.OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
                     singleLine = true,
-                    placeholder = { Text("例如 P20261218VWZ47A3F21-BB326843", fontSize = 11.sp) },
+                    placeholder = { Text(stringResource(R.string.ui_misc_license_code_hint), fontSize = 11.sp) },
                     modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("license-input"),
                 )
                 androidx.compose.material3.Button(
                     onClick = {
                         val r = store.activate(input)
                         message = when (r) {
-                            is LicenseResult.Ok -> "激活成功"
-                            LicenseResult.BadFormat -> "激活码格式不对"
-                            LicenseResult.BadSignature -> "激活码无效"
-                            LicenseResult.WrongDevice -> "这枚码属于另一台设备"
-                            LicenseResult.Expired -> "这枚码已过期"
+                            is LicenseResult.Ok -> tr(R.string.ui_misc_license_ok)
+                            LicenseResult.BadFormat -> tr(R.string.ui_misc_license_bad_format)
+                            LicenseResult.BadSignature -> tr(R.string.ui_misc_license_bad_signature)
+                            LicenseResult.WrongDevice -> tr(R.string.ui_misc_license_wrong_device)
+                            LicenseResult.Expired -> tr(R.string.ui_misc_license_code_expired)
                         }
                         if (r is LicenseResult.Ok) license = r.license
                     },
                     modifier = Modifier.padding(top = 10.dp).testTag("activate-button"),
-                ) { Text("激活", fontSize = 13.sp) }
+                ) { Text(stringResource(R.string.ui_misc_license_activate), fontSize = 13.sp) }
                 message?.let {
                     Text(it, fontSize = 11.sp, color = c.ink2, modifier = Modifier.padding(top = 8.dp).testTag("license-message"))
                 }
 
                 Text(
-                    "15 天免费试用 · 10 元/月（仅 AGNES）· 30 元/月订阅（可自选模型）",
+                    stringResource(R.string.ui_misc_license_plans),
                     fontSize = 10.sp, color = c.ink3, modifier = Modifier.padding(top = 14.dp),
                 )
 
                 if (!forced) {
                     Text(
-                        "关闭",
+                        stringResource(R.string.ui_misc_common_close),
                         fontSize = 13.sp, color = c.accent,
                         modifier = Modifier
                             .align(Alignment.End)
@@ -182,31 +194,40 @@ fun AdminCodeDialog(isAdmin: Boolean, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         androidx.compose.material3.Surface(shape = RoundedCornerShape(18.dp), color = c.surface) {
             Column(Modifier.padding(18.dp)) {
-                Text("管理员 · 生成激活码", fontSize = 16.sp, color = c.ink, fontWeight = FontWeight.Medium)
+                Text(
+                    stringResource(R.string.ui_misc_admin_title),
+                    fontSize = 16.sp, color = c.ink, fontWeight = FontWeight.Medium,
+                )
 
                 if (!unlocked) {
-                    Text("输入管理员口令", fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp))
+                    Text(
+                        stringResource(R.string.ui_misc_admin_password_prompt),
+                        fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp),
+                    )
                     androidx.compose.material3.OutlinedTextField(
                         value = pwd, onValueChange = { pwd = it }, singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("admin-pwd"),
                     )
                     androidx.compose.material3.Button(
-                        onClick = { if (pwd == ADMIN_PASSWORD) unlocked = true else result = "口令不对" },
+                        onClick = { if (pwd == ADMIN_PASSWORD) unlocked = true else result = tr(R.string.ui_misc_admin_password_wrong) },
                         modifier = Modifier.padding(top = 8.dp).testTag("admin-unlock"),
-                    ) { Text("进入", fontSize = 13.sp) }
+                    ) { Text(stringResource(R.string.ui_misc_admin_enter), fontSize = 13.sp) }
                 } else {
-                    Text("会员发来的设备码（他会员页里的 6 位）", fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp))
+                    Text(
+                        stringResource(R.string.ui_misc_admin_device_prompt),
+                        fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp),
+                    )
                     androidx.compose.material3.OutlinedTextField(
                         value = device, onValueChange = { device = it.uppercase() }, singleLine = true,
-                        placeholder = { Text("例如 BE1CF3", fontSize = 11.sp) },
+                        placeholder = { Text(stringResource(R.string.ui_misc_admin_device_hint), fontSize = 11.sp) },
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("admin-device"),
                     )
                     Row(Modifier.padding(top = 12.dp)) {
                         listOf(LicensePlan.Monthly, LicensePlan.Pro).forEach { p ->
                             val label = when (p) {
-                                LicensePlan.Trial -> "试用"
-                                LicensePlan.Monthly -> "10元/月"
-                                LicensePlan.Pro -> "30元/月"
+                                LicensePlan.Trial -> tr(R.string.ui_misc_admin_plan_trial)
+                                LicensePlan.Monthly -> tr(R.string.ui_misc_admin_plan_monthly)
+                                LicensePlan.Pro -> tr(R.string.ui_misc_admin_plan_pro)
                             }
                             Text(
                                 label,
@@ -220,7 +241,10 @@ fun AdminCodeDialog(isAdmin: Boolean, onDismiss: () -> Unit) {
                             )
                         }
                     }
-                    Text("天数", fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp))
+                    Text(
+                        stringResource(R.string.ui_misc_admin_days),
+                        fontSize = 12.sp, color = c.ink2, modifier = Modifier.padding(top = 10.dp),
+                    )
                     androidx.compose.material3.OutlinedTextField(
                         value = days, onValueChange = { days = it.filter { ch -> ch.isDigit() } }, singleLine = true,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("admin-days"),
@@ -229,31 +253,31 @@ fun AdminCodeDialog(isAdmin: Boolean, onDismiss: () -> Unit) {
                         onClick = {
                             val d = days.toIntOrNull() ?: 0
                             result = if (device.length != 6 || d <= 0) {
-                                "设备码要 6 位，天数要大于 0"
+                                tr(R.string.ui_misc_admin_invalid_input)
                             } else {
                                 LicenseCode.generate(device, plan, d)
                             }
                         },
                         modifier = Modifier.padding(top = 10.dp).testTag("admin-generate"),
-                    ) { Text("生成", fontSize = 13.sp) }
+                    ) { Text(stringResource(R.string.ui_misc_admin_generate), fontSize = 13.sp) }
                 }
 
                 result?.let {
                     Text(it, fontSize = 12.sp, color = c.ink, modifier = Modifier.padding(top = 10.dp).testTag("admin-result"))
                     if (it.length > 20) {
                         Text(
-                            "复制", fontSize = 12.sp, color = c.accent,
+                            stringResource(R.string.ui_misc_admin_copy), fontSize = 12.sp, color = c.accent,
                             modifier = Modifier.padding(top = 4.dp).clickable {
                                 val cm = context.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
                                 cm.setPrimaryClip(android.content.ClipData.newPlainText("code", it))
-                                android.widget.Toast.makeText(context, "已复制", android.widget.Toast.LENGTH_SHORT).show()
+                                android.widget.Toast.makeText(context, tr(R.string.ui_misc_admin_copied), android.widget.Toast.LENGTH_SHORT).show()
                             }.padding(vertical = 4.dp),
                         )
                     }
                 }
 
                 Text(
-                    "关闭", fontSize = 13.sp, color = c.accent,
+                    stringResource(R.string.ui_misc_common_close), fontSize = 13.sp, color = c.accent,
                     modifier = Modifier.align(Alignment.End).padding(top = 12.dp)
                         .clickable { onDismiss() }.padding(horizontal = 10.dp, vertical = 6.dp),
                 )

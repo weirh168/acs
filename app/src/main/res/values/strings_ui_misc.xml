@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Settings > Advanced: network probe conclusion card -->
+    <string name="ui_misc_probe_models">Model service</string>
+    <string name="ui_misc_probe_web_search">Web search</string>
+    <string name="ui_misc_probe_update">Updates</string>
+    <string name="ui_misc_probe_search_off">Not enabled</string>
+    <string name="ui_misc_probe_search_incomplete">Not filled in</string>
+    <string name="ui_misc_net_state_unknown">Network</string>
+    <string name="ui_misc_net_state_ok">Network is fine</string>
+    <string name="ui_misc_net_state_bad">Network has a problem</string>
+    <string name="ui_misc_net_hint_idle">Tap the button to check models, search and updates</string>
+    <string name="ui_misc_net_probing">Checking…</string>
+    <string name="ui_misc_net_probe">Check</string>
+    <string name="ui_misc_net_repeat_fail">Two failures in five minutes; the proxy may be the cause</string>
+    <string name="ui_misc_net_turn_off_proxy">Turn off proxy</string>
+    <string name="ui_misc_net_open_search_settings">Search settings</string>
+    <string name="ui_misc_net_proxy_suspect">Looks like the proxy; turn it off and try again?</string>
+    <string name="ui_misc_net_proxy_retry">Turn off proxy and retry</string>
+    <string name="ui_misc_net_search_broken">Web search is unreachable; the service or the quota may be the problem</string>
+
+    <!-- Membership dialog -->
+    <string name="ui_misc_license_needed">Activation required</string>
+    <string name="ui_misc_license_title">Membership</string>
+    <string name="ui_misc_license_needed_body">The trial has ended or activation has not been done. Send the device code below to the author and paste the activation code you get back.</string>
+    <string name="ui_misc_license_state_none">Not activated</string>
+    <string name="ui_misc_license_state_expired">Expired</string>
+    <string name="ui_misc_license_state_trial">Trial</string>
+    <string name="ui_misc_license_state_monthly">10 CNY plan active</string>
+    <string name="ui_misc_license_state_pro">30 CNY subscription active</string>
+    <string name="ui_misc_license_remaining_days">Days left: %1$d · %2$s</string>
+    <string name="ui_misc_license_model_any">any model</string>
+    <string name="ui_misc_license_model_agnes_only">AGNES models only</string>
+    <string name="ui_misc_license_device_code">Device code</string>
+    <string name="ui_misc_license_send_to_author">(send it to the author for a code)</string>
+    <string name="ui_misc_license_code_label">Activation code</string>
+    <string name="ui_misc_license_code_hint">e.g. P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">Activated</string>
+    <string name="ui_misc_license_bad_format">Wrong code format</string>
+    <string name="ui_misc_license_bad_signature">Invalid code</string>
+    <string name="ui_misc_license_wrong_device">This code belongs to another device</string>
+    <string name="ui_misc_license_code_expired">This code has expired</string>
+    <string name="ui_misc_license_activate">Activate</string>
+    <string name="ui_misc_license_plans">15-day free trial · 10 CNY/month (AGNES only) · 30 CNY/month subscription (any model)</string>
+    <string name="ui_misc_common_close">Close</string>
+
+    <!-- Admin code dialog -->
+    <string name="ui_misc_admin_title">Admin · generate code</string>
+    <string name="ui_misc_admin_password_prompt">Enter the admin password</string>
+    <string name="ui_misc_admin_password_wrong">Wrong password</string>
+    <string name="ui_misc_admin_enter">Continue</string>
+    <string name="ui_misc_admin_device_prompt">Device code from the member (6 characters on their membership page)</string>
+    <string name="ui_misc_admin_device_hint">e.g. BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">Trial</string>
+    <string name="ui_misc_admin_plan_monthly">10 CNY/month</string>
+    <string name="ui_misc_admin_plan_pro">30 CNY/month</string>
+    <string name="ui_misc_admin_days">Days</string>
+    <string name="ui_misc_admin_invalid_input">The device code must be 6 characters and the days must be above 0</string>
+    <string name="ui_misc_admin_generate">Generate</string>
+    <string name="ui_misc_admin_copy">Copy</string>
+    <string name="ui_misc_admin_copied">Copied</string>
+
+    <!-- Models: trust the grounding model -->
+    <string name="ui_misc_grounding_trust_dialog_title">Turn on “trust this grounding model”?</string>
+    <string name="ui_misc_grounding_trust_dialog_text">This phone has boxed correctly %1$d of %2$d times. On skips the red-box recheck and is twice as fast; off rechecks every time, slower but more cautious.</string>
+    <string name="ui_misc_grounding_trust_accept">Turn on trust</string>
+    <string name="ui_misc_grounding_trust_later">Not now</string>
+    <string name="ui_misc_grounding_trust_group">Trust</string>
+    <string name="ui_misc_grounding_trust_title">Trust this grounding model</string>
+    <string name="ui_misc_grounding_trust_note">On: use the box as is, no extra vision request to recheck (twice as fast). Off: recheck with a red box every time.</string>
+    <string name="ui_misc_grounding_stats">On this phone: %1$d hits / %2$d attempts (%3$d%%), by sight only %4$d</string>
+</resources>

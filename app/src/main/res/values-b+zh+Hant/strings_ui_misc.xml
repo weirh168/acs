@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 設定 > 進階:網路探測結論卡 -->
+    <string name="ui_misc_probe_models">模型服務</string>
+    <string name="ui_misc_probe_web_search">網頁搜尋</string>
+    <string name="ui_misc_probe_update">下載更新</string>
+    <string name="ui_misc_probe_search_off">未啟用</string>
+    <string name="ui_misc_probe_search_incomplete">沒填完整</string>
+    <string name="ui_misc_net_state_unknown">網路</string>
+    <string name="ui_misc_net_state_ok">網路正常</string>
+    <string name="ui_misc_net_state_bad">網路有點問題</string>
+    <string name="ui_misc_net_hint_idle">點右邊測一下，看模型、搜尋、下載通不通</string>
+    <string name="ui_misc_net_probing">測試中…</string>
+    <string name="ui_misc_net_probe">測一下</string>
+    <string name="ui_misc_net_repeat_fail">5 分鐘內連續兩次不通，代理可能有問題</string>
+    <string name="ui_misc_net_turn_off_proxy">先關掉代理</string>
+    <string name="ui_misc_net_open_search_settings">去改搜尋設定</string>
+    <string name="ui_misc_net_proxy_suspect">看起來是代理的問題，要不要先關掉再試？</string>
+    <string name="ui_misc_net_proxy_retry">關掉代理再測一次</string>
+    <string name="ui_misc_net_search_broken">網頁搜尋沒通，可能是服務或額度的問題</string>
+
+    <!-- 會員彈窗 -->
+    <string name="ui_misc_license_needed">需要啟用才能使用</string>
+    <string name="ui_misc_license_title">會員</string>
+    <string name="ui_misc_license_needed_body">試用已結束或還沒啟用。把下面的裝置碼發給作者，拿到啟用碼後填入即可繼續使用。</string>
+    <string name="ui_misc_license_state_none">未啟用</string>
+    <string name="ui_misc_license_state_expired">已過期</string>
+    <string name="ui_misc_license_state_trial">試用中</string>
+    <string name="ui_misc_license_state_monthly">已開通 10 元版</string>
+    <string name="ui_misc_license_state_pro">已開通 30 元訂閱</string>
+    <string name="ui_misc_license_remaining_days">剩餘 %1$d 天 · %2$s</string>
+    <string name="ui_misc_license_model_any">可自選模型</string>
+    <string name="ui_misc_license_model_agnes_only">僅 AGNES 模型</string>
+    <string name="ui_misc_license_device_code">本機裝置碼</string>
+    <string name="ui_misc_license_send_to_author">（發給作者換啟用碼）</string>
+    <string name="ui_misc_license_code_label">啟用碼</string>
+    <string name="ui_misc_license_code_hint">例如 P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">啟用成功</string>
+    <string name="ui_misc_license_bad_format">啟用碼格式不對</string>
+    <string name="ui_misc_license_bad_signature">啟用碼無效</string>
+    <string name="ui_misc_license_wrong_device">這枚碼屬於另一台裝置</string>
+    <string name="ui_misc_license_code_expired">這枚碼已過期</string>
+    <string name="ui_misc_license_activate">啟用</string>
+    <string name="ui_misc_license_plans">15 天免費試用 · 10 元/月（僅 AGNES）· 30 元/月訂閱（可自選模型）</string>
+    <string name="ui_misc_common_close">關閉</string>
+
+    <!-- 管理員產生啟用碼彈窗 -->
+    <string name="ui_misc_admin_title">管理員 · 產生啟用碼</string>
+    <string name="ui_misc_admin_password_prompt">輸入管理員口令</string>
+    <string name="ui_misc_admin_password_wrong">口令不對</string>
+    <string name="ui_misc_admin_enter">進入</string>
+    <string name="ui_misc_admin_device_prompt">會員傳來的裝置碼（他會員頁裡的 6 位）</string>
+    <string name="ui_misc_admin_device_hint">例如 BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">試用</string>
+    <string name="ui_misc_admin_plan_monthly">10元/月</string>
+    <string name="ui_misc_admin_plan_pro">30元/月</string>
+    <string name="ui_misc_admin_days">天數</string>
+    <string name="ui_misc_admin_invalid_input">裝置碼要 6 位，天數要大於 0</string>
+    <string name="ui_misc_admin_generate">產生</string>
+    <string name="ui_misc_admin_copy">複製</string>
+    <string name="ui_misc_admin_copied">已複製</string>
+
+    <!-- 模型頁:信任校準模型 -->
+    <string name="ui_misc_grounding_trust_dialog_title">開啟「信任這個校準模型」？</string>
+    <string name="ui_misc_grounding_trust_dialog_text">這台手機上已經框對了 %1$d / %2$d 次。開著會跳過紅框複看，快一倍；關著每次都複核，慢但更保守。</string>
+    <string name="ui_misc_grounding_trust_accept">開啟信任</string>
+    <string name="ui_misc_grounding_trust_later">以後再說</string>
+    <string name="ui_misc_grounding_trust_group">信任</string>
+    <string name="ui_misc_grounding_trust_title">信任這個校準模型</string>
+    <string name="ui_misc_grounding_trust_note">開著：框到就用，不再多花一次視覺請求複核（快一倍）；關著：每次都要紅框複看確認。</string>
+    <string name="ui_misc_grounding_stats">本機累計：命中 %1$d / 嘗試 %2$d（%3$d%%），純看圖 %4$d</string>
+</resources>

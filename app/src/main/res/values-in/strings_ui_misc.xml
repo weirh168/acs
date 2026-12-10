@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pengaturan > Lanjutan: kartu hasil pemeriksaan jaringan -->
+    <string name="ui_misc_probe_models">Layanan model</string>
+    <string name="ui_misc_probe_web_search">Penelusuran web</string>
+    <string name="ui_misc_probe_update">Unduh pembaruan</string>
+    <string name="ui_misc_probe_search_off">Belum diaktifkan</string>
+    <string name="ui_misc_probe_search_incomplete">Belum lengkap</string>
+    <string name="ui_misc_net_state_unknown">Jaringan</string>
+    <string name="ui_misc_net_state_ok">Jaringan normal</string>
+    <string name="ui_misc_net_state_bad">Jaringan agak bermasalah</string>
+    <string name="ui_misc_net_hint_idle">Ketuk tombol di kanan untuk memeriksa model, penelusuran, dan pembaruan</string>
+    <string name="ui_misc_net_probing">Memeriksa…</string>
+    <string name="ui_misc_net_probe">Periksa</string>
+    <string name="ui_misc_net_repeat_fail">Dua kali gagal dalam lima menit; mungkin masalah proxy</string>
+    <string name="ui_misc_net_turn_off_proxy">Matikan proxy dulu</string>
+    <string name="ui_misc_net_open_search_settings">Ubah pengaturan penelusuran</string>
+    <string name="ui_misc_net_proxy_suspect">Sepertinya masalah proxy. Matikan lalu coba lagi?</string>
+    <string name="ui_misc_net_proxy_retry">Matikan proxy lalu periksa lagi</string>
+    <string name="ui_misc_net_search_broken">Penelusuran web tidak tersambung; mungkin masalah layanan atau kuota</string>
+
+    <!-- Dialog keanggotaan -->
+    <string name="ui_misc_license_needed">Perlu aktivasi untuk memakai</string>
+    <string name="ui_misc_license_title">Keanggotaan</string>
+    <string name="ui_misc_license_needed_body">Masa uji sudah berakhir atau belum diaktivasi. Kirim kode perangkat di bawah ke penulis, lalu tempel kode aktivasi yang Anda terima.</string>
+    <string name="ui_misc_license_state_none">Belum aktif</string>
+    <string name="ui_misc_license_state_expired">Kedaluwarsa</string>
+    <string name="ui_misc_license_state_trial">Masa uji</string>
+    <string name="ui_misc_license_state_monthly">Paket 10 yuan aktif</string>
+    <string name="ui_misc_license_state_pro">Langganan 30 yuan aktif</string>
+    <string name="ui_misc_license_remaining_days">Sisa hari: %1$d · %2$s</string>
+    <string name="ui_misc_license_model_any">model apa saja</string>
+    <string name="ui_misc_license_model_agnes_only">hanya model AGNES</string>
+    <string name="ui_misc_license_device_code">Kode perangkat ini</string>
+    <string name="ui_misc_license_send_to_author">(kirim ke penulis untuk mendapat kode)</string>
+    <string name="ui_misc_license_code_label">Kode aktivasi</string>
+    <string name="ui_misc_license_code_hint">mis. P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">Berhasil diaktifkan</string>
+    <string name="ui_misc_license_bad_format">Format kode salah</string>
+    <string name="ui_misc_license_bad_signature">Kode tidak valid</string>
+    <string name="ui_misc_license_wrong_device">Kode ini milik perangkat lain</string>
+    <string name="ui_misc_license_code_expired">Kode ini sudah kedaluwarsa</string>
+    <string name="ui_misc_license_activate">Aktifkan</string>
+    <string name="ui_misc_license_plans">Uji gratis 15 hari · 10 yuan/bulan (hanya AGNES) · langganan 30 yuan/bulan (model apa saja)</string>
+    <string name="ui_misc_common_close">Tutup</string>
+
+    <!-- Dialog admin untuk membuat kode -->
+    <string name="ui_misc_admin_title">Admin · buat kode</string>
+    <string name="ui_misc_admin_password_prompt">Masukkan kata sandi admin</string>
+    <string name="ui_misc_admin_password_wrong">Kata sandi salah</string>
+    <string name="ui_misc_admin_enter">Masuk</string>
+    <string name="ui_misc_admin_device_prompt">Kode perangkat dari anggota (6 karakter di halaman keanggotaannya)</string>
+    <string name="ui_misc_admin_device_hint">mis. BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">Uji</string>
+    <string name="ui_misc_admin_plan_monthly">10 yuan/bulan</string>
+    <string name="ui_misc_admin_plan_pro">30 yuan/bulan</string>
+    <string name="ui_misc_admin_days">Hari</string>
+    <string name="ui_misc_admin_invalid_input">Kode perangkat harus 6 karakter dan jumlah hari harus lebih dari 0</string>
+    <string name="ui_misc_admin_generate">Buat</string>
+    <string name="ui_misc_admin_copy">Salin</string>
+    <string name="ui_misc_admin_copied">Tersalin</string>
+
+    <!-- Model: percaya pada model grounding -->
+    <string name="ui_misc_grounding_trust_dialog_title">Aktifkan “percaya pada model grounding ini”?</string>
+    <string name="ui_misc_grounding_trust_dialog_text">Di ponsel ini kotak tepat %1$d dari %2$d kali. Jika aktif, pemeriksaan ulang dengan kotak merah dilewati dan jadi dua kali lebih cepat; jika nonaktif, diperiksa setiap kali, lebih lambat tetapi lebih hati-hati.</string>
+    <string name="ui_misc_grounding_trust_accept">Aktifkan kepercayaan</string>
+    <string name="ui_misc_grounding_trust_later">Nanti saja</string>
+    <string name="ui_misc_grounding_trust_group">Kepercayaan</string>
+    <string name="ui_misc_grounding_trust_title">Percaya pada model grounding ini</string>
+    <string name="ui_misc_grounding_trust_note">Aktif: kotak dipakai apa adanya, tanpa permintaan visi tambahan untuk memeriksa (dua kali lebih cepat). Nonaktif: diperiksa ulang dengan kotak merah setiap kali.</string>
+    <string name="ui_misc_grounding_stats">Di ponsel ini: %1$d tepat / %2$d percobaan (%3$d%%), hanya dari gambar %4$d</string>
+</resources>

@@ -713,6 +713,12 @@ fun AdvancedSettingsContent(
         var failureTimes by remember { mutableStateOf<List<Long>>(emptyList()) }
         val probeScope = rememberCoroutineScope()
         val probeContext = LocalContext.current
+        // 分区名既是给人看的文案,也是「哪一项失败」的判定依据,所以统一取资源,保证两处永远一致
+        val probeModelsLabel = stringResource(R.string.ui_misc_probe_models)
+        val probeSearchLabel = stringResource(R.string.ui_misc_probe_web_search)
+        val probeUpdateLabel = stringResource(R.string.ui_misc_probe_update)
+        val probeSearchOff = stringResource(R.string.ui_misc_probe_search_off)
+        val probeSearchIncomplete = stringResource(R.string.ui_misc_probe_search_incomplete)
         // 探测逻辑抽成函数:首次测量与「关掉代理再测一次」共用
         val runProbe: () -> Unit = {
             probing = true
@@ -722,7 +728,7 @@ fun AdvancedSettingsContent(
                 modelBaseUrl?.takeIf { it.isNotBlank() }?.let { base ->
                     // 模型服务只要连得上就算通(401/403 也说明网络到了)
                     val r = com.wangzan101.mika.net.NetworkProbe.head(base) { it in 100..499 }
-                    lines += "模型服务" to com.wangzan101.mika.net.ProbeResult.summary(r)
+                    lines += probeModelsLabel to com.wangzan101.mika.net.ProbeResult.summary(r)
                     if (!r.reachable) ok = false
                 }
                 val searchSettings = com.wangzan101.mika.settings.WebSearchSettings.get(probeContext)
@@ -731,11 +737,11 @@ fun AdvancedSettingsContent(
                 when {
                     searchService != null -> {
                         val s = com.wangzan101.mika.net.SearchProbe.run(searchService)
-                        lines += "网页搜索" to com.wangzan101.mika.net.ProbeResult.summary(s)
+                        lines += probeSearchLabel to com.wangzan101.mika.net.ProbeResult.summary(s)
                         if (!s.reachable) ok = false
                     }
-                    searchConfig?.enabled != true -> lines += "网页搜索" to "未启用"
-                    else -> lines += "网页搜索" to "没填完整"
+                    searchConfig?.enabled != true -> lines += probeSearchLabel to probeSearchOff
+                    else -> lines += probeSearchLabel to probeSearchIncomplete
                 }
                 // GitHub 的 release 接口不认 HEAD(会回 404),用 GET 只取状态码
                 val d = com.wangzan101.mika.net.NetworkProbe.head(
@@ -743,7 +749,7 @@ fun AdvancedSettingsContent(
                     method = "GET",
                     accept = { it in 200..399 || it == 403 || it == 404 },
                 )
-                lines += "下载更新" to com.wangzan101.mika.net.ProbeResult.summary(d)
+                lines += probeUpdateLabel to com.wangzan101.mika.net.ProbeResult.summary(d)
                 if (!d.reachable) ok = false
                 probeLines = lines
                 probing = false
@@ -754,35 +760,50 @@ fun AdvancedSettingsContent(
             ListRow(
                 MikaIcons.Globe,
                 when {
-                    probeLines == null -> "网络"
-                    allOk -> "网络正常"
-                    else -> "网络有点问题"
+                    probeLines == null -> stringResource(R.string.ui_misc_net_state_unknown)
+                    allOk -> stringResource(R.string.ui_misc_net_state_ok)
+                    else -> stringResource(R.string.ui_misc_net_state_bad)
                 },
                 probeLines?.joinToString(" · ") { it.first + " " + it.second }
-                    ?: "点右边测一下，看模型、搜索、下载通不通",
+                    ?: stringResource(R.string.ui_misc_net_hint_idle),
                 first = true,
             ) {
                 TextButton(
                     onClick = { runProbe() },
                     enabled = !probing,
                     modifier = Modifier.testTag("net-probe"),
-                ) { Text(if (probing) "测着…" else "测一下", fontSize = 14.sp) }
+                ) {
+                    Text(
+                        if (probing) stringResource(R.string.ui_misc_net_probing) else stringResource(R.string.ui_misc_net_probe),
+                        fontSize = 14.sp,
+                    )
+                }
             }
             // 有失败就给下一步:配了代理就建议先关掉,没配且是搜索失败就直接去改搜索设置
             val recentFailures = failureTimes.count { System.currentTimeMillis() - it <= 5 * 60_000L }
             if (recentFailures >= 2) {
-                NetProbeRetryRow("5 分钟内连着两次不通，代理可能有问题", if (proxy?.isNotBlank() == true) "先关掉代理" else "去改搜索设置") {
+                NetProbeRetryRow(
+                    stringResource(R.string.ui_misc_net_repeat_fail),
+                    if (proxy?.isNotBlank() == true) stringResource(R.string.ui_misc_net_turn_off_proxy)
+                    else stringResource(R.string.ui_misc_net_open_search_settings),
+                ) {
                     if (proxy?.isNotBlank() == true) { onClearProxy(); runProbe() } else onOpenWebSearch()
                 }
             }
             if (probeLines != null && !allOk) {
-                val searchFailed = probeLines?.any { it.first == "网页搜索" && !it.second.endsWith("秒") } == true
+                val searchFailed = probeLines?.any { it.first == probeSearchLabel && !it.second.endsWith("秒") } == true
                 if (proxy?.isNotBlank() == true) {
-                    NetProbeRetryRow("看起来是代理的问题，要不要先关掉再试？", "关掉代理再测一次") {
+                    NetProbeRetryRow(
+                        stringResource(R.string.ui_misc_net_proxy_suspect),
+                        stringResource(R.string.ui_misc_net_proxy_retry),
+                    ) {
                         onClearProxy(); runProbe()
                     }
                 } else if (searchFailed) {
-                    NetProbeRetryRow("网页搜索没通，可能是服务或额度的问题", "去改搜索设置") {
+                    NetProbeRetryRow(
+                        stringResource(R.string.ui_misc_net_search_broken),
+                        stringResource(R.string.ui_misc_net_open_search_settings),
+                    ) {
                         onOpenWebSearch()
                     }
                 }

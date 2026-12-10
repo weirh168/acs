@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- الإعدادات > متقدم: بطاقة نتيجة فحص الشبكة -->
+    <string name="ui_misc_probe_models">خدمة النموذج</string>
+    <string name="ui_misc_probe_web_search">بحث الويب</string>
+    <string name="ui_misc_probe_update">تنزيل التحديث</string>
+    <string name="ui_misc_probe_search_off">غير مفعّل</string>
+    <string name="ui_misc_probe_search_incomplete">غير مكتمل</string>
+    <string name="ui_misc_net_state_unknown">الشبكة</string>
+    <string name="ui_misc_net_state_ok">الشبكة تعمل</string>
+    <string name="ui_misc_net_state_bad">الشبكة بها مشكلة</string>
+    <string name="ui_misc_net_hint_idle">الضغط على الزر للتحقق من وصول النموذج والبحث والتحديثات</string>
+    <string name="ui_misc_net_probing">جارٍ التحقق…</string>
+    <string name="ui_misc_net_probe">تحقق</string>
+    <string name="ui_misc_net_repeat_fail">فشل مرتين خلال خمس دقائق، قد يكون السبب هو الوكيل</string>
+    <string name="ui_misc_net_turn_off_proxy">إيقاف الوكيل أولًا</string>
+    <string name="ui_misc_net_open_search_settings">تغيير إعدادات البحث</string>
+    <string name="ui_misc_net_proxy_suspect">يبدو أن المشكلة في الوكيل. هل تريد إيقافه والمحاولة مرة أخرى؟</string>
+    <string name="ui_misc_net_proxy_retry">إيقاف الوكيل والتحقق مرة أخرى</string>
+    <string name="ui_misc_net_search_broken">بحث الويب لا يستجيب، قد تكون المشكلة في الخدمة أو الحصة</string>
+
+    <!-- نافذة العضوية -->
+    <string name="ui_misc_license_needed">يلزم التفعيل للاستخدام</string>
+    <string name="ui_misc_license_title">العضوية</string>
+    <string name="ui_misc_license_needed_body">انتهت الفترة التجريبية أو لم يتم التفعيل بعد. أرسل رمز الجهاز أدناه إلى المؤلف، ثم الصق رمز التفعيل الذي يصلك لمتابعة الاستخدام.</string>
+    <string name="ui_misc_license_state_none">غير مفعّل</string>
+    <string name="ui_misc_license_state_expired">منتهي الصلاحية</string>
+    <string name="ui_misc_license_state_trial">في الفترة التجريبية</string>
+    <string name="ui_misc_license_state_monthly">خطة 10 يوانات مفعّلة</string>
+    <string name="ui_misc_license_state_pro">اشتراك 30 يوانًا مفعّل</string>
+    <string name="ui_misc_license_remaining_days">الأيام المتبقية: %1$d · %2$s</string>
+    <string name="ui_misc_license_model_any">أي نموذج</string>
+    <string name="ui_misc_license_model_agnes_only">نماذج AGNES فقط</string>
+    <string name="ui_misc_license_device_code">رمز هذا الجهاز</string>
+    <string name="ui_misc_license_send_to_author">(أرسله إلى المؤلف مقابل رمز التفعيل)</string>
+    <string name="ui_misc_license_code_label">رمز التفعيل</string>
+    <string name="ui_misc_license_code_hint">مثال: P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">تم التفعيل</string>
+    <string name="ui_misc_license_bad_format">صيغة الرمز غير صحيحة</string>
+    <string name="ui_misc_license_bad_signature">الرمز غير صالح</string>
+    <string name="ui_misc_license_wrong_device">هذا الرمز يخص جهازًا آخر</string>
+    <string name="ui_misc_license_code_expired">انتهت صلاحية هذا الرمز</string>
+    <string name="ui_misc_license_activate">تفعيل</string>
+    <string name="ui_misc_license_plans">تجربة مجانية 15 يومًا · 10 يوانات شهريًا (AGNES فقط) · اشتراك 30 يوانًا شهريًا (أي نموذج)</string>
+    <string name="ui_misc_common_close">إغلاق</string>
+
+    <!-- نافذة المسؤول لإنشاء الرموز -->
+    <string name="ui_misc_admin_title">المسؤول · إنشاء رمز</string>
+    <string name="ui_misc_admin_password_prompt">إدخال كلمة مرور المسؤول</string>
+    <string name="ui_misc_admin_password_wrong">كلمة المرور غير صحيحة</string>
+    <string name="ui_misc_admin_enter">دخول</string>
+    <string name="ui_misc_admin_device_prompt">رمز الجهاز المرسل من العضو (6 خانات في صفحة عضويته)</string>
+    <string name="ui_misc_admin_device_hint">مثال: BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">تجريبي</string>
+    <string name="ui_misc_admin_plan_monthly">10 يوانات شهريًا</string>
+    <string name="ui_misc_admin_plan_pro">30 يوانًا شهريًا</string>
+    <string name="ui_misc_admin_days">الأيام</string>
+    <string name="ui_misc_admin_invalid_input">يجب أن يكون رمز الجهاز 6 خانات وعدد الأيام أكبر من 0</string>
+    <string name="ui_misc_admin_generate">إنشاء</string>
+    <string name="ui_misc_admin_copy">نسخ</string>
+    <string name="ui_misc_admin_copied">تم النسخ</string>
+
+    <!-- النماذج: الوثوق بنموذج التأطير -->
+    <string name="ui_misc_grounding_trust_dialog_title">هل تريد تفعيل «الوثوق بنموذج التأطير هذا»؟</string>
+    <string name="ui_misc_grounding_trust_dialog_text">على هذا الهاتف صحيح الإطار %1$d من %2$d مرة. عند التفعيل يُتخطى فحص الإطار الأحمر وتصبح السرعة مضاعفة؛ وعند الإيقاف يُعاد الفحص في كل مرة، أبطأ لكن أكثر حذرًا.</string>
+    <string name="ui_misc_grounding_trust_accept">تفعيل الوثوق</string>
+    <string name="ui_misc_grounding_trust_later">لاحقًا</string>
+    <string name="ui_misc_grounding_trust_group">الوثوق</string>
+    <string name="ui_misc_grounding_trust_title">الوثوق بنموذج التأطير هذا</string>
+    <string name="ui_misc_grounding_trust_note">مفعّل: يُستخدم الإطار كما هو دون طلب رؤية إضافي للفحص (أسرع بالضعف). موقوف: يُراجع بإطار أحمر في كل مرة.</string>
+    <string name="ui_misc_grounding_stats">على هذا الهاتف: %1$d إصابة / %2$d محاولة (%3$d%%)، بالصورة فقط %4$d</string>
+</resources>

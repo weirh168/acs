@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 設定 > 詳細設定:ネットワーク診断の結果カード -->
+    <string name="ui_misc_probe_models">モデルサービス</string>
+    <string name="ui_misc_probe_web_search">ウェブ検索</string>
+    <string name="ui_misc_probe_update">アップデートの取得</string>
+    <string name="ui_misc_probe_search_off">未設定</string>
+    <string name="ui_misc_probe_search_incomplete">入力が足りません</string>
+    <string name="ui_misc_net_state_unknown">ネットワーク</string>
+    <string name="ui_misc_net_state_ok">ネットワークは正常です</string>
+    <string name="ui_misc_net_state_bad">ネットワークに少し問題があります</string>
+    <string name="ui_misc_net_hint_idle">右のボタンで、モデル・検索・更新につながるか確認できます</string>
+    <string name="ui_misc_net_probing">確認中…</string>
+    <string name="ui_misc_net_probe">確認する</string>
+    <string name="ui_misc_net_repeat_fail">5 分間に 2 回失敗しました。プロキシが原因かもしれません</string>
+    <string name="ui_misc_net_turn_off_proxy">まずプロキシを切る</string>
+    <string name="ui_misc_net_open_search_settings">検索設定を変更する</string>
+    <string name="ui_misc_net_proxy_suspect">プロキシが原因のようです。いったん切って試しますか？</string>
+    <string name="ui_misc_net_proxy_retry">プロキシを切って再確認</string>
+    <string name="ui_misc_net_search_broken">ウェブ検索につながりません。サービスか利用枠の問題かもしれません</string>
+
+    <!-- メンバーシップのダイアログ -->
+    <string name="ui_misc_license_needed">有効化が必要です</string>
+    <string name="ui_misc_license_title">メンバーシップ</string>
+    <string name="ui_misc_license_needed_body">体験期間が終了したか、まだ有効化されていません。下のデバイスコードを作者に送り、受け取ったアクティベーションコードを入力すると使い続けられます。</string>
+    <string name="ui_misc_license_state_none">未認証</string>
+    <string name="ui_misc_license_state_expired">期限切れ</string>
+    <string name="ui_misc_license_state_trial">体験中</string>
+    <string name="ui_misc_license_state_monthly">10 元プラン 利用中</string>
+    <string name="ui_misc_license_state_pro">30 元サブスク 利用中</string>
+    <string name="ui_misc_license_remaining_days">残り %1$d 日 · %2$s</string>
+    <string name="ui_misc_license_model_any">モデルを自由に選べます</string>
+    <string name="ui_misc_license_model_agnes_only">AGNES モデルのみ</string>
+    <string name="ui_misc_license_device_code">この端末のデバイスコード</string>
+    <string name="ui_misc_license_send_to_author">（作者に送ってコードを受け取る）</string>
+    <string name="ui_misc_license_code_label">アクティベーションコード</string>
+    <string name="ui_misc_license_code_hint">例：P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">認証に成功しました</string>
+    <string name="ui_misc_license_bad_format">コードの形式が正しくありません</string>
+    <string name="ui_misc_license_bad_signature">コードが無効です</string>
+    <string name="ui_misc_license_wrong_device">このコードは別の端末用です</string>
+    <string name="ui_misc_license_code_expired">このコードは期限切れです</string>
+    <string name="ui_misc_license_activate">認証</string>
+    <string name="ui_misc_license_plans">15 日間の無料体験 · 10 元/月（AGNES のみ）· 30 元/月サブスク（モデル自由選択）</string>
+    <string name="ui_misc_common_close">閉じる</string>
+
+    <!-- 管理者用コード生成ダイアログ -->
+    <string name="ui_misc_admin_title">管理者 · コード生成</string>
+    <string name="ui_misc_admin_password_prompt">管理者パスワードを入力</string>
+    <string name="ui_misc_admin_password_wrong">パスワードが違います</string>
+    <string name="ui_misc_admin_enter">進む</string>
+    <string name="ui_misc_admin_device_prompt">会員から届いたデバイスコード（会員ページの 6 桁）</string>
+    <string name="ui_misc_admin_device_hint">例：BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">体験</string>
+    <string name="ui_misc_admin_plan_monthly">10 元/月</string>
+    <string name="ui_misc_admin_plan_pro">30 元/月</string>
+    <string name="ui_misc_admin_days">日数</string>
+    <string name="ui_misc_admin_invalid_input">デバイスコードは 6 桁、日数は 0 より大きくしてください</string>
+    <string name="ui_misc_admin_generate">生成</string>
+    <string name="ui_misc_admin_copy">コピー</string>
+    <string name="ui_misc_admin_copied">コピーしました</string>
+
+    <!-- モデル画面:グラウンディングモデルを信頼する -->
+    <string name="ui_misc_grounding_trust_dialog_title">「このグラウンディングモデルを信頼する」をオンにしますか？</string>
+    <string name="ui_misc_grounding_trust_dialog_text">この端末では %2$d 回中 %1$d 回正しく枠を取れています。オンにすると赤枠での再確認を省き、2 倍速くなります。オフだと毎回確認するので遅くなりますが、より慎重です。</string>
+    <string name="ui_misc_grounding_trust_accept">信頼をオンにする</string>
+    <string name="ui_misc_grounding_trust_later">あとで</string>
+    <string name="ui_misc_grounding_trust_group">信頼</string>
+    <string name="ui_misc_grounding_trust_title">このグラウンディングモデルを信頼する</string>
+    <string name="ui_misc_grounding_trust_note">オン：枠が取れたらそのまま使い、視覚リクエストでの再確認を省きます（2 倍速い）。オフ：毎回赤枠で見直して確認します。</string>
+    <string name="ui_misc_grounding_stats">この端末の累計：命中 %1$d / 試行 %2$d（%3$d%%）、画像のみ %4$d</string>
+</resources>

@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 설정 > 고급: 네트워크 점검 결과 카드 -->
+    <string name="ui_misc_probe_models">모델 서비스</string>
+    <string name="ui_misc_probe_web_search">웹 검색</string>
+    <string name="ui_misc_probe_update">업데이트 다운로드</string>
+    <string name="ui_misc_probe_search_off">사용 안 함</string>
+    <string name="ui_misc_probe_search_incomplete">설정 미완료</string>
+    <string name="ui_misc_net_state_unknown">네트워크</string>
+    <string name="ui_misc_net_state_ok">네트워크 정상</string>
+    <string name="ui_misc_net_state_bad">네트워크에 문제가 있습니다</string>
+    <string name="ui_misc_net_hint_idle">오른쪽 버튼을 눌러 모델, 검색, 다운로드 연결을 확인하세요</string>
+    <string name="ui_misc_net_probing">확인 중…</string>
+    <string name="ui_misc_net_probe">확인</string>
+    <string name="ui_misc_net_repeat_fail">5분 안에 두 번 실패했습니다. 프록시 문제일 수 있습니다</string>
+    <string name="ui_misc_net_turn_off_proxy">먼저 프록시 끄기</string>
+    <string name="ui_misc_net_open_search_settings">검색 설정 변경</string>
+    <string name="ui_misc_net_proxy_suspect">프록시 문제인 것 같습니다. 일단 끄고 다시 시도할까요?</string>
+    <string name="ui_misc_net_proxy_retry">프록시 끄고 다시 확인</string>
+    <string name="ui_misc_net_search_broken">웹 검색이 연결되지 않습니다. 서비스나 할당량 문제일 수 있습니다</string>
+
+    <!-- 멤버십 대화상자 -->
+    <string name="ui_misc_license_needed">활성화가 필요합니다</string>
+    <string name="ui_misc_license_title">멤버십</string>
+    <string name="ui_misc_license_needed_body">체험이 끝났거나 아직 활성화되지 않았습니다. 아래 기기 코드를 작성자에게 보내고, 받은 활성화 코드를 입력하면 계속 사용할 수 있습니다.</string>
+    <string name="ui_misc_license_state_none">미활성화</string>
+    <string name="ui_misc_license_state_expired">만료됨</string>
+    <string name="ui_misc_license_state_trial">체험 중</string>
+    <string name="ui_misc_license_state_monthly">10위안 요금제 사용 중</string>
+    <string name="ui_misc_license_state_pro">30위안 구독 사용 중</string>
+    <string name="ui_misc_license_remaining_days">%1$d일 남음 · %2$s</string>
+    <string name="ui_misc_license_model_any">모델 자유 선택</string>
+    <string name="ui_misc_license_model_agnes_only">AGNES 모델만</string>
+    <string name="ui_misc_license_device_code">이 기기의 기기 코드</string>
+    <string name="ui_misc_license_send_to_author">(작성자에게 보내 코드 받기)</string>
+    <string name="ui_misc_license_code_label">활성화 코드</string>
+    <string name="ui_misc_license_code_hint">예: P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">활성화되었습니다</string>
+    <string name="ui_misc_license_bad_format">코드 형식이 올바르지 않습니다</string>
+    <string name="ui_misc_license_bad_signature">코드가 유효하지 않습니다</string>
+    <string name="ui_misc_license_wrong_device">이 코드는 다른 기기의 것입니다</string>
+    <string name="ui_misc_license_code_expired">이 코드는 만료되었습니다</string>
+    <string name="ui_misc_license_activate">활성화</string>
+    <string name="ui_misc_license_plans">15일 무료 체험 · 월 10위안(AGNES 전용) · 월 30위안 구독(모델 자유 선택)</string>
+    <string name="ui_misc_common_close">닫기</string>
+
+    <!-- 관리자 코드 생성 대화상자 -->
+    <string name="ui_misc_admin_title">관리자 · 코드 생성</string>
+    <string name="ui_misc_admin_password_prompt">관리자 비밀번호 입력</string>
+    <string name="ui_misc_admin_password_wrong">비밀번호가 틀렸습니다</string>
+    <string name="ui_misc_admin_enter">들어가기</string>
+    <string name="ui_misc_admin_device_prompt">회원이 보낸 기기 코드(회원 페이지의 6자리)</string>
+    <string name="ui_misc_admin_device_hint">예: BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">체험</string>
+    <string name="ui_misc_admin_plan_monthly">월 10위안</string>
+    <string name="ui_misc_admin_plan_pro">월 30위안</string>
+    <string name="ui_misc_admin_days">일수</string>
+    <string name="ui_misc_admin_invalid_input">기기 코드는 6자리, 일수는 0보다 커야 합니다</string>
+    <string name="ui_misc_admin_generate">생성</string>
+    <string name="ui_misc_admin_copy">복사</string>
+    <string name="ui_misc_admin_copied">복사했습니다</string>
+
+    <!-- 모델 화면: 그라운딩 모델 신뢰 -->
+    <string name="ui_misc_grounding_trust_dialog_title">“이 그라운딩 모델을 신뢰”를 켤까요?</string>
+    <string name="ui_misc_grounding_trust_dialog_text">이 기기에서 %2$d번 중 %1$d번 정확히 박스를 맞췄습니다. 켜면 빨간 박스 재확인을 건너뛰어 두 배 빠릅니다. 끄면 매번 확인하므로 느리지만 더 신중합니다.</string>
+    <string name="ui_misc_grounding_trust_accept">신뢰 켜기</string>
+    <string name="ui_misc_grounding_trust_later">나중에</string>
+    <string name="ui_misc_grounding_trust_group">신뢰</string>
+    <string name="ui_misc_grounding_trust_title">이 그라운딩 모델 신뢰</string>
+    <string name="ui_misc_grounding_trust_note">켜짐: 박스가 잡히면 그대로 쓰고 비전 요청으로 재확인하지 않습니다(두 배 빠름). 꺼짐: 매번 빨간 박스로 다시 확인합니다.</string>
+    <string name="ui_misc_grounding_stats">이 기기 누적: 적중 %1$d / 시도 %2$d(%3$d%%), 화면만으로 %4$d</string>
+</resources>

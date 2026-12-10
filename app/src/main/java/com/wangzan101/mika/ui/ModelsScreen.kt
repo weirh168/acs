@@ -224,10 +224,22 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
         if (role == ModelRole.Grounding && actions.showTrustSuggestion) {
             AlertDialog(
                 onDismissRequest = { actions.dismissTrustSuggestion() },
-                title = { Text("开启「信任这个定位模型」？") },
-                text = { Text("这台手机上已经框对了 " + groundStats.hits + " / " + groundStats.attempts + " 次。开着会跳过红框复看，快一倍；关着每次都复核，慢但更保守。") },
-                confirmButton = { TextButton({ actions.acceptTrustSuggestion() }) { Text("开启信任") } },
-                dismissButton = { TextButton({ actions.dismissTrustSuggestion() }) { Text("以后再说") } },
+                title = { Text(stringResource(R.string.ui_misc_grounding_trust_dialog_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.ui_misc_grounding_trust_dialog_text,
+                            groundStats.hits,
+                            groundStats.attempts,
+                        ),
+                    )
+                },
+                confirmButton = {
+                    TextButton({ actions.acceptTrustSuggestion() }) { Text(stringResource(R.string.ui_misc_grounding_trust_accept)) }
+                },
+                dismissButton = {
+                    TextButton({ actions.dismissTrustSuggestion() }) { Text(stringResource(R.string.ui_misc_grounding_trust_later)) }
+                },
             )
         }
         val fixed = fixedChoices(role)
@@ -242,18 +254,21 @@ fun RolePickerContent(ui: ModelSetupUi, role: ModelRole, actions: RolePickerActi
             }
         }
         if (role == ModelRole.Grounding) {
-            GroupLabel("信任", Modifier.padding(top = 8.dp))
+            GroupLabel(stringResource(R.string.ui_misc_grounding_trust_group), Modifier.padding(top = 8.dp))
             GroupCard {
                 Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("信任这个定位模型", style = MikaType.BodyStrong)
-                        Text("开着：框到就用，不再多花一次视觉请求复核（快一倍）；关着：每次都要红框复看确认。", style = MikaType.Caption, color = c.ink3)
+                        Text(stringResource(R.string.ui_misc_grounding_trust_title), style = MikaType.BodyStrong)
+                        Text(
+                            stringResource(R.string.ui_misc_grounding_trust_note),
+                            style = MikaType.Caption, color = c.ink3,
+                        )
                         // 1.85:把本机累计接地的成绩摆在这里,帮判断要不要信任
                         val g = groundStats
                         if (g.attempts > 0) {
                             val rate = (g.hits * 100 / g.attempts).toInt()
                             Text(
-                                "本机累计：命中 " + g.hits + " / 尝试 " + g.attempts + "（" + rate + "%），纯看图 " + g.bySight,
+                                stringResource(R.string.ui_misc_grounding_stats, g.hits, g.attempts, rate, g.bySight),
                                 style = MikaType.Caption, color = c.ink3,
                             )
                             // 1.86:页面上不再常驻「建议开启」,改成累计够好时弹一次(见 showTrustSuggestion)
