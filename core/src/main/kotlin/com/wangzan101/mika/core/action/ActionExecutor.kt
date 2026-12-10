@@ -248,7 +248,10 @@ class ActionExecutor(
         // ref/box,由 RiskyActions 的确认卡片负责,不在这里拦。
         val outbound = listOf("send", "share", "post", "mail", "comment", "publish", "pay", "submit", "order", "call")
             .any { call.name.contains(it) }
-        if (bridgeRisk == com.wangzan101.mika.core.tool.Risk.External && outbound) {
+        // MCP 工具(名字是 server__tool)的参数属于对端服务器:身份键(ref/号码/包名)是手机侧的概念,
+        // 对端多半不声明这些字段,套上去会让这类"发出去"的工具永远调不通。它的入参由对端自己校验。
+        val externalServer = call.name.contains("__")
+        if (bridgeRisk == com.wangzan101.mika.core.tool.Risk.External && outbound && !externalServer) {
             if (!hasTargetIdentity(s.args)) {
                 val content = JsonObject(
                     mapOf(

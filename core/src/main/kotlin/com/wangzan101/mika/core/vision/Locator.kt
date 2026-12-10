@@ -267,8 +267,14 @@ class Locator(private val screen: ScreenPort, private val vision: VisionService,
 
     private suspend fun readElements(): List<UiElement>? = peekOrNull()?.takeIf { !it.protected }?.elements
 
+    /**
+     * 看一眼这块屏。peek 是"不登记编号"的读法,它抛异常(自绘界面、偶发失败)不代表这块屏读不到:
+     * 这时退回 snapshot(),别把"按 SEE 找元素"整条判成 vision_unavailable。
+     */
     private suspend fun peekOrNull(): ScreenSnapshot? =
-        try { screen.peek() } catch (e: CancellationException) { throw e } catch (e: Exception) { null }
+        try { screen.peek() } catch (e: CancellationException) { throw e } catch (e: Exception) {
+            try { screen.snapshot() } catch (e2: CancellationException) { throw e2 } catch (_: Exception) { null }
+        }
 
     /** 名字或资源 ID(去空白、小写)恰好等于 [text] 的唯一元素;嵌套或同中心的算同一个,多个为 null。 */
     private fun exactMatch(elements: List<UiElement>, text: String): UiElement? {

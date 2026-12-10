@@ -37,6 +37,9 @@ internal class LocScreen(
     var captureError: String? = null,
 ) : ScreenPort {
     var peekFails = false
+
+    /** 屏真的读不到(连 snapshot 也失败):peek 失败不一定代表读不到,见 Locator.clearForVision */
+    var snapshotFails = false
     var width = 1080
     var height = 2400
     private val queue = ArrayDeque(shots.toList().ifEmpty { listOf(FRAME_A) })
@@ -45,7 +48,10 @@ internal class LocScreen(
     fun show(vararg next: ByteArray?) { queue.clear(); queue.addAll(next.toList()) }
     private fun read(id: String) = ScreenSnapshot(id, if (hasWindow) "com.android.settings" else null, elements, width, height,
         hasWindow = hasWindow, captureError = captureError)
-    override suspend fun snapshot() = read("s")
+    override suspend fun snapshot(): ScreenSnapshot {
+        if (snapshotFails) throw IllegalStateException("unreadable")
+        return read("s")
+    }
     override suspend fun peek(): ScreenSnapshot {
         if (peekFails) throw IllegalStateException("unreadable")
         peeks++; return read("p$peeks")
@@ -218,7 +224,7 @@ class LocatorTest {
             says("""{"bbox_2d":[0,900,1000,1000]}""", "是")).locate("购买按钮", null))
         // 读不到屏就无从确认,不传
         val m = says()
-        val r = notFound(locator(LocScreen().apply { peekFails = true }, m).locate("图标", null))
+        val r = notFound(locator(LocScreen().apply { peekFails = true; snapshotFails = true }, m).locate("图标", null))
         assertEquals("vision_unavailable", r.reason)
         assertTrue(m.requests.isEmpty())
     }
