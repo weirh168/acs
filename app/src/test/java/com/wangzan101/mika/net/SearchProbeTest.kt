@@ -6,9 +6,13 @@ import com.wangzan101.mika.core.search.WebSearchResult
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class SearchProbeTest {
+    @get:Rule val texts = com.wangzan101.mika.i18n.ChineseTexts()
+
+
     private class Fake(private val result: WebSearchResult) : WebSearch {
         override suspend fun search(query: String, count: Int): WebSearchResult = result
     }

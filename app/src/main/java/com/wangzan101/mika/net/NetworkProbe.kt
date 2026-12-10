@@ -18,7 +18,9 @@ data class ProbeResult(val reachable: Boolean, val elapsedMs: Long, val detail: 
          */
         fun summary(result: ProbeResult): String =
             if (result.reachable) {
-                tr(R.string.probe_secs, String.format(java.util.Locale.US, "%.2f", result.elapsedMs / 1000.0))
+                // 2 位小数、去掉多余的 0(0.40 → 0.4、1.00 → 1),与旧文案一致
+                val secs = java.math.BigDecimal(result.elapsedMs / 1000.0).setScale(2, java.math.RoundingMode.HALF_UP).stripTrailingZeros().toPlainString()
+                tr(R.string.probe_secs, secs)
             } else result.detail
     }
 }
