@@ -1,9 +1,11 @@
 package com.wangzan101.mika.core.remote
 
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.first
@@ -43,7 +45,7 @@ class RelayClientTest {
         return opened
     }
 
-    private fun start(handle: (HttpRequest) -> HttpResponse): RelayClient {
+    private fun start(handle: suspend (HttpRequest) -> HttpResponse): RelayClient {
         if (server.port == -1) server.start()
         return RelayClient(scope, handle, allowLoopbackHttp = true, reconnectDelay = { reconnect.receive() }).also {
             relay = it
@@ -164,19 +166,27 @@ class RelayClientTest {
         }
     }
 
-    @Test fun cancellationInterruptsWaitingRequest() = runBlocking {
-        val entered = CountDownLatch(1); val interrupted = CountDownLatch(1); val opened = socket()
+    @Test fun cancellingOneRequestStopsOnlyThatWork() = runBlocking {
+        val entered = CountDownLatch(1); val cancelled = CountDownLatch(1); val opened = socket()
+        var calls = 0
         val client = start {
-            entered.countDown()
-            try { CountDownLatch(1).await(); HttpResponse.empty(200) }
-            catch (e: InterruptedException) { interrupted.countDown(); throw e }
+            if (calls++ == 0) {
+                entered.countDown()
+                try { awaitCancellation() }
+                catch (e: CancellationException) { cancelled.countDown(); throw e }
+            } else {
+                HttpResponse.empty(202)
+            }
         }
         withTimeout(3_000) {
             val ws = opened.await(); client.state.first { it == RelayState.Online }
             ws.send(request())
             assertTrue(entered.await(2, TimeUnit.SECONDS))
+            // 取消帧取消的是这个请求的协程:等待立即结束,连接继续服务下一个请求,不重放已经执行的动作。
             ws.send(Json.encodeToString(RelayFrame("cancel", "test_request_123456")))
-            assertTrue(interrupted.await(2, TimeUnit.SECONDS))
+            assertTrue(cancelled.await(2, TimeUnit.SECONDS))
+            ws.send(request(id = "next_request_123456"))
+            assertEquals(202, replies.receive().status)
         }
     }
 

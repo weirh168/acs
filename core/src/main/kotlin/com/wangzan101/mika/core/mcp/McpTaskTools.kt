@@ -51,13 +51,15 @@ class McpTaskTools(
             }, readOnly = false),
         Tool(STATUS, "Current state of a task: status, latest progress note, the question it is waiting on, or the final answer.",
             schema(required = listOf("task_id")) { taskIdProp() }, readOnly = true),
-        Tool(WAIT, "Wait until the task's status changes or it finishes, up to timeout_s seconds " +
-            "(default $DEFAULT_WAIT_S, at most $MAX_WAIT_S), then return its state. Call again to keep waiting.",
+        Tool(WAIT, "Wait until the task's status changes or it finishes, then return its state. " +
+            "timeout_s is how long you are willing to wait (default $DEFAULT_WAIT_S, at most $MAX_WAIT_S); " +
+            "the phone answers after at most $MAX_HOLD_S seconds, and returns at once when it is already holding " +
+            "several waits, so call again while the status is unchanged.",
             schema(required = listOf("task_id")) {
                 taskIdProp()
                 putJsonObject("timeout_s") {
                     put("type", "integer"); put("minimum", 1); put("maximum", MAX_WAIT_S)
-                    put("description", "Longest wait in seconds.")
+                    put("description", "Longest wait in seconds. The phone may answer earlier; call again to keep waiting.")
                 }
             }, readOnly = true),
         Tool(ANSWER, "Answer the question ACS asked in this task (status waiting_for_answer). " +
@@ -186,6 +188,8 @@ class McpTaskTools(
         const val LIST = "mika_list_tasks"
         const val DEFAULT_WAIT_S = RemoteTaskService.DEFAULT_WAIT_S
         const val MAX_WAIT_S = RemoteTaskService.MAX_WAIT_S
+        /** 手机一次最多把请求挂多久;到点先回当前状态,由客户端再问。 */
+        const val MAX_HOLD_S = RemoteTaskService.MAX_WAIT_HOLD_S
         const val DEFAULT_LIST = RemoteTaskService.DEFAULT_LIST
         const val MAX_LIST = RemoteTaskService.MAX_LIST
         const val MAX_GOAL = RemoteTaskService.MAX_GOAL

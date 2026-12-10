@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import org.junit.Assert.*
@@ -59,9 +60,11 @@ class RemoteTaskFilesTest {
             }
         }
         val host = RemoteHost(tasks, { "unit-file-test" }, 0, false, "test")
-        fun read(id: String, offset: Int = 0, auth: Boolean = true): HttpResponse = host.handle(HttpRequest("GET",
-            "/api/v1/tasks/$id/files/csv", if (auth) mapOf("authorization" to "Bearer unit-file-test") else emptyMap(),
-            byteArrayOf(), InetAddress.getLoopbackAddress(), "offset=$offset"))
+        fun read(id: String, offset: Int = 0, auth: Boolean = true): HttpResponse = runBlocking {
+            host.handle(HttpRequest("GET",
+                "/api/v1/tasks/$id/files/csv", if (auth) mapOf("authorization" to "Bearer unit-file-test") else emptyMap(),
+                byteArrayOf(), InetAddress.getLoopbackAddress(), "offset=$offset"))
+        }
         assertEquals(401, read(one.id, auth = false).status)
         assertEquals(404, read(two.id).status)
         assertEquals(400, read(one.id, 4).status)
@@ -102,8 +105,10 @@ class RemoteTaskFilesTest {
         }
         var token = "one"
         val host = RemoteHost(tasks, { token }, 0, false, "test")
-        fun request(path: String, method: String = "GET", body: ByteArray = byteArrayOf(), query: String = "") = host.handle(HttpRequest(method, path,
-            mapOf("authorization" to "Bearer $token", "content-type" to "application/json"), body, InetAddress.getLoopbackAddress(), query))
+        fun request(path: String, method: String = "GET", body: ByteArray = byteArrayOf(), query: String = "") = runBlocking {
+            host.handle(HttpRequest(method, path,
+                mapOf("authorization" to "Bearer $token", "content-type" to "application/json"), body, InetAddress.getLoopbackAddress(), query))
+        }
         val created = request("/api/v1/tasks", "POST", """{"goal":"private"}""".toByteArray())
         assertEquals(201, created.status)
         val conversation = Json.parseToJsonElement(created.body.decodeToString()).jsonObject.getValue("conversation")

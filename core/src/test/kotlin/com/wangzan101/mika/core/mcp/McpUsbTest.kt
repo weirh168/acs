@@ -11,6 +11,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -58,9 +59,11 @@ class McpUsbTest {
         val access = RemoteAccess({ NET }, loopbackToken = { usb })
         fun owner(token: String, address: String): Pair<Int, String?> {
             var owner: String? = null
-            val response = access.handle(req(token, address)) {
-                owner = it.accessOwner
-                HttpResponse(200)
+            val response = runBlocking {
+                access.handle(req(token, address)) {
+                    owner = it.accessOwner
+                    HttpResponse(200)
+                }
             }
             return response.status to owner
         }

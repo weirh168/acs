@@ -3,6 +3,7 @@ package com.wangzan101.mika.core.mcp
 import com.wangzan101.mika.core.calls.PhoneCallPort
 import com.wangzan101.mika.core.calls.PhoneCallTask
 import com.wangzan101.mika.core.remote.*
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.*
 import org.junit.Assert.*
@@ -33,22 +34,22 @@ class McpCallToolsTest {
             token?.let { put("authorization", "Bearer $it") }
             origin?.let { put("origin", it) }
         }, payload.toByteArray(), InetAddress.getLoopbackAddress())
-        assertEquals(401, host.handle(req(null)).status)
-        assertEquals(401, host.handle(req("wrong")).status)
-        assertEquals(403, host.handle(req("test-token", "https://example.com")).status)
-        val denied = endpoints.handle(req(null), false).body.toString(Charsets.UTF_8)
+        assertEquals(401, runBlocking { host.handle(req(null)) }.status)
+        assertEquals(401, runBlocking { host.handle(req("wrong")) }.status)
+        assertEquals(403, runBlocking { host.handle(req("test-token", "https://example.com")) }.status)
+        val denied = runBlocking { endpoints.handle(req(null), false) }.body.toString(Charsets.UTF_8)
         assertTrue(denied.contains("Unknown tool"))
         assertEquals(0, writes)
-        assertEquals(200, host.handle(req("test-token")).status)
+        assertEquals(200, runBlocking { host.handle(req("test-token")) }.status)
         assertEquals(1, writes)
         assertEquals("13800000000" to null, requested)
         assertNull(requestedTask)
 
         val withTask = """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mika_call_dial","arguments":{"number":"13800000000","sim_id":"sim-2","task":{"goal":"确认今晚几点关门","questions":["今天几点关门？","关门前多久停止入场？"],"context":"今天是假日","constraints":"不要预约，也不要留号码"}}}}"""
-        assertEquals(401, host.handle(req(null, payload = withTask)).status)
-        assertTrue(endpoints.handle(req(null, payload = withTask), false).body.toString(Charsets.UTF_8).contains("Unknown tool"))
+        assertEquals(401, runBlocking { host.handle(req(null, payload = withTask)) }.status)
+        assertTrue(runBlocking { endpoints.handle(req(null, payload = withTask), false) }.body.toString(Charsets.UTF_8).contains("Unknown tool"))
         assertEquals(1, writes)
-        assertEquals(200, host.handle(req("test-token", payload = withTask)).status)
+        assertEquals(200, runBlocking { host.handle(req("test-token", payload = withTask)) }.status)
         assertEquals(2, writes)
         assertEquals("13800000000" to "sim-2", requested)
         assertEquals(PhoneCallTask("确认今晚几点关门", listOf("今天几点关门？", "关门前多久停止入场？"), "今天是假日", "不要预约，也不要留号码"), requestedTask)

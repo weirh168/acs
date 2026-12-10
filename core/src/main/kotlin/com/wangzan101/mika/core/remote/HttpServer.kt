@@ -12,6 +12,9 @@ import java.net.Socket
 import java.net.SocketException
 import java.util.concurrent.Semaphore
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 
 /** 一次 HTTP 请求。头名一律小写;[remote] 是对方的地址(限流、近期连接按它算)。 */
 class HttpRequest(
@@ -46,13 +49,16 @@ class HttpProtocolException(val status: Int, message: String) : IOException(mess
  * 只为电脑连接用的极简 HTTP/1.1 服务:一个端口、每个连接一个线程、连接数有上限,请求头和正文都有大小上限。
  * 只认 Content-Length 和 chunked 两种正文;不做 TLS(只在局域网和私有网络里用,靠访问令牌把关)。
  * [accept] 按两端地址决定收不收这个连接(不收就当场关掉,不回任何字节)。
+ * [handler] 是挂起的:业务里的长等待让出线程,不再把请求线程按在那儿;线程模型的桥接只在 [serve] 里做一次。
  */
 class MiniHttpServer(
     private val bind: InetSocketAddress,
-    private val handler: (HttpRequest) -> HttpResponse,
+    private val handler: suspend (HttpRequest) -> HttpResponse,
     private val accept: (local: InetAddress, remote: InetAddress) -> Boolean = { _, _ -> true },
     private val maxConnections: Int = 16,
     private val readTimeoutMs: Int = 30_000,
+    /** 一个请求最多占住连接线程多久;到点回 503,把线程还给别的连接。 */
+    private val handlerTimeoutMs: Long = 30_000,
     private val onError: (Throwable) -> Unit = {},
 ) {
     private val running = AtomicBoolean(false)
@@ -112,7 +118,19 @@ class MiniHttpServer(
                     write(output, HttpResponse.empty(e.status), close = true)
                     return
                 }
-                val response = try { handler(request) } catch (e: Exception) { onError(e); HttpResponse.empty(500) }
+                // 一次连接一个线程,响应必须等 handler 结束才写,所以这里只能把协程跑完。这是整条链路
+                // 唯一保留 runBlocking 的地方(线程模型固定:一连接一线程,不能把响应写在线程之外)。
+                // withTimeout 保证线程一定会回来;真正的长等待已经在 handler 内部改成"有配额、有上限、
+                // 可提前返回当前状态",不再靠这里兜住 50 秒。
+                val response = try {
+                    runBlocking { withTimeout(handlerTimeoutMs) { handler(request) } }
+                } catch (_: TimeoutCancellationException) {
+                    onError(IllegalStateException("request handler did not finish within ${handlerTimeoutMs}ms"))
+                    HttpResponse.empty(503)
+                } catch (e: Exception) {
+                    onError(e)
+                    HttpResponse.empty(500)
+                }
                 val close = request.header("connection")?.split(',')
                     ?.any { it.trim().equals("close", ignoreCase = true) } == true
                 write(output, response, close, headOnly = request.method == "HEAD")
