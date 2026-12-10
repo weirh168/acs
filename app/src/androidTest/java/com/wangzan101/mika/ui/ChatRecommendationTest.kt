@@ -38,6 +38,7 @@ class ChatRecommendationTest {
         override fun resume() {}
         override fun takeOver() {}
         override fun handBack() {}
+        override fun pauseForHuman() {}
         override fun finishedMyself() {}
         override fun skip() {}
         override fun answer(text: String) {}

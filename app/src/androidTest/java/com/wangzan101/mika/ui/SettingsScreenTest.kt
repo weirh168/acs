@@ -34,6 +34,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.rememberScrollState
 import org.junit.runner.RunWith
 import com.wangzan101.mika.core.cap.phone.OperatingPace
+import com.wangzan101.mika.core.replay.Route
 
 @RunWith(AndroidJUnit4::class)
 class SettingsScreenTest {
@@ -314,9 +315,21 @@ class SettingsScreenTest {
     /** 「全部清除」先问一句;确认后清空,条数变成 0、按钮消失;取消则不动。 */
     @Test
     fun clearRoutesAsksThenEmpties() {
-        var routes by mutableStateOf(3)
+        // 路线页现在要真的 Route 列表(逐条可停用/删除),这里只关心"全部清除"那条路
+        fun routes(n: Int): List<Route> = (1..n).map { i ->
+            Route(id = "r$i", template = "打开计算器", slots = 0, packages = emptyList(), appVersions = emptyMap(), steps = emptyList(), lastUsedMs = 0L)
+        }
+        var list: List<Route> by mutableStateOf(routes(3))
         var cleared = 0
-        compose.setContent { RoutesScreen(routes, onClear = { cleared++; routes = 0 }, onBack = {}) }
+        compose.setContent {
+            RoutesScreen(
+                routes = list,
+                onToggle = { _: String -> },
+                onDelete = { _: String -> },
+                onClear = { cleared++; list = emptyList() },
+                onBack = {},
+            )
+        }
         compose.onNodeWithText("已记住的操作路线").assertIsDisplayed()
         compose.onNodeWithText("3 条", substring = true).assertIsDisplayed()
         compose.onNodeWithText("全部清除").performClick()
