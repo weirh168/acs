@@ -8,6 +8,8 @@ import android.os.Build
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.task.ReminderLog
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
@@ -146,6 +148,36 @@ object CallGuard {
             manager.notify(90_120, note)
             p.edit().putLong("broken_notice_at", now).apply()
         }
+    }
+
+    /**
+     * Wi-Fi 一接上就立刻跑一遍 [ensure]:纯流量下重启后助手起不来,用户只要连一次 Wi-Fi 就该马上点火,
+     * 不必等 15 分钟巡检(而且巡检的 alarm 可能被系统延后)。
+     */
+    private var watchingNetwork = false
+
+    @Synchronized
+    fun listenForNetwork(context: Context) {
+        if (watchingNetwork) return
+        watchingNetwork = true
+        val app = context.applicationContext
+        runCatching {
+            val manager = app.getSystemService(android.net.ConnectivityManager::class.java) ?: return
+            manager.registerNetworkCallback(
+                android.net.NetworkRequest.Builder()
+                    .addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI)
+                    .build(),
+                object : android.net.ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: android.net.Network) {
+                        val bg = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)
+                        bg.launch {
+                            runCatching { ensure(app) }
+                            runCatching { scheduleWatchdog(app) }
+                        }
+                    }
+                },
+            )
+        }.onFailure { ReminderLog.append(app, "guard: 网络监听失败 " + it.message) }
     }
 
     /** 装一次 15 分钟巡检;重复调用只会更新同一个 PendingIntent。 */    fun scheduleWatchdog(context: Context) {

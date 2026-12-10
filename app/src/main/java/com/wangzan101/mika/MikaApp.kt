@@ -635,6 +635,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 // 交给常开保护统一处理:开关摆回开、待命拉起来、并排好 15 分钟巡检
                 com.wangzan101.mika.calls.CallGuard.ensure(this@MikaApp)
                 com.wangzan101.mika.calls.CallGuard.scheduleWatchdog(this@MikaApp)
+                // 纯流量重启后助手起不来;连上 Wi-Fi 的那一刻就点火,不用等巡检
+                com.wangzan101.mika.calls.CallGuard.listenForNetwork(this@MikaApp)
             }
         }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
