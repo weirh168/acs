@@ -1594,8 +1594,20 @@ class CallRuntime(private val app: MikaApp) {
             // different call, even if this service is still bound after the original call ended.
             target.service.requestMute(target.call, false)
         }
-        val restored = awaitMute {
+        // Telecom 有时 2 秒内不确认取消静音(系统卡顿/OEM 延迟):多问两轮再判失败,
+        // 否则这通电话后半段可能停在"主叫听不到用户说话"的状态
+        var restored = awaitMute {
             plan.confirmed(sameCall(), target?.service?.telecomMuted, microphoneMuted())
+        }
+        var muteRetry = 0
+        while (!restored && muteRetry < 2) {
+            if (plan == TelecomMuteLease.Release.REQUEST_UNMUTE && target != null && sameCall()) {
+                runCatching { target.service.requestMute(target.call, false) }
+            }
+            restored = awaitMute {
+                plan.confirmed(sameCall(), target?.service?.telecomMuted, microphoneMuted())
+            }
+            muteRetry++
         }
         if (restored) w.muteLease = null
         return restored
