@@ -559,6 +559,12 @@ class CallRuntime(private val app: MikaApp) {
         withContext(Dispatchers.IO) { voiceProfiles.markAudioVerified(id, config.audioMode, verified) }
         // 取消实测只清掉「已实测」这个标记,自动接听开关留给用户:关掉的话升级后用户会以为功能坏了
         settings.save(config.copy(audioVerified = verified))
+        // 用户亲手确认过的才记这条:重启/升级后 CallGuard 靠它把「已实测」补回来(见 CallGuard.ensure),
+        // 否则每升一次级、每重启一次,自动接听就会静默变成"永远不接"。
+        runCatching {
+            app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE).edit()
+                .putBoolean("audio_confirmed", verified).apply()
+        }
         publish()
         ok(if (verified) "已记录本机双向音频验证" else "已取消双向音频验证，自动接听已关闭")
     }
@@ -1613,10 +1619,15 @@ class CallRuntime(private val app: MikaApp) {
     }
 
     private fun debugMediaException(w: Work, error: Throwable) {
-        if (!BuildConfig.DEBUG || w.mediaDiagnosticCount >= MAX_MEDIA_DIAGNOSTICS) return
+        // 通话"没声音"这类问题,现场只在这一次调用里:以前只写 Log.d 还得是 DEBUG 包,
+        // 装机后装完就没有任何证据了。改成落到 call-debug.log(会镜像到外部目录,adb 能读),
+        // 并带上卡在哪一步(stage)与原因(CallProblem 的 message 就是具体那道门)。
+        if (w.mediaDiagnosticCount >= MAX_MEDIA_DIAGNOSTICS) return
         w.mediaDiagnosticCount++
         val type = error.javaClass.simpleName.take(64).ifBlank { "Exception" }
-        Log.d("MikaCallMedia", "stage=${w.mediaStage.name} exception=$type")
+        val reason = error.message?.take(160).orEmpty()
+        CallDebugLog.note(app, "media", "fail stage=${w.mediaStage.name} type=$type reason=$reason")
+        if (BuildConfig.DEBUG) Log.d("MikaCallMedia", "stage=${w.mediaStage.name} exception=$type reason=$reason")
     }
 
     private val CallAudioMode.wire: Int get() = if (this == CallAudioMode.DIRECT) 1 else 2

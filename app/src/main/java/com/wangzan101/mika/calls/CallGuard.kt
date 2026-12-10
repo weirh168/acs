@@ -28,7 +28,7 @@ import kotlinx.coroutines.withContext
  */
 object CallGuard {
 
-    private const val PREFS = "mika_call_settings"
+    internal const val PREFS = "mika_call_settings"
     private const val ACTION_CHECK = "com.wangzan101.mika.calls.GUARD_CHECK"
     private const val REQUEST = 90_119
     private const val INTERVAL_MS = 15 * 60 * 1000L
@@ -54,7 +54,19 @@ object CallGuard {
                     runCatching { settings.save(before.copy(enabled = true, autoAnswer = true)) }
                 }
                 val after = settings.state.value
-                switches = "enabled=" + after.enabled + " autoAnswer=" + after.autoAnswer + " audioVerified=" + after.audioVerified
+                // 1b)「音频已实测」是自动接听的第一道门(CallRuntime.autoAnswerBlocker 先看它),
+                //     而重启/升级/换通道都会把这个标记弄丢——用户会看到"AI 又不接了"。
+                //     用户自己确认过就替他补回来(audio_confirmed 只在 setAudioVerified(true) 时写),
+                //     没确认过的不代他确认。
+                var healedAudio = false
+                if (!after.audioVerified && p.getBoolean("audio_confirmed", false)) {
+                    healedAudio = runCatching {
+                        withContext(Dispatchers.Main) { app.calls.setAudioVerified(true) }
+                    }.isSuccess
+                }
+                val now = settings.state.value
+                switches = "enabled=" + now.enabled + " autoAnswer=" + now.autoAnswer +
+                    " audioVerified=" + now.audioVerified + (if (healedAudio) "(healed)" else "")
                 creds = after.credentialsConfigured
 
                 // 2) 后台待命必须授权并在跑。刚起进程时读语音凭据会失败(keystore 还没热),
