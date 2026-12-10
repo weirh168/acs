@@ -145,4 +145,5 @@
     <string name="calls_notification_connected">AI が接続しました。いつでも自分で引き継げます。</string>
     <string name="calls_guard_title">AI 通話を今は受けられません</string>
     <string name="calls_guard_body">内蔵アシスタントまたはバックグラウンド待機が起動していません。ACS › AI 通話 › 応答 を開き、案内に従ってください(パソコンを一度つなぐか、ワイヤレスデバッグを有効にします)。アシスタントが戻れば自動で復帰します。</string>
+    <string name="calls_rearm_title">自動応答は今は使えません</string>
 </resources>

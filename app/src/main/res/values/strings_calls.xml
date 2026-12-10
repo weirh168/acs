@@ -275,6 +275,7 @@
     <string name="calls_pick_use">Fill number</string>
     <string name="calls_guard_title">AI calls cannot be answered right now</string>
     <string name="calls_guard_body">The built-in helper or background standby is not up. Open ACS › AI calls › answer, and follow the hint (connect the computer once or turn on wireless debugging). It recovers by itself once the helper is back.</string>
+    <string name="calls_rearm_title">Auto-answer is unavailable for now</string>
 </resources>
 
 

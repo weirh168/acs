@@ -145,4 +145,5 @@
     <string name="calls_notification_connected">تم اتصال الذكاء الاصطناعي. يمكنك تولي المكالمة بنفسك في أي وقت.</string>
     <string name="calls_guard_title">لا يمكن الرد على مكالمات الذكاء الاصطناعي الآن</string>
     <string name="calls_guard_body">المساعد المدمج أو وضع الانتظار في الخلفية غير جاهز. افتح ACS › مكالمات الذكاء الاصطناعي › الرد واتبع التلميح (وصّل الحاسوب مرة أو فعّل تصحيح الأخطاء اللاسلكي). يعود تلقائيًا بعد عودة المساعد.</string>
+    <string name="calls_rearm_title">الرد التلقائي غير متاح الآن</string>
 </resources>

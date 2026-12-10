@@ -67,9 +67,9 @@ class MikaInCallService : InCallService() {
         // 这样即使开机广播被厂商拦掉，锁屏接听后进程也不会被回收
         runCatching {
             val prefs = getSharedPreferences("mika_call_settings", MODE_PRIVATE)
-            // 默认值要和 CallSettings.read() 一致(那边默认 true),否则同一份 prefs 两处读法相反
-    // 来电把进程拉起时"是否恢复待命"取决于走了哪条读法
-        val on = prefs.getBoolean("enabled", true) && prefs.getBoolean("auto_answer", true) &&
+            // 开关从运行时状态读(与 CallReadiness 同源),别再裸读 prefs;只有"是否授权过后台待命"读 prefs
+            val cfg = runtime.settings.state.value
+            val on = cfg.enabled && cfg.autoAnswer &&
                 prefs.getBoolean("background_standby_authorized", false)
             CallDebugLog.note(this, "inCall", "standby-restart=$on")
             if (on) startForegroundService(CallStandbyService.bootIntent(this))

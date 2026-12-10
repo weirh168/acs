@@ -1006,7 +1006,7 @@ private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolea
             .padding(14.dp).testTag("call-rearm-banner"),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Text("自动接听暂时用不了", fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.warn)
+        Text(stringResource(R.string.calls_rearm_title), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.warn)
         if (!shellConnected && usbCommand != null) {
             // 挡自动接听的可能不止一条:内置助手没跑、音频没确认、接听范围为空……
             // 以前这一支只讲助手,用户把助手连上后还是接不了,却看不出还差哪一步。先照实说原因。

@@ -145,4 +145,5 @@
     <string name="calls_notification_connected">AI terhubung. Anda dapat berbicara sendiri kapan saja.</string>
     <string name="calls_guard_title">Panggilan AI belum bisa dijawab sekarang</string>
     <string name="calls_guard_body">Asisten bawaan atau siaga latar belakang belum aktif. Buka ACS › Panggilan AI › jawab dan ikuti petunjuknya (sambungkan komputer sekali atau aktifkan debugging nirkabel). Pulih sendiri setelah asisten kembali.</string>
+    <string name="calls_rearm_title">Jawab otomatis belum tersedia sekarang</string>
 </resources>
