@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">выбрано: %1$d</string>
     <string name="rest_ui_pace_apps_pick_title">В каких приложениях включать «как человек»</string>
     <string name="rest_ui_pace_apps_pick_intro">Если ничего не выбрано, «как человек» действует во всех приложениях; если выбраны некоторые — только в них, остальные работают в стандартном темпе.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">По умолчанию</string>
+    <string name="rest_ui_wx_preset_brief">Коротко</string>
+    <string name="rest_ui_wx_preset_minimal">Минимум</string>
+    <string name="rest_ui_wx_preset_business">Деловой</string>
+    <string name="rest_ui_wx_preset_family">Семья и друзья</string>
+    <string name="rest_ui_wx_preset_meeting">На совещании</string>
 </resources>

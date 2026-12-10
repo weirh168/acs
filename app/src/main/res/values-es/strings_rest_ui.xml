@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d seleccionadas</string>
     <string name="rest_ui_pace_apps_pick_title">En qué apps actuar como una persona</string>
     <string name="rest_ui_pace_apps_pick_intro">Si no eliges ninguna, todas las apps actúan como una persona; si eliges algunas, solo esas lo hacen y el resto sigue el ritmo estándar.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">Predeterminado</string>
+    <string name="rest_ui_wx_preset_brief">Breve</string>
+    <string name="rest_ui_wx_preset_minimal">Mínimo</string>
+    <string name="rest_ui_wx_preset_business">Negocios</string>
+    <string name="rest_ui_wx_preset_family">Familia y amigos</string>
+    <string name="rest_ui_wx_preset_meeting">En reunión</string>
 </resources>

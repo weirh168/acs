@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d selected</string>
     <string name="rest_ui_pace_apps_pick_title">Which apps should be human-like</string>
     <string name="rest_ui_pace_apps_pick_intro">Choose none and every app is human-like; choose some and only those get it, while the rest stay at the standard pace.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">Default</string>
+    <string name="rest_ui_wx_preset_brief">Brief</string>
+    <string name="rest_ui_wx_preset_minimal">Minimal</string>
+    <string name="rest_ui_wx_preset_business">Business</string>
+    <string name="rest_ui_wx_preset_family">Family and friends</string>
+    <string name="rest_ui_wx_preset_meeting">In a meeting</string>
 </resources>

@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d 個のアプリ</string>
     <string name="rest_ui_pace_apps_pick_title">人に近いペースを適用するアプリ</string>
     <string name="rest_ui_pace_apps_pick_intro">何も選ばなければすべてのアプリが人に近いペースになり、選ぶとそのアプリだけ適用されます。ほかは標準のペースです。</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">既定</string>
+    <string name="rest_ui_wx_preset_brief">簡潔</string>
+    <string name="rest_ui_wx_preset_minimal">最小限</string>
+    <string name="rest_ui_wx_preset_business">ビジネス</string>
+    <string name="rest_ui_wx_preset_family">家族・友人</string>
+    <string name="rest_ui_wx_preset_meeting">会議中</string>
 </resources>

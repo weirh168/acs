@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d محددة</string>
     <string name="rest_ui_pace_apps_pick_title">التطبيقات التي تتبع أسلوب البشر</string>
     <string name="rest_ui_pace_apps_pick_intro">إن لم تحدد شيئًا صار الأسلوب أقرب إلى البشر في كل التطبيقات؛ وإن حددت بعضها فيسري عليها وحدها، وتبقى البقية على السرعة العادية.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">افتراضي</string>
+    <string name="rest_ui_wx_preset_brief">مختصر</string>
+    <string name="rest_ui_wx_preset_minimal">أقل ما يمكن</string>
+    <string name="rest_ui_wx_preset_business">عمل</string>
+    <string name="rest_ui_wx_preset_family">العائلة والأصدقاء</string>
+    <string name="rest_ui_wx_preset_meeting">في اجتماع</string>
 </resources>

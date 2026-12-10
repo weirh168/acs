@@ -23,10 +23,12 @@ class WeChatGreetingPresetsTest {
     }
 
     @Test
-    fun `每条预设的 id 唯一且正文非空`() {
+    fun `每条预设的 id 唯一,标题与正文都有`() {
         val ids = WeChatGreetingPresets.ALL.map { it.id }
         assertEquals(ids.size, ids.toSet().size)
-        assertTrue(WeChatGreetingPresets.ALL.all { it.title.isNotBlank() })
+        // 标题是界面文案,存的是资源 id:非 0 才算配上了标题
+        assertTrue(WeChatGreetingPresets.ALL.all { it.titleRes != 0 })
+        assertEquals(ids.size, WeChatGreetingPresets.ALL.map { it.titleRes }.toSet().size)
         assertTrue(WeChatGreetingPresets.ALL.all { it.text.trim().isNotEmpty() })
         assertTrue(WeChatGreetingPresets.ALL.size >= 4)
     }

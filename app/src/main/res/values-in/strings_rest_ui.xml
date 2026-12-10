@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d dipilih</string>
     <string name="rest_ui_pace_apps_pick_title">Aplikasi yang seharusnya seperti manusia</string>
     <string name="rest_ui_pace_apps_pick_intro">Kalau tidak ada yang dipilih, semua aplikasi seperti manusia; kalau dipilih, hanya itu yang berlaku dan sisanya tetap Standar.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">Bawaan</string>
+    <string name="rest_ui_wx_preset_brief">Singkat</string>
+    <string name="rest_ui_wx_preset_minimal">Minimal</string>
+    <string name="rest_ui_wx_preset_business">Bisnis</string>
+    <string name="rest_ui_wx_preset_family">Keluarga dan teman</string>
+    <string name="rest_ui_wx_preset_meeting">Sedang rapat</string>
 </resources>

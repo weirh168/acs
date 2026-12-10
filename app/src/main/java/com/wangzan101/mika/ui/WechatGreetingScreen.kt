@@ -57,7 +57,7 @@ internal fun WechatGreetingScreen(prefs: WeChatCallPrefs, onBack: () -> Unit) {
                 null,
                 current,
                 first = true,
-                detail = matched?.title ?: stringResource(R.string.wechat_greeting_custom_tag),
+                detail = matched?.let { stringResource(it.titleRes) } ?: stringResource(R.string.wechat_greeting_custom_tag),
             )
         }
 
@@ -65,7 +65,7 @@ internal fun WechatGreetingScreen(prefs: WeChatCallPrefs, onBack: () -> Unit) {
         GroupCard {
             WeChatGreetingPresets.ALL.forEachIndexed { i, preset ->
                 RadioRow(
-                    title = preset.title,
+                    title = stringResource(preset.titleRes),
                     selected = matched?.id == preset.id,
                     onClick = { apply(preset.text) },
                     subtitle = preset.text,

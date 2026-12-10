@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d 個 App</string>
     <string name="rest_ui_pace_apps_pick_title">像人對哪些 App 生效</string>
     <string name="rest_ui_pace_apps_pick_intro">一個不選 = 全部 App 都像人；選了只對這幾個生效，其他 App 按標準節奏。</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">預設</string>
+    <string name="rest_ui_wx_preset_brief">簡短</string>
+    <string name="rest_ui_wx_preset_minimal">極簡</string>
+    <string name="rest_ui_wx_preset_business">商務</string>
+    <string name="rest_ui_wx_preset_family">家人朋友</string>
+    <string name="rest_ui_wx_preset_meeting">開會中</string>
 </resources>

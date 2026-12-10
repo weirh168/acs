@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d개 앱</string>
     <string name="rest_ui_pace_apps_pick_title">사람처럼 동작할 앱</string>
     <string name="rest_ui_pace_apps_pick_intro">아무것도 고르지 않으면 모든 앱이 사람처럼 동작하고, 고르면 그 앱에만 적용돼요. 나머지는 보통 속도예요.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">기본</string>
+    <string name="rest_ui_wx_preset_brief">간단</string>
+    <string name="rest_ui_wx_preset_minimal">최소</string>
+    <string name="rest_ui_wx_preset_business">업무</string>
+    <string name="rest_ui_wx_preset_family">가족·친구</string>
+    <string name="rest_ui_wx_preset_meeting">회의 중</string>
 </resources>

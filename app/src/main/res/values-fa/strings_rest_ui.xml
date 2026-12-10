@@ -50,4 +50,11 @@
     <string name="rest_ui_pace_apps_count">%1$d انتخاب‌شده</string>
     <string name="rest_ui_pace_apps_pick_title">برنامه‌هایی که شبیه انسان باشند</string>
     <string name="rest_ui_pace_apps_pick_intro">اگر چیزی انتخاب نکنید همهٔ برنامه‌ها شبیه انسان می‌شوند؛ اگر چند برنامه انتخاب کنید فقط همان‌ها این‌گونه‌اند و بقیه با سرعت معمولی.</string>
+    <!-- WeChat call: title of a greeting preset shown in the picker -->
+    <string name="rest_ui_wx_preset_default">پیش‌فرض</string>
+    <string name="rest_ui_wx_preset_brief">کوتاه</string>
+    <string name="rest_ui_wx_preset_minimal">حداقلی</string>
+    <string name="rest_ui_wx_preset_business">کاری</string>
+    <string name="rest_ui_wx_preset_family">خانواده و دوستان</string>
+    <string name="rest_ui_wx_preset_meeting">در جلسه</string>
 </resources>

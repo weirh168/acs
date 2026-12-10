@@ -406,7 +406,7 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
                     onClick = { greetingOpen = true },
                 ) {
                     RowValue(
-                        WeChatGreetingPresets.match(callPrefs.greetingText)?.title
+                        WeChatGreetingPresets.match(callPrefs.greetingText)?.let { stringResource(it.titleRes) }
                             ?: stringResource(R.string.wechat_greeting_custom_tag),
                     )
                 }
