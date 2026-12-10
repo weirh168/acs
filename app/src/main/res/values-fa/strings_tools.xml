@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">ورود به یک سایت</string>
     <string name="tool_mika_confirm_login">تأیید ورود</string>
     <string name="tool_mika_favorites">سایت‌های پرکاربرد</string>
+    <string name="tool_draw">کشیدن تصویر</string>
+    <string name="tool_video">ساختن ویدیو</string>
+    <string name="tool_view_image">باز کردن تصویر</string>
 </resources>

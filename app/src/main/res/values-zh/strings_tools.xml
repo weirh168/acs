@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">请你登录网站</string>
     <string name="tool_mika_confirm_login">核对登录</string>
     <string name="tool_mika_favorites">常用网站</string>
+    <string name="tool_draw">画图</string>
+    <string name="tool_video">做视频</string>
+    <string name="tool_view_image">打开图片</string>
 </resources>

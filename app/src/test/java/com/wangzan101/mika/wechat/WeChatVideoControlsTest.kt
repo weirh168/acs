@@ -49,7 +49,6 @@ class WeChatVideoControlsTest {
         // 红色挂断
         assertEquals(false, WeChatVideoControls.isButtonWhite(230, 70, 70))
     }
-}
     @Test
     fun `响铃页被压暗的按钮不该被当成白钮`() {
         // 响铃那一帧整体压暗:圆钮发灰(min≈150)
@@ -57,3 +56,4 @@ class WeChatVideoControlsTest {
         assertEquals(false, dim(150, 150, 150))
         assertEquals(true, dim(200, 200, 200))
     }
+}

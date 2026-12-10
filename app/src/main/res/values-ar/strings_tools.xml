@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">تسجيل الدخول إلى موقع</string>
     <string name="tool_mika_confirm_login">تأكيد تسجيل الدخول</string>
     <string name="tool_mika_favorites">المواقع المتكررة</string>
+    <string name="tool_draw">رسم صورة</string>
+    <string name="tool_video">إنشاء فيديو</string>
+    <string name="tool_view_image">فتح صورة</string>
 </resources>

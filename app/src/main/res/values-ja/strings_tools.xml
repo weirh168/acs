@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">サイトにログイン</string>
     <string name="tool_mika_confirm_login">ログインを確認</string>
     <string name="tool_mika_favorites">よく使うサイト</string>
+    <string name="tool_draw">画像を描く</string>
+    <string name="tool_video">動画を作る</string>
+    <string name="tool_view_image">画像を開く</string>
 </resources>

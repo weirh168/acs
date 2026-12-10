@@ -706,7 +706,7 @@ class ModelSetupViewModelTest {
         assertEquals("qk", store.apiKey(vision.id))
         assertEquals("deepseek-chat", store.configFor(ModelRole.Main)?.model)
         assertTrue(vm.state.value.picked(ModelRole.Vision, qwen.id, "qwen-plain"))
-        assertEquals(listOf(ModelRole.Vision, ModelRole.Picture), vm.state.value.rolesOf(qwen))
+        assertEquals(listOf(ModelRole.Vision, ModelRole.Picture, ModelRole.Grounding), vm.state.value.rolesOf(qwen))
         // 用主模型:看图这一路用主模型,不再有单独的看图配置
         vm.choose(ModelRole.Vision, RoleChoice.SameAsMain); runCurrent()
         assertEquals("deepseek-chat", store.configFor(ModelRole.Vision)?.model)

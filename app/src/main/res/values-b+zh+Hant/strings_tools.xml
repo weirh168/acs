@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">請你登入網站</string>
     <string name="tool_mika_confirm_login">核對登入</string>
     <string name="tool_mika_favorites">常用網站</string>
+    <string name="tool_draw">畫圖</string>
+    <string name="tool_video">做影片</string>
+    <string name="tool_view_image">開啟圖片</string>
 </resources>

@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">Iniciar sesión en un sitio</string>
     <string name="tool_mika_confirm_login">Confirmar inicio de sesión</string>
     <string name="tool_mika_favorites">Sitios frecuentes</string>
+    <string name="tool_draw">Dibujar una imagen</string>
+    <string name="tool_video">Hacer un vídeo</string>
+    <string name="tool_view_image">Abrir una imagen</string>
 </resources>

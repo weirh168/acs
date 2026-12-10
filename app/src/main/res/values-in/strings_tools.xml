@@ -77,4 +77,7 @@
     <string name="tool_mika_login_site">Masuk ke situs</string>
     <string name="tool_mika_confirm_login">Konfirmasi login</string>
     <string name="tool_mika_favorites">Situs sering dipakai</string>
+    <string name="tool_draw">Menggambar</string>
+    <string name="tool_video">Membuat video</string>
+    <string name="tool_view_image">Buka gambar</string>
 </resources>
