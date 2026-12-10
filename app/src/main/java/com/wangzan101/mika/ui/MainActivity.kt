@@ -1,6 +1,7 @@
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.i18n.AppLanguage
+import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -264,7 +265,9 @@ private var requestedModels by mutableStateOf(false)
                 val ok = now.notificationsAllowed && !now.attentionLowered
                 android.widget.Toast.makeText(
                     this,
-                    if (ok) "通知已生效,自检卡那一项会变绿" else "还没生效:可能是通道仍被系统锁着,再进去把「横幅通知」打开",
+                    tr(
+                        if (ok) R.string.sweep_ui_notif_fix_ok else R.string.sweep_ui_notif_fix_failed,
+                    ),
                     android.widget.Toast.LENGTH_LONG,
                 ).show()
             }, 500)

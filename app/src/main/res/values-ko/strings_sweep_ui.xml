@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 하단 내비게이션과 「내 정보」 시트 -->
+    <string name="sweep_ui_nav_new_chat">새 대화</string>
+    <string name="sweep_ui_nav_skills">스킬</string>
+    <string name="sweep_ui_nav_mine">내 정보</string>
+    <string name="sweep_ui_mine_settings">설정</string>
+    <string name="sweep_ui_mine_call_settings">통화 설정</string>
+    <string name="sweep_ui_mine_scheduled">예약 작업</string>
+    <string name="sweep_ui_mine_admin">관리자</string>
+    <string name="sweep_ui_mine_files">파일</string>
+    <string name="sweep_ui_mine_about">ACS 정보</string>
+    <string name="sweep_ui_mine_quit">ACS 완전히 종료</string>
+
+    <!-- 설정 화면의 자체 점검 카드 -->
+    <string name="sweep_ui_selfcheck_title">자체 점검</string>
+    <string name="sweep_ui_selfcheck_all_good">모두 준비되었습니다. 오늘 알림이 정상 동작합니다</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d건 처리 필요 — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">접근성이 연결되었습니다</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">접근성이 연결되지 않았습니다. 대신 받기와 휴대폰 조작이 모두 안 됩니다</string>
+    <string name="sweep_ui_selfcheck_notify_ok">알림이 표시됩니다</string>
+    <string name="sweep_ui_selfcheck_notify_bad">알림 배너가 뜨지 않습니다. 「처리 필요」 같은 알림이 묻힙니다</string>
+    <string name="sweep_ui_selfcheck_plans_ok">알림 %1$d건 예약됨</string>
+    <string name="sweep_ui_selfcheck_plans_bad">예약 작업이 아직 없습니다. 내일 아침 아무도 깨워 주지 않습니다</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Wi-Fi 없음. 휴대폰 조작은 홈 화면으로 대체됩니다</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Wi-Fi가 없고 접근성도 꺼져 있습니다. 이 상태에서는 휴대폰 조작을 쓸 수 없습니다</string>
+    <string name="sweep_ui_selfcheck_silent_bad">휴대폰이 무음/진동입니다. 알림이 울리지 않을 수 있습니다. 「알림 낭독」을 방해 금지 허용으로 설정하세요</string>
+    <string name="sweep_ui_selfcheck_model_ok">주 모델: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">주 모델 없음</string>
+    <string name="sweep_ui_selfcheck_model_bad">주 모델이 설정되지 않았습니다. AI 대화와 작업 실행이 안 됩니다</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">WeChat 대신 받기가 켜져 있습니다</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">WeChat 대신 받기가 일시중지되었습니다. 전화는 알림만 됩니다</string>
+
+    <!-- 설정 검색과 행 설명 -->
+    <string name="sweep_ui_settings_search_hint">설정 검색</string>
+    <string name="sweep_ui_settings_search_empty">「%1$s」와 일치하는 설정이 없습니다</string>
+    <string name="sweep_ui_settings_group_handy">일상에서 편리함</string>
+    <string name="sweep_ui_settings_grounding_title">화면 그라운딩</string>
+    <string name="sweep_ui_settings_grounding_sub">적중 %1$d / 시도 %2$d (이미지만 %3$d)</string>
+    <string name="sweep_ui_settings_recommend_sub">홈 화면의 추천 카드는 꺼 둘 수 있습니다</string>
+
+    <!-- 스킬 모델 섹션 -->
+    <string name="sweep_ui_skill_models_title">스킬 모델</string>
+    <string name="sweep_ui_skill_models_loading">읽는 중…</string>
+    <string name="sweep_ui_skill_models_unreadable">스킬 모델 표를 읽을 수 없습니다</string>
+    <string name="sweep_ui_skill_models_empty">스킬 모델 표가 아직 없습니다</string>
+    <string name="sweep_ui_skill_models_reload">다시 읽기</string>
+    <string name="sweep_ui_skill_models_refresh">새로 고침</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s B, %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(없음)</string>
+    <string name="sweep_ui_skill_models_howto">컴퓨터에서 llm.py export를 실행해 만든 뒤 adb push로 위 경로 중 하나에 넣고 「다시 읽기」를 누르세요.</string>
+    <string name="sweep_ui_skill_models_export">" · 내보냄 %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · 설정 %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">사용 안 함</string>
+    <string name="sweep_ui_skill_models_source">출처 %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">읽기 전용: 스킬이 쓰는 모델은 컴퓨터 쪽 model_config.json이 정하며, 여기에는 그 설정을 해석한 결과가 나옵니다. ACS 자체 대화는 위 「용도」에서 고른 모델을 씁니다.</string>
+    <string name="sweep_ui_skill_role_main">주 모델 · 서술 작성</string>
+    <string name="sweep_ui_skill_role_light">경량 모델 · 짧은 질의응답</string>
+    <string name="sweep_ui_skill_role_vision">이미지 모델 · 이 스킬은 쓰지 않음</string>
+
+    <!-- 통화 기록 -->
+    <string name="sweep_ui_call_summary_updated">요약이 갱신되었습니다</string>
+    <string name="sweep_ui_call_auto_answered">자동 응답 · %1$s</string>
+
+    <!-- 시스템 알림 설정에서 돌아왔을 때 -->
+    <string name="sweep_ui_notif_fix_ok">알림이 이제 동작합니다. 자체 점검 항목이 초록색으로 바뀝니다</string>
+    <string name="sweep_ui_notif_fix_failed">아직 동작하지 않습니다. 채널이 시스템에 잠겨 있을 수 있습니다. 다시 들어가서 「배너 알림」을 켜세요.</string>
+
+    <!-- 수동 기록 칩과 토스트 -->
+    <string name="sweep_ui_macro_recording_steps">● 기록 중 · %1$d단계</string>
+    <string name="sweep_ui_macro_save">저장</string>
+    <string name="sweep_ui_macro_discard">버리기</string>
+    <string name="sweep_ui_macro_discarded_toast">이 기록을 버렸습니다(%1$d단계). 저장하지 않았습니다</string>
+    <string name="sweep_ui_macro_default_name">기록 %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">「%1$s」 저장됨 · %2$d단계\n설정 › 수동 기록에서 이름을 바꾸거나 다시 실행할 수 있습니다</string>
+    <string name="sweep_ui_macro_save_failed_toast">저장에 실패했습니다. 이 기록은 파일에 기록되지 않았습니다</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">접근성이 끊겨서 이 기록은 남지 않았습니다. 복구된 뒤 다시 조작하세요</string>
+
+    <!-- WeChat 수신 전화 알림 -->
+    <string name="sweep_ui_wechat_call_notif_title">WeChat 수신 전화</string>
+    <string name="sweep_ui_wechat_call_notif_action">AI가 받게 하기</string>
+
+    <!-- 권한 부족 알림 -->
+    <string name="sweep_ui_perm_notification_access">알림 접근 권한</string>
+    <string name="sweep_ui_perm_accessibility">접근성</string>
+    <string name="sweep_ui_perm_missing_body">부족: %1$s. 이것이 없으면 AI가 전화를 받을 수 없습니다. 여기를 눌러 복구하세요.</string>
+    <string name="sweep_ui_perm_restore_action">복구하기</string>
+
+    <!-- Douyin 인증 만료 알림 -->
+    <string name="sweep_ui_douyin_expiry_title">Douyin 인증이 %1$d분 후 만료됩니다</string>
+    <string name="sweep_ui_douyin_expiry_body">여기를 눌러 다시 스캔하세요. 한 번 스캔하면 연장됩니다</string>
+    <string name="sweep_ui_douyin_expired_title">Douyin 인증이 만료되었습니다</string>
+    <string name="sweep_ui_douyin_expired_body">자동 인증에 실패했습니다. 여기를 눌러 스캔하세요(QR 코드는 준비됨)</string>
+
+    <!-- 모델 화면의 용도 -->
+    <string name="sweep_ui_role_picture">이미지 읽기 모델</string>
+    <string name="sweep_ui_role_picture_what">사진과 스킬 삽화를 열 때 사용</string>
+    <string name="sweep_ui_role_picture_hint">사진과 스킬 속 이미지를 읽을 때 씁니다. 「이미지 모델과 같음」을 고르면 따로 나누지 않습니다. 화면 읽기는 항상 이미지 모델을 씁니다.</string>
+    <string name="sweep_ui_role_image">이미지 생성 모델</string>
+    <string name="sweep_ui_role_image_what">그림과 삽화를 만들 때 사용</string>
+    <string name="sweep_ui_role_image_hint">ACS가 그림을 그릴 때 씁니다. 「사용 안 함」을 고르면 그리지 않습니다.</string>
+    <string name="sweep_ui_role_video">동영상 생성 모델</string>
+    <string name="sweep_ui_role_video_what">동영상을 만들 때 사용</string>
+    <string name="sweep_ui_role_video_hint">ACS가 동영상을 만들 때 씁니다. 「사용 안 함」을 고르면 만들지 않습니다.</string>
+    <string name="sweep_ui_role_same_as_vision">이미지 모델과 같음</string>
+    <string name="sweep_ui_off_no_image">이미지 없음</string>
+    <string name="sweep_ui_off_no_video">동영상 없음</string>
+    <string name="sweep_ui_off_no_picture">이미지 읽기 없음</string>
+    <string name="sweep_ui_grounding_same_vision">이미지 모델과 같은 모델 사용</string>
+    <string name="sweep_ui_picture_same_vision">이미지 읽기는 이미지 모델과 같은 모델 사용</string>
+    <string name="sweep_ui_member_only_pick_role">자기 모델을 고를 수 있는 건 회원만입니다. 현재 등급에서는 AGNES만 쓸 수 있습니다</string>
+</resources>

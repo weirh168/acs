@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -125,11 +127,14 @@ internal object SkillModelsFile {
     }
 }
 
-private val ROLE_NAMES = mapOf(
-    "main" to "主模型 · 写叙述",
-    "light" to "轻量模型 · 短问答",
-    "vision" to "看图模型 · 本技能不用",
-)
+/** 电脑侧 roles[].role 的中文说法;不认识的 role 原样显示。 */
+@Composable
+private fun roleLabel(role: String): String? = when (role) {
+    "main" -> stringResource(R.string.sweep_ui_skill_role_main)
+    "light" -> stringResource(R.string.sweep_ui_skill_role_light)
+    "vision" -> stringResource(R.string.sweep_ui_skill_role_vision)
+    else -> null
+}
 
 @Composable
 internal fun SkillModelsSection(modifier: Modifier = Modifier) {
@@ -153,14 +158,14 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
         snap = withContext(Dispatchers.IO) { SkillModelsFile.load(context) }
     }
 
-    GroupLabel("技能模型", modifier.padding(top = 12.dp))
+    GroupLabel(stringResource(R.string.sweep_ui_skill_models_title), modifier.padding(top = 12.dp))
 
     val s = snap
     if (s == null) {
         // 第一次读还没回来（842 字节，通常一帧内就绪）
         GroupCard(Modifier.testTag("skill-models-loading")) {
             Text(
-                "读取中…", Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                stringResource(R.string.sweep_ui_skill_models_loading), Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
                 fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
             )
         }
@@ -172,11 +177,14 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        if (s.error.isNotBlank()) "技能模型表读不了" else "还没有技能模型表",
+                        stringResource(
+                            if (s.error.isNotBlank()) R.string.sweep_ui_skill_models_unreadable
+                            else R.string.sweep_ui_skill_models_empty,
+                        ),
                         Modifier.weight(1f),
                         fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = c.ink,
                     )
-                    TextButton({ tick++ }, Modifier.testTag("skill-models-reload")) { Text("重新读取") }
+                    TextButton({ tick++ }, Modifier.testTag("skill-models-reload")) { Text(stringResource(R.string.sweep_ui_skill_models_reload)) }
                 }
                 if (s.error.isNotBlank()) {
                     Text(s.error, Modifier.padding(top = 2.dp), fontSize = 12.sp, color = c.ink3)
@@ -185,13 +193,14 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
                 s.candidates.forEach { cand ->
                     Text(
                         (if (cand.exists) "✓ " else "✗ ") + cand.path +
-                            if (cand.exists) "（" + cand.bytes + " B，" + cand.mtime + "）" else "（不存在）",
+                            if (cand.exists) stringResource(R.string.sweep_ui_skill_models_exists, cand.bytes, cand.mtime)
+                            else stringResource(R.string.sweep_ui_skill_models_missing),
                         Modifier.padding(top = 6.dp),
                         fontSize = 10.5.sp, lineHeight = 15.sp, color = c.ink3,
                     )
                 }
                 Text(
-                    "在电脑上运行 llm.py export 生成，再 adb push 到上面任一路径，然后点「重新读取」。",
+                    stringResource(R.string.sweep_ui_skill_models_howto),
                     Modifier.padding(top = 8.dp), fontSize = 11.5.sp, lineHeight = 17.sp, color = c.ink3,
                 )
             }
@@ -207,23 +216,23 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
                         entry.display, Modifier.weight(1f), fontSize = 15.5.sp, fontWeight = FontWeight.SemiBold,
                         color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
-                    TextButton({ tick++ }, Modifier.testTag("skill-models-reload")) { Text("刷新") }
+                    TextButton({ tick++ }, Modifier.testTag("skill-models-reload")) { Text(stringResource(R.string.sweep_ui_skill_models_refresh)) }
                 }
                 Text(
-                    entry.name + if (s.updated.isNotBlank()) " · 导出 " + s.updated else "",
+                    entry.name + if (s.updated.isNotBlank()) stringResource(R.string.sweep_ui_skill_models_export, s.updated) else "",
                     Modifier.padding(top = 2.dp),
                     fontSize = 11.5.sp, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
                 entry.roles.forEach { r ->
                     Column(Modifier.fillMaxWidth().padding(top = 10.dp)) {
                         Text(
-                            (ROLE_NAMES[r.role] ?: r.role) +
-                                if (r.configured.isNotBlank()) "　配置 " + r.configured else "",
+                            (roleLabel(r.role) ?: r.role) +
+                                if (r.configured.isNotBlank()) stringResource(R.string.sweep_ui_skill_models_configured, r.configured) else "",
                             fontSize = 12.sp, lineHeight = 16.sp, color = c.ink3,
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                         Text(
-                            if (r.resolved.isBlank() || r.resolved == "-") "不用" else r.resolved,
+                            if (r.resolved.isBlank() || r.resolved == "-") stringResource(R.string.sweep_ui_skill_models_unused) else r.resolved,
                             Modifier.padding(top = 1.dp),
                             fontSize = 14.sp, lineHeight = 20.sp,
                             fontFamily = if (r.resolved != "-") FontFamily.Monospace else null,
@@ -234,7 +243,7 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
                     }
                 }
                 Text(
-                    "来源 " + s.used,
+                    stringResource(R.string.sweep_ui_skill_models_source, s.used),
                     Modifier.padding(top = 10.dp),
                     fontSize = 10.5.sp, color = c.ink3, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
@@ -243,8 +252,7 @@ internal fun SkillModelsSection(modifier: Modifier = Modifier) {
     }
 
     Text(
-        "只读：技能用哪个模型由电脑侧 model_config.json 决定；这里显示的就是那份配置解析后的结果。" +
-            "ACS 自己的对话仍然走上面「用途」里选的模型。",
+        stringResource(R.string.sweep_ui_skill_models_readonly_note),
         Modifier.padding(top = 8.dp, start = 2.dp, end = 2.dp),
         fontSize = 11.5.sp, lineHeight = 17.sp, color = c.ink3,
     )

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.provider.Settings
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.R
 
 /**
@@ -56,10 +57,10 @@ object PermissionSelfCheck {
             nm.createNotificationChannel(NotificationChannel(CHANNEL, ctx.getString(R.string.self_notify_channel), NotificationManager.IMPORTANCE_DEFAULT))
         }
         val missing = buildList {
-            if (!nls) add("通知使用权")
-            if (!a11y) add("无障碍")
+            if (!nls) add(tr(R.string.sweep_ui_perm_notification_access))
+            if (!a11y) add(tr(R.string.sweep_ui_perm_accessibility))
         }
-        val body = "缺少：" + missing.joinToString("、") + "。缺了它 AI 接听会收不到来电，点这里恢复。"
+        val body = tr(R.string.sweep_ui_perm_missing_body, missing.joinToString(tr(R.string.list_sep)))
         val target = if (!nls) Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS else Settings.ACTION_ACCESSIBILITY_SETTINGS
         val pi = PendingIntent.getActivity(
             ctx, ID,
@@ -72,7 +73,7 @@ object PermissionSelfCheck {
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pi)
-            .addAction(R.drawable.ic_notification, "去恢复", pi)
+            .addAction(R.drawable.ic_notification, tr(R.string.sweep_ui_perm_restore_action), pi)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()

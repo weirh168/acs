@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- شريط التنقل السفلي وورقة «أنا» -->
+    <string name="sweep_ui_nav_new_chat">محادثة جديدة</string>
+    <string name="sweep_ui_nav_skills">المهارات</string>
+    <string name="sweep_ui_nav_mine">أنا</string>
+    <string name="sweep_ui_mine_settings">الإعدادات</string>
+    <string name="sweep_ui_mine_call_settings">إعدادات المكالمات</string>
+    <string name="sweep_ui_mine_scheduled">المهام المجدولة</string>
+    <string name="sweep_ui_mine_admin">المشرف</string>
+    <string name="sweep_ui_mine_files">الملفات</string>
+    <string name="sweep_ui_mine_about">حول ACS</string>
+    <string name="sweep_ui_mine_quit">إنهاء ACS تمامًا</string>
+
+    <!-- بطاقة الفحص الذاتي في الإعدادات -->
+    <string name="sweep_ui_selfcheck_title">فحص ذاتي</string>
+    <string name="sweep_ui_selfcheck_all_good">كل شيء جاهز — التذكيرات تعمل اليوم</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d بحاجة إلى معالجة — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">إمكانية الوصول متصلة</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">إمكانية الوصول غير متصلة: لا الرد بالنيابة ولا التحكم بالهاتف سيعملان</string>
+    <string name="sweep_ui_selfcheck_notify_ok">الإشعارات تستطيع الظهور</string>
+    <string name="sweep_ui_selfcheck_notify_bad">لا تظهر لافتات الإشعارات: تذكيرات مثل «يحتاج تدخلك» تُدفن</string>
+    <string name="sweep_ui_selfcheck_plans_ok">تمت جدولة %1$d تذكيرًا</string>
+    <string name="sweep_ui_selfcheck_plans_bad">لا توجد مهام مجدولة بعد: لن يوقظك أحد صباح الغد</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">لا يوجد Wi-Fi: التحكم بالهاتف يستخدم الشاشة الرئيسية</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">لا يوجد Wi-Fi وإمكانية الوصول متوقفة: التحكم بالهاتف غير متاح</string>
+    <string name="sweep_ui_selfcheck_silent_bad">الهاتف على الصامت أو الاهتزاز: قد لا تصدر التذكيرات صوتًا. اسمح بالمقاطعة لتشغيل التذكيرات</string>
+    <string name="sweep_ui_selfcheck_model_ok">النموذج الأساسي: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">لا يوجد نموذج أساسي</string>
+    <string name="sweep_ui_selfcheck_model_bad">لم يُضبط نموذج أساسي بعد: لا يمكن للذكاء الاصطناعي المحادثة ولا تنفيذ المهام</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">الرد على مكالمات WeChat مُفعّل</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">الرد على مكالمات WeChat موقوف مؤقتًا: المكالمات ستُبلغك فقط</string>
+
+    <!-- البحث في الإعدادات وأوصاف الصفوف -->
+    <string name="sweep_ui_settings_search_hint">البحث في الإعدادات</string>
+    <string name="sweep_ui_settings_search_empty">لا يوجد إعداد يطابق «%1$s»</string>
+    <string name="sweep_ui_settings_group_handy">مريح في الاستخدام اليومي</string>
+    <string name="sweep_ui_settings_grounding_title">تحديد موضع الشاشة</string>
+    <string name="sweep_ui_settings_grounding_sub">إصابات %1$d / محاولات %2$d (بالصورة فقط %3$d)</string>
+    <string name="sweep_ui_settings_recommend_sub">بطاقات التوصيات في الشاشة الرئيسية؛ يمكنك إيقافها</string>
+
+    <!-- قسم نماذج المهارات -->
+    <string name="sweep_ui_skill_models_title">نماذج المهارات</string>
+    <string name="sweep_ui_skill_models_loading">جارٍ القراءة…</string>
+    <string name="sweep_ui_skill_models_unreadable">لا يمكن قراءة جدول نماذج المهارات</string>
+    <string name="sweep_ui_skill_models_empty">لا يوجد جدول نماذج مهارات بعد</string>
+    <string name="sweep_ui_skill_models_reload">إعادة القراءة</string>
+    <string name="sweep_ui_skill_models_refresh">تحديث</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s بايت، %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(غير موجود)</string>
+    <string name="sweep_ui_skill_models_howto">شغّل llm.py export على حاسوبك، ثم انسخ الملف بأمر adb push إلى أي مسار مما سبق، ثم اضغط «إعادة القراءة».</string>
+    <string name="sweep_ui_skill_models_export">" · تصدير %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · إعداد %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">غير مستخدم</string>
+    <string name="sweep_ui_skill_models_source">المصدر %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">للقراءة فقط: النموذج الذي تستخدمه المهارة يحدده model_config.json على حاسوبك، وهنا تظهر نتيجة تحليل ذلك الملف. محادثات ACS نفسها ما زالت تستخدم النموذج المختار في «الغرض» أعلاه.</string>
+    <string name="sweep_ui_skill_role_main">النموذج الأساسي · يكتب السرد</string>
+    <string name="sweep_ui_skill_role_light">النموذج الخفيف · إجابات قصيرة</string>
+    <string name="sweep_ui_skill_role_vision">نموذج الصور · هذه المهارة لا تستخدمه</string>
+
+    <!-- سجل المكالمات -->
+    <string name="sweep_ui_call_summary_updated">تم تحديث الملخص</string>
+    <string name="sweep_ui_call_auto_answered">رد تلقائي · %1$s</string>
+
+    <!-- العودة من إعدادات إشعارات النظام -->
+    <string name="sweep_ui_notif_fix_ok">الإشعارات تعمل الآن؛ سيتحول ذلك البند في الفحص الذاتي إلى الأخضر</string>
+    <string name="sweep_ui_notif_fix_failed">لم تعمل بعد: قد تكون القناة ما زالت مقفلة. ادخل مرة أخرى وشغّل «إشعارات منبثقة».</string>
+
+    <!-- شريط التسجيل اليدوي وتنبيهاته -->
+    <string name="sweep_ui_macro_recording_steps">● يسجّل · %1$d خطوة</string>
+    <string name="sweep_ui_macro_save">حفظ</string>
+    <string name="sweep_ui_macro_discard">إلغاء</string>
+    <string name="sweep_ui_macro_discarded_toast">أُلغي هذا التسجيل (%1$d خطوة)، ولم يُحفظ شيء</string>
+    <string name="sweep_ui_macro_default_name">تسجيل %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">حُفظ «%1$s» · %2$d خطوة\nيمكنك تغيير الاسم أو إعادة التشغيل من الإعدادات › التسجيل اليدوي</string>
+    <string name="sweep_ui_macro_save_failed_toast">فشل الحفظ؛ لم يُكتب هذا التسجيل في أي ملف</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">انقطعت إمكانية الوصول، فتوقف هذا التسجيل عن التسجيل. أعد المحاولة بعد رجوعها</string>
+
+    <!-- إشعار مكالمة WeChat الواردة -->
+    <string name="sweep_ui_wechat_call_notif_title">مكالمة WeChat</string>
+    <string name="sweep_ui_wechat_call_notif_action">دع الذكاء الاصطناعي يرد</string>
+
+    <!-- إشعار الأذونات الناقصة -->
+    <string name="sweep_ui_perm_notification_access">الوصول إلى الإشعارات</string>
+    <string name="sweep_ui_perm_accessibility">إمكانية الوصول</string>
+    <string name="sweep_ui_perm_missing_body">ناقص: %1$s. بدونه لن يستقبل رد الذكاء الاصطناعي المكالمات؛ اضغط هنا للاستعادة.</string>
+    <string name="sweep_ui_perm_restore_action">استعادة</string>
+
+    <!-- إشعار انتهاء تفويض Douyin -->
+    <string name="sweep_ui_douyin_expiry_title">ينتهي تفويض Douyin بعد %1$d دقيقة</string>
+    <string name="sweep_ui_douyin_expiry_body">اضغط هنا لإعادة المسح؛ مسحة واحدة تكفي للتجديد</string>
+    <string name="sweep_ui_douyin_expired_title">انتهى تفويض Douyin</string>
+    <string name="sweep_ui_douyin_expired_body">لم ينجح التفويض التلقائي. اضغط هنا للمسح (رمز QR جاهز)</string>
+
+    <!-- الأغراض في شاشة النماذج -->
+    <string name="sweep_ui_role_picture">قارئ الصور</string>
+    <string name="sweep_ui_role_picture_what">يُستخدم للصور ورسوم المهارات</string>
+    <string name="sweep_ui_role_picture_hint">يقرأ الصور والصور داخل المهارات؛ اختر «مثل نموذج الصور» لتتركه غير منفصل. قراءة الشاشة تستخدم دائمًا نموذج الصور.</string>
+    <string name="sweep_ui_role_image">مولّد الصور</string>
+    <string name="sweep_ui_role_image_what">يُستخدم للرسم والرسوم التوضيحية</string>
+    <string name="sweep_ui_role_image_hint">يُستخدم عندما يرسم ACS صورة؛ اختر «إيقاف» فلن يرسم.</string>
+    <string name="sweep_ui_role_video">مولّد الفيديو</string>
+    <string name="sweep_ui_role_video_what">يُستخدم لصنع الفيديو</string>
+    <string name="sweep_ui_role_video_hint">يُستخدم عندما يصنع ACS فيديو؛ اختر «إيقاف» فلن يصنع.</string>
+    <string name="sweep_ui_role_same_as_vision">مثل نموذج الصور</string>
+    <string name="sweep_ui_off_no_image">بلا صور</string>
+    <string name="sweep_ui_off_no_video">بلا فيديو</string>
+    <string name="sweep_ui_off_no_picture">بلا قراءة صور</string>
+    <string name="sweep_ui_grounding_same_vision">يشارك نموذج الصور</string>
+    <string name="sweep_ui_picture_same_vision">قراءة الصور تشارك نموذج الصور</string>
+    <string name="sweep_ui_member_only_pick_role">الأعضاء فقط يمكنهم اختيار نماذجهم؛ هذه الفئة تستطيع استخدام AGNES فقط</string>
+</resources>

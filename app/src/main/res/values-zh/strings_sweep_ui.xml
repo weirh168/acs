@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 底部三栏与「我的」弹窗 -->
+    <string name="sweep_ui_nav_new_chat">新对话</string>
+    <string name="sweep_ui_nav_skills">技能</string>
+    <string name="sweep_ui_nav_mine">我的</string>
+    <string name="sweep_ui_mine_settings">设置</string>
+    <string name="sweep_ui_mine_call_settings">通话设置</string>
+    <string name="sweep_ui_mine_scheduled">定时任务</string>
+    <string name="sweep_ui_mine_admin">管理员</string>
+    <string name="sweep_ui_mine_files">文件</string>
+    <string name="sweep_ui_mine_about">关于 ACS</string>
+    <string name="sweep_ui_mine_quit">完全退出 ACS</string>
+
+    <!-- 设置页的自检卡 -->
+    <string name="sweep_ui_selfcheck_title">自检</string>
+    <string name="sweep_ui_selfcheck_all_good">一切就绪，今天能正常提醒</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d 项需要处理——%2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">无障碍已连接</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">无障碍没连上：代接和手机操作都用不了</string>
+    <string name="sweep_ui_selfcheck_notify_ok">通知能弹出</string>
+    <string name="sweep_ui_selfcheck_notify_bad">通知不弹横幅：「需要你处理」这类提醒会被埋掉</string>
+    <string name="sweep_ui_selfcheck_plans_ok">已排 %1$d 条提醒</string>
+    <string name="sweep_ui_selfcheck_plans_bad">还没有定时任务：明早不会有人叫你</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">没有 Wi-Fi：手机操作改用主屏</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">没有 Wi-Fi，且无障碍没连上：这时手机操作不可用</string>
+    <string name="sweep_ui_selfcheck_silent_bad">手机在静音/震动：提醒可能不响，去把「提醒播报」设为允许打扰</string>
+    <string name="sweep_ui_selfcheck_model_ok">主模型：%1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">没有主模型</string>
+    <string name="sweep_ui_selfcheck_model_bad">还没配主模型：AI 没法对话和跑任务</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">微信代接已开</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">微信代接暂停中：来电只会通知你</string>
+
+    <!-- 设置项搜索与行内说明 -->
+    <string name="sweep_ui_settings_search_hint">搜索设置项</string>
+    <string name="sweep_ui_settings_search_empty">没有匹配「%1$s」的设置</string>
+    <string name="sweep_ui_settings_group_handy">用起来顺手</string>
+    <string name="sweep_ui_settings_grounding_title">看图定位</string>
+    <string name="sweep_ui_settings_grounding_sub">命中 %1$d / 尝试 %2$d（纯看图 %3$d）</string>
+    <string name="sweep_ui_settings_recommend_sub">首页那几张推荐卡，可以关掉</string>
+
+    <!-- 技能模型一节 -->
+    <string name="sweep_ui_skill_models_title">技能模型</string>
+    <string name="sweep_ui_skill_models_loading">读取中…</string>
+    <string name="sweep_ui_skill_models_unreadable">技能模型表读不了</string>
+    <string name="sweep_ui_skill_models_empty">还没有技能模型表</string>
+    <string name="sweep_ui_skill_models_reload">重新读取</string>
+    <string name="sweep_ui_skill_models_refresh">刷新</string>
+    <string name="sweep_ui_skill_models_exists">（%1$s B，%2$s）</string>
+    <string name="sweep_ui_skill_models_missing">（不存在）</string>
+    <string name="sweep_ui_skill_models_howto">在电脑上运行 llm.py export 生成，再 adb push 到上面任一路径，然后点「重新读取」。</string>
+    <string name="sweep_ui_skill_models_export">" · 导出 %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · 配置 %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">不用</string>
+    <string name="sweep_ui_skill_models_source">来源 %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">只读：技能用哪个模型由电脑侧 model_config.json 决定，这里显示的就是那份配置解析后的结果。ACS 自己的对话仍然走上面「用途」里选的模型。</string>
+    <string name="sweep_ui_skill_role_main">主模型 · 写叙述</string>
+    <string name="sweep_ui_skill_role_light">轻量模型 · 短问答</string>
+    <string name="sweep_ui_skill_role_vision">看图模型 · 本技能不用</string>
+
+    <!-- 通话记录 -->
+    <string name="sweep_ui_call_summary_updated">摘要已更新</string>
+    <string name="sweep_ui_call_auto_answered">自动接听 · %1$s</string>
+
+    <!-- 从系统通知设置回来 -->
+    <string name="sweep_ui_notif_fix_ok">通知已生效，自检卡那一项会变绿</string>
+    <string name="sweep_ui_notif_fix_failed">还没生效：可能是通道仍被系统锁着，再进去把「横幅通知」打开。</string>
+
+    <!-- 手动录制的浮条与提示 -->
+    <string name="sweep_ui_macro_recording_steps">● 录制中 · 已记 %1$d 步</string>
+    <string name="sweep_ui_macro_save">保存</string>
+    <string name="sweep_ui_macro_discard">作废</string>
+    <string name="sweep_ui_macro_discarded_toast">已作废这次录制（%1$d 步），没有保存</string>
+    <string name="sweep_ui_macro_default_name">录制 %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">已保存「%1$s」· %2$d 步\n在 设置 › 手动录制 里可以改名、重放</string>
+    <string name="sweep_ui_macro_save_failed_toast">保存失败，这次录制没写进文件</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">无障碍掉线了，这次录制没在记，恢复后再操作</string>
+
+    <!-- 微信来电通知 -->
+    <string name="sweep_ui_wechat_call_notif_title">微信来电</string>
+    <string name="sweep_ui_wechat_call_notif_action">让 AI 接</string>
+
+    <!-- 缺少权限的通知 -->
+    <string name="sweep_ui_perm_notification_access">通知使用权</string>
+    <string name="sweep_ui_perm_accessibility">无障碍</string>
+    <string name="sweep_ui_perm_missing_body">缺少：%1$s。缺了它 AI 接听会收不到来电，点这里恢复。</string>
+    <string name="sweep_ui_perm_restore_action">去恢复</string>
+
+    <!-- 抖音授权到期通知 -->
+    <string name="sweep_ui_douyin_expiry_title">抖音授权还有 %1$d 分钟到期</string>
+    <string name="sweep_ui_douyin_expiry_body">点这里重新扫码，扫一下就能续上</string>
+    <string name="sweep_ui_douyin_expired_title">抖音授权已过期</string>
+    <string name="sweep_ui_douyin_expired_body">自动授权没成，点这里扫码（二维码已经生成好了）</string>
+
+    <!-- 模型页上的用途 -->
+    <string name="sweep_ui_role_picture">读图模型</string>
+    <string name="sweep_ui_role_picture_what">打开照片、技能插图时用</string>
+    <string name="sweep_ui_role_picture_hint">读照片、技能里的图片时用这个模型；选「跟看图模型一样」就不单独区分。读屏始终用看图模型。</string>
+    <string name="sweep_ui_role_image">生图模型</string>
+    <string name="sweep_ui_role_image_what">画图、配图时用</string>
+    <string name="sweep_ui_role_image_hint">让 ACS 画图时用这个模型；选「不用」就不画图。</string>
+    <string name="sweep_ui_role_video">生视频模型</string>
+    <string name="sweep_ui_role_video_what">做视频时用</string>
+    <string name="sweep_ui_role_video_hint">让 ACS 做视频时用这个模型；选「不用」就不做视频。</string>
+    <string name="sweep_ui_role_same_as_vision">跟看图模型一样</string>
+    <string name="sweep_ui_off_no_image">不画图</string>
+    <string name="sweep_ui_off_no_video">不做视频</string>
+    <string name="sweep_ui_off_no_picture">不读图</string>
+    <string name="sweep_ui_grounding_same_vision">跟看图模型用同一个模型</string>
+    <string name="sweep_ui_picture_same_vision">读图片和看图模型用同一个模型</string>
+    <string name="sweep_ui_member_only_pick_role">订阅会员后才能自己选模型，当前档位只能用 AGNES</string>
+</resources>

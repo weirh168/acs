@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bottom navigation and the "Mine" sheet -->
+    <string name="sweep_ui_nav_new_chat">New chat</string>
+    <string name="sweep_ui_nav_skills">Skills</string>
+    <string name="sweep_ui_nav_mine">Mine</string>
+    <string name="sweep_ui_mine_settings">Settings</string>
+    <string name="sweep_ui_mine_call_settings">Call settings</string>
+    <string name="sweep_ui_mine_scheduled">Scheduled tasks</string>
+    <string name="sweep_ui_mine_admin">Admin</string>
+    <string name="sweep_ui_mine_files">Files</string>
+    <string name="sweep_ui_mine_about">About ACS</string>
+    <string name="sweep_ui_mine_quit">Quit ACS completely</string>
+
+    <!-- Self-check card on the settings screen -->
+    <string name="sweep_ui_selfcheck_title">Self-check</string>
+    <string name="sweep_ui_selfcheck_all_good">All set — reminders work today</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d to fix — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">Accessibility connected</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">Accessibility is not connected: call answering and phone control won\'t work</string>
+    <string name="sweep_ui_selfcheck_notify_ok">Notifications can pop up</string>
+    <string name="sweep_ui_selfcheck_notify_bad">No notification banners: reminders like “needs your input” get buried</string>
+    <string name="sweep_ui_selfcheck_plans_ok">%1$d reminders scheduled</string>
+    <string name="sweep_ui_selfcheck_plans_bad">No scheduled tasks yet: nobody will wake you tomorrow morning</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">No Wi-Fi: phone control falls back to the home screen</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">No Wi-Fi and accessibility is off: phone control is unavailable</string>
+    <string name="sweep_ui_selfcheck_silent_bad">The phone is on silent or vibrate: reminders may stay quiet. Allow disturbance for reminder playback</string>
+    <string name="sweep_ui_selfcheck_model_ok">Main model: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">No main model</string>
+    <string name="sweep_ui_selfcheck_model_bad">No main model yet: the AI can\'t chat or run tasks</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">WeChat call answering is on</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">WeChat call answering is paused: calls only notify you</string>
+
+    <!-- Settings search and row subtitles -->
+    <string name="sweep_ui_settings_search_hint">Search settings</string>
+    <string name="sweep_ui_settings_search_empty">No settings match “%1$s”</string>
+    <string name="sweep_ui_settings_group_handy">Handy day to day</string>
+    <string name="sweep_ui_settings_grounding_title">Screen grounding</string>
+    <string name="sweep_ui_settings_grounding_sub">Hits %1$d / tries %2$d (%3$d by sight alone)</string>
+    <string name="sweep_ui_settings_recommend_sub">The recommendation cards on the home screen; you can turn them off</string>
+
+    <!-- Skill models section -->
+    <string name="sweep_ui_skill_models_title">Skill models</string>
+    <string name="sweep_ui_skill_models_loading">Reading…</string>
+    <string name="sweep_ui_skill_models_unreadable">Can\'t read the skill model table</string>
+    <string name="sweep_ui_skill_models_empty">No skill model table yet</string>
+    <string name="sweep_ui_skill_models_reload">Reload</string>
+    <string name="sweep_ui_skill_models_refresh">Refresh</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s B, %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(missing)</string>
+    <string name="sweep_ui_skill_models_howto">Run llm.py export on your computer, adb push the file to any path above, then tap “Reload”.</string>
+    <string name="sweep_ui_skill_models_export">" · exported %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · config %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">Not used</string>
+    <string name="sweep_ui_skill_models_source">Source %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">Read-only: which model a skill uses is decided by model_config.json on your computer, and this shows how that file parsed. ACS\'s own chats still use the model picked under “Purpose” above.</string>
+    <string name="sweep_ui_skill_role_main">Main model · writes the narrative</string>
+    <string name="sweep_ui_skill_role_light">Light model · short answers</string>
+    <string name="sweep_ui_skill_role_vision">Vision model · not used by this skill</string>
+
+    <!-- Call history -->
+    <string name="sweep_ui_call_summary_updated">Summary updated</string>
+    <string name="sweep_ui_call_auto_answered">Auto-answered · %1$s</string>
+
+    <!-- Coming back from the system notification settings -->
+    <string name="sweep_ui_notif_fix_ok">Notifications are working now; that self-check item turns green</string>
+    <string name="sweep_ui_notif_fix_failed">Not working yet: the channel may still be locked. Go back in and turn on “banner notifications”.</string>
+
+    <!-- Manual recording chip and toasts -->
+    <string name="sweep_ui_macro_recording_steps">● Recording · %1$d steps</string>
+    <string name="sweep_ui_macro_save">Save</string>
+    <string name="sweep_ui_macro_discard">Discard</string>
+    <string name="sweep_ui_macro_discarded_toast">Discarded this recording (%1$d steps); nothing was saved</string>
+    <string name="sweep_ui_macro_default_name">Recording %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">Saved “%1$s” · %2$d steps\nRename or replay it under Settings › Manual recording</string>
+    <string name="sweep_ui_macro_save_failed_toast">Save failed; this recording was not written to a file</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">Accessibility dropped, so this recording stopped capturing. Try again once it is back</string>
+
+    <!-- WeChat incoming call notification -->
+    <string name="sweep_ui_wechat_call_notif_title">WeChat call</string>
+    <string name="sweep_ui_wechat_call_notif_action">Let the AI answer</string>
+
+    <!-- Missing permissions notification -->
+    <string name="sweep_ui_perm_notification_access">Notification access</string>
+    <string name="sweep_ui_perm_accessibility">Accessibility</string>
+    <string name="sweep_ui_perm_missing_body">Missing: %1$s. Without it AI answering gets no incoming calls; tap here to restore.</string>
+    <string name="sweep_ui_perm_restore_action">Restore</string>
+
+    <!-- Douyin authorization expiry notification -->
+    <string name="sweep_ui_douyin_expiry_title">Douyin authorization expires in %1$d minutes</string>
+    <string name="sweep_ui_douyin_expiry_body">Tap here to scan again; one scan renews it</string>
+    <string name="sweep_ui_douyin_expired_title">Douyin authorization expired</string>
+    <string name="sweep_ui_douyin_expired_body">Automatic authorization did not work. Tap here to scan; the QR code is ready</string>
+
+    <!-- Model roles on the models screen -->
+    <string name="sweep_ui_role_picture">Picture reader</string>
+    <string name="sweep_ui_role_picture_what">Used for photos and skill images</string>
+    <string name="sweep_ui_role_picture_hint">Reads photos and the images inside skills; pick “Same as vision model” to leave it unset. Reading the screen always uses the vision model.</string>
+    <string name="sweep_ui_role_image">Image generator</string>
+    <string name="sweep_ui_role_image_what">Used for drawing and illustrations</string>
+    <string name="sweep_ui_role_image_hint">Used when ACS draws an image; pick “Off” and it won\'t draw.</string>
+    <string name="sweep_ui_role_video">Video generator</string>
+    <string name="sweep_ui_role_video_what">Used for making videos</string>
+    <string name="sweep_ui_role_video_hint">Used when ACS makes a video; pick “Off” and it won\'t.</string>
+    <string name="sweep_ui_role_same_as_vision">Same as vision model</string>
+    <string name="sweep_ui_off_no_image">No images</string>
+    <string name="sweep_ui_off_no_video">No videos</string>
+    <string name="sweep_ui_off_no_picture">No picture reading</string>
+    <string name="sweep_ui_grounding_same_vision">Shares the vision model</string>
+    <string name="sweep_ui_picture_same_vision">Picture reading shares the vision model</string>
+    <string name="sweep_ui_member_only_pick_role">Only members can pick their own models; this tier can only use AGNES</string>
+</resources>

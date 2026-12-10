@@ -520,9 +520,9 @@ fun SettingsContent(
             dataShown, otherShown,
         ).any { it }
 
-        SearchField(settingsQuery, { settingsQuery = it }, "搜索设置项", Modifier.testTag("settings-search"))
+        SearchField(settingsQuery, { settingsQuery = it }, stringResource(R.string.sweep_ui_settings_search_hint), Modifier.testTag("settings-search"))
         if (!anyShown) {
-            Text("没有匹配「" + settingsQuery + "」的设置", fontSize = 13.sp, color = MikaTheme.colors.ink3,
+            Text(stringResource(R.string.sweep_ui_settings_search_empty, settingsQuery), fontSize = 13.sp, color = MikaTheme.colors.ink3,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
         }
 
@@ -577,7 +577,7 @@ fun SettingsContent(
             }
         }
 
-        if (handyShown) GroupLabel("用起来顺手")
+        if (handyShown) GroupLabel(stringResource(R.string.sweep_ui_settings_group_handy))
         GroupCard {
             if (hit(tCapsule, "悬浮", "胶囊")) {
                 ListRow(MikaIcons.Message, tCapsule, CapsuleSettingsCopy.SUBTITLE, first = true, onClick = onOpenCapsule) {
@@ -610,7 +610,14 @@ fun SettingsContent(
                 // 1.57:接地命中率(进程内),看图模型灵不灵一眼能看出来
                 val grounding = com.wangzan101.mika.core.vision.GroundingStats.counts.collectAsState().value
                 if (grounding.attempts > 0) {
-                    ListRow(null, "看图定位", "命中 ${grounding.hits} / 尝试 ${grounding.attempts}（纯看图 ${grounding.bySight}）")
+                    ListRow(
+                        null,
+                        stringResource(R.string.sweep_ui_settings_grounding_title),
+                        stringResource(
+                            R.string.sweep_ui_settings_grounding_sub,
+                            grounding.hits, grounding.attempts, grounding.bySight,
+                        ),
+                    )
                 }
             }
             if (hit(tWechat, "微信")) {
@@ -656,7 +663,7 @@ fun SettingsContent(
         if (otherShown) GroupLabel(stringResource(R.string.settings_other))
         GroupCard {
             if (hit(tRecommend, "推荐", "首页")) {
-                ListRow(MikaIcons.Message, tRecommend, "首页那几张推荐卡，可以关掉", first = true, onClick = onOpenRecommendations) { RowChevron() }
+                ListRow(MikaIcons.Message, tRecommend, stringResource(R.string.sweep_ui_settings_recommend_sub), first = true, onClick = onOpenRecommendations) { RowChevron() }
             }
             if (hit(tAdvanced, "代理", "其他")) {
                 ListRow(MikaIcons.Wrench, tAdvanced, stringResource(R.string.settings_advanced_sub), onClick = onOpenAdvanced) { RowChevron() }

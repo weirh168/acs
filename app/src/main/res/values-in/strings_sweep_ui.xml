@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navigasi bawah dan lembar «Saya» -->
+    <string name="sweep_ui_nav_new_chat">Obrolan baru</string>
+    <string name="sweep_ui_nav_skills">Keterampilan</string>
+    <string name="sweep_ui_nav_mine">Saya</string>
+    <string name="sweep_ui_mine_settings">Pengaturan</string>
+    <string name="sweep_ui_mine_call_settings">Pengaturan panggilan</string>
+    <string name="sweep_ui_mine_scheduled">Tugas terjadwal</string>
+    <string name="sweep_ui_mine_admin">Admin</string>
+    <string name="sweep_ui_mine_files">Berkas</string>
+    <string name="sweep_ui_mine_about">Tentang ACS</string>
+    <string name="sweep_ui_mine_quit">Keluar dari ACS sepenuhnya</string>
+
+    <!-- Kartu pemeriksaan mandiri di pengaturan -->
+    <string name="sweep_ui_selfcheck_title">Pemeriksaan mandiri</string>
+    <string name="sweep_ui_selfcheck_all_good">Semua siap — pengingat berjalan hari ini</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d perlu dibereskan — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">Aksesibilitas tersambung</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">Aksesibilitas belum tersambung: menjawab panggilan dan mengendalikan ponsel tidak akan bekerja</string>
+    <string name="sweep_ui_selfcheck_notify_ok">Notifikasi bisa muncul</string>
+    <string name="sweep_ui_selfcheck_notify_bad">Tidak ada banner notifikasi: pengingat seperti «butuh tindakan Anda» akan terbenam</string>
+    <string name="sweep_ui_selfcheck_plans_ok">%1$d pengingat terjadwal</string>
+    <string name="sweep_ui_selfcheck_plans_bad">Belum ada tugas terjadwal: besok pagi tidak ada yang membangunkan Anda</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Tanpa Wi-Fi: kendali ponsel memakai layar utama</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Tanpa Wi-Fi dan aksesibilitas mati: kendali ponsel tidak tersedia</string>
+    <string name="sweep_ui_selfcheck_silent_bad">Ponsel dalam mode senyap atau getar: pengingat mungkin tidak berbunyi. Izinkan gangguan untuk pemutaran pengingat</string>
+    <string name="sweep_ui_selfcheck_model_ok">Model utama: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">Tidak ada model utama</string>
+    <string name="sweep_ui_selfcheck_model_bad">Model utama belum diatur: AI tidak bisa mengobrol maupun menjalankan tugas</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">Menjawab panggilan WeChat aktif</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">Menjawab panggilan WeChat dijeda: panggilan hanya memberi tahu Anda</string>
+
+    <!-- Pencarian pengaturan dan keterangan baris -->
+    <string name="sweep_ui_settings_search_hint">Cari pengaturan</string>
+    <string name="sweep_ui_settings_search_empty">Tidak ada pengaturan yang cocok dengan «%1$s»</string>
+    <string name="sweep_ui_settings_group_handy">Praktis sehari-hari</string>
+    <string name="sweep_ui_settings_grounding_title">Pelokasian layar</string>
+    <string name="sweep_ui_settings_grounding_sub">Tepat %1$d / coba %2$d (%3$d murni dari gambar)</string>
+    <string name="sweep_ui_settings_recommend_sub">Kartu rekomendasi di layar utama; bisa Anda matikan</string>
+
+    <!-- Bagian model keterampilan -->
+    <string name="sweep_ui_skill_models_title">Model keterampilan</string>
+    <string name="sweep_ui_skill_models_loading">Membaca…</string>
+    <string name="sweep_ui_skill_models_unreadable">Tabel model keterampilan tidak bisa dibaca</string>
+    <string name="sweep_ui_skill_models_empty">Belum ada tabel model keterampilan</string>
+    <string name="sweep_ui_skill_models_reload">Baca ulang</string>
+    <string name="sweep_ui_skill_models_refresh">Segarkan</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s B, %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(tidak ada)</string>
+    <string name="sweep_ui_skill_models_howto">Jalankan llm.py export di komputer, kirim berkasnya dengan adb push ke salah satu jalur di atas, lalu ketuk «Baca ulang».</string>
+    <string name="sweep_ui_skill_models_export">" · diekspor %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · konfigurasi %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">Tidak dipakai</string>
+    <string name="sweep_ui_skill_models_source">Sumber %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">Hanya baca: model yang dipakai sebuah keterampilan ditentukan oleh model_config.json di komputer Anda, dan di sini ditampilkan hasil pembacaan berkas itu. Obrolan ACS sendiri tetap memakai model yang dipilih di «Kegunaan» di atas.</string>
+    <string name="sweep_ui_skill_role_main">Model utama · menulis narasi</string>
+    <string name="sweep_ui_skill_role_light">Model ringan · tanya jawab singkat</string>
+    <string name="sweep_ui_skill_role_vision">Model gambar · tidak dipakai keterampilan ini</string>
+
+    <!-- Riwayat panggilan -->
+    <string name="sweep_ui_call_summary_updated">Ringkasan diperbarui</string>
+    <string name="sweep_ui_call_auto_answered">Dijawab otomatis · %1$s</string>
+
+    <!-- Saat kembali dari pengaturan notifikasi sistem -->
+    <string name="sweep_ui_notif_fix_ok">Notifikasi sudah bekerja; butir pemeriksaan mandiri itu akan jadi hijau</string>
+    <string name="sweep_ui_notif_fix_failed">Belum bekerja: salurannya mungkin masih terkunci sistem. Masuk lagi dan nyalakan «notifikasi banner».</string>
+
+    <!-- Chip dan pesan perekaman manual -->
+    <string name="sweep_ui_macro_recording_steps">● Merekam · %1$d langkah</string>
+    <string name="sweep_ui_macro_save">Simpan</string>
+    <string name="sweep_ui_macro_discard">Buang</string>
+    <string name="sweep_ui_macro_discarded_toast">Rekaman ini dibuang (%1$d langkah); tidak ada yang disimpan</string>
+    <string name="sweep_ui_macro_default_name">Rekaman %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">Tersimpan «%1$s» · %2$d langkah\nGanti nama atau putar ulang di Pengaturan › Perekaman manual</string>
+    <string name="sweep_ui_macro_save_failed_toast">Gagal menyimpan; rekaman ini tidak ditulis ke berkas</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">Aksesibilitas terputus, jadi rekaman ini berhenti mencatat. Coba lagi setelah tersambung kembali</string>
+
+    <!-- Notifikasi panggilan masuk WeChat -->
+    <string name="sweep_ui_wechat_call_notif_title">Panggilan WeChat</string>
+    <string name="sweep_ui_wechat_call_notif_action">Biarkan AI menjawab</string>
+
+    <!-- Notifikasi izin yang kurang -->
+    <string name="sweep_ui_perm_notification_access">Akses notifikasi</string>
+    <string name="sweep_ui_perm_accessibility">Aksesibilitas</string>
+    <string name="sweep_ui_perm_missing_body">Kurang: %1$s. Tanpa itu AI tidak menerima panggilan masuk; ketuk di sini untuk memulihkannya.</string>
+    <string name="sweep_ui_perm_restore_action">Pulihkan</string>
+
+    <!-- Notifikasi masa berlaku otorisasi Douyin -->
+    <string name="sweep_ui_douyin_expiry_title">Otorisasi Douyin berakhir dalam %1$d menit</string>
+    <string name="sweep_ui_douyin_expiry_body">Ketuk di sini untuk memindai lagi; sekali pindai akan diperpanjang</string>
+    <string name="sweep_ui_douyin_expired_title">Otorisasi Douyin sudah berakhir</string>
+    <string name="sweep_ui_douyin_expired_body">Otorisasi otomatis gagal. Ketuk di sini untuk memindai (kode QR sudah siap)</string>
+
+    <!-- Kegunaan di layar model -->
+    <string name="sweep_ui_role_picture">Pembaca gambar</string>
+    <string name="sweep_ui_role_picture_what">Dipakai untuk foto dan ilustrasi keterampilan</string>
+    <string name="sweep_ui_role_picture_hint">Membaca foto dan gambar di dalam keterampilan; pilih «Sama seperti model gambar» agar tidak dipisah. Membaca layar selalu memakai model gambar.</string>
+    <string name="sweep_ui_role_image">Pembuat gambar</string>
+    <string name="sweep_ui_role_image_what">Dipakai untuk menggambar dan membuat ilustrasi</string>
+    <string name="sweep_ui_role_image_hint">Dipakai saat ACS menggambar; pilih «Mati» maka ia tidak menggambar.</string>
+    <string name="sweep_ui_role_video">Pembuat video</string>
+    <string name="sweep_ui_role_video_what">Dipakai untuk membuat video</string>
+    <string name="sweep_ui_role_video_hint">Dipakai saat ACS membuat video; pilih «Mati» maka ia tidak membuatnya.</string>
+    <string name="sweep_ui_role_same_as_vision">Sama seperti model gambar</string>
+    <string name="sweep_ui_off_no_image">Tanpa gambar</string>
+    <string name="sweep_ui_off_no_video">Tanpa video</string>
+    <string name="sweep_ui_off_no_picture">Tanpa pembacaan gambar</string>
+    <string name="sweep_ui_grounding_same_vision">Memakai model gambar yang sama</string>
+    <string name="sweep_ui_picture_same_vision">Pembacaan gambar memakai model gambar yang sama</string>
+    <string name="sweep_ui_member_only_pick_role">Hanya anggota yang bisa memilih modelnya sendiri; tingkat ini hanya bisa memakai AGNES</string>
+</resources>

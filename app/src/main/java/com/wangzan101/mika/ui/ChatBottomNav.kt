@@ -21,11 +21,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 
@@ -56,9 +58,9 @@ fun ChatBottomNav(
         horizontalArrangement = Arrangement.SpaceEvenly,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavTabButton(MikaIcons.Edit, "新对话", active == NavTab.Chat, onNew)
-        NavTabButton(MikaIcons.Spark, "技能", active == NavTab.Skills, onSkills)
-        NavTabButton(MikaIcons.Person, "我的", active == NavTab.Mine, onMine)
+        NavTabButton(MikaIcons.Edit, stringResource(R.string.sweep_ui_nav_new_chat), active == NavTab.Chat, onNew)
+        NavTabButton(MikaIcons.Spark, stringResource(R.string.sweep_ui_nav_skills), active == NavTab.Skills, onSkills)
+        NavTabButton(MikaIcons.Person, stringResource(R.string.sweep_ui_nav_mine), active == NavTab.Mine, onMine)
     }
 }
 
@@ -112,20 +114,20 @@ fun MineSheet(
         ) {
             Column(Modifier.padding(vertical = 8.dp)) {
                 Text(
-                    "我的",
+                    stringResource(R.string.sweep_ui_nav_mine),
                     Modifier.padding(start = 20.dp, top = 12.dp, bottom = 6.dp),
                     fontSize = 17.sp,
                     color = c.ink,
                 )
-                MineRow(MikaIcons.Gear, "设置", c.ink, onDismiss, onSettings)
-                MineRow(MikaIcons.Phone, "通话设置", c.ink, onDismiss, onCalls)
-                MineRow(MikaIcons.Clock, "定时任务", c.ink, onDismiss, onPlans)
+                MineRow(MikaIcons.Gear, stringResource(R.string.sweep_ui_mine_settings), c.ink, onDismiss, onSettings)
+                MineRow(MikaIcons.Phone, stringResource(R.string.sweep_ui_mine_call_settings), c.ink, onDismiss, onCalls)
+                MineRow(MikaIcons.Clock, stringResource(R.string.sweep_ui_mine_scheduled), c.ink, onDismiss, onPlans)
                 MineDivider()
-                if (onAdmin != null) MineRow(MikaIcons.Key, "管理员", c.ink, onDismiss, onAdmin)
-                MineRow(MikaIcons.Paperclip, "文件", c.ink, onDismiss, onFiles)
-                MineRow(MikaIcons.Info, "关于 ACS", c.ink, onDismiss, onAbout)
+                if (onAdmin != null) MineRow(MikaIcons.Key, stringResource(R.string.sweep_ui_mine_admin), c.ink, onDismiss, onAdmin)
+                MineRow(MikaIcons.Paperclip, stringResource(R.string.sweep_ui_mine_files), c.ink, onDismiss, onFiles)
+                MineRow(MikaIcons.Info, stringResource(R.string.sweep_ui_mine_about), c.ink, onDismiss, onAbout)
                 MineDivider()
-                MineRow(MikaIcons.Power, "完全退出 ACS", c.warn, onDismiss, onQuit)
+                MineRow(MikaIcons.Power, stringResource(R.string.sweep_ui_mine_quit), c.warn, onDismiss, onQuit)
                 Spacer(Modifier.height(6.dp))
             }
         }

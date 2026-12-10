@@ -4,6 +4,8 @@ import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 import com.wangzan101.mika.core.macro.Macro
 import com.wangzan101.mika.core.macro.MacroAction
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.R
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -66,7 +68,7 @@ object MacroRecorder {
         if (current == null) return "not-recording"
         val steps = current?.actions?.size ?: 0
         cancel()
-        toast("已作废这次录制（$steps 步），没有保存")
+        toast(tr(R.string.sweep_ui_macro_discarded_toast, steps))
         return "discarded:$steps"
     }
 
@@ -87,7 +89,10 @@ object MacroRecorder {
      */
     fun stopFromChip(): String {
         val rec = current ?: return "not-recording"
-        val auto = "录制 " + java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US).format(java.util.Date())
+        val auto = tr(
+            R.string.sweep_ui_macro_default_name,
+            java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.US).format(java.util.Date()),
+        )
         val saved = stop(auto, rec.width, rec.height)
         val ctx = ScreenAccessibility.instance.value?.applicationContext ?: lastContext
         return when {
@@ -103,10 +108,10 @@ object MacroRecorder {
                 val ok = runCatching { MacroStore.of(ctx).put(saved) }.isSuccess
                 log("macro rec: " + (if (ok) "saved" else "保存失败") + " '" + saved.name + "' actions=" + saved.actions.size + " (浮条停止)")
                 if (ok) {
-                    toast("已保存「" + saved.name + "」· " + saved.actions.size + " 步\n在 设置 › 手动录制 里可以改名、重放")
+                    toast(tr(R.string.sweep_ui_macro_saved_toast, saved.name, saved.actions.size))
                     "saved:" + saved.name + ":" + saved.actions.size
                 } else {
-                    toast("保存失败,这次录制没写进文件")
+                    toast(tr(R.string.sweep_ui_macro_save_failed_toast))
                     "fail:" + saved.name
                 }
             }
@@ -144,7 +149,7 @@ object MacroRecorder {
                                 if (ctx != null) {
                                     android.widget.Toast.makeText(
                                         ctx,
-                                        "无障碍掉线了,这次录制没在记,恢复后再操作",
+                                        tr(R.string.sweep_ui_macro_a11y_lost_toast),
                                         android.widget.Toast.LENGTH_LONG,
                                     ).show()
                                 }

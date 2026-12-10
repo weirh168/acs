@@ -10,7 +10,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.settings.AccessibilityState
 import com.wangzan101.mika.settings.SystemStatus
@@ -59,15 +61,22 @@ fun SelfCheckCard(
     val wechatPaused = wechatBound && !wechat.autoAnswer
 
     val checks = buildList {
-        add(Check(a11yOk, "无障碍已连接", "无障碍没连上：代接和手机操作都用不了", onOpenPhoneOps))
-        add(Check(notifyOk, "通知能弹出", "通知不弹横幅：「需要你处理」这类提醒会被埋掉", onOpenNotifications))
-        add(Check(plansOk, "已排 $enabledPlans 条提醒", "还没有定时任务：明早不会有人叫你", onOpenPlans))
+        add(Check(a11yOk, stringResource(R.string.sweep_ui_selfcheck_a11y_ok), stringResource(R.string.sweep_ui_selfcheck_a11y_bad), onOpenPhoneOps))
+        add(Check(notifyOk, stringResource(R.string.sweep_ui_selfcheck_notify_ok), stringResource(R.string.sweep_ui_selfcheck_notify_bad), onOpenNotifications))
+        add(
+            Check(
+                plansOk,
+                stringResource(R.string.sweep_ui_selfcheck_plans_ok, enabledPlans),
+                stringResource(R.string.sweep_ui_selfcheck_plans_bad),
+                onOpenPlans,
+            ),
+        )
         if (!status.wifiAvailable) {
             add(
                 Check(
                     a11yOk,
-                    "没有 Wi-Fi：手机操作改用主屏",
-                    "没有 Wi-Fi，且无障碍没连上：这时手机操作不可用",
+                    stringResource(R.string.sweep_ui_selfcheck_no_wifi_ok),
+                    stringResource(R.string.sweep_ui_selfcheck_no_wifi_bad),
                     onOpenPhoneOps,
                 ),
             )
@@ -79,19 +88,28 @@ fun SelfCheckCard(
                 Check(
                     false,
                     "",
-                    "手机在静音/震动：提醒可能不响，去把「提醒播报」设为允许打扰",
+                    stringResource(R.string.sweep_ui_selfcheck_silent_bad),
                     onOpenNotifications,
                 ),
             )
         }
-        add(Check(modelOk, mainModel?.let { "主模型：$it" } ?: "没有主模型", "还没配主模型：AI 没法对话和跑任务", onOpenModels))
+        add(
+            Check(
+                modelOk,
+                mainModel?.let { stringResource(R.string.sweep_ui_selfcheck_model_ok, it) }
+                    ?: stringResource(R.string.sweep_ui_selfcheck_model_none),
+                stringResource(R.string.sweep_ui_selfcheck_model_bad),
+                onOpenModels,
+            ),
+        )
         // 无 Wi-Fi 时手机操作退回主屏:这不是故障,但要让用户知道还能用
         if (wechatBound) {
-            add(Check(!wechatPaused, "微信代接已开", "微信代接暂停中：来电只会通知你", onOpenWechat))
+            add(Check(!wechatPaused, stringResource(R.string.sweep_ui_selfcheck_wechat_ok), stringResource(R.string.sweep_ui_selfcheck_wechat_bad), onOpenWechat))
         }
     }
     val failing = checks.filter { !it.ok }
-    val headline = if (failing.isEmpty()) "一切就绪，今天能正常提醒" else "${failing.size} 项需要处理：" + failing.first().bad
+    val headline = if (failing.isEmpty()) stringResource(R.string.sweep_ui_selfcheck_all_good)
+        else stringResource(R.string.sweep_ui_selfcheck_need_fix, failing.size, failing.first().bad)
 
     GroupCard {
         Column(
@@ -99,7 +117,7 @@ fun SelfCheckCard(
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
             Text(
-                "自检",
+                stringResource(R.string.sweep_ui_selfcheck_title),
                 style = MaterialTheme.typography.labelLarge,
                 color = MikaTheme.colors.ink3,
             )

@@ -49,7 +49,11 @@ object DouyinAuthGuard {
             }
             dbg(app, "guard: 授权剩 " + (left / 60000) + " 分钟,准备提前出码并提醒")
             prepareQr(app, client)
-            post(app, "抖音授权还有 " + (left / 60000) + " 分钟到期", "点这里重新扫码,扫一下就能续上")
+            post(
+                app,
+                tr(R.string.sweep_ui_douyin_expiry_title, left / 60000),
+                tr(R.string.sweep_ui_douyin_expiry_body),
+            )
             return
         }
         // 已过期:直接跑自动授权(在抖音里点「确认登录」),不需要人扫
@@ -60,7 +64,7 @@ object DouyinAuthGuard {
             cancel(app)
         } else {
             prepareQr(app, client)
-            post(app, "抖音授权已过期", "自动授权没成,点这里扫码(已帮你生成好二维码)")
+            post(app, tr(R.string.sweep_ui_douyin_expired_title), tr(R.string.sweep_ui_douyin_expired_body))
         }
     }
 

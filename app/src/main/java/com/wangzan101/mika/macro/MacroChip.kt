@@ -16,8 +16,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -73,15 +75,15 @@ private fun MacroChipBar(onStop: () -> Unit, onDiscard: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text("● 录制中 · 已记 $steps 步", style = MikaType.Body, color = c.bg)
+            Text(stringResource(R.string.sweep_ui_macro_recording_steps, steps), style = MikaType.Body, color = c.bg)
             Text(
-                "保存",
+                stringResource(R.string.sweep_ui_macro_save),
                 Modifier.clickable(role = Role.Button, onClick = onStop).padding(vertical = 4.dp),
                 style = MikaType.Body,
                 color = c.bg,
             )
             Text(
-                "作废",
+                stringResource(R.string.sweep_ui_macro_discard),
                 Modifier.clickable(role = Role.Button, onClick = onDiscard).padding(vertical = 4.dp),
                 style = MikaType.Body,
                 color = c.bg,
