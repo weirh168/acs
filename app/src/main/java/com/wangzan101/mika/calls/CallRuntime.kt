@@ -647,6 +647,11 @@ class CallRuntime(private val app: MikaApp) {
     }
 
     suspend fun stop(): CallActionResult = onMain {
+        // 用户亲手关掉:记下来,别让自愈路径(开机/解锁/巡检/网络变化)又把它打开
+        runCatching {
+            app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE).edit()
+                .putBoolean("user_disabled", true).apply()
+        }
         accessLock.withLock {
             armed = false
             configuring = true
@@ -937,7 +942,9 @@ class CallRuntime(private val app: MikaApp) {
             t.facts = callerFacts(initial, t.number)
             t.ringObservedAt = SystemClock.elapsedRealtime()
             t.ringObservedWallMs = System.currentTimeMillis()
-            if (autoPauseWriting || !canAutomaticallyAnswerHere()) t.autoTried = true
+            // 只在"规则上确定不该接"时才钉死(那属于用户选择);"暂时不可接"(待命刚起、助手重连中、
+            // 通知还没就绪)不能钉死,否则这通电话即使 1 秒后条件满足也永远不接了
+            if (autoPauseWriting) t.autoTried = true
         }
         val calls = liveCalls()
         if (calls.isNotEmpty()) lockedDial?.takeUnless { work?.lockedDialTicket === it.ticket && work?.placed == true }

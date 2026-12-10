@@ -468,7 +468,9 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                     val prefs = app.getSharedPreferences("mika_call_settings", android.content.Context.MODE_PRIVATE)
                     val alwaysOn = prefs.getBoolean("always_on_v1", false)
                     val st0 = runtime.settings.state.value
-                    if (!st0.enabled || !st0.autoAnswer) {
+                    // 用户亲手关过就别改回开(否则关不掉)
+                    val userDisabled = prefs.getBoolean("user_disabled", false)
+                    if (!userDisabled && (!st0.enabled || !st0.autoAnswer)) {
                         runCatching { runtime.settings.save(st0.copy(enabled = true, autoAnswer = true)) }
                     }
                     if (!alwaysOn) prefs.edit().putBoolean("always_on_v1", true).apply()

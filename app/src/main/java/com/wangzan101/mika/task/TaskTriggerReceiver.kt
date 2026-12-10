@@ -15,6 +15,13 @@ import android.util.Log
 class TaskTriggerReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         note(context, "recv action=" + intent.action + " uid=" + Binder.getCallingUid())
+        // 闸门必须放在最前面:下面的分支都会提前 return,校验放在后面等于没校验
+        // (曾经的样子:任意应用发一条 TASK_FIRE 就能起任务/触发无线配对)
+        val caller = Binder.getCallingUid()
+        if (caller != 2000 && caller != 0 && caller != 1000 && caller != android.os.Process.myUid()) {
+            note(context, "reject uid=" + caller)
+            return
+        }
         // 1.81:开关「看图定位已验证」——跳过红框复看,快一倍;也用来做接地对照实验
         if (intent.action == GROUND_VERIFIED) {
             val on = intent.getBooleanExtra("on", true)

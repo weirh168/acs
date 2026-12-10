@@ -50,6 +50,15 @@ class CallSettings(
         require(speaker.length <= CallPolicy.MAX_SPEAKER_CHARS && speaker.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-" }) {
             "无效的火山音色编号"
         }
+        // 换音频通道要重新实测:同时清掉"用户确认过"的记录,否则 guard 会把结论补回来,
+        // 结果在从未测过的通道上自动接听(接了没声音)
+        if (config.audioMode != previous.audioMode) {
+            runCatching { prefs.edit().putBoolean("audio_confirmed", false).apply() }
+        }
+        // 用户重新打开开关(明确启用),就清掉"用户关过"的标记,自愈路径恢复正常工作
+        if (config.enabled && config.autoAnswer) {
+            runCatching { prefs.edit().putBoolean("user_disabled", false).apply() }
+        }
         val audioVerified = config.audioVerified && config.audioMode == previous.audioMode
         val next = config.copy(
             allowedIncomingNumbers = numbers,

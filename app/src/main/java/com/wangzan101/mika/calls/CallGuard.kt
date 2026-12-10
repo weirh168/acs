@@ -49,10 +49,12 @@ object CallGuard {
                 val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 prefs = "enabled=" + p.getBoolean("enabled", true) + " autoAnswer=" + p.getBoolean("auto_answer", true)
 
-                // 1) 开关必须开着:用户要求装完、重启后都常开
+                // 1) 开关自发保持开着;但用户亲手关过(user_disabled)就不代他打开——
+                //    否则"我明明关掉了,它还在接电话"
                 val settings = app.calls.settings
                 val before = settings.state.value
-                if (!before.enabled || !before.autoAnswer) {
+                val userDisabled = p.getBoolean("user_disabled", false)
+                if (!userDisabled && (!before.enabled || !before.autoAnswer)) {
                     runCatching { settings.save(before.copy(enabled = true, autoAnswer = true)) }
                 }
                 val after = settings.state.value
@@ -71,16 +73,11 @@ object CallGuard {
                     " audioVerified=" + now.audioVerified + (if (healedAudio) "(healed)" else "")
                 creds = after.credentialsConfigured
 
-                // 2) 后台待命必须授权并在跑。刚起进程时读语音凭据会失败(keystore 还没热),
-                //    授权会被误判失败,所以重试几次。
+                // 2) 后台待命:只认用户自己点过的那次授权,不代他授权
+                //    (authorizeBackgroundStandby 的契约是"只在界面上那一下调用")。没授权就只记日志,
+                //    由界面提示用户点一次;已授权的机器才继续拉起待命。
                 authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
-                while (!authorized && tries < 5) {
-                    runCatching { settings.authorizeBackgroundStandby() }
-                    authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
-                    if (authorized) break
-                    kotlinx.coroutines.delay(1_500)
-                    tries++
-                }
+                if (!authorized) runCatching { ReminderLog.append(app, "guard: 后台待命未授权,等你在电话页点一次") }
                 standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
                 if (authorized && !standby) {
                     // 走开机用的那条动作:它会把常驻标记置上,锁屏时也不会被"请解锁"挡下

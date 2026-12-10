@@ -110,7 +110,7 @@
     <string name="calls_voice_language">Language</string>
     <string name="calls_voice_language_value">Mandarin</string>
     <string name="calls_voice_quality_value">Standard · natural</string>
-    <string name="calls_data_retention">Kept 30 days</string>
+    <string name="calls_data_retention">Keeps the latest 50 calls only</string>
     <string name="calls_data_summary">AI summary</string>
     <string name="calls_data_summary_on">Text only, no recording</string>
     <string name="calls_data_summary_off">Off</string>
