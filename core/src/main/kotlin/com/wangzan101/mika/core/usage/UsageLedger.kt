@@ -7,15 +7,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.addJsonArray
 import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.long
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
@@ -67,12 +67,25 @@ data class UsageSnapshot(val rows: List<UsageRow>, val providerNames: Map<String
 }
 
 /**
+ * 读账本时发现的问题:整份读不出(版本对不上)已改名留档,或者有个别行读不出被跳过。
+ * [backup] 非空时是原文件留档到哪儿——历史没被删掉,但这次读到的比文件里的少,调用方可以据此提示用户。
+ */
+data class UsageLoadIssue(val skippedRows: Int = 0, val backup: File? = null) {
+    val isClean: Boolean get() = skippedRows == 0 && backup == null
+
+    companion object {
+        val NONE = UsageLoadIssue()
+    }
+}
+
+/**
  * 本机的 token 用量账本按 UTC 小时累计。若本地午夜落在小时内，午夜后的用量另存一格供每日预算使用。
  * 本地时区每次用时现取([zone]):进程没退出时手机改了时区,之后的拆格和「今天」就按新时区算。
  *
  * 记账([record])只在内存里加一笔,多个线程同时记也安全;改动后等 [flushDelayMs] 由一个后台线程整份写出
  * (先写临时文件再改名,写到一半断电不会坏掉原文件),进程被杀时最多丢掉最后这几秒。
- * 只留最近 [keepDays] 天,更早的在读入和写出时丢掉。文件读不出(损坏)时当作空账本重新开始。
+ * 只留最近 [keepDays] 天,更早的在读入和写出时丢掉。文件读不出(不是这份格式、或版本对不上)时把原件改名留档
+ * 再从空账本开始([loadIssue] 告诉调用方留档到哪儿);个别行读不出只跳过那一行,其余照读。
  */
 class UsageLedger(
     private val file: File,
@@ -99,6 +112,10 @@ class UsageLedger(
     private val _version = MutableStateFlow(0L)
     /** 每记一笔加一;界面跟着它重新统计。 */
     val version: StateFlow<Long> = _version.asStateFlow()
+
+    /** 读账本时发现的问题;读得干净为 [UsageLoadIssue.NONE]。声明在 [init] 之前,读文件时才有地方写。 */
+    var loadIssue: UsageLoadIssue = UsageLoadIssue.NONE
+        private set
 
     init {
         load()
@@ -208,31 +225,76 @@ class UsageLedger(
 
     private fun load() {
         if (!file.isFile) return
-        runCatching {
-            val root = Json.parseToJsonElement(file.readText()).jsonObject
-            root["names"]?.jsonObject?.forEach { (id, n) -> names[id] = n.jsonPrimitive.content }
-            val keys = root["keys"]?.jsonArray.orEmpty().map { e ->
+        val root = runCatching { Json.parseToJsonElement(file.readText()).jsonObject }.getOrNull()
+        // 根本不是这份格式,或者版本对不上(别的程序写的、写坏了、更新过的格式):不能当成空账本接着记,
+        // 否则下一次写出就把整份历史抹了。先把原件改名留档,再空账本开始,留到哪儿交给调用方。
+        if (root == null || (root["version"] as? JsonPrimitive)?.intOrNull != FORMAT) {
+            loadIssue = UsageLoadIssue(backup = quarantine())
+            return
+        }
+        // 名字只是显示用:一条读不出不该影响用量
+        (root["names"] as? JsonObject)?.forEach { (id, n) -> (n as? JsonPrimitive)?.let { names[id] = it.content } }
+        val keys = root["keys"]?.jsonArray.orEmpty().map { e ->
+            runCatching {
                 val o = e.jsonObject
                 UsageKey(
                     o.getValue("provider").jsonPrimitive.content, o.getValue("model").jsonPrimitive.content,
                     UsagePurpose.of(o.getValue("purpose").jsonPrimitive.content),
                 )
-            }
-            val cutoff = cutoffHour()
-            root["rows"]?.jsonArray.orEmpty().forEach { e ->
-                val r = (e as JsonArray).map { it.jsonPrimitive }
-                val hour = r[0].long
-                if (hour < cutoff) return@forEach
-                // Older rows have no midnight split; keep their original hour-start timestamp.
-                val offset = r.getOrNull(7)?.longOrNull?.takeIf { it in 0 until HOUR_MS } ?: 0L
-                val cell = Cell(hour, keys[r[1].int], offset)
-                val n = UsageCounts(r[2].long, r[3].long, r[4].long, r[5].long, r[6].long)
-                cells[cell] = (cells[cell] ?: UsageCounts()) + n
-            }
-        }.onFailure {
-            cells.clear()
-            names.clear()
+            }.getOrNull()
         }
+        val cutoff = cutoffHour()
+        var skipped = 0
+        for (e in root["rows"]?.jsonArray.orEmpty()) {
+            // 一行 8 个字段,前 7 个缺一个、或者指到不存在的 key:只跳过这一行,不把整份账本清空
+            val r = (e as? JsonArray)?.map { it as? JsonPrimitive }
+            val hour = r?.getOrNull(0)?.longOrNull
+            val key = r?.getOrNull(1)?.intOrNull?.let(keys::getOrNull)
+            val counts = r?.let { c ->
+                listOfNotNull(
+                    c.getOrNull(2)?.longOrNull, c.getOrNull(3)?.longOrNull, c.getOrNull(4)?.longOrNull,
+                    c.getOrNull(5)?.longOrNull, c.getOrNull(6)?.longOrNull,
+                )
+            }
+            if (hour == null || key == null || counts == null || counts.size != 5) {
+                skipped++
+                continue
+            }
+            if (hour < cutoff) continue
+            // Older rows have no midnight split; keep their original hour-start timestamp.
+            val offset = r?.getOrNull(7)?.longOrNull?.takeIf { it in 0 until HOUR_MS } ?: 0L
+            val cell = Cell(hour, key, offset)
+            val n = UsageCounts(counts[0], counts[1], counts[2], counts[3], counts[4])
+            cells[cell] = (cells[cell] ?: UsageCounts()) + n
+        }
+        if (skipped > 0) loadIssue = UsageLoadIssue(skippedRows = skipped)
+    }
+
+    /**
+     * 把读不懂的账本改名留档(不删),返回留到哪儿;返回 null 表示连复制都没成功,原文件仍原样留着。
+     * 挪不动(被别的进程占着)时退一步复制一份:原件会在下次写出时被替换,但内容留在留档里。
+     */
+    private fun quarantine(): File? {
+        val base = file.name + ".corrupt-" + now()
+        var target = File(file.parentFile, base)
+        var n = 0
+        while (target.exists()) target = File(file.parentFile, "$base-${++n}")
+        val saved = try {
+            java.nio.file.Files.move(
+                file.toPath(), target.toPath(),
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
+            true
+        } catch (e: Exception) {
+            runCatching {
+                java.nio.file.Files.copy(
+                    file.toPath(), target.toPath(),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                )
+                file.delete()
+            }.isSuccess
+        }
+        return target.takeIf { saved }
     }
 
     private fun writeAtomically(text: String) {

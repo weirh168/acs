@@ -271,4 +271,19 @@ class CdpSessionTest {
         assertEquals("left", mouse[0].getValue("params").jsonObject.getValue("button").jsonPrimitive.content)
         s.close()
     }
+
+    // 对端的 result 少了要的字段:报 CdpException(带上是哪个方法),不能让 NoSuchElementException 绕过它
+    @Test
+    fun missingResultFieldsAreCdpExceptions() = test {
+        val server = FakeDevTools()
+        server.onMessage = { c, m -> c.reply(m, JsonObject(emptyMap())) }
+        val s = session(server)
+        val doc = assertFails<CdpException> { s.getDocument() }
+        assertEquals("DOM.getDocument", doc.method)
+        assertTrue(doc.message!!, doc.message!!.contains("root"))
+        val shot = assertFails<CdpException> { s.captureScreenshot() }
+        assertEquals("Page.captureScreenshot", shot.method)
+        assertTrue(shot.message!!, shot.message!!.contains("data"))
+        s.close()
+    }
 }

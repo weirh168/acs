@@ -41,6 +41,9 @@ import com.wangzan101.mika.core.run.waitOrSteer
 import com.wangzan101.mika.core.tool.failCode
 import com.wangzan101.mika.core.capability.Paced
 
+/** 写/对外动作按 opId 去重的窗口(纳秒):这段时间内同参数的重复调用直接复用上次结果。 */
+private const val DEDUPE_WINDOW_NANOS = 120_000_000_000L
+
 /**
  * 所有改变外部世界的动作唯一的执行入口:[ToolDispatcher.execute] 要一张 [ActionPass],只有这里有。
  * 每个来源都按同一顺序:操作守卫 → 锁屏/被拿走的关卡(写操作)→ 不可逆判定与同意核对(按过关卡之后此刻的屏幕)→
@@ -60,6 +63,8 @@ class ActionExecutor(
     autonomous: Boolean = false,
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔(见 [OutwardPacing]);默认不等。 */
     private val pacing: OutwardPacing = OutwardPacing.Off,
+    /** 去重窗口用的单调钟(纳秒):墙钟被校时拨回去时窗口会跟着变长变短,这里不跟墙钟。 */
+    private val monotonicNanos: () -> Long = System::nanoTime,
 ) {
     // P4:同一任务里重复的写/对外调用按 opId 复用结果,避免"限流后换单重试"造成重复动作
     private val opCache = HashMap<String, Pair<ToolExecution, Long>>()
@@ -283,7 +288,7 @@ class ActionExecutor(
         val opId = if (needIdempotent) opIdOf(call) else null
         if (opId != null) {
             val hit = opCache[opId]
-            if (hit != null && System.currentTimeMillis() - hit.second < 120_000L) {
+            if (hit != null && monotonicNanos() - hit.second < DEDUPE_WINDOW_NANOS) {
                 val cached = hit.first
                 runCatching {
                     AuditLog.recordAction(n, call.name, call.argsJson, bridgeRisk!!.name, true,
@@ -305,7 +310,7 @@ class ActionExecutor(
         if (okNow) {
             rateAttempts.remove(call.name)
             runCatching { PacingBudget.onSuccess(pkgOf(raw.content)) }
-            if (opId != null) opCache[opId] = raw to System.currentTimeMillis()
+            if (opId != null) opCache[opId] = raw to monotonicNanos()
         } else {
             val rateKind = RateErrors.classify(raw.content.toString())
             runCatching { PacingBudget.onError(pkgOf(raw.content), rateKind) }

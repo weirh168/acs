@@ -125,7 +125,10 @@ class RouteMatcher(private val model: ChatModel, val store: RouteStore, private 
             // (「张三」不能从「张三丰」里抠出来)
             if (slots.any { it.isBlank() || occurrences(goal, it) != 1 }) return null
             var unknown = false
-            val filled = SLOT_N.replace(route.template) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { unknown = true; "" } }
+            // 槽号大到装不进 Int 的(模板是记录时写的,可能被改坏):当作这条路线对不上,不抛出去
+            val filled = SLOT_N.replace(route.template) { m ->
+                m.groupValues[1].toIntOrNull()?.let { slots.getOrNull(it - 1) } ?: run { unknown = true; "" }
+            }
             if (unknown || squash(filled) != squash(goal)) return null
             return RouteChoice(route, slots)
         }

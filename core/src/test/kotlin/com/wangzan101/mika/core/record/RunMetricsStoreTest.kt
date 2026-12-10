@@ -5,6 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -65,6 +66,29 @@ class RunMetricsStoreTest {
         assertTrue(s.all().isEmpty())
         s.append(m("r1"))
         assertEquals(listOf("r1"), s.all().map { it.runId })
+    }
+
+    @Test fun badLinesAreCountedAndKeptBesideTheRewrittenFile() {
+        file.parentFile.mkdirs()
+        file.writeText("{not json\n" + RunMetricsStore.JSON.encodeToString(RunMetrics.serializer(), m("ok")) + "\n")
+        val s = RunMetricsStore(file)
+        assertEquals(listOf("ok"), s.all().map { it.runId })
+        assertEquals("读不出的行要数出来,不是悄悄丢掉", 1, s.skippedLines)
+        s.append(m("r2"))
+        val backup = s.backup
+        assertNotNull("下一次写会把坏行换掉,先留一份", backup)
+        assertTrue("{not json" in backup!!.readText())
+        assertEquals(listOf("ok", "r2"), s.all().map { it.runId })
+    }
+
+    @Test fun writeFailureIsReportedInsteadOfSwallowed() {
+        // 父路径是个文件:mkdirs 不成,tmp 写不进去
+        val blocked = tmp.root.resolve("blocked").apply { writeText("x") }
+        val reported = mutableListOf<Throwable>()
+        val s = RunMetricsStore(blocked.resolve(RunMetricsStore.FILE_NAME), onWriteError = { reported += it })
+        s.append(m("r1"))
+        assertEquals("写失败要让调用方知道(core 没有日志设施)", 1, reported.size)
+        assertTrue(s.all().isEmpty())
     }
 
     @Test fun missingFileIsEmpty() {
