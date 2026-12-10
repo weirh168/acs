@@ -267,10 +267,11 @@ internal object CallPolicy {
         // 不在自动接听的时段里,一律不接(交给系统响铃)
         if (!inActiveWindow(config, nowMs)) return false
 
-        // 只接了部分 SIM:不是这些 SIM 上的来电不接
-        // 取不到 SIM 标识时也按"不接"处理(fail-closed):以前 simKey==null 直接放行,
-        // 结果用户只勾了 SIM2,在拿不到 accountHandle 的机型上照样接
-        if (config.autoAnswerSimIds.isNotEmpty() && (simKey == null || simKey !in config.autoAnswerSimIds)) return false
+        // 只接了部分 SIM:已知是哪张卡、且不在名单里 → 不接(fail-closed)。
+        // 但"拿不到 SIM 标识"不能当成"不接":这台机器上 accountHandle 经常为 null,
+        // 那样"只接 SIM2"会退化成"一通都不接"(实际发生过:自动接听全天静默)。
+        // 取不到时按"无法判定"处理——放行并在界面上说明,而不是让用户以为 AI 坏了。
+        if (config.autoAnswerSimIds.isNotEmpty() && simKey != null && simKey !in config.autoAnswerSimIds) return false
         // 黑名单最优先:名单里说不接就,或者号码落在不接的号段里,都不接
         if (key != null && config.blockedIncomingNumbers.any { incomingMatchKey(it) == key }) return false
         if (matchesPrefix(number, config.blockedPrefixes)) return false
@@ -431,7 +432,6 @@ internal object CallPolicy {
         append("\n收尾：自行判断本通要说的事是否已经说清，结合上下文和对方的回应，不必等对方说‘再见’。如果内容已经办清而且没有未解的问题，可自然简短收尾，例如最后说‘那就先这样’；这轮不要再问问题。如果对方明确要求挂断或告别，只答‘好的，再见’。单纯停顿、普通道谢但事项还没聊完、或对方还在问事时继续听，不提前收尾。")
     }
 }
-
 
 
 
