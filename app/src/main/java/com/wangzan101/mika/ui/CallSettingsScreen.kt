@@ -284,7 +284,7 @@ private fun CallSettingsWorkspace(
                             onHistory = { tab = CallWorkspaceTab.History },
                             onDelay = { seconds -> scope.launch { save { it.copy(autoAnswerDelaySeconds = seconds) } } },
                             onEditConfig = { change -> scope.launch { save(change) } },
-                            onToggleEnabled = { on -> scope.launch { if (on) prepare() else runtime.stop() } },
+                            onToggleEnabled = { on -> scope.launch { if (on) prepare() else runtime.stop(byUser = true) } },
                         )
                         CallWorkspaceTab.Task -> CallTaskScreen(
                             taskDraft, config, state, ready,
@@ -322,7 +322,7 @@ private fun CallSettingsWorkspace(
                             profile = runtime.activeVoiceProfile(),
                             canConfigure = idle && pendingLockedDial == null && !busy && !controlBusy && !settingsBusy,
                             stopBusy = controlBusy || settingsBusy, device = device, canStartStandby = canStartStandby,
-                            onPrepare = prepare, onStop = { perform(priority = true) { runtime.stop() } },
+                            onPrepare = prepare, onStop = { perform(priority = true) { runtime.stop(byUser = true) } },
                             onHelperSetup = onHelperSetup, onStartStandby = startStandby,
                             onCredentials = onVoiceProfiles, onProfile = { dialog = CallDialog.Profile },
                             onVoiceProfiles = onVoiceProfiles,

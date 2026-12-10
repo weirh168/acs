@@ -45,6 +45,7 @@ object CallGuard {
             var creds = false
             var tries = 0
             var failure: String? = null
+            var userDisabled = false
             try {
                 // 语音凭据/测试连接是从加密档案派生的,冷启动时还没算出来:先刷新一次再判断,
                 // 免得在这个 false 窗口里把"锁屏后自愈"判成"没配置"
@@ -56,7 +57,7 @@ object CallGuard {
                 //    否则"我明明关掉了,它还在接电话"
                 val settings = app.calls.settings
                 val before = settings.state.value
-                val userDisabled = p.getBoolean("user_disabled", false)
+                userDisabled = p.getBoolean("user_disabled", false)
                 if (!userDisabled && (!before.enabled || !before.autoAnswer)) {
                     runCatching { settings.save(before.copy(enabled = true, autoAnswer = true)) }
                 }
@@ -80,6 +81,12 @@ object CallGuard {
                 //    (authorizeBackgroundStandby 的契约是"只在界面上那一下调用")。没授权就只记日志,
                 //    由界面提示用户点一次;已授权的机器才继续拉起待命。
                 authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
+                // 用户以前点过"启动后台待命"(standby_authorized_by_user):那是他给过的许可,
+                // 配置变更/重装把授权位清掉后由这里恢复,不用他每次再点一遍
+                if (!authorized && p.getBoolean("standby_authorized_by_user", false)) {
+                    runCatching { settings.authorizeBackgroundStandby() }
+                    authorized = runCatching { app.calls.hasAuthorizedIncomingStandby() }.getOrDefault(false)
+                }
                 if (!authorized) runCatching { ReminderLog.append(app, "guard: 后台待命未授权,等你在电话页点一次") }
                 standby = runCatching { app.calls.isStandbyRunningForGuard() }.getOrDefault(false)
                 if (authorized && !standby) {
@@ -104,7 +111,7 @@ object CallGuard {
             // 顺带看一眼抖音授权:快到期或过期就提醒,过期会直接自动授权
             runCatching { com.wangzan101.mika.douyin.DouyinAuthGuard.check(app) }
                 .onFailure { ReminderLog.append(app, "guard: douyin 检查失败 " + it.message) }
-            val summary = "guard: " + prefs + " " + switches + " authorized=" + authorized +
+            val summary = "guard: " + prefs + " " + switches + " userDisabled=" + userDisabled + " authorized=" + authorized +
                 " standby=" + standby + " tries=" + tries + " creds=" + creds +
                 (failure?.let { " failure=$it" } ?: "")
             ReminderLog.append(app, summary)

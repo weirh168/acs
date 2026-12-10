@@ -646,11 +646,19 @@ class CallRuntime(private val app: MikaApp) {
         }
     }
 
-    suspend fun stop(): CallActionResult = onMain {
-        // 用户亲手关掉:记下来,别让自愈路径(开机/解锁/巡检/网络变化)又把它打开
-        runCatching {
-            app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE).edit()
-                .putBoolean("user_disabled", true).apply()
+    /**
+     * 关掉 AI 电话。
+     *
+     * `byUser` 只表示"用户在界面上亲手关的"——只有这种才写 user_disabled 标记,让自愈路径尊重它。
+     * 内部/服务侧(微信服务、退出等)调用的 stop 不该把"用户选择"写死,否则一次自动停止就让 AI 电话
+     * 在之后的开机/解锁/巡检里永远起不来(这正是线上"自动接听不正常"的一个原因)。
+     */
+    suspend fun stop(byUser: Boolean = false): CallActionResult = onMain {
+        if (byUser) {
+            runCatching {
+                app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE).edit()
+                    .putBoolean("user_disabled", true).apply()
+            }
         }
         accessLock.withLock {
             armed = false

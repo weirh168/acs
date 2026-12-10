@@ -130,7 +130,9 @@ class CallSettings(
         val config = mutable.value
         if (!config.enabled || !config.autoAnswer || !config.credentialsConfigured) return false
         if (config.backgroundStandbyAuthorized) return true
-        if (!prefs.edit().putBoolean(BACKGROUND_AUTHORIZED, true).commit()) return false
+        // 记下"用户确实点过这一下":之后即使授权位被配置变更清掉,自愈路径也能据此恢复,
+        // 而不是每次重装/改配置都要用户再点一次
+        if (!prefs.edit().putBoolean(BACKGROUND_AUTHORIZED, true).putBoolean("standby_authorized_by_user", true).commit()) return false
         mutable.value = config.copy(backgroundStandbyAuthorized = true)
         return true
     }
