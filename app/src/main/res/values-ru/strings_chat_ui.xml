@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">Готово</string>
+    <string name="chat_ui_keep">Оставить</string>
+    <string name="chat_ui_back_home">На главную</string>
+    <string name="chat_ui_searching">Поиск…</string>
+    <string name="chat_ui_search_no_results">Нет разговоров по запросу «%1$s»</string>
+    <string name="chat_ui_open">Открыть</string>
+    <string name="chat_ui_shuffle">Другие</string>
+    <string name="chat_ui_cannot_open_app">Не удаётся открыть это приложение</string>
+    <string name="chat_ui_calls_off">Ответ на звонки выключен</string>
+    <string name="chat_ui_calls_off_hint">Вы отвечаете на звонки сами</string>
+    <string name="chat_ui_calls_today_count">%1$d звонков</string>
+    <string name="chat_ui_calls_today_by_ai">сегодня принял ИИ</string>
+    <string name="chat_ui_calls_none_today">Сегодня ИИ ещё не принимал звонки</string>
+    <string name="chat_ui_calls_none_today_hint">Здесь появится запись, когда поступит звонок</string>
+    <string name="chat_ui_add_remove_app_desc">Добавить или убрать приложения</string>
+    <string name="chat_ui_add_remove">Изменить</string>
+    <string name="chat_ui_home_apps_title">Приложения на главном экране</string>
+    <string name="chat_ui_home_apps_hint">Отмеченные приложения попадают на главный экран (первые четыре); снимите отметку, чтобы убрать. Остальные листаются кнопкой «Другие».</string>
+    <string name="chat_ui_browser">Браузер</string>
+    <string name="chat_ui_ai_calls_desc">Ответ на звонки с ИИ</string>
+    <string name="chat_ui_contact_author">Связаться с автором</string>
+    <string name="chat_ui_contact_author_sub">Отсканируйте, чтобы добавить в WeChat · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">Отсканируйте в WeChat, чтобы добавить «破局有道»</string>
+    <string name="chat_ui_author_qr_desc">QR-код автора в WeChat; нажмите и удерживайте, чтобы сохранить и открыть сканер WeChat</string>
+    <string name="chat_ui_qr_saved_opening">Сохранено в галерее · Открываем сканер WeChat</string>
+    <string name="chat_ui_qr_long_press_hint">Нажмите и удерживайте QR-код: сохраните в галерею и откройте сканер WeChat</string>
+    <string name="chat_ui_close">Закрыть</string>
+    <string name="chat_ui_qr_save_failed">Не удалось сохранить. Можно просто сделать снимок экрана.</string>
+    <string name="chat_ui_qr_saved_album_hint">Сохранено в галерее. В сканере WeChat выберите «Альбом».</string>
+    <string name="chat_ui_qr_saved_manual">Сохранено в галерее. Откройте вручную WeChat → Сканировать → Альбом.</string>
+    <string name="chat_ui_log_reminder">Напоминания</string>
+    <string name="chat_ui_log_wechat_call">Звонки WeChat</string>
+    <string name="chat_ui_log_wechat_detect">Обнаружение WeChat</string>
+    <string name="chat_ui_log_wechat_window">Окно WeChat</string>
+    <string name="chat_ui_log_selfcheck">Самопроверка</string>
+    <string name="chat_ui_log_service">Служба</string>
+    <string name="chat_ui_diagnostics_title">Журналы диагностики</string>
+    <string name="chat_ui_diagnostics_note">Эти файлы лежат на телефоне; открывайте их здесь, когда что-то не работает</string>
+    <string name="chat_ui_diagnostics_tail_note">Показываются только последние 200 строк. Чтобы отправить всё, используйте «Экспорт диагностики» ниже.</string>
+    <string name="chat_ui_diagnostics_export">Экспорт диагностики</string>
+    <string name="chat_ui_diagnostics_export_failed">Не удалось экспортировать: нет читаемых журналов</string>
+    <string name="chat_ui_refresh">Обновить</string>
+    <string name="chat_ui_copy">Копировать</string>
+    <string name="chat_ui_diagnostics_empty">Этот файл пока пуст</string>
+</resources>

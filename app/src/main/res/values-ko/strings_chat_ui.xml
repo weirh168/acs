@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">완료됨</string>
+    <string name="chat_ui_keep">유지</string>
+    <string name="chat_ui_back_home">홈으로</string>
+    <string name="chat_ui_searching">검색 중…</string>
+    <string name="chat_ui_search_no_results">“%1$s”와 관련된 대화를 찾지 못했습니다</string>
+    <string name="chat_ui_open">열기</string>
+    <string name="chat_ui_shuffle">다른 앱 보기</string>
+    <string name="chat_ui_cannot_open_app">이 앱을 열 수 없습니다</string>
+    <string name="chat_ui_calls_off">통화 응답 꺼짐</string>
+    <string name="chat_ui_calls_off_hint">전화는 직접 받습니다</string>
+    <string name="chat_ui_calls_today_count">%1$d건</string>
+    <string name="chat_ui_calls_today_by_ai">오늘 AI가 대신 받았습니다</string>
+    <string name="chat_ui_calls_none_today">오늘은 아직 대신 받은 전화가 없습니다</string>
+    <string name="chat_ui_calls_none_today_hint">전화가 오면 여기에 기록됩니다</string>
+    <string name="chat_ui_add_remove_app_desc">앱 추가 및 제거</string>
+    <string name="chat_ui_add_remove">편집</string>
+    <string name="chat_ui_home_apps_title">홈 화면 앱</string>
+    <string name="chat_ui_home_apps_hint">체크한 앱이 홈 화면에 나타납니다(앞의 4개). 체크를 풀면 홈 화면에서 빠집니다. 4개를 넘는 앱은 “다른 앱 보기”로 넘겨 볼 수 있습니다.</string>
+    <string name="chat_ui_browser">브라우저</string>
+    <string name="chat_ui_ai_calls_desc">AI 통화 응답</string>
+    <string name="chat_ui_contact_author">작성자에게 연락</string>
+    <string name="chat_ui_contact_author_sub">스캔해서 WeChat 추가 · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">WeChat으로 스캔하여 “破局有道” 추가</string>
+    <string name="chat_ui_author_qr_desc">작성자 WeChat QR 코드. 길게 누르면 저장하고 WeChat 스캔을 엽니다</string>
+    <string name="chat_ui_qr_saved_opening">앨범에 저장했습니다 · WeChat 스캔을 여는 중</string>
+    <string name="chat_ui_qr_long_press_hint">QR 코드를 길게 누르세요: 앨범에 저장하고 WeChat 스캔을 엽니다</string>
+    <string name="chat_ui_close">닫기</string>
+    <string name="chat_ui_qr_save_failed">저장하지 못했습니다. 화면 캡처를 사용해도 됩니다.</string>
+    <string name="chat_ui_qr_saved_album_hint">앨범에 저장했습니다. WeChat 스캔에서 “앨범”을 선택하세요.</string>
+    <string name="chat_ui_qr_saved_manual">앨범에 저장했습니다. WeChat → 스캔 → 앨범을 직접 열어 주세요.</string>
+    <string name="chat_ui_log_reminder">리마인더</string>
+    <string name="chat_ui_log_wechat_call">WeChat 대리 응답</string>
+    <string name="chat_ui_log_wechat_detect">WeChat 감지</string>
+    <string name="chat_ui_log_wechat_window">WeChat 창</string>
+    <string name="chat_ui_log_selfcheck">자가 점검</string>
+    <string name="chat_ui_log_service">서비스</string>
+    <string name="chat_ui_diagnostics_title">진단 로그</string>
+    <string name="chat_ui_diagnostics_note">이 파일들은 휴대폰에 있습니다. 문제가 생기면 여기서 바로 확인할 수 있습니다</string>
+    <string name="chat_ui_diagnostics_tail_note">마지막 200줄만 표시합니다. 전체를 보내려면 아래 “진단 패키지 내보내기”를 사용하세요.</string>
+    <string name="chat_ui_diagnostics_export">진단 패키지 내보내기</string>
+    <string name="chat_ui_diagnostics_export_failed">내보내기 실패: 읽을 수 있는 로그가 없습니다</string>
+    <string name="chat_ui_refresh">새로고침</string>
+    <string name="chat_ui_copy">복사</string>
+    <string name="chat_ui_diagnostics_empty">이 파일에는 아직 내용이 없습니다</string>
+</resources>

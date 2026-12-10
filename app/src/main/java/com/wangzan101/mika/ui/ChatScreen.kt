@@ -517,16 +517,16 @@ fun ChatScreen(
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("做完了", fontSize = 12.sp, color = MikaTheme.colors.ink)
+                        Text(stringResource(R.string.chat_ui_run_done), fontSize = 12.sp, color = MikaTheme.colors.ink)
                         Text(
-                            "留着",
+                            stringResource(R.string.chat_ui_keep),
                             fontSize = 12.sp, color = MikaTheme.colors.ink3,
                             modifier = Modifier
                                 .clickable(role = Role.Button) { askReturnHome = false }
                                 .padding(start = 10.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
                         )
                         Text(
-                            "回首页",
+                            stringResource(R.string.chat_ui_back_home),
                             fontSize = 12.sp, color = MikaTheme.colors.accent,
                             modifier = Modifier
                                 .clickable(role = Role.Button) {
@@ -813,7 +813,11 @@ private fun EmptyState(
         if (query.isNotBlank()) {
             Column(Modifier.padding(top = 10.dp)) {
                 if (hits.isEmpty()) {
-                    Text(if (searching) "搜索中…" else "没找到「" + query + "」相关的对话", Modifier.padding(start = 8.dp), style = EmptyLead, color = c.ink2)
+                    Text(
+                        if (searching) stringResource(R.string.chat_ui_searching)
+                        else stringResource(R.string.chat_ui_search_no_results, query),
+                        Modifier.padding(start = 8.dp), style = EmptyLead, color = c.ink2,
+                    )
                 } else {
                     MikaCard {
                         hits.take(8).forEachIndexed { i, (id, title) ->
@@ -846,9 +850,9 @@ private fun EmptyState(
                 Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("打开", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+                Text(stringResource(R.string.chat_ui_open), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
                 if (installed.size > columns) {
-                    Text("换一批", Modifier.clickable(role = Role.Button) { appPage++ },
+                    Text(stringResource(R.string.chat_ui_shuffle), Modifier.clickable(role = Role.Button) { appPage++ },
                         style = ExampleText, color = c.accent)
                 }
             }
@@ -875,7 +879,7 @@ private fun EmptyState(
                                 val intent = pm.getLaunchIntentForPackage(pkg)
                                 if (intent == null) {
                                     android.widget.Toast
-                                        .makeText(quickCtx, "打不开这个 App", android.widget.Toast.LENGTH_SHORT)
+                                        .makeText(quickCtx, tr(R.string.chat_ui_cannot_open_app), android.widget.Toast.LENGTH_SHORT)
                                         .show()
                                 } else {
                                     // 记一次使用:下次这个 App 自己排到前面
@@ -884,7 +888,7 @@ private fun EmptyState(
                                     runCatching { quickCtx.startActivity(intent) }
                                         .onFailure {
                                             android.widget.Toast
-                                                .makeText(quickCtx, "打不开这个 App", android.widget.Toast.LENGTH_SHORT)
+                                                .makeText(quickCtx, tr(R.string.chat_ui_cannot_open_app), android.widget.Toast.LENGTH_SHORT)
                                                 .show()
                                         }
                                 }
@@ -936,16 +940,16 @@ private fun EmptyState(
             Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp)) {
                 when {
                     !callsOn -> {
-                        Text("接听已关", fontSize = 12.sp, color = c.ink3)
-                        Text("打来你自己接", Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_off), fontSize = 12.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_off_hint), Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
                     }
                     todayCalls > 0 -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("$todayCalls 通", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
-                        Text("今天 AI 替你接的", Modifier.padding(start = 6.dp), fontSize = 11.sp, color = c.ink2)
+                        Text(stringResource(R.string.chat_ui_calls_today_count, todayCalls), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+                        Text(stringResource(R.string.chat_ui_calls_today_by_ai), Modifier.padding(start = 6.dp), fontSize = 11.sp, color = c.ink2)
                     }
                     else -> {
-                        Text("今天还没替你接电话", fontSize = 12.sp, color = c.ink2)
-                        Text("有电话进来时它在这儿记着", Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_none_today), fontSize = 12.sp, color = c.ink2)
+                        Text(stringResource(R.string.chat_ui_calls_none_today_hint), Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
                     }
                 }
             }
@@ -960,8 +964,8 @@ private fun EmptyState(
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(MikaIcons.Plus, "增减 App", Modifier.size(16.dp), tint = c.ink3)
-                        Text("增减", Modifier.padding(start = 4.dp), fontSize = 11.sp, color = c.ink2, maxLines = 1)
+                        Icon(MikaIcons.Plus, stringResource(R.string.chat_ui_add_remove_app_desc), Modifier.size(16.dp), tint = c.ink3)
+                        Text(stringResource(R.string.chat_ui_add_remove), Modifier.padding(start = 4.dp), fontSize = 11.sp, color = c.ink2, maxLines = 1)
                     }
                 }
                 if (picking) {
@@ -980,9 +984,9 @@ private fun EmptyState(
                     androidx.compose.ui.window.Dialog(onDismissRequest = { picking = false }) {
                         androidx.compose.material3.Surface(shape = RoundedCornerShape(14.dp), color = c.surface) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("增减首页 App", fontSize = 13.sp, color = c.ink)
+                                Text(stringResource(R.string.chat_ui_home_apps_title), fontSize = 13.sp, color = c.ink)
                                 Text(
-                                    "勾上就放在首页(前四个)，取消就移出首页。满四个多出来的用「换一批」翻页。",
+                                    stringResource(R.string.chat_ui_home_apps_hint),
                                     fontSize = 11.sp, color = c.ink3,
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
@@ -1041,7 +1045,7 @@ private fun EmptyState(
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
-                Text("浏览器", Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
+                Text(stringResource(R.string.chat_ui_browser), Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
             }
         }
         // 这一节是本机真实的定时任务:显示本机在跑的(最多三条),点一条去定时任务页改。
@@ -2067,7 +2071,7 @@ internal fun Composer(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_acs_call),
-                            contentDescription = "AI 接打电话",
+                            contentDescription = stringResource(R.string.chat_ui_ai_calls_desc),
                             modifier = Modifier.size(32.dp),
                         )
                     }

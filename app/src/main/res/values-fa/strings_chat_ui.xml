@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">انجام شد</string>
+    <string name="chat_ui_keep">نگه‌داشتن</string>
+    <string name="chat_ui_back_home">بازگشت به خانه</string>
+    <string name="chat_ui_searching">در حال جست‌وجو…</string>
+    <string name="chat_ui_search_no_results">گفت‌وگویی مطابق «%1$s» پیدا نشد</string>
+    <string name="chat_ui_open">باز کردن</string>
+    <string name="chat_ui_shuffle">نمایش موارد دیگر</string>
+    <string name="chat_ui_cannot_open_app">باز کردن این برنامه ممکن نیست</string>
+    <string name="chat_ui_calls_off">پاسخ به تماس خاموش است</string>
+    <string name="chat_ui_calls_off_hint">خودتان به تماس‌ها پاسخ می‌دهید</string>
+    <string name="chat_ui_calls_today_count">%1$d تماس</string>
+    <string name="chat_ui_calls_today_by_ai">امروز هوش مصنوعی به‌جای شما پاسخ داد</string>
+    <string name="chat_ui_calls_none_today">امروز هنوز به تماسی پاسخ داده نشده</string>
+    <string name="chat_ui_calls_none_today_hint">با رسیدن تماس، اینجا ثبت می‌شود</string>
+    <string name="chat_ui_add_remove_app_desc">افزودن یا حذف برنامه‌ها</string>
+    <string name="chat_ui_add_remove">ویرایش</string>
+    <string name="chat_ui_home_apps_title">برنامه‌های صفحه اصلی</string>
+    <string name="chat_ui_home_apps_hint">برنامه‌های تیک‌خورده در صفحه اصلی قرار می‌گیرند (چهار مورد اول)؛ برای حذف تیک را بردارید. بقیه با «نمایش موارد دیگر» جابه‌جا می‌شوند.</string>
+    <string name="chat_ui_browser">مرورگر</string>
+    <string name="chat_ui_ai_calls_desc">پاسخ به تماس با هوش مصنوعی</string>
+    <string name="chat_ui_contact_author">تماس با نویسنده</string>
+    <string name="chat_ui_contact_author_sub">برای افزودن در WeChat اسکن کنید · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">با WeChat اسکن کنید تا «破局有道» اضافه شود</string>
+    <string name="chat_ui_author_qr_desc">کد QR WeChat نویسنده؛ برای ذخیره و باز کردن اسکنر WeChat نگه دارید</string>
+    <string name="chat_ui_qr_saved_opening">در گالری ذخیره شد · اسکنر WeChat در حال باز شدن است</string>
+    <string name="chat_ui_qr_long_press_hint">روی کد QR نگه دارید: در گالری ذخیره و اسکنر WeChat باز شود</string>
+    <string name="chat_ui_close">بستن</string>
+    <string name="chat_ui_qr_save_failed">ذخیره نشد. می‌توانید از صفحه اسکرین‌شات بگیرید.</string>
+    <string name="chat_ui_qr_saved_album_hint">در گالری ذخیره شد. در اسکنر WeChat گزینه «آلبوم» را انتخاب کنید.</string>
+    <string name="chat_ui_qr_saved_manual">در گالری ذخیره شد. به‌صورت دستی WeChat → اسکن → آلبوم را باز کنید.</string>
+    <string name="chat_ui_log_reminder">یادآورها</string>
+    <string name="chat_ui_log_wechat_call">تماس‌های WeChat</string>
+    <string name="chat_ui_log_wechat_detect">تشخیص WeChat</string>
+    <string name="chat_ui_log_wechat_window">پنجره WeChat</string>
+    <string name="chat_ui_log_selfcheck">خودآزمایی</string>
+    <string name="chat_ui_log_service">سرویس</string>
+    <string name="chat_ui_diagnostics_title">گزارش‌های عیب‌یابی</string>
+    <string name="chat_ui_diagnostics_note">این فایل‌ها روی گوشی هستند؛ هنگام بروز مشکل همین‌جا ببینید</string>
+    <string name="chat_ui_diagnostics_tail_note">فقط 200 خط آخر نمایش داده می‌شود؛ برای ارسال کامل، از «خروجی عیب‌یابی» پایین استفاده کنید.</string>
+    <string name="chat_ui_diagnostics_export">خروجی عیب‌یابی</string>
+    <string name="chat_ui_diagnostics_export_failed">خروجی گرفتن ناموفق بود: گزارشی قابل خواندن نیست</string>
+    <string name="chat_ui_refresh">بازخوانی</string>
+    <string name="chat_ui_copy">رونوشت</string>
+    <string name="chat_ui_diagnostics_empty">این فایل هنوز خالی است</string>
+</resources>

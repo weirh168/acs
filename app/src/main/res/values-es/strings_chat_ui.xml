@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">Terminado</string>
+    <string name="chat_ui_keep">Mantener</string>
+    <string name="chat_ui_back_home">Volver al inicio</string>
+    <string name="chat_ui_searching">Buscando…</string>
+    <string name="chat_ui_search_no_results">Ninguna conversación coincide con «%1$s»</string>
+    <string name="chat_ui_open">Abrir</string>
+    <string name="chat_ui_shuffle">Ver otras</string>
+    <string name="chat_ui_cannot_open_app">No se puede abrir esta app</string>
+    <string name="chat_ui_calls_off">Respuesta de llamadas desactivada</string>
+    <string name="chat_ui_calls_off_hint">Tú contestarás las llamadas</string>
+    <string name="chat_ui_calls_today_count">%1$d llamadas</string>
+    <string name="chat_ui_calls_today_by_ai">contestadas por la IA hoy</string>
+    <string name="chat_ui_calls_none_today">Hoy todavía no se ha contestado ninguna llamada</string>
+    <string name="chat_ui_calls_none_today_hint">Aparecerá aquí cuando entre una llamada</string>
+    <string name="chat_ui_add_remove_app_desc">Añadir o quitar apps</string>
+    <string name="chat_ui_add_remove">Editar</string>
+    <string name="chat_ui_home_apps_title">Apps de la pantalla de inicio</string>
+    <string name="chat_ui_home_apps_hint">Las apps marcadas van a la pantalla de inicio (las cuatro primeras); desmárcalas para quitarlas. Las demás se pasan con «Ver otras».</string>
+    <string name="chat_ui_browser">Navegador</string>
+    <string name="chat_ui_ai_calls_desc">Respuesta de llamadas con IA</string>
+    <string name="chat_ui_contact_author">Contactar con el autor</string>
+    <string name="chat_ui_contact_author_sub">Escanea para añadir en WeChat · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">Escanea con WeChat para añadir «破局有道»</string>
+    <string name="chat_ui_author_qr_desc">Código QR de WeChat del autor; mantén pulsado para guardarlo y abrir el escáner de WeChat</string>
+    <string name="chat_ui_qr_saved_opening">Guardado en la galería · Abriendo el escáner de WeChat</string>
+    <string name="chat_ui_qr_long_press_hint">Mantén pulsado el código QR: guárdalo en la galería y abre el escáner de WeChat</string>
+    <string name="chat_ui_close">Cerrar</string>
+    <string name="chat_ui_qr_save_failed">No se pudo guardar. También puedes hacer una captura de pantalla.</string>
+    <string name="chat_ui_qr_saved_album_hint">Guardado en la galería. En el escáner de WeChat elige «Álbum».</string>
+    <string name="chat_ui_qr_saved_manual">Guardado en la galería. Abre manualmente WeChat → Escanear → Álbum.</string>
+    <string name="chat_ui_log_reminder">Recordatorios</string>
+    <string name="chat_ui_log_wechat_call">Llamadas de WeChat</string>
+    <string name="chat_ui_log_wechat_detect">Detección de WeChat</string>
+    <string name="chat_ui_log_wechat_window">Ventana de WeChat</string>
+    <string name="chat_ui_log_selfcheck">Autodiagnóstico</string>
+    <string name="chat_ui_log_service">Servicio</string>
+    <string name="chat_ui_diagnostics_title">Registros de diagnóstico</string>
+    <string name="chat_ui_diagnostics_note">Estos archivos están en el teléfono; ábrelos aquí cuando algo falle</string>
+    <string name="chat_ui_diagnostics_tail_note">Solo se muestran las últimas 200 líneas. Para enviarlo todo, usa «Exportar diagnóstico» abajo.</string>
+    <string name="chat_ui_diagnostics_export">Exportar diagnóstico</string>
+    <string name="chat_ui_diagnostics_export_failed">Error al exportar: no hay registros legibles</string>
+    <string name="chat_ui_refresh">Actualizar</string>
+    <string name="chat_ui_copy">Copiar</string>
+    <string name="chat_ui_diagnostics_empty">Este archivo aún no tiene contenido</string>
+</resources>

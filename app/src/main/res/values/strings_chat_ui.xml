@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">Done</string>
+    <string name="chat_ui_keep">Keep</string>
+    <string name="chat_ui_back_home">Back home</string>
+    <string name="chat_ui_searching">Searching…</string>
+    <string name="chat_ui_search_no_results">No conversations matching “%1$s”</string>
+    <string name="chat_ui_open">Open</string>
+    <string name="chat_ui_shuffle">Shuffle</string>
+    <string name="chat_ui_cannot_open_app">Can’t open this app</string>
+    <string name="chat_ui_calls_off">Call answering off</string>
+    <string name="chat_ui_calls_off_hint">You’ll answer calls yourself</string>
+    <string name="chat_ui_calls_today_count">%1$d calls</string>
+    <string name="chat_ui_calls_today_by_ai">answered by AI today</string>
+    <string name="chat_ui_calls_none_today">No calls answered today yet</string>
+    <string name="chat_ui_calls_none_today_hint">It will show up here when a call comes in</string>
+    <string name="chat_ui_add_remove_app_desc">Add or remove apps</string>
+    <string name="chat_ui_add_remove">Edit</string>
+    <string name="chat_ui_home_apps_title">Home screen apps</string>
+    <string name="chat_ui_home_apps_hint">Checked apps go on the home screen (the first four); uncheck to remove. The rest page over with “Shuffle”.</string>
+    <string name="chat_ui_browser">Browser</string>
+    <string name="chat_ui_ai_calls_desc">AI call answering</string>
+    <string name="chat_ui_contact_author">Contact the author</string>
+    <string name="chat_ui_contact_author_sub">Scan to add on WeChat · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">Scan with WeChat to add “破局有道”</string>
+    <string name="chat_ui_author_qr_desc">Author’s WeChat QR code; long-press to save it and open WeChat scan</string>
+    <string name="chat_ui_qr_saved_opening">Saved to gallery · Opening WeChat scan</string>
+    <string name="chat_ui_qr_long_press_hint">Long-press the QR code: save it to the gallery and open WeChat scan</string>
+    <string name="chat_ui_close">Close</string>
+    <string name="chat_ui_qr_save_failed">Couldn’t save. You can take a screenshot instead.</string>
+    <string name="chat_ui_qr_saved_album_hint">Saved to gallery. In WeChat scan, choose “Album”.</string>
+    <string name="chat_ui_qr_saved_manual">Saved to gallery. Open WeChat → Scan → Album manually.</string>
+    <string name="chat_ui_log_reminder">Reminders</string>
+    <string name="chat_ui_log_wechat_call">WeChat calls</string>
+    <string name="chat_ui_log_wechat_detect">WeChat detect</string>
+    <string name="chat_ui_log_wechat_window">WeChat window</string>
+    <string name="chat_ui_log_selfcheck">Self-check</string>
+    <string name="chat_ui_log_service">Service</string>
+    <string name="chat_ui_diagnostics_title">Diagnostic logs</string>
+    <string name="chat_ui_diagnostics_note">These files live on your phone; open them here when something goes wrong</string>
+    <string name="chat_ui_diagnostics_tail_note">Only the last 200 lines are shown. To send the whole file, use “Export diagnostics” below.</string>
+    <string name="chat_ui_diagnostics_export">Export diagnostics</string>
+    <string name="chat_ui_diagnostics_export_failed">Export failed: no readable logs</string>
+    <string name="chat_ui_refresh">Refresh</string>
+    <string name="chat_ui_copy">Copy</string>
+    <string name="chat_ui_diagnostics_empty">This file is still empty</string>
+</resources>

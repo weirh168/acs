@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">Selesai</string>
+    <string name="chat_ui_keep">Simpan</string>
+    <string name="chat_ui_back_home">Kembali ke beranda</string>
+    <string name="chat_ui_searching">Mencari…</string>
+    <string name="chat_ui_search_no_results">Tidak ada percakapan yang cocok dengan “%1$s”</string>
+    <string name="chat_ui_open">Buka</string>
+    <string name="chat_ui_shuffle">Lihat lainnya</string>
+    <string name="chat_ui_cannot_open_app">Tidak bisa membuka aplikasi ini</string>
+    <string name="chat_ui_calls_off">Penjawaban panggilan mati</string>
+    <string name="chat_ui_calls_off_hint">Anda menjawab sendiri panggilannya</string>
+    <string name="chat_ui_calls_today_count">%1$d panggilan</string>
+    <string name="chat_ui_calls_today_by_ai">dijawab AI hari ini</string>
+    <string name="chat_ui_calls_none_today">Hari ini belum ada panggilan yang dijawab</string>
+    <string name="chat_ui_calls_none_today_hint">Akan tercatat di sini saat ada panggilan masuk</string>
+    <string name="chat_ui_add_remove_app_desc">Tambah atau hapus aplikasi</string>
+    <string name="chat_ui_add_remove">Ubah</string>
+    <string name="chat_ui_home_apps_title">Aplikasi di layar utama</string>
+    <string name="chat_ui_home_apps_hint">Aplikasi yang dicentang tampil di layar utama (empat pertama); hapus centang untuk mengeluarkannya. Sisanya digeser lewat “Lihat lainnya”.</string>
+    <string name="chat_ui_browser">Peramban</string>
+    <string name="chat_ui_ai_calls_desc">Penjawaban panggilan AI</string>
+    <string name="chat_ui_contact_author">Hubungi penulis</string>
+    <string name="chat_ui_contact_author_sub">Pindai untuk menambah di WeChat · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">Pindai dengan WeChat untuk menambah “破局有道”</string>
+    <string name="chat_ui_author_qr_desc">Kode QR WeChat penulis; tekan lama untuk menyimpan dan membuka pemindai WeChat</string>
+    <string name="chat_ui_qr_saved_opening">Tersimpan di galeri · Membuka pemindai WeChat</string>
+    <string name="chat_ui_qr_long_press_hint">Tekan lama kode QR: simpan ke galeri dan buka pemindai WeChat</string>
+    <string name="chat_ui_close">Tutup</string>
+    <string name="chat_ui_qr_save_failed">Gagal menyimpan. Anda bisa mengambil tangkapan layar saja.</string>
+    <string name="chat_ui_qr_saved_album_hint">Tersimpan di galeri. Di pemindai WeChat pilih “Album”.</string>
+    <string name="chat_ui_qr_saved_manual">Tersimpan di galeri. Buka manual WeChat → Pindai → Album.</string>
+    <string name="chat_ui_log_reminder">Pengingat</string>
+    <string name="chat_ui_log_wechat_call">Panggilan WeChat</string>
+    <string name="chat_ui_log_wechat_detect">Deteksi WeChat</string>
+    <string name="chat_ui_log_wechat_window">Jendela WeChat</string>
+    <string name="chat_ui_log_selfcheck">Pemeriksaan mandiri</string>
+    <string name="chat_ui_log_service">Layanan</string>
+    <string name="chat_ui_diagnostics_title">Log diagnostik</string>
+    <string name="chat_ui_diagnostics_note">File-file ini ada di ponsel; buka di sini saat ada masalah</string>
+    <string name="chat_ui_diagnostics_tail_note">Hanya 200 baris terakhir yang ditampilkan. Untuk mengirim semuanya, gunakan “Ekspor diagnostik” di bawah.</string>
+    <string name="chat_ui_diagnostics_export">Ekspor diagnostik</string>
+    <string name="chat_ui_diagnostics_export_failed">Ekspor gagal: tidak ada log yang bisa dibaca</string>
+    <string name="chat_ui_refresh">Segarkan</string>
+    <string name="chat_ui_copy">Salin</string>
+    <string name="chat_ui_diagnostics_empty">File ini masih kosong</string>
+</resources>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">تم</string>
+    <string name="chat_ui_keep">إبقاء</string>
+    <string name="chat_ui_back_home">العودة للرئيسية</string>
+    <string name="chat_ui_searching">جارٍ البحث…</string>
+    <string name="chat_ui_search_no_results">لا توجد محادثات تطابق «%1$s»</string>
+    <string name="chat_ui_open">فتح</string>
+    <string name="chat_ui_shuffle">عرض أخرى</string>
+    <string name="chat_ui_cannot_open_app">لا يمكن فتح هذا التطبيق</string>
+    <string name="chat_ui_calls_off">الرد على المكالمات متوقف</string>
+    <string name="chat_ui_calls_off_hint">سترد على المكالمات بنفسك</string>
+    <string name="chat_ui_calls_today_count">%1$d مكالمات</string>
+    <string name="chat_ui_calls_today_by_ai">رد عليها الذكاء الاصطناعي اليوم</string>
+    <string name="chat_ui_calls_none_today">لم يرد الذكاء الاصطناعي على أي مكالمة اليوم</string>
+    <string name="chat_ui_calls_none_today_hint">سيظهر السجل هنا عند وصول مكالمة</string>
+    <string name="chat_ui_add_remove_app_desc">إضافة التطبيقات أو إزالتها</string>
+    <string name="chat_ui_add_remove">تعديل</string>
+    <string name="chat_ui_home_apps_title">تطبيقات الشاشة الرئيسية</string>
+    <string name="chat_ui_home_apps_hint">التطبيقات المحددة تظهر على الشاشة الرئيسية (الأربعة الأولى)؛ أزل التحديد لإزالتها. أما الباقي فيُتنقل بينه بزر «عرض أخرى».</string>
+    <string name="chat_ui_browser">المتصفح</string>
+    <string name="chat_ui_ai_calls_desc">الرد على المكالمات بالذكاء الاصطناعي</string>
+    <string name="chat_ui_contact_author">التواصل مع المؤلف</string>
+    <string name="chat_ui_contact_author_sub">امسح الرمز لإضافة WeChat · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">امسح باستخدام WeChat لإضافة «破局有道»</string>
+    <string name="chat_ui_author_qr_desc">رمز QR لـ WeChat الخاص بالمؤلف؛ اضغط مطولًا لحفظه وفتح ماسح WeChat</string>
+    <string name="chat_ui_qr_saved_opening">حُفظ في المعرض · جارٍ فتح ماسح WeChat</string>
+    <string name="chat_ui_qr_long_press_hint">اضغط مطولًا على رمز QR: احفظه في المعرض وافتح ماسح WeChat</string>
+    <string name="chat_ui_close">إغلاق</string>
+    <string name="chat_ui_qr_save_failed">تعذّر الحفظ. يمكنك أخذ لقطة شاشة بدلًا من ذلك.</string>
+    <string name="chat_ui_qr_saved_album_hint">حُفظ في المعرض. في ماسح WeChat اختر «الألبوم».</string>
+    <string name="chat_ui_qr_saved_manual">حُفظ في المعرض. افتح يدويًا WeChat ← مسح ← الألبوم.</string>
+    <string name="chat_ui_log_reminder">التذكيرات</string>
+    <string name="chat_ui_log_wechat_call">مكالمات WeChat</string>
+    <string name="chat_ui_log_wechat_detect">كشف WeChat</string>
+    <string name="chat_ui_log_wechat_window">نافذة WeChat</string>
+    <string name="chat_ui_log_selfcheck">الفحص الذاتي</string>
+    <string name="chat_ui_log_service">الخدمة</string>
+    <string name="chat_ui_diagnostics_title">سجلات التشخيص</string>
+    <string name="chat_ui_diagnostics_note">هذه الملفات على هاتفك؛ اعرضها هنا عند حدوث مشكلة</string>
+    <string name="chat_ui_diagnostics_tail_note">تُعرض آخر 200 سطر فقط؛ لإرسال الملف كاملًا استخدم «تصدير التشخيص» أدناه.</string>
+    <string name="chat_ui_diagnostics_export">تصدير التشخيص</string>
+    <string name="chat_ui_diagnostics_export_failed">فشل التصدير: لا توجد سجلات قابلة للقراءة</string>
+    <string name="chat_ui_refresh">تحديث</string>
+    <string name="chat_ui_copy">نسخ</string>
+    <string name="chat_ui_diagnostics_empty">هذا الملف فارغ بعد</string>
+</resources>

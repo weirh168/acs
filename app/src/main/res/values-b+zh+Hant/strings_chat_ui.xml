@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="chat_ui_run_done">做完了</string>
+    <string name="chat_ui_keep">留著</string>
+    <string name="chat_ui_back_home">回首頁</string>
+    <string name="chat_ui_searching">搜尋中…</string>
+    <string name="chat_ui_search_no_results">沒找到「%1$s」相關的對話</string>
+    <string name="chat_ui_open">開啟</string>
+    <string name="chat_ui_shuffle">換一批</string>
+    <string name="chat_ui_cannot_open_app">打不開這個 App</string>
+    <string name="chat_ui_calls_off">接聽已關</string>
+    <string name="chat_ui_calls_off_hint">打來你自己接</string>
+    <string name="chat_ui_calls_today_count">%1$d 通</string>
+    <string name="chat_ui_calls_today_by_ai">今天 AI 替你接的</string>
+    <string name="chat_ui_calls_none_today">今天還沒替你接電話</string>
+    <string name="chat_ui_calls_none_today_hint">有電話進來時它在這兒記著</string>
+    <string name="chat_ui_add_remove_app_desc">增減 App</string>
+    <string name="chat_ui_add_remove">增減</string>
+    <string name="chat_ui_home_apps_title">增減首頁 App</string>
+    <string name="chat_ui_home_apps_hint">勾上就放在首頁(前四個)，取消就移出首頁。滿四個多出來的用「換一批」翻頁。</string>
+    <string name="chat_ui_browser">瀏覽器</string>
+    <string name="chat_ui_ai_calls_desc">AI 接打電話</string>
+    <string name="chat_ui_contact_author">聯絡作者</string>
+    <string name="chat_ui_contact_author_sub">掃碼加微信 · 破局有道</string>
+    <string name="chat_ui_wechat_scan_add">微信掃一掃，加「破局有道」</string>
+    <string name="chat_ui_author_qr_desc">作者微信 QR 碼，長按儲存並開啟微信掃一掃</string>
+    <string name="chat_ui_qr_saved_opening">已存到相簿 · 正在開啟微信掃一掃</string>
+    <string name="chat_ui_qr_long_press_hint">長按 QR 碼：存相簿並開啟微信掃一掃</string>
+    <string name="chat_ui_close">關閉</string>
+    <string name="chat_ui_qr_save_failed">儲存失敗，可以直接截圖</string>
+    <string name="chat_ui_qr_saved_album_hint">已存相簿，微信掃一掃裡選「相簿」</string>
+    <string name="chat_ui_qr_saved_manual">已存相簿，請手動開啟微信→掃一掃→相簿</string>
+    <string name="chat_ui_log_reminder">提醒鏈路</string>
+    <string name="chat_ui_log_wechat_call">微信代接</string>
+    <string name="chat_ui_log_wechat_detect">微信偵測</string>
+    <string name="chat_ui_log_wechat_window">微信視窗</string>
+    <string name="chat_ui_log_selfcheck">自檢</string>
+    <string name="chat_ui_log_service">服務</string>
+    <string name="chat_ui_diagnostics_title">診斷日誌</string>
+    <string name="chat_ui_diagnostics_note">這些檔案在手機上，出問題可以直接看</string>
+    <string name="chat_ui_diagnostics_tail_note">只顯示最後 200 行；要整份發出去，用下面的「匯出診斷包」</string>
+    <string name="chat_ui_diagnostics_export">匯出診斷包</string>
+    <string name="chat_ui_diagnostics_export_failed">匯出失敗：沒有可讀的日誌</string>
+    <string name="chat_ui_refresh">重新整理</string>
+    <string name="chat_ui_copy">複製</string>
+    <string name="chat_ui_diagnostics_empty">這個檔案還沒有內容</string>
+</resources>

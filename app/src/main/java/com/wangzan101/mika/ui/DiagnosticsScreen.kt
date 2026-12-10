@@ -19,12 +19,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -37,12 +40,12 @@ import java.io.File
  * 这里按文件分页,只读最后 200 行,可一键复制。
  */
 private val LOG_FILES = listOf(
-    "reminder.log" to "提醒链路",
-    "wechat-call.log" to "微信代接",
-    "wechat-detect.log" to "微信检测",
-    "wechat-window.log" to "微信窗口",
-    "selfcheck.log" to "自检",
-    "service.log" to "服务",
+    "reminder.log" to R.string.chat_ui_log_reminder,
+    "wechat-call.log" to R.string.chat_ui_log_wechat_call,
+    "wechat-detect.log" to R.string.chat_ui_log_wechat_detect,
+    "wechat-window.log" to R.string.chat_ui_log_wechat_window,
+    "selfcheck.log" to R.string.chat_ui_log_selfcheck,
+    "service.log" to R.string.chat_ui_log_service,
 )
 
 @Composable
@@ -53,27 +56,27 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
     var reload by remember { mutableStateOf(0) }
     val text = remember(picked, reload) { readTail(context, picked, 200) }
 
-    PageScaffold("诊断日志", onBack) {
+    PageScaffold(stringResource(R.string.chat_ui_diagnostics_title), onBack) {
         GroupCard {
             Column(
                 Modifier.fillMaxWidth().padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text("这些文件在手机上，出问题可以直接看", style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.chat_ui_diagnostics_note), style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "只显示最后 200 行；要整份发出去，用下面的「导出诊断包」",
+                    stringResource(R.string.chat_ui_diagnostics_tail_note),
                     style = MaterialTheme.typography.bodySmall,
                     color = MikaTheme.colors.ink3,
                 )
                 Text(
-                    "导出诊断包",
+                    stringResource(R.string.chat_ui_diagnostics_export),
                     style = MaterialTheme.typography.labelLarge,
                     color = MikaTheme.colors.accent,
                     modifier = Modifier
                         .clickable {
                             val file = com.wangzan101.mika.task.DiagnosticsExport.build(context)
                             if (file == null) {
-                                android.widget.Toast.makeText(context, "导出失败：没有可读的日志", android.widget.Toast.LENGTH_LONG).show()
+                                android.widget.Toast.makeText(context, tr(R.string.chat_ui_diagnostics_export_failed), android.widget.Toast.LENGTH_LONG).show()
                             } else {
                                 com.wangzan101.mika.task.DiagnosticsExport.share(context, file)
                             }
@@ -88,10 +91,10 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    for ((file, label) in LOG_FILES) {
+                    for ((file, labelRes) in LOG_FILES) {
                         val active = picked == file
                         Text(
-                            label,
+                            stringResource(labelRes),
                             style = MaterialTheme.typography.labelLarge,
                             color = if (active) MikaTheme.colors.onAccent else MikaTheme.colors.ink2,
                             modifier = Modifier
@@ -113,13 +116,13 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(
-                        "刷新",
+                        stringResource(R.string.chat_ui_refresh),
                         style = MaterialTheme.typography.labelLarge,
                         color = MikaTheme.colors.accent,
                         modifier = Modifier.clickable { reload++ },
                     )
                     Text(
-                        "复制",
+                        stringResource(R.string.chat_ui_copy),
                         style = MaterialTheme.typography.labelLarge,
                         color = MikaTheme.colors.accent,
                         modifier = Modifier.clickable {
@@ -137,7 +140,7 @@ fun DiagnosticsScreen(onBack: () -> Unit) {
                     .verticalScroll(rememberScrollState()),
             ) {
                 Text(
-                    if (text.isBlank()) "这个文件还没有内容" else text,
+                    if (text.isBlank()) stringResource(R.string.chat_ui_diagnostics_empty) else text,
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp,
