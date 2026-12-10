@@ -949,7 +949,8 @@ class CallRuntime(private val app: MikaApp) {
         val calls = liveCalls()
         if (calls.isNotEmpty()) lockedDial?.takeUnless { work?.lockedDialTicket === it.ticket && work?.placed == true }
             ?.let { finishLockedDial(it, "检测到另一通电话，未执行锁屏拨出") }
-        if (calls.size > 1) calls.filter { it.phase == CallPhase.RINGING }.forEach { it.autoTried = true }
+            // 多路来电(呼叫等待)不要把每一路都标成"试过了":原本符合规则的那一路会因此永远不接
+            if (calls.size > 1) CallDebugLog.note(app, "auto", "multi-call n=" + calls.size + ", 不整体标记")
         val active = work
         if (active != null) {
             if (active.track == null && active.placed && matchesOutgoing(active, t)) {

@@ -146,7 +146,8 @@ class CallPolicyTest {
         assertFalse(CallPolicy.callerAllowed(only2, "13800138000", simKey = "sim-1"))
         assertTrue(CallPolicy.callerAllowed(only2, "13800138000", simKey = "sim-2"))
         // 不知道走哪张卡时不拦(不能因为查不到就误杀)
-        assertTrue(CallPolicy.callerAllowed(only2, "13800138000", simKey = null))
+        // 取不到 SIM 标识时不接(fail-closed):否则"只接 SIM2"在拿不到 accountHandle 的机型上形同虚设
+        assertFalse(CallPolicy.callerAllowed(only2, "13800138000", simKey = null))
     }
     @Test fun requiresExplicitSelectionOnMultiSimDevices() {
         val sim1 = CallSim("1", "SIM 1", true)

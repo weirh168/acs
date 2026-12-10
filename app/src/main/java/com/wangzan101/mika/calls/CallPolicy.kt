@@ -268,7 +268,9 @@ internal object CallPolicy {
         if (!inActiveWindow(config, nowMs)) return false
 
         // 只接了部分 SIM:不是这些 SIM 上的来电不接
-        if (config.autoAnswerSimIds.isNotEmpty() && simKey != null && simKey !in config.autoAnswerSimIds) return false
+        // 取不到 SIM 标识时也按"不接"处理(fail-closed):以前 simKey==null 直接放行,
+        // 结果用户只勾了 SIM2,在拿不到 accountHandle 的机型上照样接
+        if (config.autoAnswerSimIds.isNotEmpty() && (simKey == null || simKey !in config.autoAnswerSimIds)) return false
         // 黑名单最优先:名单里说不接就,或者号码落在不接的号段里,都不接
         if (key != null && config.blockedIncomingNumbers.any { incomingMatchKey(it) == key }) return false
         if (matchesPrefix(number, config.blockedPrefixes)) return false
