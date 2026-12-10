@@ -50,7 +50,7 @@ internal class ListElements(f: ScreenFamily) : ScreenTool(f, "list_elements") {
     override val risk = Risk.Read
     override val def by lazy { ToolDef(name, describe()) }
 
-    override suspend fun execute(a: Args, ctx: ToolContext) = ctx.session.observe(withImage = false, recordFrame = false)
+    override suspend fun execute(a: Args, ctx: ToolContext) = ctx.session.observe(withImage = false, recordFrame = false, fullElements = true)
 }
 
 /** Seeing models receive the image; any task with a workspace can save it for delivery to the user. */

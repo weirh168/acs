@@ -166,9 +166,13 @@ internal class ScreenSession(
         return s.elements.joinToString("\u0001") { e -> e.ref + "|" + e.role + "|" + e.name + "|" + e.bounds.joinToString(",") }
     }
 
-    suspend fun observe(withImage: Boolean, adaptiveImage: Boolean = false, recordFrame: Boolean = true, forceOcr: Boolean = false): ToolExecution {
+    suspend fun observe(
+        withImage: Boolean, adaptiveImage: Boolean = false, recordFrame: Boolean = true, forceOcr: Boolean = false,
+        /** 要的就是元素表(list_elements):同一屏也照样给全,不回「没变」(路线交还、核对都要靠它拿到编号)。 */
+        fullElements: Boolean = false,
+    ): ToolExecution {
         // 同一屏重复读:不再塞一遍元素表,直接告诉模型「没变,沿用上一屏的编号」
-        if (!withImage && !adaptiveImage && !forceOcr) {
+        if (!fullElements && !withImage && !adaptiveImage && !forceOcr) {
             peek()?.let { p ->
                 val h = hashOf(p)
                 val prevId = lastObserveSnapshotId
