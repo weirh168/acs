@@ -707,6 +707,8 @@ fun AdvancedSettingsContent(
         // 结论卡:先回答「通不通」,再让人改设置
         var probing by remember { mutableStateOf(false) }
         var probeLines by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+        // 结论看结构化结果,不再靠文案里有没有"秒"(翻译后会失效)
+        var probeOk by remember { mutableStateOf(true) }
         // 最近几次失败的时间点:5 分钟内两次就给个主动提示
         var failureTimes by remember { mutableStateOf<List<Long>>(emptyList()) }
         val probeScope = rememberCoroutineScope()
@@ -716,10 +718,12 @@ fun AdvancedSettingsContent(
             probing = true
             probeScope.launch {
                 val lines = mutableListOf<Pair<String, String>>()
+                var ok = true
                 modelBaseUrl?.takeIf { it.isNotBlank() }?.let { base ->
                     // 模型服务只要连得上就算通(401/403 也说明网络到了)
                     val r = com.wangzan101.mika.net.NetworkProbe.head(base) { it in 100..499 }
                     lines += "模型服务" to com.wangzan101.mika.net.ProbeResult.summary(r)
+                    if (!r.reachable) ok = false
                 }
                 val searchSettings = com.wangzan101.mika.settings.WebSearchSettings.get(probeContext)
                 val searchConfig = runCatching { searchSettings.get() }.getOrNull()
@@ -728,6 +732,7 @@ fun AdvancedSettingsContent(
                     searchService != null -> {
                         val s = com.wangzan101.mika.net.SearchProbe.run(searchService)
                         lines += "网页搜索" to com.wangzan101.mika.net.ProbeResult.summary(s)
+                        if (!s.reachable) ok = false
                     }
                     searchConfig?.enabled != true -> lines += "网页搜索" to "未启用"
                     else -> lines += "网页搜索" to "没填完整"
@@ -739,11 +744,12 @@ fun AdvancedSettingsContent(
                     accept = { it in 200..399 || it == 403 || it == 404 },
                 )
                 lines += "下载更新" to com.wangzan101.mika.net.ProbeResult.summary(d)
+                if (!d.reachable) ok = false
                 probeLines = lines
                 probing = false
             }
         }
-        val allOk = probeLines?.all { it.second.endsWith("秒") } ?: true
+        val allOk = probeLines?.let { probeOk } ?: true
         GroupCard(Modifier.testTag("net-conclusion")) {
             ListRow(
                 MikaIcons.Globe,

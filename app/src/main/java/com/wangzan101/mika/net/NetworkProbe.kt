@@ -1,5 +1,7 @@
 package com.wangzan101.mika.net
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -9,8 +11,15 @@ import java.net.URL
 data class ProbeResult(val reachable: Boolean, val elapsedMs: Long, val detail: String) {
     companion object {
         /** 界面直接用这句话:成功给耗时,失败给原因。 */
+        /**
+         * 界面直接用这句话:成功给耗时,失败给原因。
+         * 耗时的单位交给 UI 层格式化——以前这里写死"秒",而设置页用 endsWith("秒") 判断成败,
+         * 一旦翻译就不成立了。
+         */
         fun summary(result: ProbeResult): String =
-            if (result.reachable) "${result.elapsedMs / 1000.0} 秒" else result.detail
+            if (result.reachable) {
+                tr(R.string.probe_secs, String.format(java.util.Locale.US, "%.2f", result.elapsedMs / 1000.0))
+            } else result.detail
     }
 }
 

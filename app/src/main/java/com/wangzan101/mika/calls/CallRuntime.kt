@@ -1676,6 +1676,10 @@ class CallRuntime(private val app: MikaApp) {
 
     private fun autoAnswerBlocker(config: CallConfig, notificationReady: Boolean? = null): String? = when {
         !config.audioVerified -> "请先确认当前模式的双向通话音频"
+        // 时段与"临时暂停"也是"现在接不了"的原因:以前只写在 callerAllowed 里,界面照样显示"待命中",
+        // 白天来电被静默拒掉、通话记录里也没有痕迹
+        !CallPolicy.inActiveWindow(config, System.currentTimeMillis()) -> "当前不在接听时段"
+        CallPolicy.autoAnswerPauseRemainingMs(config, System.currentTimeMillis()) > 0L -> "自动接听已暂停"
         !CallPolicy.answersSomeCallers(config) -> "还没有允许 AI 接的号码来源"
         else -> prerequisite(ignoreWork = true, notificationReady = notificationReady)
             ?: if (!audioReady) audioDetail ?: "设备通话音频尚未准备好" else null

@@ -93,4 +93,5 @@
     <string name="runtime_preparing">جارٍ التحضير</string>
     <string name="settings_phone_ops_degraded">متاح (وضع بدون ADB)</string>
     <string name="settings_phone_ops_degraded_note">لا يوجد تصحيح لاسلكي على هذا الهاتف، لذا يعمل ACS عبر إمكانية الوصول: يتحكم في شاشتك أثناء تشغيل المهمة ويشغلها خلال ذلك، ولا يمكنه العمل بالتوازي مع استخدامك.</string>
+    <string name="probe_secs">%1$s ث</string>
 </resources>

@@ -93,6 +93,9 @@ object ExternalSchedule {
 class ExternalScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != ExternalSchedule.ACTION) return
+            // 清单里是 exported 且无 permission:只接受 shell/root/system/自己,否则任意应用都能替你建任务
+            val caller = android.os.Binder.getCallingUid()
+            if (caller != 2000 && caller != 0 && caller != 1000 && caller != android.os.Process.myUid()) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {

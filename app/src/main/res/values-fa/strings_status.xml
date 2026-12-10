@@ -85,4 +85,5 @@
     <string name="runtime_preparing">در حال آماده‌سازی</string>
     <string name="settings_phone_ops_degraded">در دسترس (حالت بدون ADB)</string>
     <string name="settings_phone_ops_degraded_note">این گوشی اشکال‌زدایی بی‌سیم ندارد، بنابراین ACS از طریق دسترسی‌پذیری کار می‌کند: هنگام اجرای کار، صفحهٔ خودتان را کنترل می‌کند و در این مدت آن را در اختیار می‌گیرد و نمی‌تواند هم‌زمان با استفادهٔ شما اجرا شود.</string>
+    <string name="probe_secs">%1$s ثانیه</string>
 </resources>

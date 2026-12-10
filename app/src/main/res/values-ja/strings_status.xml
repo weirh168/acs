@@ -83,4 +83,5 @@
     <string name="runtime_preparing">準備中</string>
     <string name="settings_phone_ops_degraded">利用できます(ADB なしモード)</string>
     <string name="settings_phone_ops_degraded_note">この端末にはワイヤレスデバッグがないため、ACS はアクセシビリティ経由で動作します。タスク実行中はご自身の画面を操作し、その間画面を占有するため、あなたの操作と並行して動かすことはできません。</string>
+    <string name="probe_secs">%1$s 秒</string>
 </resources>

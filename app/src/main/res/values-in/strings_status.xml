@@ -83,4 +83,5 @@
     <string name="runtime_preparing">Menyiapkan</string>
     <string name="settings_phone_ops_degraded">Tersedia (mode tanpa ADB)</string>
     <string name="settings_phone_ops_degraded_note">Ponsel ini tidak punya debugging nirkabel, jadi ACS bekerja lewat aksesibilitas: ia mengendalikan layar Anda saat tugas berjalan, memakainya selama itu, dan tidak bisa berjalan paralel dengan pemakaian Anda.</string>
+    <string name="probe_secs">%1$s dtk</string>
 </resources>

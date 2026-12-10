@@ -83,4 +83,5 @@
     <string name="runtime_preparing">正在準備</string>
     <string name="settings_phone_ops_degraded">可用（免 ADB 模式）</string>
     <string name="settings_phone_ops_degraded_note">這支手機沒有無線偵錯，ACS 改為透過無障礙功能運作：執行任務時會操作你自己的螢幕、並在那段時間佔用螢幕，無法與你的操作同時進行。</string>
+    <string name="probe_secs">%1$s 秒</string>
 </resources>

@@ -21,6 +21,10 @@ import java.util.UUID
  */
 class SetupBridgeReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // 闸门放最前:这是"用 adb 广播直接改模型/通话配置"的调试入口,清单里是 exported 且无 permission,
+        // 不校验调用方就等于让任意应用改走用户的模型与凭据
+        val caller = android.os.Binder.getCallingUid()
+        if (caller != 2000 && caller != 0 && caller != 1000 && caller != android.os.Process.myUid()) return
         if (!BuildConfig.WECHAT_CALL) return
         if (intent.action == ACTION_VOICE) {
             configureVoice(context, intent)
