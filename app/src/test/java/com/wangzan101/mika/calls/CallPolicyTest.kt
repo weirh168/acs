@@ -28,7 +28,8 @@ class CallPolicyTest {
         // 四道门缺一不可
         assertFalse(CallPolicy.callerAllowed(all.copy(autoAnswer = false), null))
         assertFalse(CallPolicy.callerAllowed(all.copy(credentialsConfigured = false), null))
-        assertFalse(CallPolicy.callerAllowed(all.copy(audioVerified = false), null))
+        // 音频「已实测」不再当门(见 callerAllowed:验证标记会随通道/升级丢失);其余三道门照旧
+        assertTrue(CallPolicy.callerAllowed(all.copy(audioVerified = false), null))
         assertFalse(CallPolicy.callerAllowed(all.copy(enabled = false), null))
         // 认不出来的串不接
         assertFalse(CallPolicy.callerAllowed(all, "*#06#"))

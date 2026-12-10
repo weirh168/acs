@@ -121,7 +121,9 @@ internal object CallPolicy {
     fun outgoingNumber(value: String): String? = normalized(value)?.takeIf(dialNumber::matches)
 
     fun incomingNumber(value: String?): String? =
-        value?.let(::normalized)?.takeIf(incomingNumber::matches)
+        // 服务码/USSD(*#06#、*#*#4636#*#*)不是来电号码:按人的习惯,这类串一律不当成"可接的号"。
+        // 号码里允许空白、连字符、括号、点与开头的 +,出现 * 或 # 就说明它不是一个人打进来的。
+        value?.takeIf { raw -> raw.none { it == '*' || it == '#' } }?.let(::normalized)?.takeIf(incomingNumber::matches)
 
     // Country-code equivalence requires a complete mainland mobile or area-code landline.
     // Never match suffixes, or treat a bare subscriber number as a complete landline.

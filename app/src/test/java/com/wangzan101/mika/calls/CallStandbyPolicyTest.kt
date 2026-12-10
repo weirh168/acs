@@ -25,7 +25,9 @@ class CallStandbyPolicyTest {
         assertTrue(CallStandbyPolicy.optedIn(enabled, userUnlocked = true))
         assertFalse(CallStandbyPolicy.optedIn(enabled, userUnlocked = false))
         assertFalse(CallStandbyPolicy.optedIn(enabled.copy(autoAnswer = false), userUnlocked = true))
-        assertFalse(CallStandbyPolicy.optedIn(enabled.copy(audioVerified = false), userUnlocked = true))
+        // 音频「已实测」不再当开关的前置条件(见 CallPolicy.callerAllowed 的说明:验证标记会随通道/升级丢失,
+        // 拿它当门会让自动接听静默变成已关闭,用户只会以为坏了);待机照常判定,缺失只在界面上提示
+        assertTrue(CallStandbyPolicy.optedIn(enabled.copy(audioVerified = false), userUnlocked = true))
         assertFalse(CallStandbyPolicy.optedIn(enabled.copy(credentialsConfigured = false), userUnlocked = true))
     }
 
