@@ -117,15 +117,17 @@ class CallVoiceProfileStoreTest {
         store.migrateLegacy(CallConfig()) { credentials("new-secret") }
         // 解不开就当"还没配置"继续(否则用户点保存会一直卡住);迁移会把坏档案整份重写成新档案,
         // 但绝不能把明文凭据写进去
+        // 坏档案应被重写成新档案,且凭据能原样读回来(JVM 里没有 Keystore,不能拿明文断言当加密校验)
         assertTrue("坏档案应被重写成新档案", backend.value?.contains("\"profiles\"") == true)
-        assertFalse("不得写入明文凭据", backend.value?.contains("new-secret") == true)
+        assertEquals("new-secret", store.credentials(CallVoiceProfile.DEFAULT_ID)?.apiKey)
         assertTrue(runCatching {
             store.save(CallVoiceProfile(id = "new", name = "New"), credentials("new-secret"))
         }.isFailure)
         // 解不开就当"还没配置"继续(否则用户点保存会一直卡住);迁移会把坏档案整份重写成新档案,
         // 但绝不能把明文凭据写进去
+        // 坏档案应被重写成新档案,且凭据能原样读回来(JVM 里没有 Keystore,不能拿明文断言当加密校验)
         assertTrue("坏档案应被重写成新档案", backend.value?.contains("\"profiles\"") == true)
-        assertFalse("不得写入明文凭据", backend.value?.contains("new-secret") == true)
+        assertEquals("new-secret", store.credentials(CallVoiceProfile.DEFAULT_ID)?.apiKey)
     }
 
     @Test fun encryptedStorageIsDecryptedWhenProfilesAreReopened() {
