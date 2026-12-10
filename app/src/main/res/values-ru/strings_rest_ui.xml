@@ -1,0 +1,53 @@
+<resources>
+    <!-- Дополнительные настройки -->
+    <string name="rest_ui_dev_page_title">Дополнительные настройки</string>
+    <string name="rest_ui_dev_page_note">Для поиска неполадок; обычно трогать не нужно</string>
+    <string name="rest_ui_dev_page_note_sub">Изменения вступят в силу со следующего запуска</string>
+    <string name="rest_ui_dev_preset_fast">Быстрее и дешевле</string>
+    <string name="rest_ui_dev_preset_balanced">Сбалансированный (рекомендуется)</string>
+    <string name="rest_ui_dev_preset_accurate">Точнее и стабильнее</string>
+    <string name="rest_ui_dev_preset_current">Текущий</string>
+    <string name="rest_ui_dev_preset_custom">Настроено вручную · отличий от «Сбалансированный»: %1$d · нажмите «Сбалансированный», чтобы вернуть</string>
+    <string name="rest_ui_dev_experiments_off">Отключить все эксперименты</string>
+    <string name="rest_ui_dev_recent_runs">Последние запуски: %1$d</string>
+    <string name="rest_ui_dev_recent_stats">В среднем %1$.1f с/шаг · успешно %2$d из %3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">Последние записи о напоминаниях, автоответе на звонки и самопроверках; при сбое смотрите сначала сюда</string>
+
+    <!-- Ручная запись -->
+    <string name="rest_ui_macro_stats">шагов: %1$d · использована %2$d раз</string>
+    <string name="rest_ui_macro_misses">неудач: %1$d</string>
+    <string name="rest_ui_macro_step">%1$s (через %2$d мс)</string>
+    <string name="rest_ui_macro_step_delete">Удалить</string>
+    <string name="rest_ui_macro_last_step">Остался только этот шаг; чтобы удалить всю запись, нажмите «Удалить» ниже</string>
+    <string name="rest_ui_macro_step_deleted">Шаг %1$d удалён</string>
+    <string name="rest_ui_macro_no_a11y">Служба спец. возможностей не подключена, воспроизведение невозможно</string>
+    <string name="rest_ui_macro_replay_done">Воспроизведение завершено (%1$d/%2$d шагов)</string>
+    <string name="rest_ui_macro_counts_cleared">Счётчики сброшены</string>
+    <string name="rest_ui_macro_clear_counts">Сбросить</string>
+
+    <!-- Сохранённые маршруты -->
+    <string name="rest_ui_routes_skip_group">В прошлый раз</string>
+    <string name="rest_ui_routes_skip_body">Прошлая задача не записана как маршрут: %1$s</string>
+    <string name="rest_ui_routes_replay_title">Действовать по сохранённым маршрутам</string>
+    <string name="rest_ui_routes_replay_on">Вкл.: те же слова выполняются по маршруту без обращения к модели</string>
+    <string name="rest_ui_routes_replay_off">Выкл.: каждый раз модель продумывает заново</string>
+    <string name="rest_ui_routes_summary">Доступно маршрутов: %1$d, шагов всего: %2$d; те же слова в следующий раз выполнятся по маршруту</string>
+    <string name="rest_ui_routes_miss_with_seen">Последнее расхождение: %1$s (увидел %2$s)</string>
+    <string name="rest_ui_routes_exported">Экспортировано: %1$s</string>
+    <string name="rest_ui_routes_name_it">Задать имя</string>
+    <string name="rest_ui_routes_rename">Переименовать</string>
+    <string name="rest_ui_routes_rename_title">Дайте этому маршруту имя</string>
+    <string name="rest_ui_routes_rename_hint">Например: три дела на утро</string>
+
+    <!-- Область действия темпа «как человек» -->
+    <string name="rest_ui_pace_scoped_title">«Как человек» только в выбранных приложениях</string>
+    <string name="rest_ui_pace_scoped_off">Выкл.: во всех приложениях режим «как человек»</string>
+    <string name="rest_ui_pace_scoped_none">Вкл. по умолчанию · приложения ещё не выбраны, поэтому действует везде</string>
+    <string name="rest_ui_pace_scoped_some">Вкл. по умолчанию · выбрано приложений: %1$d; остальные работают в стандартном темпе</string>
+    <string name="rest_ui_pace_note">сейчас выбран другой темп, поэтому изменение не действует</string>
+    <string name="rest_ui_pace_apps_title">В каких приложениях быть «как человек»</string>
+    <string name="rest_ui_pace_apps_all">Все приложения</string>
+    <string name="rest_ui_pace_apps_count">выбрано: %1$d</string>
+    <string name="rest_ui_pace_apps_pick_title">В каких приложениях включать «как человек»</string>
+    <string name="rest_ui_pace_apps_pick_intro">Если ничего не выбрано, «как человек» действует во всех приложениях; если выбраны некоторые — только в них, остальные работают в стандартном темпе.</string>
+</resources>

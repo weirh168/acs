@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -101,8 +102,8 @@ fun MacroScreen(onBack: () -> Unit) {
                     Column {
                         ListRow(
                             MikaIcons.Route, m.name,
-                            "${m.actions.size} 步 · 用到 ${m.runs} 次" +
-                                (m.misses.takeIf { it > 0 }?.let { " · 没成 $it 次" } ?: ""),
+                            stringResource(R.string.rest_ui_macro_stats, m.actions.size, m.runs) +
+                                (m.misses.takeIf { it > 0 }?.let { " · " + stringResource(R.string.rest_ui_macro_misses, it) } ?: ""),
                             first = i == 0,
                             onClick = { expanded = if (open) null else m.id },
                         ) { Text(if (open) "▾" else "▸", color = MikaTheme.colors.ink3) }
@@ -114,22 +115,25 @@ fun MacroScreen(onBack: () -> Unit) {
                                         Modifier.fillMaxWidth(),
                                         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
                                     ) {
+                                        val stepText = if (a.delayMs > 0) {
+                                            stringResource(R.string.rest_ui_macro_step, m.describe(a), a.delayMs)
+                                        } else m.describe(a)
                                         Text(
-                                            "${si + 1}. ${m.describe(a)}" + if (a.delayMs > 0) "（隔 ${a.delayMs}ms）" else "",
+                                            "${si + 1}. $stepText",
                                             style = MikaType.Caption, color = MikaTheme.colors.ink3,
                                             modifier = Modifier.weight(1f),
                                         )
                                         Text(
-                                            "删",
+                                            stringResource(R.string.rest_ui_macro_step_delete),
                                             Modifier
                                                 .clickable {
                                                     val kept = m.actions.filterIndexed { idx, _ -> idx != si }
                                                     if (kept.isEmpty()) {
-                                                        message = "只剩最后一步了,整条删掉请用下面的「删除」"
+                                                        message = tr(R.string.rest_ui_macro_last_step)
                                                     } else {
                                                         store.put(m.copy(actions = kept))
                                                         reload()
-                                                        message = "已删掉第 ${si + 1} 步"
+                                                        message = tr(R.string.rest_ui_macro_step_deleted, si + 1)
                                                     }
                                                 }
                                                 .padding(horizontal = 10.dp, vertical = 4.dp),
@@ -143,7 +147,7 @@ fun MacroScreen(onBack: () -> Unit) {
                                         scope.launch {
                                             val a11y = ScreenAccessibility.instance.value
                                             if (a11y == null) {
-                                                message = "无障碍没连上,没法回放"
+                                                message = tr(R.string.rest_ui_macro_no_a11y)
                                                 return@launch
                                             }
                                             message = null
@@ -159,14 +163,14 @@ fun MacroScreen(onBack: () -> Unit) {
                                                 ),
                                             )
                                             reload()
-                                            message = if (r.ok) "回放完成（${r.done}/${r.total} 步）" else r.failure
+                                            message = if (r.ok) tr(R.string.rest_ui_macro_replay_done, r.done, r.total) else r.failure
                                         }
                                     }) { Text(tr(R.string.macro_replay)) }
                                     TextButton({
                                         store.put(m.copy(runs = 0, misses = 0))
                                         reload()
-                                        message = "计数已清零"
-                                    }) { Text("清零") }
+                                        message = tr(R.string.rest_ui_macro_counts_cleared)
+                                    }) { Text(stringResource(R.string.rest_ui_macro_clear_counts)) }
                                     TextButton({ store.remove(m.id); reload() }) { Text(tr(R.string.routes_delete)) }
                                 }
                             }

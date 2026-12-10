@@ -1,0 +1,53 @@
+<resources>
+    <!-- Developer options -->
+    <string name="rest_ui_dev_page_title">Advanced settings</string>
+    <string name="rest_ui_dev_page_note">For troubleshooting; usually leave it alone</string>
+    <string name="rest_ui_dev_page_note_sub">Changes apply from the next run</string>
+    <string name="rest_ui_dev_preset_fast">Faster and cheaper</string>
+    <string name="rest_ui_dev_preset_balanced">Balanced (recommended)</string>
+    <string name="rest_ui_dev_preset_accurate">More accurate, steadier</string>
+    <string name="rest_ui_dev_preset_current">Current</string>
+    <string name="rest_ui_dev_preset_custom">Customized · %1$d settings differ from Balanced · tap Balanced to go back</string>
+    <string name="rest_ui_dev_experiments_off">Turn all experiments off</string>
+    <string name="rest_ui_dev_recent_runs">Last %1$d runs</string>
+    <string name="rest_ui_dev_recent_stats">Avg %1$.1f s per step · %2$d of %3$d succeeded</string>
+    <string name="rest_ui_dev_diagnostics_note">Recent records for reminders, call answering and self-checks; look here first when something goes wrong</string>
+
+    <!-- Manual recording -->
+    <string name="rest_ui_macro_stats">%1$d steps · used %2$d times</string>
+    <string name="rest_ui_macro_misses">%1$d misses</string>
+    <string name="rest_ui_macro_step">%1$s (%2$d ms later)</string>
+    <string name="rest_ui_macro_step_delete">Delete</string>
+    <string name="rest_ui_macro_last_step">This is the only step left; to delete the whole macro, use Delete below</string>
+    <string name="rest_ui_macro_step_deleted">Deleted step %1$d</string>
+    <string name="rest_ui_macro_no_a11y">Accessibility is not connected, so it cannot replay</string>
+    <string name="rest_ui_macro_replay_done">Replay done (%1$d/%2$d steps)</string>
+    <string name="rest_ui_macro_counts_cleared">Counts reset</string>
+    <string name="rest_ui_macro_clear_counts">Reset counts</string>
+
+    <!-- Saved routes -->
+    <string name="rest_ui_routes_skip_group">Last time</string>
+    <string name="rest_ui_routes_skip_body">Last task was not saved as a route: %1$s</string>
+    <string name="rest_ui_routes_replay_title">Follow saved routes</string>
+    <string name="rest_ui_routes_replay_on">On: the same words are replayed directly, without spending the model</string>
+    <string name="rest_ui_routes_replay_off">Off: the model works it out again every time</string>
+    <string name="rest_ui_routes_summary">%1$d routes usable, %2$d steps in all; the same words are replayed first next time</string>
+    <string name="rest_ui_routes_miss_with_seen">Last miss: %1$s (saw %2$s)</string>
+    <string name="rest_ui_routes_exported">Exported: %1$s</string>
+    <string name="rest_ui_routes_name_it">Add a name</string>
+    <string name="rest_ui_routes_rename">Rename</string>
+    <string name="rest_ui_routes_rename_title">Give this route a name</string>
+    <string name="rest_ui_routes_rename_hint">For example: three things for the morning</string>
+
+    <!-- Human-like pace scope -->
+    <string name="rest_ui_pace_scoped_title">Human-like only in selected apps</string>
+    <string name="rest_ui_pace_scoped_off">Off: every app runs at human-like pace</string>
+    <string name="rest_ui_pace_scoped_none">On by default · no apps chosen yet, so every app follows it</string>
+    <string name="rest_ui_pace_scoped_some">On by default · %1$d selected; other apps stay on Standard</string>
+    <string name="rest_ui_pace_note">human-like pace is not on now, so this changes nothing until you switch</string>
+    <string name="rest_ui_pace_apps_title">Which apps get human-like pace</string>
+    <string name="rest_ui_pace_apps_all">All apps</string>
+    <string name="rest_ui_pace_apps_count">%1$d selected</string>
+    <string name="rest_ui_pace_apps_pick_title">Which apps should be human-like</string>
+    <string name="rest_ui_pace_apps_pick_intro">Choose none and every app is human-like; choose some and only those get it, while the rest stay at the standard pace.</string>
+</resources>

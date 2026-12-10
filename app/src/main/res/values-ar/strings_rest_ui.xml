@@ -1,0 +1,53 @@
+<resources>
+    <!-- إعدادات المطوّر -->
+    <string name="rest_ui_dev_page_title">إعدادات متقدمة</string>
+    <string name="rest_ui_dev_page_note">للاستكشاف الأخطاء؛ لا حاجة لتغييره عادةً</string>
+    <string name="rest_ui_dev_page_note_sub">تُطبَّق التغييرات بدءًا من التشغيل التالي</string>
+    <string name="rest_ui_dev_preset_fast">أسرع وأقل تكلفة</string>
+    <string name="rest_ui_dev_preset_balanced">متوازن (موصى به)</string>
+    <string name="rest_ui_dev_preset_accurate">أدق وأكثر ثباتًا</string>
+    <string name="rest_ui_dev_preset_current">الحالي</string>
+    <string name="rest_ui_dev_preset_custom">مخصّص · يختلف عن «متوازن» في %1$d إعدادات · اضغط «متوازن» للعودة</string>
+    <string name="rest_ui_dev_experiments_off">إيقاف كل التجارب</string>
+    <string name="rest_ui_dev_recent_runs">آخر %1$d عمليات تشغيل</string>
+    <string name="rest_ui_dev_recent_stats">المتوسط %1$.1f ثانية/خطوة · نجح %2$d من %3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">سجلات حديثة للتذكيرات والرد على المكالمات والفحص الذاتي؛ ابدأ من هنا عند حدوث مشكلة</string>
+
+    <!-- التسجيل اليدوي -->
+    <string name="rest_ui_macro_stats">%1$d خطوة · استُخدمت %2$d مرة</string>
+    <string name="rest_ui_macro_misses">%1$d إخفاق</string>
+    <string name="rest_ui_macro_step">%1$s (بعد %2$d مللي ثانية)</string>
+    <string name="rest_ui_macro_step_delete">حذف</string>
+    <string name="rest_ui_macro_last_step">لم تبقَّ إلا هذه الخطوة؛ لحذف الماكرو كله استخدم «حذف» بالأسفل</string>
+    <string name="rest_ui_macro_step_deleted">حُذفت الخطوة %1$d</string>
+    <string name="rest_ui_macro_no_a11y">خدمة إمكانية الوصول غير متصلة، لذا لا يمكن إعادة التشغيل</string>
+    <string name="rest_ui_macro_replay_done">اكتملت إعادة التشغيل (%1$d/%2$d خطوة)</string>
+    <string name="rest_ui_macro_counts_cleared">أُعيد ضبط العدّادات</string>
+    <string name="rest_ui_macro_clear_counts">تصفير</string>
+
+    <!-- المسارات المحفوظة -->
+    <string name="rest_ui_routes_skip_group">آخر مرة</string>
+    <string name="rest_ui_routes_skip_body">لم تُسجَّل المهمة الأخيرة كمسار: %1$s</string>
+    <string name="rest_ui_routes_replay_title">تنفيذ المسارات المحفوظة</string>
+    <string name="rest_ui_routes_replay_on">مفعّل: تُنفَّذ الكلمات نفسها مباشرة دون استهلاك النموذج</string>
+    <string name="rest_ui_routes_replay_off">متوقف: يعيد النموذج التفكير في كل مرة</string>
+    <string name="rest_ui_routes_summary">%1$d مسارًا متاحًا و%2$d خطوة إجمالًا؛ تُنفَّذ الكلمات نفسها أولًا في المرة القادمة</string>
+    <string name="rest_ui_routes_miss_with_seen">آخر اختلاف: %1$s (ظهر %2$s)</string>
+    <string name="rest_ui_routes_exported">صُدِّر إلى: %1$s</string>
+    <string name="rest_ui_routes_name_it">إضافة اسم</string>
+    <string name="rest_ui_routes_rename">إعادة تسمية</string>
+    <string name="rest_ui_routes_rename_title">أعطِ هذا المسار اسمًا</string>
+    <string name="rest_ui_routes_rename_hint">مثلًا: ثلاثة أمور في الصباح</string>
+
+    <!-- نطاق سرعة أقرب إلى البشر -->
+    <string name="rest_ui_pace_scoped_title">أقرب إلى تصرف البشر في التطبيقات المحددة فقط</string>
+    <string name="rest_ui_pace_scoped_off">متوقف: كل التطبيقات بأسلوب أقرب إلى البشر</string>
+    <string name="rest_ui_pace_scoped_none">مفعّل افتراضيًا · لم تُحدَّد تطبيقات بعد، لذا يسري على الجميع</string>
+    <string name="rest_ui_pace_scoped_some">مفعّل افتراضيًا · %1$d محددة؛ وبقية التطبيقات على السرعة العادية</string>
+    <string name="rest_ui_pace_note">الوضع الحالي ليس أقرب إلى البشر، لذا لن يُطبَّق قبل التبديل إليه</string>
+    <string name="rest_ui_pace_apps_title">أي التطبيقات تكون أقرب إلى البشر</string>
+    <string name="rest_ui_pace_apps_all">كل التطبيقات</string>
+    <string name="rest_ui_pace_apps_count">%1$d محددة</string>
+    <string name="rest_ui_pace_apps_pick_title">التطبيقات التي تتبع أسلوب البشر</string>
+    <string name="rest_ui_pace_apps_pick_intro">إن لم تحدد شيئًا صار الأسلوب أقرب إلى البشر في كل التطبيقات؛ وإن حددت بعضها فيسري عليها وحدها، وتبقى البقية على السرعة العادية.</string>
+</resources>

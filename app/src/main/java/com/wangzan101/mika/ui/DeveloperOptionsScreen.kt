@@ -33,6 +33,7 @@ import com.wangzan101.mika.i18n.tr
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.agent.SpeedPreset
 import com.wangzan101.mika.core.agent.SpeedPresets
@@ -101,11 +102,11 @@ fun DeveloperOptionsScreen(
     onOpenDiagnostics: (() -> Unit)? = null,
     onOpenProactive: (() -> Unit)? = null,
 ) {
-    PageScaffold("进阶设置", onBack) {
+    PageScaffold(stringResource(R.string.rest_ui_dev_page_title), onBack) {
         GroupCard {
             Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("排障用，平时不用动", style = MaterialTheme.typography.bodyMedium)
-                Text("改动从下一次执行开始生效", style = MaterialTheme.typography.bodySmall,
+                Text(stringResource(R.string.rest_ui_dev_page_note), style = MaterialTheme.typography.bodyMedium)
+                Text(stringResource(R.string.rest_ui_dev_page_note_sub), style = MaterialTheme.typography.bodySmall,
                     color = MikaTheme.colors.ink3)
             }
         }
@@ -119,16 +120,16 @@ fun DeveloperOptionsScreen(
         GroupCard {
             SpeedPreset.entries.forEachIndexed { index, preset ->
                 val title = when (preset) {
-                    SpeedPreset.FAST -> "更快更省"
-                    SpeedPreset.BALANCED -> "平衡（推荐）"
-                    SpeedPreset.ACCURATE -> "更准更稳"
+                    SpeedPreset.FAST -> stringResource(R.string.rest_ui_dev_preset_fast)
+                    SpeedPreset.BALANCED -> stringResource(R.string.rest_ui_dev_preset_balanced)
+                    SpeedPreset.ACCURATE -> stringResource(R.string.rest_ui_dev_preset_accurate)
                 }
-                ListRow(null, title, if (matched == preset) "当前" else "", first = index == 0,
+                ListRow(null, title, if (matched == preset) stringResource(R.string.rest_ui_dev_preset_current) else "", first = index == 0,
                     onClick = { onSpeed(SpeedPresets.flags(preset)) }) { RowChevron() }
             }
             if (matched == null) {
-                FooterNote("已自定义 · 与「平衡」相差 " +
-                    SpeedPresets.diffCount(speed, SpeedPreset.BALANCED) + " 项 · 点「平衡」可改回")
+                FooterNote(stringResource(R.string.rest_ui_dev_preset_custom,
+                    SpeedPresets.diffCount(speed, SpeedPreset.BALANCED)))
             }
         }
         GroupLabel(tr(R.string.dev_speed))
@@ -147,7 +148,7 @@ fun DeveloperOptionsScreen(
                     ),
                 )
             }, modifier = Modifier.testTag("dev-experiments-off")) {
-                Text("全部关实验")
+                Text(stringResource(R.string.rest_ui_dev_experiments_off))
             }
         }
             GroupLabel(GroundingCopy.GROUP)
@@ -171,8 +172,8 @@ fun DeveloperOptionsScreen(
             GroupCard {
                 ListRow(
                     null,
-                    "最近 " + recent.size + " 次",
-                    String.format("平均 %.1f 秒/步 · 成功 %d/%d", perStep, stats.succeeded, stats.runs),
+                    stringResource(R.string.rest_ui_dev_recent_runs, recent.size),
+                    stringResource(R.string.rest_ui_dev_recent_stats, perStep, stats.succeeded, stats.runs),
                     first = true,
                 ) { RowChevron() }
             }
@@ -184,7 +185,7 @@ fun DeveloperOptionsScreen(
                 ListRow(null, RunMetricsCopy.STATS_TITLE, RunMetricsCopy.STATS_SUBTITLE, onClick = onOpenRunStats) { RowChevron() }
             }
             if (onOpenDiagnostics != null) {
-                ListRow(null, "诊断日志", "提醒、代接、自检的最近记录，出问题先看这里", onClick = onOpenDiagnostics) { RowChevron() }
+                ListRow(null, stringResource(R.string.settings_diagnostics), stringResource(R.string.rest_ui_dev_diagnostics_note), onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
         FooterNote(DEVELOPER_NOTE)

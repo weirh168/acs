@@ -1,0 +1,53 @@
+<resources>
+    <!-- Opsi pengembang -->
+    <string name="rest_ui_dev_page_title">Pengaturan lanjutan</string>
+    <string name="rest_ui_dev_page_note">Untuk menelusuri masalah; biasanya tidak perlu diubah</string>
+    <string name="rest_ui_dev_page_note_sub">Perubahan berlaku mulai eksekusi berikutnya</string>
+    <string name="rest_ui_dev_preset_fast">Lebih cepat dan lebih hemat</string>
+    <string name="rest_ui_dev_preset_balanced">Seimbang (disarankan)</string>
+    <string name="rest_ui_dev_preset_accurate">Lebih tepat dan stabil</string>
+    <string name="rest_ui_dev_preset_current">Aktif</string>
+    <string name="rest_ui_dev_preset_custom">Disesuaikan · %1$d pengaturan berbeda dari Seimbang · ketuk Seimbang untuk kembali</string>
+    <string name="rest_ui_dev_experiments_off">Matikan semua eksperimen</string>
+    <string name="rest_ui_dev_recent_runs">%1$d eksekusi terakhir</string>
+    <string name="rest_ui_dev_recent_stats">Rata-rata %1$.1f dtk/langkah · berhasil %2$d dari %3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">Catatan terbaru untuk pengingat, penjawab panggilan, dan pemeriksaan mandiri; cek di sini dulu kalau ada masalah</string>
+
+    <!-- Perekaman manual -->
+    <string name="rest_ui_macro_stats">%1$d langkah · dipakai %2$d kali</string>
+    <string name="rest_ui_macro_misses">%1$d gagal</string>
+    <string name="rest_ui_macro_step">%1$s (%2$d ms kemudian)</string>
+    <string name="rest_ui_macro_step_delete">Hapus</string>
+    <string name="rest_ui_macro_last_step">Hanya tersisa langkah ini; untuk menghapus seluruh makro, pakai Hapus di bawah</string>
+    <string name="rest_ui_macro_step_deleted">Langkah %1$d dihapus</string>
+    <string name="rest_ui_macro_no_a11y">Aksesibilitas tidak tersambung, jadi tidak bisa memutar ulang</string>
+    <string name="rest_ui_macro_replay_done">Pemutaran ulang selesai (%1$d/%2$d langkah)</string>
+    <string name="rest_ui_macro_counts_cleared">Hitungan direset</string>
+    <string name="rest_ui_macro_clear_counts">Reset hitungan</string>
+
+    <!-- Rute tersimpan -->
+    <string name="rest_ui_routes_skip_group">Terakhir</string>
+    <string name="rest_ui_routes_skip_body">Tugas terakhir tidak tersimpan sebagai rute: %1$s</string>
+    <string name="rest_ui_routes_replay_title">Jalankan sesuai rute tersimpan</string>
+    <string name="rest_ui_routes_replay_on">Aktif: kata-kata yang sama dijalankan langsung tanpa memakai model</string>
+    <string name="rest_ui_routes_replay_off">Nonaktif: model berpikir ulang setiap kali</string>
+    <string name="rest_ui_routes_summary">%1$d rute bisa dipakai, total %2$d langkah; kata-kata yang sama dijalankan lebih dulu lain kali</string>
+    <string name="rest_ui_routes_miss_with_seen">Terakhir tidak cocok: %1$s (melihat %2$s)</string>
+    <string name="rest_ui_routes_exported">Diekspor: %1$s</string>
+    <string name="rest_ui_routes_name_it">Beri nama</string>
+    <string name="rest_ui_routes_rename">Ganti nama</string>
+    <string name="rest_ui_routes_rename_title">Beri nama rute ini</string>
+    <string name="rest_ui_routes_rename_hint">Misalnya: tiga hal untuk pagi ini</string>
+
+    <!-- Cakupan kecepatan seperti manusia -->
+    <string name="rest_ui_pace_scoped_title">Seperti manusia hanya di aplikasi terpilih</string>
+    <string name="rest_ui_pace_scoped_off">Nonaktif: semua aplikasi berjalan seperti manusia</string>
+    <string name="rest_ui_pace_scoped_none">Aktif secara bawaan · belum ada aplikasi dipilih, jadi berlaku untuk semua</string>
+    <string name="rest_ui_pace_scoped_some">Aktif secara bawaan · %1$d dipilih; aplikasi lain tetap Standar</string>
+    <string name="rest_ui_pace_note">sekarang bukan mode seperti manusia, jadi belum berlaku sampai diganti</string>
+    <string name="rest_ui_pace_apps_title">Aplikasi mana yang seperti manusia</string>
+    <string name="rest_ui_pace_apps_all">Semua aplikasi</string>
+    <string name="rest_ui_pace_apps_count">%1$d dipilih</string>
+    <string name="rest_ui_pace_apps_pick_title">Aplikasi yang seharusnya seperti manusia</string>
+    <string name="rest_ui_pace_apps_pick_intro">Kalau tidak ada yang dipilih, semua aplikasi seperti manusia; kalau dipilih, hanya itu yang berlaku dan sisanya tetap Standar.</string>
+</resources>

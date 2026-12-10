@@ -1,0 +1,53 @@
+<resources>
+    <!-- 開発者向けオプション -->
+    <string name="rest_ui_dev_page_title">詳細設定</string>
+    <string name="rest_ui_dev_page_note">不具合の切り分け用です。普段は触らなくて大丈夫です</string>
+    <string name="rest_ui_dev_page_note_sub">変更は次回の実行から反映されます</string>
+    <string name="rest_ui_dev_preset_fast">より速く、より安く</string>
+    <string name="rest_ui_dev_preset_balanced">バランス（おすすめ）</string>
+    <string name="rest_ui_dev_preset_accurate">より正確で安定</string>
+    <string name="rest_ui_dev_preset_current">使用中</string>
+    <string name="rest_ui_dev_preset_custom">カスタム済み · 「バランス」と %1$d 項目違います · 「バランス」を押すと戻せます</string>
+    <string name="rest_ui_dev_experiments_off">実験をすべてオフ</string>
+    <string name="rest_ui_dev_recent_runs">直近 %1$d 回</string>
+    <string name="rest_ui_dev_recent_stats">平均 %1$.1f 秒/ステップ · 成功 %2$d/%3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">リマインダー・代行応答・セルフチェックの最新記録。不具合のときはまずここを見てください</string>
+
+    <!-- 手動記録 -->
+    <string name="rest_ui_macro_stats">%1$d ステップ · %2$d 回使用</string>
+    <string name="rest_ui_macro_misses">失敗 %1$d 回</string>
+    <string name="rest_ui_macro_step">%1$s（%2$d ms 後）</string>
+    <string name="rest_ui_macro_step_delete">削除</string>
+    <string name="rest_ui_macro_last_step">残りはこのステップだけです。記録ごと消すには下の「削除」を使ってください</string>
+    <string name="rest_ui_macro_step_deleted">%1$d 番目のステップを削除しました</string>
+    <string name="rest_ui_macro_no_a11y">アクセシビリティがつながっていないため、再生できません</string>
+    <string name="rest_ui_macro_replay_done">再生完了（%1$d/%2$d ステップ）</string>
+    <string name="rest_ui_macro_counts_cleared">回数をゼロに戻しました</string>
+    <string name="rest_ui_macro_clear_counts">回数をゼロに</string>
+
+    <!-- 保存されたルート -->
+    <string name="rest_ui_routes_skip_group">前回</string>
+    <string name="rest_ui_routes_skip_body">前回のタスクはルートとして記録できませんでした: %1$s</string>
+    <string name="rest_ui_routes_replay_title">ルートどおりにすぐ実行</string>
+    <string name="rest_ui_routes_replay_on">オン: 同じ言葉なら記録どおりに実行し、モデルを使いません</string>
+    <string name="rest_ui_routes_replay_off">オフ: 毎回モデルが一から考えます</string>
+    <string name="rest_ui_routes_summary">使えるルートは %1$d 件、合計 %2$d ステップ。同じ言葉なら次回は先にその通り実行します</string>
+    <string name="rest_ui_routes_miss_with_seen">前回は一致しませんでした: %1$s（実際の表示: %2$s）</string>
+    <string name="rest_ui_routes_exported">エクスポートしました: %1$s</string>
+    <string name="rest_ui_routes_name_it">名前を付ける</string>
+    <string name="rest_ui_routes_rename">名前を変更</string>
+    <string name="rest_ui_routes_rename_title">このルートに名前を付ける</string>
+    <string name="rest_ui_routes_rename_hint">例: 朝の三つの用事</string>
+
+    <!-- 人に近いペースの適用範囲 -->
+    <string name="rest_ui_pace_scoped_title">選んだアプリだけで人に近いペース</string>
+    <string name="rest_ui_pace_scoped_off">オフ: すべてのアプリで人に近いペースになります</string>
+    <string name="rest_ui_pace_scoped_none">既定でオン · まだアプリを選んでいないので、すべてのアプリに適用中</string>
+    <string name="rest_ui_pace_scoped_some">既定でオン · %1$d 個のアプリに適用、ほかのアプリは標準のまま</string>
+    <string name="rest_ui_pace_note">今は人に近いペースではないため、切り替えるまで反映されません</string>
+    <string name="rest_ui_pace_apps_title">どのアプリを人に近いペースにするか</string>
+    <string name="rest_ui_pace_apps_all">すべてのアプリ</string>
+    <string name="rest_ui_pace_apps_count">%1$d 個のアプリ</string>
+    <string name="rest_ui_pace_apps_pick_title">人に近いペースを適用するアプリ</string>
+    <string name="rest_ui_pace_apps_pick_intro">何も選ばなければすべてのアプリが人に近いペースになり、選ぶとそのアプリだけ適用されます。ほかは標準のペースです。</string>
+</resources>

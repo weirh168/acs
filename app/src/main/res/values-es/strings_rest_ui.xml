@@ -1,0 +1,53 @@
+<resources>
+    <!-- Opciones de desarrollador -->
+    <string name="rest_ui_dev_page_title">Ajustes avanzados</string>
+    <string name="rest_ui_dev_page_note">Para diagnosticar fallos; normalmente no hace falta tocar nada</string>
+    <string name="rest_ui_dev_page_note_sub">Los cambios se aplican desde la próxima ejecución</string>
+    <string name="rest_ui_dev_preset_fast">Más rápido y más económico</string>
+    <string name="rest_ui_dev_preset_balanced">Equilibrado (recomendado)</string>
+    <string name="rest_ui_dev_preset_accurate">Más preciso y estable</string>
+    <string name="rest_ui_dev_preset_current">En uso</string>
+    <string name="rest_ui_dev_preset_custom">Personalizado · %1$d ajustes difieren de Equilibrado · toca Equilibrado para volver</string>
+    <string name="rest_ui_dev_experiments_off">Desactivar todos los experimentos</string>
+    <string name="rest_ui_dev_recent_runs">%1$d ejecuciones recientes</string>
+    <string name="rest_ui_dev_recent_stats">Media %1$.1f s por paso · %2$d de %3$d con éxito</string>
+    <string name="rest_ui_dev_diagnostics_note">Registros recientes de recordatorios, respuesta de llamadas y autocomprobaciones; mira aquí primero si algo falla</string>
+
+    <!-- Grabación manual -->
+    <string name="rest_ui_macro_stats">%1$d pasos · usada %2$d veces</string>
+    <string name="rest_ui_macro_misses">%1$d fallos</string>
+    <string name="rest_ui_macro_step">%1$s (%2$d ms después)</string>
+    <string name="rest_ui_macro_step_delete">Eliminar</string>
+    <string name="rest_ui_macro_last_step">Solo queda este paso; para eliminar la macro completa, usa Eliminar abajo</string>
+    <string name="rest_ui_macro_step_deleted">Paso %1$d eliminado</string>
+    <string name="rest_ui_macro_no_a11y">La accesibilidad no está conectada, así que no puede reproducir</string>
+    <string name="rest_ui_macro_replay_done">Reproducción terminada (%1$d/%2$d pasos)</string>
+    <string name="rest_ui_macro_counts_cleared">Contadores a cero</string>
+    <string name="rest_ui_macro_clear_counts">Poner a cero</string>
+
+    <!-- Rutas guardadas -->
+    <string name="rest_ui_routes_skip_group">Última vez</string>
+    <string name="rest_ui_routes_skip_body">La última tarea no se guardó como ruta: %1$s</string>
+    <string name="rest_ui_routes_replay_title">Seguir las rutas guardadas</string>
+    <string name="rest_ui_routes_replay_on">Activado: las mismas palabras se reproducen directamente, sin gastar modelo</string>
+    <string name="rest_ui_routes_replay_off">Desactivado: el modelo lo piensa de nuevo cada vez</string>
+    <string name="rest_ui_routes_summary">%1$d rutas disponibles, %2$d pasos en total; las mismas palabras se reproducen antes la próxima vez</string>
+    <string name="rest_ui_routes_miss_with_seen">Última discrepancia: %1$s (se vio %2$s)</string>
+    <string name="rest_ui_routes_exported">Exportado: %1$s</string>
+    <string name="rest_ui_routes_name_it">Poner un nombre</string>
+    <string name="rest_ui_routes_rename">Cambiar nombre</string>
+    <string name="rest_ui_routes_rename_title">Ponle un nombre a esta ruta</string>
+    <string name="rest_ui_routes_rename_hint">Por ejemplo: las tres cosas de la mañana</string>
+
+    <!-- Alcance del ritmo como una persona -->
+    <string name="rest_ui_pace_scoped_title">Como una persona solo en las apps elegidas</string>
+    <string name="rest_ui_pace_scoped_off">Desactivado: todas las apps van como una persona</string>
+    <string name="rest_ui_pace_scoped_none">Activado por defecto · aún no hay apps elegidas, así que se aplica a todas</string>
+    <string name="rest_ui_pace_scoped_some">Activado por defecto · %1$d seleccionadas; las demás siguen en Estándar</string>
+    <string name="rest_ui_pace_note">ahora no está en Como una persona, así que no surtirá efecto hasta cambiarlo</string>
+    <string name="rest_ui_pace_apps_title">En qué apps usar Como una persona</string>
+    <string name="rest_ui_pace_apps_all">Todas las apps</string>
+    <string name="rest_ui_pace_apps_count">%1$d seleccionadas</string>
+    <string name="rest_ui_pace_apps_pick_title">En qué apps actuar como una persona</string>
+    <string name="rest_ui_pace_apps_pick_intro">Si no eliges ninguna, todas las apps actúan como una persona; si eliges algunas, solo esas lo hacen y el resto sigue el ritmo estándar.</string>
+</resources>

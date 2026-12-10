@@ -450,19 +450,20 @@ fun DuringWorkScreen(
             run {
                 // 这两项一直摆着（默认常开），不随上面选了快/标准而消失；只在“像人”时真正生效
                 var picking by remember { mutableStateOf(false) }
-                val idleHint = if (operatingPace == OperatingPace.HUMAN) "" else "（当前不是像人，切到像人才生效）"
+                val idleHint = if (operatingPace == OperatingPace.HUMAN) "" else " · " + stringResource(R.string.rest_ui_pace_note)
                 ListRow(
-                    MikaIcons.Gear, "只在选中的 App 里像人",
+                    MikaIcons.Gear, stringResource(R.string.rest_ui_pace_scoped_title),
                     when {
-                        !humanPaceScoped -> "已关闭：所有 App 都像人"
-                        humanPaceApps.isEmpty() -> "默认开 · 还没选 App，暂时按全部 App 走" + idleHint
-                        else -> "默认开 · " + humanPaceApps.size.toString() + " 个 App，其他 App 按标准走" + idleHint
+                        !humanPaceScoped -> stringResource(R.string.rest_ui_pace_scoped_off)
+                        humanPaceApps.isEmpty() -> stringResource(R.string.rest_ui_pace_scoped_none) + idleHint
+                        else -> stringResource(R.string.rest_ui_pace_scoped_some, humanPaceApps.size) + idleHint
                     },
                     onClick = { onHumanPaceScoped(!humanPaceScoped) },
                 ) { MikaSwitch(humanPaceScoped, onHumanPaceScoped, Modifier.testTag("work-pace-scoped")) }
                 ListRow(
-                    MikaIcons.Gear, "只在哪些 App 像人",
-                    if (humanPaceApps.isEmpty()) "全部 App" else humanPaceApps.size.toString() + " 个 App" + idleHint,
+                    MikaIcons.Gear, stringResource(R.string.rest_ui_pace_apps_title),
+                    if (humanPaceApps.isEmpty()) stringResource(R.string.rest_ui_pace_apps_all)
+                    else stringResource(R.string.rest_ui_pace_apps_count, humanPaceApps.size) + idleHint,
                     onClick = { picking = true },
                 ) { RowChevron() }
                 if (picking) PaceAppsDialog(
@@ -824,10 +825,10 @@ fun RoutesScreen(
             }
         }
         skip?.takeIf { it.isNotBlank() }?.let { why ->
-            GroupLabel("上次")
+            GroupLabel(stringResource(R.string.rest_ui_routes_skip_group))
             GroupCard {
                 Text(
-                    "上次任务没录成做法：" + why,
+                    stringResource(R.string.rest_ui_routes_skip_body, why),
                     Modifier.padding(16.dp), style = MikaType.Caption, color = MikaTheme.colors.warn,
                 )
             }
@@ -837,9 +838,9 @@ fun RoutesScreen(
                 Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text("照做法快速执行", style = MikaType.BodyStrong)
+                    Text(stringResource(R.string.rest_ui_routes_replay_title), style = MikaType.BodyStrong)
                     Text(
-                        if (replayOn) "开着：做过的原话直接照着做，不再花模型" else "关着：每次都让模型重新想一遍",
+                        if (replayOn) stringResource(R.string.rest_ui_routes_replay_on) else stringResource(R.string.rest_ui_routes_replay_off),
                         style = MikaType.Caption, color = MikaTheme.colors.ink3,
                     )
                 }
@@ -850,7 +851,7 @@ fun RoutesScreen(
         val usable = list.count { !it.disabled }
         if (list.isNotEmpty()) {
             Text(
-                "能用 $usable 条做法，共 " + list.sumOf { it.steps.size } + " 步；重做同样的原话时会先照着做",
+                stringResource(R.string.rest_ui_routes_summary, usable, list.sumOf { it.steps.size }),
                 Modifier.padding(horizontal = 16.dp, vertical = 4.dp), style = MikaType.Caption, color = MikaTheme.colors.ink3,
             )
         }
@@ -878,13 +879,14 @@ fun RoutesScreen(
                                 }
                                 r.missReason?.let { why ->
                                     Text(
-                                        "上次对不上：" + why + (r.missSeen?.let { "（实际看到 " + it + "）" } ?: ""),
+                                        r.missSeen?.let { stringResource(R.string.rest_ui_routes_miss_with_seen, why, it) }
+                                            ?: stringResource(R.string.routes_miss_reason, why),
                                         style = MikaType.Caption, color = MikaTheme.colors.warn,
                                     )
                                 }
                                 androidx.compose.foundation.layout.Row {
-                                    TextButton({ val f = java.io.File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "routes").apply { mkdirs() }; val out = java.io.File(f, r.id + ".yaml"); runCatching { out.writeText(com.wangzan101.mika.core.replay.RouteYaml.of(r)) }; android.widget.Toast.makeText(ctx, "已导出：" + out.absolutePath, android.widget.Toast.LENGTH_LONG).show() }) { Text(stringResource(R.string.routes_export)) }
-                                    TextButton({ renaming = r; renameText = r.label ?: "" }) { Text(if (r.label == null) "起个名字" else "改名") }
+                                    TextButton({ val f = java.io.File(ctx.getExternalFilesDir(null) ?: ctx.filesDir, "routes").apply { mkdirs() }; val out = java.io.File(f, r.id + ".yaml"); runCatching { out.writeText(com.wangzan101.mika.core.replay.RouteYaml.of(r)) }; android.widget.Toast.makeText(ctx, tr(R.string.rest_ui_routes_exported, out.absolutePath), android.widget.Toast.LENGTH_LONG).show() }) { Text(stringResource(R.string.routes_export)) }
+                                    TextButton({ renaming = r; renameText = r.label ?: "" }) { Text(if (r.label == null) stringResource(R.string.rest_ui_routes_name_it) else stringResource(R.string.rest_ui_routes_rename)) }
                                     TextButton({ onToggle(r.id) }) {
                                         Text(stringResource(if (r.disabled) R.string.routes_enable else R.string.routes_disable))
                                     }
@@ -900,7 +902,7 @@ fun RoutesScreen(
     renaming?.let { target ->
         MikaDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("给它起个名字") },
+            title = { Text(stringResource(R.string.rest_ui_routes_rename_title)) },
             text = {
                 androidx.compose.foundation.text.BasicTextField(
                     value = renameText,
@@ -909,7 +911,7 @@ fun RoutesScreen(
                     textStyle = MikaType.Body.copy(color = MikaTheme.colors.ink),
                     decorationBox = { inner ->
                         Text(
-                            if (renameText.isEmpty()) "比如：早上的三件事" else renameText,
+                            if (renameText.isEmpty()) stringResource(R.string.rest_ui_routes_rename_hint) else renameText,
                             style = MikaType.Body,
                             color = if (renameText.isEmpty()) MikaTheme.colors.ink3 else MikaTheme.colors.ink,
                         )
@@ -1035,11 +1037,11 @@ private fun PaceAppsDialog(
     var picked by remember { mutableStateOf(selected) }
     MikaDialog(
         onDismissRequest = onDismiss,
-        title = { Text("\u50cf\u4eba\u5bf9\u54ea\u4e9b App \u751f\u6548") },
+        title = { Text(stringResource(R.string.rest_ui_pace_apps_pick_title)) },
         text = {
             Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
                 Text(
-                    "\u4e00\u4e2a\u4e0d\u9009 = \u5168\u90e8 App\u90fd\u50cf\u4eba\uff1b\u9009\u4e86\u53ea\u5bf9\u8fd9\u51e0\u4e2a\u751f\u6548\uff0c\u5176\u4ed6 App \u6309\u6807\u51c6\u8282\u594f\u3002",
+                    stringResource(R.string.rest_ui_pace_apps_pick_intro),
                     fontSize = 12.sp, color = MikaTheme.colors.ink3, modifier = Modifier.padding(bottom = 8.dp),
                 )
                 apps.forEach { (pkg, label) ->
@@ -1059,7 +1061,7 @@ private fun PaceAppsDialog(
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onSave(picked) }) { Text("\u4fdd\u5b58") } },
-        dismissButton = { TextButton(onClick = onDismiss) { Text("\u53d6\u6d88") } },
+        confirmButton = { TextButton(onClick = { onSave(picked) }) { Text(stringResource(R.string.save)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
 }

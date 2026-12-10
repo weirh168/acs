@@ -1,0 +1,53 @@
+<resources>
+    <!-- تنظیمات توسعه‌دهنده -->
+    <string name="rest_ui_dev_page_title">تنظیمات پیشرفته</string>
+    <string name="rest_ui_dev_page_note">برای عیب‌یابی است؛ معمولاً نیازی به تغییرش نیست</string>
+    <string name="rest_ui_dev_page_note_sub">تغییرات از اجرای بعدی اعمال می‌شود</string>
+    <string name="rest_ui_dev_preset_fast">سریع‌تر و کم‌هزینه‌تر</string>
+    <string name="rest_ui_dev_preset_balanced">متعادل (پیشنهادی)</string>
+    <string name="rest_ui_dev_preset_accurate">دقیق‌تر و پایدارتر</string>
+    <string name="rest_ui_dev_preset_current">کنونی</string>
+    <string name="rest_ui_dev_preset_custom">سفارشی‌شده · %1$d مورد با «متعادل» تفاوت دارد · برای بازگشت «متعادل» را بزنید</string>
+    <string name="rest_ui_dev_experiments_off">خاموش کردن همهٔ آزمایش‌ها</string>
+    <string name="rest_ui_dev_recent_runs">%1$d اجرای اخیر</string>
+    <string name="rest_ui_dev_recent_stats">میانگین %1$.1f ثانیه در هر گام · موفق %2$d از %3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">سوابق اخیر یادآورها، پاسخ به تماس و خودآزمایی؛ اگر مشکلی پیش آمد اول اینجا را ببینید</string>
+
+    <!-- ضبط دستی -->
+    <string name="rest_ui_macro_stats">%1$d گام · %2$d بار استفاده</string>
+    <string name="rest_ui_macro_misses">%1$d ناموفق</string>
+    <string name="rest_ui_macro_step">%1$s (پس از %2$d میلی‌ثانیه)</string>
+    <string name="rest_ui_macro_step_delete">حذف</string>
+    <string name="rest_ui_macro_last_step">تنها همین گام باقی مانده است؛ برای حذف کل ماکرو از «حذف» در پایین استفاده کنید</string>
+    <string name="rest_ui_macro_step_deleted">گام %1$d حذف شد</string>
+    <string name="rest_ui_macro_no_a11y">دسترس‌پذیری متصل نیست، پس بازپخش ممکن نیست</string>
+    <string name="rest_ui_macro_replay_done">بازپخش کامل شد (%1$d/%2$d گام)</string>
+    <string name="rest_ui_macro_counts_cleared">شمارنده‌ها صفر شد</string>
+    <string name="rest_ui_macro_clear_counts">صفر کردن</string>
+
+    <!-- مسیرهای ذخیره‌شده -->
+    <string name="rest_ui_routes_skip_group">بار قبل</string>
+    <string name="rest_ui_routes_skip_body">وظیفهٔ قبل به‌عنوان مسیر ثبت نشد: %1$s</string>
+    <string name="rest_ui_routes_replay_title">اجرا بر اساس مسیرهای ذخیره‌شده</string>
+    <string name="rest_ui_routes_replay_on">روشن: همان جمله‌ها مستقیم اجرا می‌شود و مدل مصرف نمی‌شود</string>
+    <string name="rest_ui_routes_replay_off">خاموش: هر بار مدل از نو فکر می‌کند</string>
+    <string name="rest_ui_routes_summary">%1$d مسیر قابل استفاده، در مجموع %2$d گام؛ دفعهٔ بعد همان جمله‌ها اول اجرا می‌شوند</string>
+    <string name="rest_ui_routes_miss_with_seen">آخرین ناهمخوانی: %1$s (دیده شد %2$s)</string>
+    <string name="rest_ui_routes_exported">برون‌ریزی شد: %1$s</string>
+    <string name="rest_ui_routes_name_it">نام‌گذاری</string>
+    <string name="rest_ui_routes_rename">تغییر نام</string>
+    <string name="rest_ui_routes_rename_title">برای این مسیر نامی بگذارید</string>
+    <string name="rest_ui_routes_rename_hint">مثلاً: سه کار صبح</string>
+
+    <!-- دامنهٔ سرعت شبیه انسان -->
+    <string name="rest_ui_pace_scoped_title">شبیه انسان فقط در برنامه‌های انتخاب‌شده</string>
+    <string name="rest_ui_pace_scoped_off">خاموش: همهٔ برنامه‌ها شبیه انسان کار می‌کنند</string>
+    <string name="rest_ui_pace_scoped_none">پیش‌فرض روشن · هنوز برنامه‌ای انتخاب نشده، پس برای همه اعمال می‌شود</string>
+    <string name="rest_ui_pace_scoped_some">پیش‌فرض روشن · %1$d برنامه انتخاب شده؛ بقیه با سرعت معمولی</string>
+    <string name="rest_ui_pace_note">اکنون حالت شبیه انسان نیست، پس تا تغییر ندهید اثری ندارد</string>
+    <string name="rest_ui_pace_apps_title">کدام برنامه‌ها شبیه انسان باشند</string>
+    <string name="rest_ui_pace_apps_all">همهٔ برنامه‌ها</string>
+    <string name="rest_ui_pace_apps_count">%1$d انتخاب‌شده</string>
+    <string name="rest_ui_pace_apps_pick_title">برنامه‌هایی که شبیه انسان باشند</string>
+    <string name="rest_ui_pace_apps_pick_intro">اگر چیزی انتخاب نکنید همهٔ برنامه‌ها شبیه انسان می‌شوند؛ اگر چند برنامه انتخاب کنید فقط همان‌ها این‌گونه‌اند و بقیه با سرعت معمولی.</string>
+</resources>

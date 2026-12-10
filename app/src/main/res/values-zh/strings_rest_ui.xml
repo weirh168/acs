@@ -1,0 +1,53 @@
+<resources>
+    <!-- 开发者选项 -->
+    <string name="rest_ui_dev_page_title">进阶设置</string>
+    <string name="rest_ui_dev_page_note">排障用，平时不用动</string>
+    <string name="rest_ui_dev_page_note_sub">改动从下一次执行开始生效</string>
+    <string name="rest_ui_dev_preset_fast">更快更省</string>
+    <string name="rest_ui_dev_preset_balanced">平衡（推荐）</string>
+    <string name="rest_ui_dev_preset_accurate">更准更稳</string>
+    <string name="rest_ui_dev_preset_current">当前</string>
+    <string name="rest_ui_dev_preset_custom">已自定义 · 与「平衡」相差 %1$d 项 · 点「平衡」可改回</string>
+    <string name="rest_ui_dev_experiments_off">全部关实验</string>
+    <string name="rest_ui_dev_recent_runs">最近 %1$d 次</string>
+    <string name="rest_ui_dev_recent_stats">平均 %1$.1f 秒/步 · 成功 %2$d/%3$d</string>
+    <string name="rest_ui_dev_diagnostics_note">提醒、代接、自检的最近记录，出问题先看这里</string>
+
+    <!-- 手动录制 -->
+    <string name="rest_ui_macro_stats">%1$d 步 · 用到 %2$d 次</string>
+    <string name="rest_ui_macro_misses">没成 %1$d 次</string>
+    <string name="rest_ui_macro_step">%1$s（隔 %2$dms）</string>
+    <string name="rest_ui_macro_step_delete">删</string>
+    <string name="rest_ui_macro_last_step">只剩最后一步了,整条删掉请用下面的「删除」</string>
+    <string name="rest_ui_macro_step_deleted">已删掉第 %1$d 步</string>
+    <string name="rest_ui_macro_no_a11y">无障碍没连上,没法回放</string>
+    <string name="rest_ui_macro_replay_done">回放完成（%1$d/%2$d 步）</string>
+    <string name="rest_ui_macro_counts_cleared">计数已清零</string>
+    <string name="rest_ui_macro_clear_counts">清零</string>
+
+    <!-- 记住的操作路线 -->
+    <string name="rest_ui_routes_skip_group">上次</string>
+    <string name="rest_ui_routes_skip_body">上次任务没录成做法：%1$s</string>
+    <string name="rest_ui_routes_replay_title">照做法快速执行</string>
+    <string name="rest_ui_routes_replay_on">开着：做过的原话直接照着做，不再花模型</string>
+    <string name="rest_ui_routes_replay_off">关着：每次都让模型重新想一遍</string>
+    <string name="rest_ui_routes_summary">能用 %1$d 条做法，共 %2$d 步；重做同样的原话时会先照着做</string>
+    <string name="rest_ui_routes_miss_with_seen">上次对不上：%1$s（实际看到 %2$s）</string>
+    <string name="rest_ui_routes_exported">已导出：%1$s</string>
+    <string name="rest_ui_routes_name_it">起个名字</string>
+    <string name="rest_ui_routes_rename">改名</string>
+    <string name="rest_ui_routes_rename_title">给它起个名字</string>
+    <string name="rest_ui_routes_rename_hint">比如：早上的三件事</string>
+
+    <!-- 像人节奏的适用范围 -->
+    <string name="rest_ui_pace_scoped_title">只在选中的 App 里像人</string>
+    <string name="rest_ui_pace_scoped_off">已关闭：所有 App 都像人</string>
+    <string name="rest_ui_pace_scoped_none">默认开 · 还没选 App，暂时按全部 App 走</string>
+    <string name="rest_ui_pace_scoped_some">默认开 · %1$d 个 App，其他 App 按标准走</string>
+    <string name="rest_ui_pace_note">当前不是像人，切到像人才生效</string>
+    <string name="rest_ui_pace_apps_title">只在哪些 App 像人</string>
+    <string name="rest_ui_pace_apps_all">全部 App</string>
+    <string name="rest_ui_pace_apps_count">%1$d 个 App</string>
+    <string name="rest_ui_pace_apps_pick_title">像人对哪些 App 生效</string>
+    <string name="rest_ui_pace_apps_pick_intro">一个不选 = 全部 App 都像人；选了只对这几个生效，其他 App 按标准节奏。</string>
+</resources>
