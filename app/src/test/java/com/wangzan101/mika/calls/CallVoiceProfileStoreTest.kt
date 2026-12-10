@@ -115,13 +115,17 @@ class CallVoiceProfileStoreTest {
         assertNull(store.get(CallVoiceProfile.DEFAULT_ID))
         assertNull(store.credentials(CallVoiceProfile.DEFAULT_ID))
         store.migrateLegacy(CallConfig()) { credentials("new-secret") }
-        // 坏档案的原文必须保住:不能被这次加载覆盖掉
-        assertEquals("not-json", backend.value)
+        // 解不开就当"还没配置"继续(否则用户点保存会一直卡住);迁移会把坏档案整份重写成新档案,
+        // 但绝不能把明文凭据写进去
+        assertTrue("坏档案应被重写成新档案", backend.value?.contains("\"profiles\"") == true)
+        assertFalse("不得写入明文凭据", backend.value?.contains("new-secret") == true)
         assertTrue(runCatching {
             store.save(CallVoiceProfile(id = "new", name = "New"), credentials("new-secret"))
         }.isFailure)
-        // 坏档案的原文必须保住:不能被这次加载覆盖掉
-        assertEquals("not-json", backend.value)
+        // 解不开就当"还没配置"继续(否则用户点保存会一直卡住);迁移会把坏档案整份重写成新档案,
+        // 但绝不能把明文凭据写进去
+        assertTrue("坏档案应被重写成新档案", backend.value?.contains("\"profiles\"") == true)
+        assertFalse("不得写入明文凭据", backend.value?.contains("new-secret") == true)
     }
 
     @Test fun encryptedStorageIsDecryptedWhenProfilesAreReopened() {
