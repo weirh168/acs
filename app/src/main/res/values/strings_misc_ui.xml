@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Douyin screen -->
+    <string name="misc_ui_douyin_title">Douyin</string>
+    <string name="misc_ui_douyin_status_untested">Not tested yet</string>
+    <string name="misc_ui_douyin_bridge_group">Douyin bridge on your computer</string>
+    <string name="misc_ui_douyin_url_label">Computer address, e.g. http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">Bridge token (on the computer: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">Save and test</string>
+    <string name="misc_ui_douyin_test_only">Test connection only</string>
+    <string name="misc_ui_douyin_auth_group">Authorization</string>
+    <string name="misc_ui_douyin_auth_hint">The official CLI sign-in lasts one day. When it expires, scan a new QR code here instead of going back to the computer.</string>
+    <string name="misc_ui_douyin_qr_generating">Generating QR code…</string>
+    <string name="misc_ui_douyin_qr_failed">Could not generate the code. Check first that the bridge on the computer is running and that the token matches.</string>
+    <string name="misc_ui_douyin_auth_still_valid">The current authorization is still valid%1$s. No new scan is needed. To switch accounts or force a new sign-in, tap “Sign out” first.</string>
+    <string name="misc_ui_douyin_no_qr_retry">No QR code this time. Tap again to retry.</string>
+    <string name="misc_ui_douyin_qr_image_failed">Could not fetch the QR code image</string>
+    <string name="misc_ui_douyin_scan_hint">Scan the QR code below with the Douyin app (valid for about 14 minutes). You do not need to tap anything after scanning; this screen confirms automatically.</string>
+    <string name="misc_ui_douyin_auth_ok">Authorized</string>
+    <string name="misc_ui_douyin_timeout">Waited too long without a scan. Tap the button above to try again.</string>
+    <string name="misc_ui_douyin_scan_login">Scan QR code to sign in</string>
+    <string name="misc_ui_douyin_signed_out">Signed out of the current authorization. Tap “Scan QR code to sign in” to get a QR code.</string>
+    <string name="misc_ui_douyin_signout_failed">Sign-out failed. Check the bridge on the computer.</string>
+    <string name="misc_ui_douyin_signout">Sign out</string>
+    <string name="misc_ui_douyin_auth_ok_auto">Authorized (no scan needed)</string>
+    <string name="misc_ui_douyin_auto_auth">Authorize automatically (no scan)</string>
+    <string name="misc_ui_douyin_qr_desc">Douyin sign-in QR code</string>
+    <string name="misc_ui_douyin_footer">Douyin access is read-only: profiles, posts and comments can be read. Publishing posts and comments is not connected yet; the plan will be shown to you first each time.</string>
+
+    <!-- Skills: built-in skill list -->
+    <string name="misc_ui_builtin_skills">Built-in skills</string>
+    <string name="misc_ui_delete">Delete</string>
+    <string name="misc_ui_builtin_all_deleted">All built-in skills are deleted. You can restore them below</string>
+    <string name="misc_ui_builtin_deleted_count">%1$d built-in skills deleted</string>
+    <string name="misc_ui_builtin_deleted_note">Deleted ones are hidden and cannot be searched. They work as before once restored</string>
+    <string name="misc_ui_builtin_delete_note">Deleting only removes them from the list; the bundled text stays. They work as before once restored.</string>
+    <string name="misc_ui_builtin_delete_title">Delete built-in skill</string>
+    <string name="misc_ui_builtin_delete_body">“%1$s” will disappear from the list and cannot be searched. The bundled text is not deleted and can be restored when needed.</string>
+
+    <!-- My data screen -->
+    <string name="misc_ui_my_data_title">What it remembers about me</string>
+    <string name="misc_ui_my_data_local_only">Everything stays on this phone and is never uploaded</string>
+    <string name="misc_ui_my_data_memories">Things it remembers</string>
+    <string name="misc_ui_my_data_memories_note">Preferences and addresses you mentioned</string>
+    <string name="misc_ui_my_data_learned">Habits it learned</string>
+    <string name="misc_ui_my_data_logins">Websites you signed in to</string>
+    <string name="misc_ui_my_data_logins_note">Sign in again here when it expires</string>
+    <string name="misc_ui_my_data_conversations">Conversation history</string>
+    <string name="misc_ui_my_data_conversations_note">View, delete and export</string>
+    <string name="misc_ui_my_data_unit_items">items</string>
+    <string name="misc_ui_my_data_unit_accounts">accounts</string>
+    <string name="misc_ui_my_data_unit_chats">chats</string>
+    <string name="misc_ui_my_data_export">Export my data</string>
+    <string name="misc_ui_my_data_export_note">Metadata only: counts, titles and domains, without conversation text</string>
+    <string name="misc_ui_my_data_exporting">Exporting…</string>
+    <string name="misc_ui_my_data_exported">Exported: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">Export failed</string>
+    <string name="misc_ui_my_data_clear_all">Clear all my data</string>
+    <string name="misc_ui_my_data_clear_note">Deletes memories and sign-ins only; call records are untouched</string>
+    <string name="misc_ui_my_data_clear_footer">After deleting, the AI will meet you again. Calls you already took are not affected.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">Clear all my data?</string>
+
+    <!-- Run trace settings -->
+    <string name="misc_ui_trace_warn_badge">Note</string>
+    <string name="misc_ui_trace_usage">%1$d MiB used · %2$d MiB limit</string>
+    <string name="misc_ui_trace_export_support">Export logs for support</string>
+    <string name="misc_ui_trace_export_support_note">Includes device model and version; send it to support</string>
+    <string name="misc_ui_trace_exported">Exported: %1$s</string>
+    <string name="misc_ui_trace_clear_all">Clear all logs</string>
+    <string name="misc_ui_trace_clear_note">Deletes logs only; call records are not affected</string>
+    <string name="misc_ui_trace_clear_confirm_title">Clear all logs?</string>
+    <string name="misc_ui_trace_clear_confirm_body">Detailed logging will be turned off and saved run records deleted. Call records are not affected.</string>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Layar Douyin -->
+    <string name="misc_ui_douyin_title">Douyin</string>
+    <string name="misc_ui_douyin_status_untested">Koneksi belum pernah diuji</string>
+    <string name="misc_ui_douyin_bridge_group">Jembatan Douyin di komputer</string>
+    <string name="misc_ui_douyin_url_label">Alamat komputer, misalnya http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">Token jembatan (di komputer: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">Simpan dan uji</string>
+    <string name="misc_ui_douyin_test_only">Uji koneksi saja</string>
+    <string name="misc_ui_douyin_auth_group">Otorisasi</string>
+    <string name="misc_ui_douyin_auth_hint">Login CLI resmi hanya berlaku satu hari. Setelah kedaluwarsa, pindai kode QR baru di sini tanpa perlu kembali ke komputer.</string>
+    <string name="misc_ui_douyin_qr_generating">Membuat kode QR…</string>
+    <string name="misc_ui_douyin_qr_failed">Gagal membuat kode. Pastikan dulu jembatan di komputer berjalan dan tokennya cocok.</string>
+    <string name="misc_ui_douyin_auth_still_valid">Otorisasi saat ini masih berlaku%1$s. Tidak perlu memindai ulang. Untuk berganti akun atau memaksa login ulang, tekan “Keluar dari otorisasi” dulu.</string>
+    <string name="misc_ui_douyin_no_qr_retry">Kali ini kode QR tidak didapat. Tekan lagi untuk mencoba.</string>
+    <string name="misc_ui_douyin_qr_image_failed">Gambar kode QR tidak bisa diambil</string>
+    <string name="misc_ui_douyin_scan_hint">Pindai kode QR di bawah dengan aplikasi Douyin (berlaku sekitar 14 menit). Setelah memindai tidak perlu menekan apa pun; layar ini mengonfirmasi otomatis.</string>
+    <string name="misc_ui_douyin_auth_ok">Otorisasi berhasil</string>
+    <string name="misc_ui_douyin_timeout">Menunggu terlalu lama tanpa pemindaian. Tekan tombol di atas untuk mencoba lagi.</string>
+    <string name="misc_ui_douyin_scan_login">Pindai kode QR untuk masuk</string>
+    <string name="misc_ui_douyin_signed_out">Anda telah keluar dari otorisasi saat ini. Tekan “Pindai kode QR untuk masuk” untuk mendapatkan kode QR.</string>
+    <string name="misc_ui_douyin_signout_failed">Gagal keluar. Periksa jembatan di komputer.</string>
+    <string name="misc_ui_douyin_signout">Keluar dari otorisasi</string>
+    <string name="misc_ui_douyin_auth_ok_auto">Otorisasi berhasil (tanpa memindai)</string>
+    <string name="misc_ui_douyin_auto_auth">Otorisasi otomatis (tanpa memindai)</string>
+    <string name="misc_ui_douyin_qr_desc">Kode QR masuk Douyin</string>
+    <string name="misc_ui_douyin_footer">Akses Douyin hanya baca: profil, postingan, dan komentar bisa dilihat. Menerbitkan postingan dan komentar belum tersambung; rencananya akan ditampilkan dulu setiap kali.</string>
+
+    <!-- Keterampilan: daftar keterampilan bawaan -->
+    <string name="misc_ui_builtin_skills">Keterampilan bawaan</string>
+    <string name="misc_ui_delete">Hapus</string>
+    <string name="misc_ui_builtin_all_deleted">Semua keterampilan bawaan sudah dihapus. Anda bisa memulihkannya di bawah</string>
+    <string name="misc_ui_builtin_deleted_count">%1$d keterampilan bawaan dihapus</string>
+    <string name="misc_ui_builtin_deleted_note">Yang dihapus tidak ditampilkan dan tidak bisa dicari. Setelah dipulihkan berfungsi seperti biasa</string>
+    <string name="misc_ui_builtin_delete_note">Menghapus hanya mengeluarkannya dari daftar; teks bawaannya tetap ada. Setelah dipulihkan berfungsi seperti biasa.</string>
+    <string name="misc_ui_builtin_delete_title">Hapus keterampilan bawaan</string>
+    <string name="misc_ui_builtin_delete_body">“%1$s” akan hilang dari daftar dan tidak bisa dicari. Teks bawaannya tidak dihapus dan bisa dipulihkan saat dibutuhkan.</string>
+
+    <!-- Data saya -->
+    <string name="misc_ui_my_data_title">Apa yang diingatnya tentang saya</string>
+    <string name="misc_ui_my_data_local_only">Semuanya hanya di ponsel ini, tidak diunggah</string>
+    <string name="misc_ui_my_data_memories">Hal yang diingat</string>
+    <string name="misc_ui_my_data_memories_note">Preferensi dan alamat yang Anda sebutkan</string>
+    <string name="misc_ui_my_data_learned">Cara yang dipelajarinya</string>
+    <string name="misc_ui_my_data_logins">Situs yang pernah Anda masuki</string>
+    <string name="misc_ui_my_data_logins_note">Masuk lagi di sini saat kedaluwarsa</string>
+    <string name="misc_ui_my_data_conversations">Riwayat percakapan</string>
+    <string name="misc_ui_my_data_conversations_note">Bisa dilihat, dihapus, dan diekspor</string>
+    <string name="misc_ui_my_data_unit_items">item</string>
+    <string name="misc_ui_my_data_unit_accounts">akun</string>
+    <string name="misc_ui_my_data_unit_chats">percakapan</string>
+    <string name="misc_ui_my_data_export">Ekspor data saya</string>
+    <string name="misc_ui_my_data_export_note">Hanya metadata: jumlah, judul, dan domain, tanpa teks percakapan</string>
+    <string name="misc_ui_my_data_exporting">Mengekspor…</string>
+    <string name="misc_ui_my_data_exported">Diekspor: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">Ekspor gagal</string>
+    <string name="misc_ui_my_data_clear_all">Hapus semua data saya</string>
+    <string name="misc_ui_my_data_clear_note">Hanya menghapus ingatan dan login; riwayat panggilan tidak terpengaruh</string>
+    <string name="misc_ui_my_data_clear_footer">Setelah dihapus, AI akan mengenal Anda dari awal. Panggilan yang sudah Anda terima tidak terpengaruh.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">Hapus semua data saya?</string>
+
+    <!-- Pengaturan log eksekusi -->
+    <string name="misc_ui_trace_warn_badge">Perhatian</string>
+    <string name="misc_ui_trace_usage">Terpakai %1$d MiB · batas %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">Ekspor log untuk dukungan</string>
+    <string name="misc_ui_trace_export_support_note">Menyertakan model dan versi; kirim ke layanan pelanggan</string>
+    <string name="misc_ui_trace_exported">Diekspor: %1$s</string>
+    <string name="misc_ui_trace_clear_all">Hapus semua log</string>
+    <string name="misc_ui_trace_clear_note">Hanya menghapus log; riwayat panggilan tidak terpengaruh</string>
+    <string name="misc_ui_trace_clear_confirm_title">Hapus semua log?</string>
+    <string name="misc_ui_trace_clear_confirm_body">Log detail akan dimatikan dan catatan proses yang tersimpan dihapus. Riwayat panggilan tidak terpengaruh.</string>
+</resources>

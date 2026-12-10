@@ -115,7 +115,7 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
         }
         val shown = builtins.filter { it.name !in hidden }
         if (builtins.isNotEmpty()) {
-            GroupLabel("内置技能")
+            GroupLabel(stringResource(R.string.misc_ui_builtin_skills))
             GroupCard {
                 shown.forEachIndexed { i, skill ->
                     val on = skill.name !in off
@@ -132,7 +132,7 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
                                     modifier = Modifier.testTag("builtin-skill-delete"),
                                 ) {
                                     Icon(
-                                        MikaIcons.Trash, contentDescription = "删除",
+                                        MikaIcons.Trash, contentDescription = stringResource(R.string.misc_ui_delete),
                                         tint = MikaTheme.colors.ink3, modifier = Modifier.size(20.dp),
                                     )
                                 }
@@ -140,10 +140,10 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
                         }
                     }
                 }
-                if (shown.isEmpty()) EmptyNote("内置技能都删掉了，下面可以恢复")
+                if (shown.isEmpty()) EmptyNote(stringResource(R.string.misc_ui_builtin_all_deleted))
             }
             if (hidden.isNotEmpty()) {
-                ListRow(null, "已删除 ${hidden.size} 个内置技能", "删掉的不会显示，也检索不到；恢复后照常用",
+                ListRow(null, stringResource(R.string.misc_ui_builtin_deleted_count, hidden.size), stringResource(R.string.misc_ui_builtin_deleted_note),
                     first = shown.isEmpty()) {
                     TextButton(onClick = {
                         // 删除时顺手关掉的，恢复时一并打开，免得回来还是关着的
@@ -153,11 +153,11 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
                         flags.setBuiltinSkillsOff(nextOff)
                         hidden = emptySet()
                         off = nextOff
-                    }) { Text("恢复") }
+                    }) { Text(stringResource(R.string.restore)) }
                 }
             }
             Text(
-                "删除只是从列表里拿掉，随包的正文还在；恢复后照常用。",
+                stringResource(R.string.misc_ui_builtin_delete_note),
                 style = MikaType.Caption, color = MikaTheme.colors.ink3,
                 modifier = Modifier.padding(start = 4.dp, top = 6.dp, bottom = 2.dp),
             )
@@ -166,8 +166,8 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
             val display = builtins.firstOrNull { it.name == name }?.display ?: name
             MikaDialog(
                 onDismissRequest = { deleting = null },
-                title = { Text("删除内置技能") },
-                text = { Text("「$display」会从列表里消失，也不会被检索到。随包的正文不会删掉，需要时可以恢复。") },
+                title = { Text(stringResource(R.string.misc_ui_builtin_delete_title)) },
+                text = { Text(stringResource(R.string.misc_ui_builtin_delete_body, display)) },
                 confirmButton = {
                     TextButton(onClick = {
                         val nextHidden = hidden + name
@@ -177,7 +177,7 @@ internal fun SkillsSection(vm: MemoryViewModel, ui: SkillsUi, pending: Boolean) 
                         hidden = nextHidden
                         off = nextOff
                         deleting = null
-                    }) { Text("删除", color = MikaTheme.colors.warn) }
+                    }) { Text(stringResource(R.string.misc_ui_delete), color = MikaTheme.colors.warn) }
                 },
                 dismissButton = {
                     TextButton(onClick = { deleting = null }) { Text(stringResource(R.string.no_thanks)) }

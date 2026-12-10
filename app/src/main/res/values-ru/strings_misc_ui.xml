@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Экран Douyin -->
+    <string name="misc_ui_douyin_title">Douyin</string>
+    <string name="misc_ui_douyin_status_untested">Подключение ещё не проверялось</string>
+    <string name="misc_ui_douyin_bridge_group">Мост Douyin на компьютере</string>
+    <string name="misc_ui_douyin_url_label">Адрес компьютера, например http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">Токен моста (на компьютере: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">Сохранить и проверить</string>
+    <string name="misc_ui_douyin_test_only">Только проверить подключение</string>
+    <string name="misc_ui_douyin_auth_group">Авторизация</string>
+    <string name="misc_ui_douyin_auth_hint">Вход в официальный CLI действует один день. Когда срок истечёт, отсканируйте новый QR-код здесь — возвращаться к компьютеру не нужно.</string>
+    <string name="misc_ui_douyin_qr_generating">Создание QR-кода…</string>
+    <string name="misc_ui_douyin_qr_failed">Не удалось создать код. Сначала проверьте, что мост на компьютере запущен и токен совпадает.</string>
+    <string name="misc_ui_douyin_auth_still_valid">Текущая авторизация ещё действует%1$s. Повторное сканирование не нужно. Чтобы сменить аккаунт или принудительно войти заново, сначала нажмите «Выйти из авторизации».</string>
+    <string name="misc_ui_douyin_no_qr_retry">В этот раз QR-код не получен. Нажмите ещё раз.</string>
+    <string name="misc_ui_douyin_qr_image_failed">Не удалось получить изображение QR-кода</string>
+    <string name="misc_ui_douyin_scan_hint">Отсканируйте QR-код ниже в приложении Douyin (действует около 14 минут). После сканирования ничего нажимать не нужно — экран подтвердит сам.</string>
+    <string name="misc_ui_douyin_auth_ok">Авторизация выполнена</string>
+    <string name="misc_ui_douyin_timeout">Долго ждали, но сканирования не было. Нажмите кнопку выше, чтобы повторить.</string>
+    <string name="misc_ui_douyin_scan_login">Войти по QR-коду</string>
+    <string name="misc_ui_douyin_signed_out">Вы вышли из текущей авторизации. Нажмите «Войти по QR-коду», чтобы получить код.</string>
+    <string name="misc_ui_douyin_signout_failed">Не удалось выйти. Проверьте мост на компьютере.</string>
+    <string name="misc_ui_douyin_signout">Выйти из авторизации</string>
+    <string name="misc_ui_douyin_auth_ok_auto">Авторизация выполнена (без сканирования)</string>
+    <string name="misc_ui_douyin_auto_auth">Автоматическая авторизация (без сканирования)</string>
+    <string name="misc_ui_douyin_qr_desc">QR-код для входа в Douyin</string>
+    <string name="misc_ui_douyin_footer">Доступ к Douyin только для чтения: профили, публикации и комментарии можно просматривать. Публикация записей и комментариев пока не подключена; перед отправкой каждый раз будет показываться план.</string>
+
+    <!-- Навыки: список встроенных навыков -->
+    <string name="misc_ui_builtin_skills">Встроенные навыки</string>
+    <string name="misc_ui_delete">Удалить</string>
+    <string name="misc_ui_builtin_all_deleted">Все встроенные навыки удалены. Ниже их можно восстановить</string>
+    <string name="misc_ui_builtin_deleted_count">Удалено встроенных навыков: %1$d</string>
+    <string name="misc_ui_builtin_deleted_note">Удалённое не показывается и не находится поиском. После восстановления работает как раньше</string>
+    <string name="misc_ui_builtin_delete_note">Удаление только убирает из списка; встроенный текст остаётся. После восстановления работает как раньше.</string>
+    <string name="misc_ui_builtin_delete_title">Удалить встроенный навык</string>
+    <string name="misc_ui_builtin_delete_body">«%1$s» исчезнет из списка и перестанет находиться поиском. Встроенный текст не удаляется, его можно восстановить при необходимости.</string>
+
+    <!-- Мои данные -->
+    <string name="misc_ui_my_data_title">Что он обо мне помнит</string>
+    <string name="misc_ui_my_data_local_only">Всё хранится только на этом телефоне и никуда не отправляется</string>
+    <string name="misc_ui_my_data_memories">Что запомнено</string>
+    <string name="misc_ui_my_data_memories_note">Предпочтения и адреса, о которых вы говорили</string>
+    <string name="misc_ui_my_data_learned">Освоенные приёмы</string>
+    <string name="misc_ui_my_data_logins">Сайты, где вы входили</string>
+    <string name="misc_ui_my_data_logins_note">По истечении срока войдите здесь заново</string>
+    <string name="misc_ui_my_data_conversations">История разговоров</string>
+    <string name="misc_ui_my_data_conversations_note">Можно смотреть, удалять и выгружать</string>
+    <string name="misc_ui_my_data_unit_items">шт.</string>
+    <string name="misc_ui_my_data_unit_accounts">шт.</string>
+    <string name="misc_ui_my_data_unit_chats">шт.</string>
+    <string name="misc_ui_my_data_export">Выгрузить мои данные</string>
+    <string name="misc_ui_my_data_export_note">Только метаданные: количество, заголовки и домены, без текста разговоров</string>
+    <string name="misc_ui_my_data_exporting">Выгрузка…</string>
+    <string name="misc_ui_my_data_exported">Выгружено: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">Не удалось выгрузить</string>
+    <string name="misc_ui_my_data_clear_all">Очистить все мои данные</string>
+    <string name="misc_ui_my_data_clear_note">Удаляются только воспоминания и входы; история звонков не затрагивается</string>
+    <string name="misc_ui_my_data_clear_footer">После удаления ИИ познакомится с вами заново. На уже принятые звонки это не влияет.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">Очистить все мои данные?</string>
+
+    <!-- Настройки журнала выполнения -->
+    <string name="misc_ui_trace_warn_badge">Внимание</string>
+    <string name="misc_ui_trace_usage">Использовано %1$d MiB · лимит %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">Выгрузить журналы для поддержки</string>
+    <string name="misc_ui_trace_export_support_note">Содержит модель и версию; отправьте в поддержку</string>
+    <string name="misc_ui_trace_exported">Выгружено: %1$s</string>
+    <string name="misc_ui_trace_clear_all">Очистить все журналы</string>
+    <string name="misc_ui_trace_clear_note">Удаляются только журналы; история звонков не затрагивается</string>
+    <string name="misc_ui_trace_clear_confirm_title">Очистить все журналы?</string>
+    <string name="misc_ui_trace_clear_confirm_body">Подробные журналы будут выключены, а сохранённые записи запусков удалены. История звонков не пострадает.</string>
+</resources>

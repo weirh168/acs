@@ -201,7 +201,7 @@ internal fun TraceSettingsRows() {
     ListRow(null, stringResource(R.string.trace_switch), stringResource(R.string.trace_switch_detail), first = true, onClick = { onTrace(!traceEnabled) }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                "注意",
+                stringResource(R.string.misc_ui_trace_warn_badge),
                 fontSize = 11.sp,
                 color = Color(0xFF7A5B00),
                 modifier = Modifier.background(Color(0xFFFFE9A8), RoundedCornerShape(6.dp))
@@ -249,12 +249,12 @@ internal fun TraceSettingsRows() {
                 progress = { (usedBytes.toFloat() / cap).coerceIn(0f, 1f) },
                 modifier = Modifier.fillMaxWidth().testTag("dev-trace-usage"),
             )
-            Text("已用 ${usedBytes / (1024 * 1024)} MiB · 上限 $traceLimitMiB MiB",
+            Text(stringResource(R.string.misc_ui_trace_usage, usedBytes / (1024 * 1024), traceLimitMiB),
                 style = MaterialTheme.typography.bodySmall, color = MikaTheme.colors.ink3)
         }
     }
     // 导出给售后:先写到 App 外部目录,用户自己发出去(暂不走系统分享)
-    ListRow(null, "导出日志给售后", "带机型与版本号，发给客服", onClick = {
+    ListRow(null, stringResource(R.string.misc_ui_trace_export_support), stringResource(R.string.misc_ui_trace_export_support_note), onClick = {
         scope.launch {
             val dir = ctx.getExternalFilesDir("exports")
             val name = "mika-traces-" + android.os.Build.MODEL + "-" + BuildConfig.VERSION_NAME + ".zip"
@@ -266,21 +266,21 @@ internal fun TraceSettingsRows() {
     }) { RowChevron() }
     exportPath?.let {
         Text(
-            "已导出：" + it,
+            stringResource(R.string.misc_ui_trace_exported, it),
             style = MaterialTheme.typography.bodySmall,
             color = MikaTheme.colors.ink3,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
     // 清空:先关闭详细日志再删,避免边写边删
-    ListRow(null, "清空全部日志", "只删日志，不影响通话记录", onClick = { confirmClear = true }) {
-        Text("清空", fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
+    ListRow(null, stringResource(R.string.misc_ui_trace_clear_all), stringResource(R.string.misc_ui_trace_clear_note), onClick = { confirmClear = true }) {
+        Text(stringResource(R.string.clear), fontSize = 14.sp, color = MaterialTheme.colorScheme.error)
     }
     if (confirmClear) {
         MikaDialog(
             onDismissRequest = { confirmClear = false },
-            title = { Text("清空全部日志？") },
-            text = { Text("会关闭详细日志并删掉已保存的运行记录，通话记录不受影响。") },
+            title = { Text(stringResource(R.string.misc_ui_trace_clear_confirm_title)) },
+            text = { Text(stringResource(R.string.misc_ui_trace_clear_confirm_body)) },
             confirmButton = {
                 TextButton(onClick = {
                     confirmClear = false
@@ -288,7 +288,7 @@ internal fun TraceSettingsRows() {
                     traceEnabled = false
                     scope.launch { withContext(Dispatchers.IO) { traces.store.clear() } }
                 }, modifier = Modifier.testTag("dev-trace-clear-confirm")) {
-                    Text("清空", color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.clear), color = MaterialTheme.colorScheme.error)
                 }
             },
             dismissButton = { TextButton(onClick = { confirmClear = false }) { Text(stringResource(R.string.cancel)) } },

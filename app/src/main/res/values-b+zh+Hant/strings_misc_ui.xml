@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 抖音頁 -->
+    <string name="misc_ui_douyin_title">抖音</string>
+    <string name="misc_ui_douyin_status_untested">還沒測過連線</string>
+    <string name="misc_ui_douyin_bridge_group">連接電腦上的抖音橋接</string>
+    <string name="misc_ui_douyin_url_label">電腦位址，例如 http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">橋接的權杖（電腦上 ~/.dsh-douyin-bridge/token.txt）</string>
+    <string name="misc_ui_douyin_save_and_test">儲存並測試</string>
+    <string name="misc_ui_douyin_test_only">只測連線</string>
+    <string name="misc_ui_douyin_auth_group">授權</string>
+    <string name="misc_ui_douyin_auth_hint">官方 CLI 的登入只有一天，過期後在這裡重新掃碼即可，不用回電腦敲指令。</string>
+    <string name="misc_ui_douyin_qr_generating">正在產生 QR Code…</string>
+    <string name="misc_ui_douyin_qr_failed">產生失敗：先確認電腦上的橋接正在執行、權杖相符</string>
+    <string name="misc_ui_douyin_auth_still_valid">目前授權仍有效%1$s，不需要重新掃碼。要換帳號或強制重新登入，請先點「登出授權」。</string>
+    <string name="misc_ui_douyin_no_qr_retry">這次沒拿到 QR Code，再點一次試試</string>
+    <string name="misc_ui_douyin_qr_image_failed">取不到 QR Code 圖片</string>
+    <string name="misc_ui_douyin_scan_hint">用抖音 App 掃描下方的 QR Code（約 14 分鐘內有效），掃完不用點，這裡會自動確認</string>
+    <string name="misc_ui_douyin_auth_ok">授權成功</string>
+    <string name="misc_ui_douyin_timeout">等太久了，沒等到掃碼。重新點一次上面的按鈕再來。</string>
+    <string name="misc_ui_douyin_scan_login">重新掃碼登入</string>
+    <string name="misc_ui_douyin_signed_out">已登出目前授權，現在點「重新掃碼登入」會出現 QR Code</string>
+    <string name="misc_ui_douyin_signout_failed">登出失敗，看一下電腦上的橋接</string>
+    <string name="misc_ui_douyin_signout">登出授權</string>
+    <string name="misc_ui_douyin_auth_ok_auto">授權成功（全程沒掃碼）</string>
+    <string name="misc_ui_douyin_auto_auth">自動授權（不用掃碼）</string>
+    <string name="misc_ui_douyin_qr_desc">抖音登入 QR Code</string>
+    <string name="misc_ui_douyin_footer">抖音功能是唯讀的：能看資料、作品和評論。發布作品和發評論還沒接上，那要每次先給你確認方案再發。</string>
+
+    <!-- 技能：內建技能清單 -->
+    <string name="misc_ui_builtin_skills">內建技能</string>
+    <string name="misc_ui_delete">刪除</string>
+    <string name="misc_ui_builtin_all_deleted">內建技能都刪掉了，下面可以還原</string>
+    <string name="misc_ui_builtin_deleted_count">已刪除 %1$d 個內建技能</string>
+    <string name="misc_ui_builtin_deleted_note">刪掉的不會顯示，也搜尋不到；還原後照常用</string>
+    <string name="misc_ui_builtin_delete_note">刪除只是從清單裡拿掉，隨附的正文還在；還原後照常用。</string>
+    <string name="misc_ui_builtin_delete_title">刪除內建技能</string>
+    <string name="misc_ui_builtin_delete_body">「%1$s」會從清單裡消失，也不會被搜尋到。隨附的正文不會刪掉，需要時可以還原。</string>
+
+    <!-- 我的資料 -->
+    <string name="misc_ui_my_data_title">它記得我什麼</string>
+    <string name="misc_ui_my_data_local_only">都只存在這支手機上，不會上傳</string>
+    <string name="misc_ui_my_data_memories">記得的事</string>
+    <string name="misc_ui_my_data_memories_note">你說過的偏好、地址</string>
+    <string name="misc_ui_my_data_learned">學到的做法</string>
+    <string name="misc_ui_my_data_logins">登入過的網站</string>
+    <string name="misc_ui_my_data_logins_note">過期時在這裡重新登入</string>
+    <string name="misc_ui_my_data_conversations">對話記錄</string>
+    <string name="misc_ui_my_data_conversations_note">能看、能刪、能匯出</string>
+    <string name="misc_ui_my_data_unit_items">條</string>
+    <string name="misc_ui_my_data_unit_accounts">個</string>
+    <string name="misc_ui_my_data_unit_chats">段</string>
+    <string name="misc_ui_my_data_export">匯出我的資料</string>
+    <string name="misc_ui_my_data_export_note">只匯出中繼資料：筆數、標題、網域，不含對話正文</string>
+    <string name="misc_ui_my_data_exporting">正在匯出…</string>
+    <string name="misc_ui_my_data_exported">已匯出：%1$s</string>
+    <string name="misc_ui_my_data_export_failed">匯出失敗</string>
+    <string name="misc_ui_my_data_clear_all">清除全部我的資料</string>
+    <string name="misc_ui_my_data_clear_note">只刪記憶與登入，不影響通話記錄</string>
+    <string name="misc_ui_my_data_clear_footer">刪掉後 AI 會重新認識你，不會影響已經接過的電話。</string>
+    <string name="misc_ui_my_data_clear_confirm_title">清除全部我的資料？</string>
+
+    <!-- 執行日誌設定 -->
+    <string name="misc_ui_trace_warn_badge">注意</string>
+    <string name="misc_ui_trace_usage">已用 %1$d MiB · 上限 %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">匯出日誌給客服</string>
+    <string name="misc_ui_trace_export_support_note">帶機型與版本號，寄給客服</string>
+    <string name="misc_ui_trace_exported">已匯出：%1$s</string>
+    <string name="misc_ui_trace_clear_all">清除全部日誌</string>
+    <string name="misc_ui_trace_clear_note">只刪日誌，不影響通話記錄</string>
+    <string name="misc_ui_trace_clear_confirm_title">清除全部日誌？</string>
+    <string name="misc_ui_trace_clear_confirm_body">會關閉詳細日誌並刪掉已儲存的執行記錄，通話記錄不受影響。</string>
+</resources>

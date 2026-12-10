@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ecrã do Douyin -->
+    <string name="misc_ui_douyin_title">Douyin</string>
+    <string name="misc_ui_douyin_status_untested">A conexão ainda não foi testada</string>
+    <string name="misc_ui_douyin_bridge_group">Ponte do Douyin no computador</string>
+    <string name="misc_ui_douyin_url_label">Endereço do computador, por exemplo http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">Token da ponte (no computador: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">Salvar e testar</string>
+    <string name="misc_ui_douyin_test_only">Testar apenas a conexão</string>
+    <string name="misc_ui_douyin_auth_group">Autorização</string>
+    <string name="misc_ui_douyin_auth_hint">O login da CLI oficial dura um dia. Quando expirar, leia um novo código QR aqui em vez de voltar ao computador.</string>
+    <string name="misc_ui_douyin_qr_generating">Gerando o código QR…</string>
+    <string name="misc_ui_douyin_qr_failed">Não foi possível gerar o código. Primeiro verifique se a ponte no computador está ativa e se o token confere.</string>
+    <string name="misc_ui_douyin_auth_still_valid">A autorização atual ainda é válida%1$s. Não é preciso ler de novo. Para trocar de conta ou forçar um novo login, toque antes em «Sair da autorização».</string>
+    <string name="misc_ui_douyin_no_qr_retry">Desta vez não veio nenhum código QR. Toque de novo para tentar.</string>
+    <string name="misc_ui_douyin_qr_image_failed">Não foi possível obter a imagem do código QR</string>
+    <string name="misc_ui_douyin_scan_hint">Leia o código QR abaixo com o app do Douyin (válido por cerca de 14 minutos). Não é preciso tocar em nada depois de ler; esta tela confirma automaticamente.</string>
+    <string name="misc_ui_douyin_auth_ok">Autorizado</string>
+    <string name="misc_ui_douyin_timeout">Esperou demais e não houve leitura. Toque no botão acima para tentar de novo.</string>
+    <string name="misc_ui_douyin_scan_login">Ler código QR para entrar</string>
+    <string name="misc_ui_douyin_signed_out">Você saiu da autorização atual. Toque em «Ler código QR para entrar» para receber um código.</string>
+    <string name="misc_ui_douyin_signout_failed">Falha ao sair. Verifique a ponte no computador.</string>
+    <string name="misc_ui_douyin_signout">Sair da autorização</string>
+    <string name="misc_ui_douyin_auth_ok_auto">Autorizado (sem leitura)</string>
+    <string name="misc_ui_douyin_auto_auth">Autorizar automaticamente (sem leitura)</string>
+    <string name="misc_ui_douyin_qr_desc">Código QR de login do Douyin</string>
+    <string name="misc_ui_douyin_footer">O acesso ao Douyin é somente leitura: dá para ver perfil, publicações e comentários. Publicar e comentar ainda não está ligado; nesse caso, o plano será mostrado antes de cada envio.</string>
+
+    <!-- Habilidades: lista de habilidades integradas -->
+    <string name="misc_ui_builtin_skills">Habilidades integradas</string>
+    <string name="misc_ui_delete">Excluir</string>
+    <string name="misc_ui_builtin_all_deleted">Todas as habilidades integradas foram excluídas. Você pode restaurá-las abaixo</string>
+    <string name="misc_ui_builtin_deleted_count">%1$d habilidades integradas excluídas</string>
+    <string name="misc_ui_builtin_deleted_note">O que foi excluído não aparece nem pode ser pesquisado. Ao restaurar, funciona como antes</string>
+    <string name="misc_ui_builtin_delete_note">Excluir só tira da lista; o texto incluído continua. Ao restaurar, funciona como antes.</string>
+    <string name="misc_ui_builtin_delete_title">Excluir habilidade integrada</string>
+    <string name="misc_ui_builtin_delete_body">«%1$s» vai sumir da lista e não poderá ser pesquisado. O texto incluído não é apagado e pode ser restaurado quando precisar.</string>
+
+    <!-- Meus dados -->
+    <string name="misc_ui_my_data_title">O que ele lembra sobre mim</string>
+    <string name="misc_ui_my_data_local_only">Tudo fica só neste telefone, nada é enviado</string>
+    <string name="misc_ui_my_data_memories">O que ele lembra</string>
+    <string name="misc_ui_my_data_memories_note">Preferências e endereços que você mencionou</string>
+    <string name="misc_ui_my_data_learned">Formas de fazer que ele aprendeu</string>
+    <string name="misc_ui_my_data_logins">Sites em que você entrou</string>
+    <string name="misc_ui_my_data_logins_note">Entre de novo aqui quando expirar</string>
+    <string name="misc_ui_my_data_conversations">Histórico de conversas</string>
+    <string name="misc_ui_my_data_conversations_note">Ver, apagar e exportar</string>
+    <string name="misc_ui_my_data_unit_items">itens</string>
+    <string name="misc_ui_my_data_unit_accounts">acessos</string>
+    <string name="misc_ui_my_data_unit_chats">conversas</string>
+    <string name="misc_ui_my_data_export">Exportar meus dados</string>
+    <string name="misc_ui_my_data_export_note">Só metadados: quantidade, títulos e domínios, sem o texto das conversas</string>
+    <string name="misc_ui_my_data_exporting">Exportando…</string>
+    <string name="misc_ui_my_data_exported">Exportado: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">Falha ao exportar</string>
+    <string name="misc_ui_my_data_clear_all">Apagar todos os meus dados</string>
+    <string name="misc_ui_my_data_clear_note">Apaga apenas memórias e acessos; não afeta o histórico de chamadas</string>
+    <string name="misc_ui_my_data_clear_footer">Depois de apagar, a IA vai te conhecer de novo. As chamadas que você já atendeu não são afetadas.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">Apagar todos os meus dados?</string>
+
+    <!-- Ajustes do registro de execução -->
+    <string name="misc_ui_trace_warn_badge">Atenção</string>
+    <string name="misc_ui_trace_usage">Usado %1$d MiB · limite %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">Exportar registros para o suporte</string>
+    <string name="misc_ui_trace_export_support_note">Inclui modelo e versão; envie ao atendimento</string>
+    <string name="misc_ui_trace_exported">Exportado: %1$s</string>
+    <string name="misc_ui_trace_clear_all">Apagar todos os registros</string>
+    <string name="misc_ui_trace_clear_note">Apaga apenas os registros; não afeta o histórico de chamadas</string>
+    <string name="misc_ui_trace_clear_confirm_title">Apagar todos os registros?</string>
+    <string name="misc_ui_trace_clear_confirm_body">O registro detalhado será desligado e as execuções salvas serão apagadas. O histórico de chamadas não é afetado.</string>
+</resources>

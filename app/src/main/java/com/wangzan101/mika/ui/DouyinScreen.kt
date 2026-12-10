@@ -21,8 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
 import com.wangzan101.mika.douyin.DouyinClient
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.FooterNote
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.GroupCard
@@ -49,7 +52,7 @@ fun DouyinScreen(onBack: () -> Unit) {
 
     var url by remember { mutableStateOf(client.configuredUrl()) }
     var token by remember { mutableStateOf("") }
-    var statusLine by remember { mutableStateOf("还没测过连接") }
+    var statusLine by remember { mutableStateOf(tr(R.string.misc_ui_douyin_status_untested)) }
     var busy by remember { mutableStateOf(false) }
     var qr by remember { mutableStateOf<android.graphics.Bitmap?>(null) }
     var loginLine by remember { mutableStateOf<String?>(null) }
@@ -61,8 +64,8 @@ fun DouyinScreen(onBack: () -> Unit) {
 
     LaunchedEffect(Unit) { runCatching { refresh() } }
 
-    PageScaffold("抖音", onBack) {
-        GroupLabel("连接电脑上的抖音桥")
+    PageScaffold(stringResource(R.string.misc_ui_douyin_title), onBack) {
+        GroupLabel(stringResource(R.string.misc_ui_douyin_bridge_group))
         GroupCard {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(statusLine, style = MikaType.Body, color = MikaTheme.colors.ink2)
@@ -70,14 +73,14 @@ fun DouyinScreen(onBack: () -> Unit) {
                     value = url,
                     onValueChange = { url = it.trim() },
                     singleLine = true,
-                    label = { Text("电脑地址,例如 http://192.168.1.6:8788") },
+                    label = { Text(stringResource(R.string.misc_ui_douyin_url_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = token,
                     onValueChange = { token = it.trim() },
                     singleLine = true,
-                    label = { Text("桥的令牌(电脑上 ~/.dsh-douyin-bridge/token.txt)") },
+                    label = { Text(stringResource(R.string.misc_ui_douyin_token_label)) },
                     modifier = Modifier.fillMaxWidth(),
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -88,31 +91,31 @@ fun DouyinScreen(onBack: () -> Unit) {
                             runCatching { refresh() }
                             busy = false
                         }
-                    }) { Text("保存并测试") }
+                    }) { Text(stringResource(R.string.misc_ui_douyin_save_and_test)) }
                     TextButton(enabled = !busy, onClick = {
                         busy = true
                         scope.launch { runCatching { refresh() }; busy = false }
-                    }) { Text("只测连接") }
+                    }) { Text(stringResource(R.string.misc_ui_douyin_test_only)) }
                 }
             }
         }
 
-        GroupLabel("授权")
+        GroupLabel(stringResource(R.string.misc_ui_douyin_auth_group))
         GroupCard {
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    "官方 CLI 的登录只有一天,过期后在这里重新扫码即可,不用回电脑敲命令。",
+                    stringResource(R.string.misc_ui_douyin_auth_hint),
                     style = MikaType.Caption, color = MikaTheme.colors.ink3,
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 TextButton(enabled = !busy, onClick = {
                     busy = true
                     qr = null
-                    loginLine = "正在生成二维码…"
+                    loginLine = tr(R.string.misc_ui_douyin_qr_generating)
                     scope.launch {
                         val began = runCatching { client.loginBegin() }.getOrNull()
                         if (began == null) {
-                            loginLine = "生成失败:先确认电脑上的桥在跑、令牌对得上"
+                            loginLine = tr(R.string.misc_ui_douyin_qr_failed)
                             busy = false
                             return@launch
                         }
@@ -123,49 +126,48 @@ fun DouyinScreen(onBack: () -> Unit) {
                         if (!began.hasQr) {
                             // 授权还没到期时 CLI 会直接复用登录态,没有二维码可扫
                             loginLine = if (began.reused) {
-                                "当前授权还有效" + (began.expiresAt?.let { "($it)" } ?: "") +
-                                    ",不需要重新扫码。要换号或强制重登,先点右边的「退出授权」。"
+                                tr(R.string.misc_ui_douyin_auth_still_valid, began.expiresAt?.let { "($it)" } ?: "")
                             } else {
-                                "这次没拿到二维码,再点一次试试"
+                                tr(R.string.misc_ui_douyin_no_qr_retry)
                             }
                             busy = false
                             return@launch
                         }
                         val bytes = runCatching { client.loginQrPng() }.getOrNull()
                         if (bytes == null) {
-                            loginLine = "取不到二维码图片"
+                            loginLine = tr(R.string.misc_ui_douyin_qr_image_failed)
                             busy = false
                             return@launch
                         }
                         qr = withContext(Dispatchers.Default) {
                             android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
                         }
-                        loginLine = "用抖音 App 扫下面的二维码(约 14 分钟内有效),扫完不用点,这里会自动确认"
+                        loginLine = tr(R.string.misc_ui_douyin_scan_hint)
                         // 轮询:扫完授权后 CLI 那边会变成 success
                         repeat(60) {
                             delay(2000)
                             val r = runCatching { client.loginComplete() }.getOrDefault("error")
                             if (r == "success") {
-                                loginLine = "授权成功"
+                                loginLine = tr(R.string.misc_ui_douyin_auth_ok)
                                 runCatching { refresh() }
                                 busy = false
                                 return@launch
                             }
                         }
-                        loginLine = "等太久了,没等到扫码。重新点一次上面的按钮再来。"
+                        loginLine = tr(R.string.misc_ui_douyin_timeout)
                         busy = false
                     }
-                }) { Text("重新扫码登录") }
+                }) { Text(stringResource(R.string.misc_ui_douyin_scan_login)) }
                 TextButton(enabled = !busy, onClick = {
                     busy = true
                     scope.launch {
                         val ok = runCatching { client.logout() }.getOrDefault(false)
-                        loginLine = if (ok) "已退出当前授权,现在点「重新扫码登录」会出二维码" else "退出失败,看下电脑上的桥"
+                        loginLine = if (ok) tr(R.string.misc_ui_douyin_signed_out) else tr(R.string.misc_ui_douyin_signout_failed)
                         qr = null
                         busy = false
                         runCatching { refresh() }
                     }
-                }) { Text("退出授权") }
+                }) { Text(stringResource(R.string.misc_ui_douyin_signout)) }
                 }
                 TextButton(enabled = !busy, onClick = {
                     busy = true
@@ -174,16 +176,16 @@ fun DouyinScreen(onBack: () -> Unit) {
                         val ok = com.wangzan101.mika.douyin.DouyinAutoAuth.run(context) { step ->
                             loginLine = step
                         }
-                        loginLine = if (ok) "授权成功(全程没扫码)" else loginLine
+                        loginLine = if (ok) tr(R.string.misc_ui_douyin_auth_ok_auto) else loginLine
                         busy = false
                         runCatching { refresh() }
                     }
-                }) { Text("自动授权(不用扫码)") }
+                }) { Text(stringResource(R.string.misc_ui_douyin_auto_auth)) }
                 loginLine?.let { Text(it, style = MikaType.Caption, color = MikaTheme.colors.ink2) }
                 qr?.let { bmp ->
                     Image(
                         bitmap = bmp.asImageBitmap(),
-                        contentDescription = "抖音登录二维码",
+                        contentDescription = stringResource(R.string.misc_ui_douyin_qr_desc),
                         modifier = Modifier.size(240.dp).padding(top = 4.dp),
                     )
                 }
@@ -191,7 +193,7 @@ fun DouyinScreen(onBack: () -> Unit) {
         }
 
         FooterNote(
-            "抖音能力是只读的:能看资料、作品和评论。发布作品和发评论还没接,那要每次先给你看方案再发。",
+            stringResource(R.string.misc_ui_douyin_footer),
         )
     }
 }

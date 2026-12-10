@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- صفحهٔ دوئین -->
+    <string name="misc_ui_douyin_title">دوئین</string>
+    <string name="misc_ui_douyin_status_untested">اتصال هنوز آزمایش نشده است</string>
+    <string name="misc_ui_douyin_bridge_group">پل دوئین روی رایانه</string>
+    <string name="misc_ui_douyin_url_label">نشانی رایانه، مثلاً http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">توکن پل (روی رایانه: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">ذخیره و آزمایش</string>
+    <string name="misc_ui_douyin_test_only">فقط آزمایش اتصال</string>
+    <string name="misc_ui_douyin_auth_group">مجوزدهی</string>
+    <string name="misc_ui_douyin_auth_hint">ورود CLI رسمی فقط یک روز دوام دارد. پس از انقضا، به‌جای برگشتن به رایانه، همین‌جا کد QR جدید را اسکن کنید.</string>
+    <string name="misc_ui_douyin_qr_generating">در حال ساخت کد QR…</string>
+    <string name="misc_ui_douyin_qr_failed">ساخت کد ناموفق بود. اول مطمئن شوید پل روی رایانه در حال اجراست و توکن مطابقت دارد.</string>
+    <string name="misc_ui_douyin_auth_still_valid">مجوز فعلی هنوز معتبر است%1$s. نیازی به اسکن دوباره نیست. برای تعویض حساب یا ورود اجباری دوباره، ابتدا «خروج از مجوز» را بزنید.</string>
+    <string name="misc_ui_douyin_no_qr_retry">این بار کد QR به دست نیامد. دوباره بزنید.</string>
+    <string name="misc_ui_douyin_qr_image_failed">تصویر کد QR به دست نیامد</string>
+    <string name="misc_ui_douyin_scan_hint">کد QR زیر را با برنامه دوئین اسکن کنید (حدود ۱۴ دقیقه معتبر است). پس از اسکن، نیازی به زدن چیزی نیست؛ همین صفحه خودکار تأیید می‌کند.</string>
+    <string name="misc_ui_douyin_auth_ok">مجوزدهی انجام شد</string>
+    <string name="misc_ui_douyin_timeout">خیلی منتظر ماندیم و اسکنی نشد. دکمه بالا را دوباره بزنید.</string>
+    <string name="misc_ui_douyin_scan_login">اسکن کد QR برای ورود</string>
+    <string name="misc_ui_douyin_signed_out">از مجوز فعلی خارج شدید. برای گرفتن کد QR، «اسکن کد QR برای ورود» را بزنید.</string>
+    <string name="misc_ui_douyin_signout_failed">خروج ناموفق بود. پل روی رایانه را بررسی کنید.</string>
+    <string name="misc_ui_douyin_signout">خروج از مجوز</string>
+    <string name="misc_ui_douyin_auth_ok_auto">مجوزدهی انجام شد (بدون اسکن)</string>
+    <string name="misc_ui_douyin_auto_auth">مجوزدهی خودکار (بدون اسکن)</string>
+    <string name="misc_ui_douyin_qr_desc">کد QR ورود به دوئین</string>
+    <string name="misc_ui_douyin_footer">دسترسی به دوئین فقط خواندنی است: می‌توانید نمایه، آثار و دیدگاه‌ها را ببینید. انتشار اثر و دیدگاه هنوز وصل نشده است؛ در آن صورت هر بار اول طرح را به شما نشان می‌دهیم.</string>
+
+    <!-- مهارت‌ها: فهرست مهارت‌های داخلی -->
+    <string name="misc_ui_builtin_skills">مهارت‌های داخلی</string>
+    <string name="misc_ui_delete">حذف</string>
+    <string name="misc_ui_builtin_all_deleted">همه مهارت‌های داخلی حذف شدند. از پایین می‌توانید بازگردانید</string>
+    <string name="misc_ui_builtin_deleted_count">%1$d مهارت داخلی حذف شد</string>
+    <string name="misc_ui_builtin_deleted_note">موارد حذف‌شده نمایش داده نمی‌شوند و جست‌وجو هم نمی‌شوند. پس از بازگردانی مثل قبل کار می‌کنند</string>
+    <string name="misc_ui_builtin_delete_note">حذف فقط از فهرست برمی‌دارد؛ متن همراه برنامه باقی می‌ماند. پس از بازگردانی مثل قبل کار می‌کند.</string>
+    <string name="misc_ui_builtin_delete_title">حذف مهارت داخلی</string>
+    <string name="misc_ui_builtin_delete_body">«%1$s» از فهرست محو می‌شود و در جست‌وجو پیدا نمی‌شود. متن همراه برنامه حذف نمی‌شود و در صورت نیاز بازگردانی می‌شود.</string>
+
+    <!-- داده‌های من -->
+    <string name="misc_ui_my_data_title">چه چیزهایی از من به یاد می‌آورد</string>
+    <string name="misc_ui_my_data_local_only">همه فقط روی همین گوشی است و ارسال نمی‌شود</string>
+    <string name="misc_ui_my_data_memories">چیزهایی که به یاد می‌آورد</string>
+    <string name="misc_ui_my_data_memories_note">سلیقه‌ها و نشانی‌هایی که گفتید</string>
+    <string name="misc_ui_my_data_learned">روش‌هایی که یاد گرفته</string>
+    <string name="misc_ui_my_data_logins">سایت‌هایی که وارد شده‌اید</string>
+    <string name="misc_ui_my_data_logins_note">هنگام انقضا همین‌جا دوباره وارد شوید</string>
+    <string name="misc_ui_my_data_conversations">تاریخچه گفت‌وگوها</string>
+    <string name="misc_ui_my_data_conversations_note">دیدن، حذف و خروجی گرفتن</string>
+    <string name="misc_ui_my_data_unit_items">مورد</string>
+    <string name="misc_ui_my_data_unit_accounts">حساب</string>
+    <string name="misc_ui_my_data_unit_chats">گفت‌وگو</string>
+    <string name="misc_ui_my_data_export">خروجی گرفتن از داده‌های من</string>
+    <string name="misc_ui_my_data_export_note">فقط فراداده: تعداد، عنوان‌ها و دامنه‌ها، بدون متن گفت‌وگوها</string>
+    <string name="misc_ui_my_data_exporting">در حال خروجی گرفتن…</string>
+    <string name="misc_ui_my_data_exported">خروجی گرفته شد: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">خروجی گرفتن ناموفق بود</string>
+    <string name="misc_ui_my_data_clear_all">پاک کردن همه داده‌های من</string>
+    <string name="misc_ui_my_data_clear_note">فقط یادها و ورودها حذف می‌شوند؛ تاریخچه تماس‌ها دست‌نخورده می‌ماند</string>
+    <string name="misc_ui_my_data_clear_footer">پس از حذف، هوش مصنوعی دوباره شما را از نو می‌شناسد. تماس‌هایی که قبلاً پاسخ داده‌اید تأثیری نمی‌گیرد.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">همه داده‌های من پاک شود؟</string>
+
+    <!-- تنظیمات گزارش اجرا -->
+    <string name="misc_ui_trace_warn_badge">توجه</string>
+    <string name="misc_ui_trace_usage">مصرف‌شده %1$d MiB · سقف %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">خروجی گرفتن گزارش‌ها برای پشتیبانی</string>
+    <string name="misc_ui_trace_export_support_note">شامل مدل دستگاه و نسخه است؛ آن را به پشتیبانی بفرستید</string>
+    <string name="misc_ui_trace_exported">خروجی گرفته شد: %1$s</string>
+    <string name="misc_ui_trace_clear_all">پاک کردن همه گزارش‌ها</string>
+    <string name="misc_ui_trace_clear_note">فقط گزارش‌ها حذف می‌شوند؛ تاریخچه تماس‌ها دست‌نخورده می‌ماند</string>
+    <string name="misc_ui_trace_clear_confirm_title">همه گزارش‌ها پاک شود؟</string>
+    <string name="misc_ui_trace_clear_confirm_body">گزارش تفصیلی خاموش و اجراهای ذخیره‌شده حذف می‌شود. تاریخچه تماس‌ها تأثیر نمی‌گیرد.</string>
+</resources>

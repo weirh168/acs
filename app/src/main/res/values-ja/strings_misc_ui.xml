@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 抖音の画面 -->
+    <string name="misc_ui_douyin_title">抖音</string>
+    <string name="misc_ui_douyin_status_untested">まだ接続をテストしていません</string>
+    <string name="misc_ui_douyin_bridge_group">パソコン上の抖音ブリッジ</string>
+    <string name="misc_ui_douyin_url_label">パソコンのアドレス（例：http://192.168.1.6:8788）</string>
+    <string name="misc_ui_douyin_token_label">ブリッジのトークン（パソコン側：~/.dsh-douyin-bridge/token.txt）</string>
+    <string name="misc_ui_douyin_save_and_test">保存してテスト</string>
+    <string name="misc_ui_douyin_test_only">接続だけテスト</string>
+    <string name="misc_ui_douyin_auth_group">認可</string>
+    <string name="misc_ui_douyin_auth_hint">公式 CLI のログインは1日だけ有効です。期限が切れたら、パソコンでコマンドを打たずにここで QR コードを読み取り直せます。</string>
+    <string name="misc_ui_douyin_qr_generating">QR コードを生成しています…</string>
+    <string name="misc_ui_douyin_qr_failed">生成に失敗しました。まずパソコン上のブリッジが動作していて、トークンが一致しているか確認してください。</string>
+    <string name="misc_ui_douyin_auth_still_valid">現在の認可はまだ有効です%1$s。読み取り直す必要はありません。アカウントを変える、または強制的に再ログインする場合は、先に「認可を解除」を押してください。</string>
+    <string name="misc_ui_douyin_no_qr_retry">今回は QR コードを取得できませんでした。もう一度押してみてください。</string>
+    <string name="misc_ui_douyin_qr_image_failed">QR コードの画像を取得できません</string>
+    <string name="misc_ui_douyin_scan_hint">下の QR コードを抖音アプリで読み取ってください（約14分間有効）。読み取ったあとは何も押す必要はなく、ここで自動的に確認します。</string>
+    <string name="misc_ui_douyin_auth_ok">認可しました</string>
+    <string name="misc_ui_douyin_timeout">長く待ちましたが読み取りがありませんでした。上のボタンをもう一度押してください。</string>
+    <string name="misc_ui_douyin_scan_login">QR コードを読み取ってログイン</string>
+    <string name="misc_ui_douyin_signed_out">現在の認可を解除しました。「QR コードを読み取ってログイン」を押すと QR コードが表示されます。</string>
+    <string name="misc_ui_douyin_signout_failed">解除に失敗しました。パソコン上のブリッジを確認してください。</string>
+    <string name="misc_ui_douyin_signout">認可を解除</string>
+    <string name="misc_ui_douyin_auth_ok_auto">認可しました（読み取りなし）</string>
+    <string name="misc_ui_douyin_auto_auth">自動認可（読み取りなし）</string>
+    <string name="misc_ui_douyin_qr_desc">抖音ログイン用 QR コード</string>
+    <string name="misc_ui_douyin_footer">抖音の機能は読み取り専用です。プロフィール、作品、コメントを見られます。作品の投稿とコメント送信はまだ未対応で、その場合は毎回先に案内を確認してから送信します。</string>
+
+    <!-- スキル：内蔵スキルの一覧 -->
+    <string name="misc_ui_builtin_skills">内蔵スキル</string>
+    <string name="misc_ui_delete">削除</string>
+    <string name="misc_ui_builtin_all_deleted">内蔵スキルをすべて削除しました。下から復元できます</string>
+    <string name="misc_ui_builtin_deleted_count">内蔵スキルを %1$d 件削除しました</string>
+    <string name="misc_ui_builtin_deleted_note">削除したものは表示されず、検索にも出てきません。復元すればこれまでどおり使えます</string>
+    <string name="misc_ui_builtin_delete_note">削除は一覧から外すだけで、同梱の本文は残ります。復元すればこれまでどおり使えます。</string>
+    <string name="misc_ui_builtin_delete_title">内蔵スキルを削除</string>
+    <string name="misc_ui_builtin_delete_body">「%1$s」は一覧から消え、検索にも出てきません。同梱の本文は削除されず、必要なら復元できます。</string>
+
+    <!-- 自分のデータ -->
+    <string name="misc_ui_my_data_title">何を覚えているか</string>
+    <string name="misc_ui_my_data_local_only">すべてこの端末にだけ保存され、アップロードされません</string>
+    <string name="misc_ui_my_data_memories">覚えていること</string>
+    <string name="misc_ui_my_data_memories_note">話してくれた好みや住所</string>
+    <string name="misc_ui_my_data_learned">覚えたやり方</string>
+    <string name="misc_ui_my_data_logins">ログインしたサイト</string>
+    <string name="misc_ui_my_data_logins_note">期限切れのときはここでログインし直す</string>
+    <string name="misc_ui_my_data_conversations">会話履歴</string>
+    <string name="misc_ui_my_data_conversations_note">表示・削除・書き出しができます</string>
+    <string name="misc_ui_my_data_unit_items">件</string>
+    <string name="misc_ui_my_data_unit_accounts">件</string>
+    <string name="misc_ui_my_data_unit_chats">件</string>
+    <string name="misc_ui_my_data_export">自分のデータを書き出す</string>
+    <string name="misc_ui_my_data_export_note">メタデータのみ：件数、タイトル、ドメイン（会話の本文は含みません）</string>
+    <string name="misc_ui_my_data_exporting">書き出しています…</string>
+    <string name="misc_ui_my_data_exported">書き出しました：%1$s</string>
+    <string name="misc_ui_my_data_export_failed">書き出しに失敗しました</string>
+    <string name="misc_ui_my_data_clear_all">自分のデータをすべて削除</string>
+    <string name="misc_ui_my_data_clear_note">記憶とログインだけを削除し、通話履歴には影響しません</string>
+    <string name="misc_ui_my_data_clear_footer">削除すると AI はあなたを一から知ることになります。これまでの通話には影響しません。</string>
+    <string name="misc_ui_my_data_clear_confirm_title">自分のデータをすべて削除しますか？</string>
+
+    <!-- 実行ログの設定 -->
+    <string name="misc_ui_trace_warn_badge">注意</string>
+    <string name="misc_ui_trace_usage">使用中 %1$d MiB · 上限 %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">ログをサポートに送る</string>
+    <string name="misc_ui_trace_export_support_note">機種とバージョンを含みます。サポートに送ってください</string>
+    <string name="misc_ui_trace_exported">書き出しました：%1$s</string>
+    <string name="misc_ui_trace_clear_all">すべてのログを削除</string>
+    <string name="misc_ui_trace_clear_note">ログだけを削除し、通話履歴には影響しません</string>
+    <string name="misc_ui_trace_clear_confirm_title">すべてのログを削除しますか？</string>
+    <string name="misc_ui_trace_clear_confirm_body">詳細ログを停止し、保存済みの実行記録を削除します。通話履歴は影響を受けません。</string>
+</resources>

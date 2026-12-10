@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 抖音页 -->
+    <string name="misc_ui_douyin_title">抖音</string>
+    <string name="misc_ui_douyin_status_untested">还没测过连接</string>
+    <string name="misc_ui_douyin_bridge_group">连接电脑上的抖音桥</string>
+    <string name="misc_ui_douyin_url_label">电脑地址，例如 http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">桥的令牌（电脑上 ~/.dsh-douyin-bridge/token.txt）</string>
+    <string name="misc_ui_douyin_save_and_test">保存并测试</string>
+    <string name="misc_ui_douyin_test_only">只测连接</string>
+    <string name="misc_ui_douyin_auth_group">授权</string>
+    <string name="misc_ui_douyin_auth_hint">官方 CLI 的登录只有一天，过期后在这里重新扫码即可，不用回电脑敲命令。</string>
+    <string name="misc_ui_douyin_qr_generating">正在生成二维码…</string>
+    <string name="misc_ui_douyin_qr_failed">生成失败：先确认电脑上的桥在跑、令牌对得上</string>
+    <string name="misc_ui_douyin_auth_still_valid">当前授权还有效%1$s，不需要重新扫码。要换号或强制重登，先点「退出授权」。</string>
+    <string name="misc_ui_douyin_no_qr_retry">这次没拿到二维码，再点一次试试</string>
+    <string name="misc_ui_douyin_qr_image_failed">取不到二维码图片</string>
+    <string name="misc_ui_douyin_scan_hint">用抖音 App 扫下面的二维码（约 14 分钟内有效），扫完不用点，这里会自动确认</string>
+    <string name="misc_ui_douyin_auth_ok">授权成功</string>
+    <string name="misc_ui_douyin_timeout">等太久了，没等到扫码。重新点一次上面的按钮再来。</string>
+    <string name="misc_ui_douyin_scan_login">重新扫码登录</string>
+    <string name="misc_ui_douyin_signed_out">已退出当前授权，现在点「重新扫码登录」会出二维码</string>
+    <string name="misc_ui_douyin_signout_failed">退出失败，看下电脑上的桥</string>
+    <string name="misc_ui_douyin_signout">退出授权</string>
+    <string name="misc_ui_douyin_auth_ok_auto">授权成功（全程没扫码）</string>
+    <string name="misc_ui_douyin_auto_auth">自动授权（不用扫码）</string>
+    <string name="misc_ui_douyin_qr_desc">抖音登录二维码</string>
+    <string name="misc_ui_douyin_footer">抖音能力是只读的：能看资料、作品和评论。发布作品和发评论还没接，那要每次先给你看方案再发。</string>
+
+    <!-- 技能：内置技能列表 -->
+    <string name="misc_ui_builtin_skills">内置技能</string>
+    <string name="misc_ui_delete">删除</string>
+    <string name="misc_ui_builtin_all_deleted">内置技能都删掉了，下面可以恢复</string>
+    <string name="misc_ui_builtin_deleted_count">已删除 %1$d 个内置技能</string>
+    <string name="misc_ui_builtin_deleted_note">删掉的不会显示，也检索不到；恢复后照常用</string>
+    <string name="misc_ui_builtin_delete_note">删除只是从列表里拿掉，随包的正文还在；恢复后照常用。</string>
+    <string name="misc_ui_builtin_delete_title">删除内置技能</string>
+    <string name="misc_ui_builtin_delete_body">「%1$s」会从列表里消失，也不会被检索到。随包的正文不会删掉，需要时可以恢复。</string>
+
+    <!-- 我的数据 -->
+    <string name="misc_ui_my_data_title">它记得我什么</string>
+    <string name="misc_ui_my_data_local_only">都只存在这台手机上，不会上传</string>
+    <string name="misc_ui_my_data_memories">记住的事</string>
+    <string name="misc_ui_my_data_memories_note">你说过的偏好、地址</string>
+    <string name="misc_ui_my_data_learned">学到的做法</string>
+    <string name="misc_ui_my_data_logins">登录过的网站</string>
+    <string name="misc_ui_my_data_logins_note">有过期时在这里重新登录</string>
+    <string name="misc_ui_my_data_conversations">对话记录</string>
+    <string name="misc_ui_my_data_conversations_note">能看、能删、能导出</string>
+    <string name="misc_ui_my_data_unit_items">条</string>
+    <string name="misc_ui_my_data_unit_accounts">个</string>
+    <string name="misc_ui_my_data_unit_chats">段</string>
+    <string name="misc_ui_my_data_export">导出我的数据</string>
+    <string name="misc_ui_my_data_export_note">只导元数据：条数、标题、域名，不含对话正文</string>
+    <string name="misc_ui_my_data_exporting">正在导出…</string>
+    <string name="misc_ui_my_data_exported">已导出：%1$s</string>
+    <string name="misc_ui_my_data_export_failed">导出失败</string>
+    <string name="misc_ui_my_data_clear_all">清空全部我的数据</string>
+    <string name="misc_ui_my_data_clear_note">只删记忆与登录，不影响通话记录</string>
+    <string name="misc_ui_my_data_clear_footer">删掉后 AI 会重新认识你，不会影响已经接过的电话。</string>
+    <string name="misc_ui_my_data_clear_confirm_title">清空全部我的数据？</string>
+
+    <!-- 运行日志设置 -->
+    <string name="misc_ui_trace_warn_badge">注意</string>
+    <string name="misc_ui_trace_usage">已用 %1$d MiB · 上限 %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">导出日志给售后</string>
+    <string name="misc_ui_trace_export_support_note">带机型与版本号，发给客服</string>
+    <string name="misc_ui_trace_exported">已导出：%1$s</string>
+    <string name="misc_ui_trace_clear_all">清空全部日志</string>
+    <string name="misc_ui_trace_clear_note">只删日志，不影响通话记录</string>
+    <string name="misc_ui_trace_clear_confirm_title">清空全部日志？</string>
+    <string name="misc_ui_trace_clear_confirm_body">会关闭详细日志并删掉已保存的运行记录，通话记录不受影响。</string>
+</resources>

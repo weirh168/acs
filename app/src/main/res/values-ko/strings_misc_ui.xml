@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 더우인 화면 -->
+    <string name="misc_ui_douyin_title">더우인</string>
+    <string name="misc_ui_douyin_status_untested">아직 연결을 테스트하지 않았습니다</string>
+    <string name="misc_ui_douyin_bridge_group">컴퓨터의 더우인 브리지</string>
+    <string name="misc_ui_douyin_url_label">컴퓨터 주소, 예: http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">브리지 토큰(컴퓨터: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">저장하고 테스트</string>
+    <string name="misc_ui_douyin_test_only">연결만 테스트</string>
+    <string name="misc_ui_douyin_auth_group">인증</string>
+    <string name="misc_ui_douyin_auth_hint">공식 CLI 로그인은 하루만 유지됩니다. 만료되면 컴퓨터로 돌아가 명령을 입력할 필요 없이 여기에서 QR 코드를 다시 스캔하면 됩니다.</string>
+    <string name="misc_ui_douyin_qr_generating">QR 코드를 생성하는 중…</string>
+    <string name="misc_ui_douyin_qr_failed">생성하지 못했습니다. 먼저 컴퓨터의 브리지가 실행 중인지, 토큰이 맞는지 확인하세요.</string>
+    <string name="misc_ui_douyin_auth_still_valid">현재 인증은 아직 유효합니다%1$s. 다시 스캔할 필요가 없습니다. 계정을 바꾸거나 강제로 다시 로그인하려면 먼저 “인증 해제”를 누르세요.</string>
+    <string name="misc_ui_douyin_no_qr_retry">이번에는 QR 코드를 받지 못했습니다. 다시 눌러 보세요.</string>
+    <string name="misc_ui_douyin_qr_image_failed">QR 코드 이미지를 가져올 수 없습니다</string>
+    <string name="misc_ui_douyin_scan_hint">아래 QR 코드를 더우인 앱으로 스캔하세요(약 14분간 유효). 스캔 후에는 누를 필요 없이 여기에서 자동으로 확인됩니다.</string>
+    <string name="misc_ui_douyin_auth_ok">인증되었습니다</string>
+    <string name="misc_ui_douyin_timeout">너무 오래 기다렸지만 스캔이 없었습니다. 위의 버튼을 다시 누르세요.</string>
+    <string name="misc_ui_douyin_scan_login">QR 코드 스캔으로 로그인</string>
+    <string name="misc_ui_douyin_signed_out">현재 인증을 해제했습니다. “QR 코드 스캔으로 로그인”을 누르면 QR 코드가 나옵니다.</string>
+    <string name="misc_ui_douyin_signout_failed">해제하지 못했습니다. 컴퓨터의 브리지를 확인하세요.</string>
+    <string name="misc_ui_douyin_signout">인증 해제</string>
+    <string name="misc_ui_douyin_auth_ok_auto">인증되었습니다(스캔 없이)</string>
+    <string name="misc_ui_douyin_auto_auth">자동 인증(스캔 없이)</string>
+    <string name="misc_ui_douyin_qr_desc">더우인 로그인 QR 코드</string>
+    <string name="misc_ui_douyin_footer">더우인 기능은 읽기 전용입니다. 프로필, 작품, 댓글을 볼 수 있습니다. 작품 게시와 댓글 작성은 아직 연결되지 않았고, 그때는 매번 먼저 계획을 보여 드린 뒤 전송합니다.</string>
+
+    <!-- 스킬: 내장 스킬 목록 -->
+    <string name="misc_ui_builtin_skills">내장 스킬</string>
+    <string name="misc_ui_delete">삭제</string>
+    <string name="misc_ui_builtin_all_deleted">내장 스킬을 모두 삭제했습니다. 아래에서 복원할 수 있습니다</string>
+    <string name="misc_ui_builtin_deleted_count">내장 스킬 %1$d개 삭제됨</string>
+    <string name="misc_ui_builtin_deleted_note">삭제한 것은 표시되지 않고 검색되지도 않습니다. 복원하면 이전처럼 사용할 수 있습니다</string>
+    <string name="misc_ui_builtin_delete_note">삭제는 목록에서 빼는 것일 뿐, 함께 제공되는 본문은 남아 있습니다. 복원하면 이전처럼 사용할 수 있습니다.</string>
+    <string name="misc_ui_builtin_delete_title">내장 스킬 삭제</string>
+    <string name="misc_ui_builtin_delete_body">“%1$s”은 목록에서 사라지고 검색되지도 않습니다. 함께 제공되는 본문은 삭제되지 않으며 필요하면 복원할 수 있습니다.</string>
+
+    <!-- 내 데이터 -->
+    <string name="misc_ui_my_data_title">나에 대해 기억하는 것</string>
+    <string name="misc_ui_my_data_local_only">모두 이 휴대폰에만 있고 업로드되지 않습니다</string>
+    <string name="misc_ui_my_data_memories">기억하는 것</string>
+    <string name="misc_ui_my_data_memories_note">말씀하신 선호와 주소</string>
+    <string name="misc_ui_my_data_learned">배운 방식</string>
+    <string name="misc_ui_my_data_logins">로그인한 웹사이트</string>
+    <string name="misc_ui_my_data_logins_note">만료되면 여기에서 다시 로그인</string>
+    <string name="misc_ui_my_data_conversations">대화 기록</string>
+    <string name="misc_ui_my_data_conversations_note">보기, 삭제, 내보내기 가능</string>
+    <string name="misc_ui_my_data_unit_items">개</string>
+    <string name="misc_ui_my_data_unit_accounts">개</string>
+    <string name="misc_ui_my_data_unit_chats">건</string>
+    <string name="misc_ui_my_data_export">내 데이터 내보내기</string>
+    <string name="misc_ui_my_data_export_note">메타데이터만: 개수, 제목, 도메인. 대화 본문은 포함하지 않습니다</string>
+    <string name="misc_ui_my_data_exporting">내보내는 중…</string>
+    <string name="misc_ui_my_data_exported">내보냈습니다: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">내보내기 실패</string>
+    <string name="misc_ui_my_data_clear_all">내 데이터 모두 지우기</string>
+    <string name="misc_ui_my_data_clear_note">기억과 로그인만 삭제하며 통화 기록에는 영향이 없습니다</string>
+    <string name="misc_ui_my_data_clear_footer">삭제하면 AI가 당신을 처음부터 다시 알게 됩니다. 이미 받은 통화에는 영향이 없습니다.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">내 데이터를 모두 지울까요?</string>
+
+    <!-- 실행 로그 설정 -->
+    <string name="misc_ui_trace_warn_badge">주의</string>
+    <string name="misc_ui_trace_usage">사용 %1$d MiB · 상한 %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">지원용 로그 내보내기</string>
+    <string name="misc_ui_trace_export_support_note">기기 모델과 버전이 포함됩니다. 고객센터에 보내세요</string>
+    <string name="misc_ui_trace_exported">내보냈습니다: %1$s</string>
+    <string name="misc_ui_trace_clear_all">모든 로그 지우기</string>
+    <string name="misc_ui_trace_clear_note">로그만 삭제하며 통화 기록에는 영향이 없습니다</string>
+    <string name="misc_ui_trace_clear_confirm_title">모든 로그를 지울까요?</string>
+    <string name="misc_ui_trace_clear_confirm_body">상세 로그를 끄고 저장된 실행 기록을 삭제합니다. 통화 기록은 영향을 받지 않습니다.</string>
+</resources>

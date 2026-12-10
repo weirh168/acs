@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantalla de Douyin -->
+    <string name="misc_ui_douyin_title">Douyin</string>
+    <string name="misc_ui_douyin_status_untested">Aún no se ha probado la conexión</string>
+    <string name="misc_ui_douyin_bridge_group">Puente de Douyin en tu ordenador</string>
+    <string name="misc_ui_douyin_url_label">Dirección del ordenador, por ejemplo http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">Token del puente (en el ordenador: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">Guardar y probar</string>
+    <string name="misc_ui_douyin_test_only">Probar solo la conexión</string>
+    <string name="misc_ui_douyin_auth_group">Autorización</string>
+    <string name="misc_ui_douyin_auth_hint">El inicio de sesión de la CLI oficial dura un día. Cuando caduque, escanea un nuevo código QR aquí en lugar de volver al ordenador.</string>
+    <string name="misc_ui_douyin_qr_generating">Generando el código QR…</string>
+    <string name="misc_ui_douyin_qr_failed">No se pudo generar el código. Primero comprueba que el puente del ordenador está en marcha y que el token coincide.</string>
+    <string name="misc_ui_douyin_auth_still_valid">La autorización actual sigue siendo válida%1$s. No hace falta escanear de nuevo. Para cambiar de cuenta o forzar un nuevo inicio de sesión, pulsa antes «Cerrar sesión».</string>
+    <string name="misc_ui_douyin_no_qr_retry">Esta vez no se obtuvo ningún código QR. Pulsa otra vez para reintentar.</string>
+    <string name="misc_ui_douyin_qr_image_failed">No se pudo obtener la imagen del código QR</string>
+    <string name="misc_ui_douyin_scan_hint">Escanea el código QR de abajo con la app de Douyin (válido unos 14 minutos). No hace falta pulsar nada tras escanear; esta pantalla confirma sola.</string>
+    <string name="misc_ui_douyin_auth_ok">Autorizado</string>
+    <string name="misc_ui_douyin_timeout">Se esperó demasiado sin escanear. Pulsa el botón de arriba para reintentar.</string>
+    <string name="misc_ui_douyin_scan_login">Escanear código QR para iniciar sesión</string>
+    <string name="misc_ui_douyin_signed_out">Se cerró la autorización actual. Pulsa «Escanear código QR para iniciar sesión» para obtener un código.</string>
+    <string name="misc_ui_douyin_signout_failed">No se pudo cerrar la sesión. Revisa el puente del ordenador.</string>
+    <string name="misc_ui_douyin_signout">Cerrar sesión</string>
+    <string name="misc_ui_douyin_auth_ok_auto">Autorizado (sin escanear)</string>
+    <string name="misc_ui_douyin_auto_auth">Autorizar automáticamente (sin escanear)</string>
+    <string name="misc_ui_douyin_qr_desc">Código QR de inicio de sesión de Douyin</string>
+    <string name="misc_ui_douyin_footer">El acceso a Douyin es de solo lectura: puedes ver perfiles, publicaciones y comentarios. Publicar y comentar aún no está conectado; antes se te mostrará el plan cada vez.</string>
+
+    <!-- Habilidades: lista de habilidades integradas -->
+    <string name="misc_ui_builtin_skills">Habilidades integradas</string>
+    <string name="misc_ui_delete">Eliminar</string>
+    <string name="misc_ui_builtin_all_deleted">Se han eliminado todas las habilidades integradas. Puedes restaurarlas abajo</string>
+    <string name="misc_ui_builtin_deleted_count">Se han eliminado %1$d habilidades integradas</string>
+    <string name="misc_ui_builtin_deleted_note">Lo eliminado no se muestra ni se puede buscar. Al restaurarlo funciona como antes</string>
+    <string name="misc_ui_builtin_delete_note">Eliminar solo lo quita de la lista; el texto incluido permanece. Al restaurarlo funciona como antes.</string>
+    <string name="misc_ui_builtin_delete_title">Eliminar habilidad integrada</string>
+    <string name="misc_ui_builtin_delete_body">«%1$s» desaparecerá de la lista y no se podrá buscar. El texto incluido no se borra y puedes restaurarlo cuando quieras.</string>
+
+    <!-- Mis datos -->
+    <string name="misc_ui_my_data_title">Lo que recuerda de mí</string>
+    <string name="misc_ui_my_data_local_only">Todo está solo en este teléfono, no se sube</string>
+    <string name="misc_ui_my_data_memories">Lo que recuerda</string>
+    <string name="misc_ui_my_data_memories_note">Preferencias y direcciones que mencionaste</string>
+    <string name="misc_ui_my_data_learned">Formas de hacer que aprendió</string>
+    <string name="misc_ui_my_data_logins">Sitios donde iniciaste sesión</string>
+    <string name="misc_ui_my_data_logins_note">Vuelve a iniciar sesión aquí cuando caduque</string>
+    <string name="misc_ui_my_data_conversations">Historial de conversaciones</string>
+    <string name="misc_ui_my_data_conversations_note">Ver, borrar y exportar</string>
+    <string name="misc_ui_my_data_unit_items">elementos</string>
+    <string name="misc_ui_my_data_unit_accounts">cuentas</string>
+    <string name="misc_ui_my_data_unit_chats">conversaciones</string>
+    <string name="misc_ui_my_data_export">Exportar mis datos</string>
+    <string name="misc_ui_my_data_export_note">Solo metadatos: número, títulos y dominios, sin el texto de las conversaciones</string>
+    <string name="misc_ui_my_data_exporting">Exportando…</string>
+    <string name="misc_ui_my_data_exported">Exportado: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">Error al exportar</string>
+    <string name="misc_ui_my_data_clear_all">Borrar todos mis datos</string>
+    <string name="misc_ui_my_data_clear_note">Solo borra recuerdos e inicios de sesión; no afecta al historial de llamadas</string>
+    <string name="misc_ui_my_data_clear_footer">Al borrar, la IA te conocerá de nuevo. Las llamadas que ya has atendido no se ven afectadas.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">¿Borrar todos mis datos?</string>
+
+    <!-- Ajustes del registro de ejecución -->
+    <string name="misc_ui_trace_warn_badge">Aviso</string>
+    <string name="misc_ui_trace_usage">Usado %1$d MiB · límite %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">Exportar registros para soporte</string>
+    <string name="misc_ui_trace_export_support_note">Incluye modelo y versión; envíalo al servicio técnico</string>
+    <string name="misc_ui_trace_exported">Exportado: %1$s</string>
+    <string name="misc_ui_trace_clear_all">Borrar todos los registros</string>
+    <string name="misc_ui_trace_clear_note">Solo borra registros; no afecta al historial de llamadas</string>
+    <string name="misc_ui_trace_clear_confirm_title">¿Borrar todos los registros?</string>
+    <string name="misc_ui_trace_clear_confirm_body">Se desactivará el registro detallado y se borrarán las ejecuciones guardadas. El historial de llamadas no se ve afectado.</string>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- شاشة دوين -->
+    <string name="misc_ui_douyin_title">دوين</string>
+    <string name="misc_ui_douyin_status_untested">لم يُختبر الاتصال بعد</string>
+    <string name="misc_ui_douyin_bridge_group">جسر دوين على الحاسوب</string>
+    <string name="misc_ui_douyin_url_label">عنوان الحاسوب، مثال: http://192.168.1.6:8788</string>
+    <string name="misc_ui_douyin_token_label">رمز الجسر (على الحاسوب: ~/.dsh-douyin-bridge/token.txt)</string>
+    <string name="misc_ui_douyin_save_and_test">حفظ واختبار</string>
+    <string name="misc_ui_douyin_test_only">اختبار الاتصال فقط</string>
+    <string name="misc_ui_douyin_auth_group">التخويل</string>
+    <string name="misc_ui_douyin_auth_hint">تسجيل الدخول في الـ CLI الرسمي يدوم يومًا واحدًا. عند انتهائه امسح رمز QR جديدًا من هنا بدلًا من العودة إلى الحاسوب.</string>
+    <string name="misc_ui_douyin_qr_generating">جارٍ إنشاء رمز QR…</string>
+    <string name="misc_ui_douyin_qr_failed">تعذّر إنشاء الرمز. تأكد أولًا من أن الجسر على الحاسوب يعمل وأن الرمز مطابق.</string>
+    <string name="misc_ui_douyin_auth_still_valid">التخويل الحالي ما زال صالحًا%1$s. لا حاجة للمسح من جديد. لتبديل الحساب أو فرض تسجيل دخول جديد، اضغط «الخروج من التخويل» أولًا.</string>
+    <string name="misc_ui_douyin_no_qr_retry">لم نحصل على رمز QR هذه المرة. اضغط مرة أخرى للمحاولة.</string>
+    <string name="misc_ui_douyin_qr_image_failed">تعذّر الحصول على صورة رمز QR</string>
+    <string name="misc_ui_douyin_scan_hint">امسح رمز QR أدناه بتطبيق دوين (صالح نحو 14 دقيقة). لا حاجة للضغط بعد المسح؛ ستؤكّد هذه الشاشة تلقائيًا.</string>
+    <string name="misc_ui_douyin_auth_ok">تم التخويل</string>
+    <string name="misc_ui_douyin_timeout">انتظرنا طويلًا دون مسح. اضغط الزر أعلاه للمحاولة مرة أخرى.</string>
+    <string name="misc_ui_douyin_scan_login">مسح رمز QR لتسجيل الدخول</string>
+    <string name="misc_ui_douyin_signed_out">تم الخروج من التخويل الحالي. اضغط «مسح رمز QR لتسجيل الدخول» للحصول على رمز.</string>
+    <string name="misc_ui_douyin_signout_failed">فشل الخروج. تحقّق من الجسر على الحاسوب.</string>
+    <string name="misc_ui_douyin_signout">الخروج من التخويل</string>
+    <string name="misc_ui_douyin_auth_ok_auto">تم التخويل (دون مسح)</string>
+    <string name="misc_ui_douyin_auto_auth">تخويل تلقائي (دون مسح)</string>
+    <string name="misc_ui_douyin_qr_desc">رمز QR لتسجيل الدخول إلى دوين</string>
+    <string name="misc_ui_douyin_footer">الوصول إلى دوين للقراءة فقط: يمكنك عرض الملف الشخصي والمنشورات والتعليقات. نشر المنشورات والتعليقات غير موصول بعد؛ وستُعرض عليك الخطة قبل كل إرسال.</string>
+
+    <!-- المهارات: قائمة المهارات المدمجة -->
+    <string name="misc_ui_builtin_skills">المهارات المدمجة</string>
+    <string name="misc_ui_delete">حذف</string>
+    <string name="misc_ui_builtin_all_deleted">حُذفت كل المهارات المدمجة. يمكنك استعادتها أدناه</string>
+    <string name="misc_ui_builtin_deleted_count">تم حذف %1$d من المهارات المدمجة</string>
+    <string name="misc_ui_builtin_deleted_note">المحذوف لا يظهر ولا يمكن البحث عنه. بعد الاستعادة يعمل كما كان</string>
+    <string name="misc_ui_builtin_delete_note">الحذف يزيله من القائمة فقط؛ النص المرفق مع التطبيق يبقى. بعد الاستعادة يعمل كما كان.</string>
+    <string name="misc_ui_builtin_delete_title">حذف مهارة مدمجة</string>
+    <string name="misc_ui_builtin_delete_body">سيختفي «%1$s» من القائمة ولن يُعثر عليه بالبحث. النص المرفق لا يُحذف ويمكن استعادته عند الحاجة.</string>
+
+    <!-- بياناتي -->
+    <string name="misc_ui_my_data_title">ما يتذكره عني</string>
+    <string name="misc_ui_my_data_local_only">كل شيء على هذا الهاتف فقط ولا يُرفع</string>
+    <string name="misc_ui_my_data_memories">ما يتذكره</string>
+    <string name="misc_ui_my_data_memories_note">تفضيلات وعناوين ذكرتها</string>
+    <string name="misc_ui_my_data_learned">طرق عمل تعلّمها</string>
+    <string name="misc_ui_my_data_logins">المواقع التي سجّلت الدخول إليها</string>
+    <string name="misc_ui_my_data_logins_note">سجّل الدخول من جديد هنا عند انتهاء الصلاحية</string>
+    <string name="misc_ui_my_data_conversations">سجل المحادثات</string>
+    <string name="misc_ui_my_data_conversations_note">عرض وحذف وتصدير</string>
+    <string name="misc_ui_my_data_unit_items">عنصرًا</string>
+    <string name="misc_ui_my_data_unit_accounts">حسابًا</string>
+    <string name="misc_ui_my_data_unit_chats">محادثة</string>
+    <string name="misc_ui_my_data_export">تصدير بياناتي</string>
+    <string name="misc_ui_my_data_export_note">بيانات وصفية فقط: الأعداد والعناوين والنطاقات، دون نص المحادثات</string>
+    <string name="misc_ui_my_data_exporting">جارٍ التصدير…</string>
+    <string name="misc_ui_my_data_exported">تم التصدير: %1$s</string>
+    <string name="misc_ui_my_data_export_failed">فشل التصدير</string>
+    <string name="misc_ui_my_data_clear_all">مسح كل بياناتي</string>
+    <string name="misc_ui_my_data_clear_note">يحذف الذكريات وتسجيلات الدخول فقط، ولا يؤثر على سجل المكالمات</string>
+    <string name="misc_ui_my_data_clear_footer">بعد الحذف سيتعرّف عليك الذكاء الاصطناعي من جديد. المكالمات التي أجبت عنها غير متأثرة.</string>
+    <string name="misc_ui_my_data_clear_confirm_title">هل تريد مسح كل بياناتي؟</string>
+
+    <!-- إعدادات سجل التنفيذ -->
+    <string name="misc_ui_trace_warn_badge">تنبيه</string>
+    <string name="misc_ui_trace_usage">المستخدم %1$d MiB · الحد %2$d MiB</string>
+    <string name="misc_ui_trace_export_support">تصدير السجلات للدعم</string>
+    <string name="misc_ui_trace_export_support_note">يتضمن الطراز والإصدار؛ أرسله إلى الدعم</string>
+    <string name="misc_ui_trace_exported">تم التصدير: %1$s</string>
+    <string name="misc_ui_trace_clear_all">مسح كل السجلات</string>
+    <string name="misc_ui_trace_clear_note">يحذف السجلات فقط، ولا يؤثر على سجل المكالمات</string>
+    <string name="misc_ui_trace_clear_confirm_title">هل تريد مسح كل السجلات؟</string>
+    <string name="misc_ui_trace_clear_confirm_body">سيُوقف السجل المفصّل وتُحذف سجلات التشغيل المحفوظة. سجل المكالمات غير متأثر.</string>
+</resources>
