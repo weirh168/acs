@@ -261,13 +261,17 @@ class CallPcmBridgeTest {
                 receiveFrame("""{"type":"response.output_audio.delta","response_id":"r1","delta":"AQI="}""")
                 assertArrayEquals(byteArrayOf(1, 2), playback.receive())
                 kotlinx.coroutines.delay(150)
-                assertTrue("AI 说话时应静音上行,实际发出: ${socket.sent}", socket.sent.any { "input_audio_mute.commit" in it })
+                // 静音在本地做(不进云端):AI 说话期间上行不再发 input_audio_buffer.append。
+                // 以前还要求发 input_audio_mute.commit,产品已改成不发——云端那条消息在 1.2.5 里每帧都重复。
+                assertTrue("AI 说话时应静音上行,实际发出: ${socket.sent}", socket.sent.none { "input_audio_buffer.append" in it })
 
                 // 云端取消这一轮:必须立刻解除静音
                 receiveFrame("""{"type":"response.canceled","response_id":"r1"}""")
+                // 静音在本地做:解除静音 = 上行重新开始发 input_audio_buffer.append(不再走云端 unmute 消息)
+                kotlinx.coroutines.delay(150)
                 assertTrue(
-                    "取消后必须解除上行静音,否则这通电话里 AI 再也听不到对方",
-                    socket.sent.count { "input_audio_unmute.commit" in it } >= 1,
+                    "取消后必须解除上行静音,否则这通电话里 AI 再也听不到对方;实际发出: ${socket.sent}",
+                    socket.sent.any { "input_audio_buffer.append" in it },
                 )
             }
         } finally {

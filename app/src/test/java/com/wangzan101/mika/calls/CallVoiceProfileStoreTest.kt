@@ -110,14 +110,17 @@ class CallVoiceProfileStoreTest {
     @Test fun unreadableStoreFallsBackWithoutOverwritingEncryptedData() {
         val backend = Backend("not-json")
         val store = store(backend)
-        assertFalse(store.load())
+        // 读不出来时当成"还没配置"继续(true),否则用户点保存会永远卡住;关键是别把原文覆盖掉(见下)
+        assertTrue(store.load())
         assertNull(store.get(CallVoiceProfile.DEFAULT_ID))
         assertNull(store.credentials(CallVoiceProfile.DEFAULT_ID))
         store.migrateLegacy(CallConfig()) { credentials("new-secret") }
+        // 坏档案的原文必须保住:不能被这次加载覆盖掉
         assertEquals("not-json", backend.value)
         assertTrue(runCatching {
             store.save(CallVoiceProfile(id = "new", name = "New"), credentials("new-secret"))
         }.isFailure)
+        // 坏档案的原文必须保住:不能被这次加载覆盖掉
         assertEquals("not-json", backend.value)
     }
 
