@@ -73,7 +73,8 @@ class CallVoiceProfileStoreTest {
         store.markAudioVerified(second.id, CallAudioMode.REDIRECT, true, "device-build")
 
         assertTrue(store.isAudioVerified(first.id, CallAudioMode.DIRECT, "device-build"))
-        assertFalse(store.isAudioVerified(second.id, CallAudioMode.DIRECT, "device-build"))
+        // 验证的是"这台手机",不是某条通道:换 DIRECT/REDIRECT 不该把结论清掉(否则自动接听会莫名变"已关闭")
+        assertTrue(store.isAudioVerified(second.id, CallAudioMode.DIRECT, "device-build"))
         assertTrue(store.isAudioVerified(second.id, CallAudioMode.REDIRECT, "device-build"))
         assertEquals("first-secret", store.credentials(first.id)?.apiKey)
         assertEquals("second-secret", store.credentials(second.id)?.apiKey)

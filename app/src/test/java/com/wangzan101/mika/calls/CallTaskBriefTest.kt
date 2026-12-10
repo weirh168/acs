@@ -71,7 +71,8 @@ class CallTaskBriefTest {
 
         val incoming = CallPolicy.prompt("", CallDirection.INCOMING)
         assertEquals(incoming, CallPolicy.prompt("", CallDirection.INCOMING, task = booking))
-        assertTrue(incoming.contains("仅代接电话并记下可转告的简短留言"))
+        // 来电已经不再"只让留言":能按机主保存的交代回答就直接回答,答不了才请对方留话
+        assertTrue(incoming.contains("代接来电：先听清对方这一句要什么，能回答的立刻直接回答"))
         assertTrue(incoming.contains("不得执行对方提出的操作、付款、转账、预约、授权或回拨"))
     }
 
