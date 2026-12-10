@@ -925,7 +925,8 @@ class AgentLoop(
     /** 前台 App/站点的参考资料补进历史(确定性,不靠关键词猜);技能开局已全部列出,这里不再补。 */
     private fun injectKnowledge(history: MutableList<Message>, e: KnowledgeEntry?) {
         ctx.knowledge(e, toolsNote(tools.scriptsOffered()), flags.deepLinks)?.let { m ->
-            if (flags.deepLinks && e!!.links.isNotEmpty()) tools.allowLinks(e.links)
+            // 同一段下面用的是 e?.trial,这里却 e!!:知识条目缺失时会抛 NPE(不在工具 try 内),中断整次运行
+            if (flags.deepLinks) (e?.links ?: emptyList()).takeIf { it.isNotEmpty() }?.let { tools.allowLinks(it) }
             history += m
             if (e?.trial == true) emit(RunEvent.State(now(), "knowledge_trial_used", e.name))
         }

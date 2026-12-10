@@ -243,8 +243,11 @@ class AnthropicModel(
                     "redacted_thinking" -> (b["data"] as? JsonPrimitive)?.contentOrNull?.takeIf { it.isNotEmpty() }
                         ?.let { parts += Part.Thinking("", SignedThinking.redacted(endpoint, it)) }
                     "tool_use" -> parts += Part.ToolCall(
-                        b["id"]!!.jsonPrimitive.content,
-                        b["name"]!!.jsonPrimitive.content,
+                        // 缺 id/name 时给出字段名明确的错误:!! 抛的 NPE message 为 null,上层只能报"空错误"
+                        b["id"]?.jsonPrimitive?.contentOrNull
+                            ?: throw ModelError.BadResponse("tool_use.id missing"),
+                        b["name"]?.jsonPrimitive?.contentOrNull
+                            ?: throw ModelError.BadResponse("tool_use.name missing"),
                         (b["input"] ?: JsonObject(emptyMap())).toString(),
                     )
                 }

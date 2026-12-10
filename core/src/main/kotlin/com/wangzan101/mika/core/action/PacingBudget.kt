@@ -173,7 +173,7 @@ object PacingBudget {
             return Verdict.Deny("这个 App 还在风控冷却中(还剩 " + mins + " 分钟),不做对外/写操作。")
         }
         if (health(pkg) < 0.6) {
-            return Verdict.Deny("这个 App 的账号健康度偏低(" + String.format("%.0f", health(pkg) * 100) + "%),先只读观察一段时间。")
+            return Verdict.Deny("这个 App 的账号健康度偏低(" + String.format(java.util.Locale.ROOT, "%.0f", health(pkg) * 100) + "%),先只读观察一段时间。")
         }
         val sessionCap = if (isStrict(pkg)) 60 else SESSION_ACTIONS
         if (b.sessionActions >= sessionCap) {

@@ -282,10 +282,17 @@ class OpenAiCompatModel(
             }
             (msg["tool_calls"] as? JsonArray)?.forEach { el ->
                 val c = el.jsonObject
-                val fn = c["function"]!!.jsonObject
+                // 兼容接口偶尔少 id/function:用 !! 抛出的 NPE message 是 null,上层 BadResponse 会变成
+                // 一条 message 为空的错误(整轮工具调用+正文全丢且无法定位)。这里给字段名明确的错误
+                val fn = c["function"]?.jsonObject
+                    ?: throw ModelError.BadResponse("tool_calls.function missing")
+                val callId = c["id"]?.jsonPrimitive?.contentOrNull
+                    ?: throw ModelError.BadResponse("tool_calls.id missing")
+                val callName = fn["name"]?.jsonPrimitive?.contentOrNull
+                    ?: throw ModelError.BadResponse("tool_calls.function.name missing")
                 parts += Part.ToolCall(
-                    c["id"]!!.jsonPrimitive.content,
-                    fn["name"]!!.jsonPrimitive.content,
+                    callId,
+                    callName,
                     // 有的适配器对没有参数的工具给空串:当成 `{}`,否则调用方按 JSON 解析会失败
                     fn["arguments"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() } ?: "{}",
                 )

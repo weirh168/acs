@@ -126,7 +126,11 @@ class KnowledgeStore(private val bundled: List<KnowledgeEntry>, notes: Map<Strin
                     open = e.open, description = e.description,
                     body = catalog.fullText(infos.getValue(e.kind to e.name))?.trim()?.ifEmpty { null },
                     packageAliases = e.packageAliases,
-                    links = e.links.map { raw -> raw.split('|').map(String::trim).let { Link(it[0], it[1], it.getOrNull(2)) } },
+                    links = e.links.mapNotNull { raw ->
+                // 内置知识文件是内容而不是代码:少写一个竖线不该让整库初始化崩,按跳过该条处理
+                val parts = raw.split('|').map(String::trim)
+                if (parts.size >= 2) Link(parts[0], parts[1], parts.getOrNull(2)) else null
+            },
                     related = if (app) e.sites else e.apps,
                     commands = e.commands,
                 )

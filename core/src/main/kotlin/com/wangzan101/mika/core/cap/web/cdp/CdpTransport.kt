@@ -83,8 +83,13 @@ object CdpDiscovery {
                 val body = when {
                     headers["transfer-encoding"]?.contains("chunked", ignoreCase = true) == true -> Http.readChunked(input)
                     headers["content-length"] != null -> {
-                        val n = headers.getValue("content-length").trim().toInt()
-                        Http.readUpTo(input, n).also { if (it.size < n) throw IOException("HTTP body truncated") }
+                // 对端给的 Content-Length 不能直接信:一个异常对端(CdpTransport 连的是本机端口或用户自填的远端)
+                // 回 content-length: 2147483647 就会立刻分配 2GB;非数字还会抛 NumberFormatException
+                // 这里照 remote/HttpServer 的做法设上限:超出按协议错误处理,而不是 OOM
+                val n = headers.getValue("content-length").trim().toLongOrNull()
+                    ?.takeIf { it in 0..Http.MAX_BODY_BYTES }
+                    ?: throw IOException("HTTP body length out of range")
+                Http.readUpTo(input, n.toInt()).also { if (it.size < n) throw IOException("HTTP body truncated") }
                     }
                     else -> input.readBytes()
                 }
@@ -143,7 +148,9 @@ internal suspend fun <S : Closeable, T> withStreamDeadline(
 }
 
 internal object Http {
+    // CDP 响应体上限:同样抄 remote/HttpServer 的 256KB 口径(抓图/DOM 都走 JSON,超过这个量级说明对端有问题)
     private const val MAX_LINE = 16 * 1024
+    internal const val MAX_BODY_BYTES = 256L * 1024
 
     /** 读一行(去掉 CRLF);流在行首就结束返回 null。 */
     fun readLine(input: InputStream): String? {

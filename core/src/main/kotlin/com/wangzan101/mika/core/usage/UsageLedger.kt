@@ -239,10 +239,13 @@ class UsageLedger(
         file.parentFile?.mkdirs()
         val tmp = File(file.parentFile, file.name + ".tmp")
         tmp.writeText(text)
-        if (!tmp.renameTo(file)) {
-            file.delete()
-            check(tmp.renameTo(file)) { "cannot write ${file.name}" }
-        }
+            // 先 delete 再 rename 有断电窗口(Windows 上 renameTo 覆盖必然失败,所以每次都走这条):
+            // 中途掉电/被杀 = 账本消失,下次被当成全新账本。用 ATOMIC_MOVE 原子替换,与 TraceDisk/RunMetricsStore 一致
+            java.nio.file.Files.move(
+                tmp.toPath(), file.toPath(),
+                java.nio.file.StandardCopyOption.REPLACE_EXISTING,
+                java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            )
     }
 
     companion object {

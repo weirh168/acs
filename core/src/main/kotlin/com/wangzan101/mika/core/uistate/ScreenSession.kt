@@ -542,9 +542,10 @@ internal class ScreenSession(
         // 树明显够用(或受保护)时平时不读字;includeOcr 要求强制读一次
         if (!forceOcr && (tree.quality == TreeQuality.Adequate || tree.quality == TreeQuality.Protected))
             return TreeRead(tree, null, null).also { lastTree = it.tree }
-        val started = System.currentTimeMillis()
+        // 计时用单调钟:这个耗时会上报给模型,墙钟回拨会给出负数/几小时这种错误观测
+            val started = System.nanoTime()
         val (all, status) = visibleText(s, if (tree.poor || forceOcr) OCR_WAIT_POOR_MS else OCR_WAIT_MS, raw = true)
-        val elapsed = System.currentTimeMillis() - started
+        val elapsed = ((System.nanoTime() - started) / 1_000_000).coerceAtLeast(0)
         val missing = all?.let { VisibleText.missing(s, it) }
         // 没读到字(网页、受保护、没窗口)时不给 ocrMs:0,免得模型以为 OCR 跑过了
         val ocrMs = elapsed.takeIf { all != null }
