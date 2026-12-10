@@ -38,6 +38,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.*
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaShapes
@@ -572,7 +573,7 @@ private fun CallReceivePage(
     GroupCard(Modifier.testTag("call-scope-card")) {
         ListRow(
             MikaIcons.Phone,
-            "接听范围",
+            stringResource(R.string.call_ui_scope),
             rulesSummary(config),
             first = true,
             onClick = onRules,
@@ -582,7 +583,7 @@ private fun CallReceivePage(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text("响铃多久后接", Modifier.weight(1f), fontSize = 15.sp, color = MikaTheme.colors.ink)
+            Text(stringResource(R.string.call_ui_ring_delay_label), Modifier.weight(1f), fontSize = 15.sp, color = MikaTheme.colors.ink)
             RingDelayChip(config.autoAnswerDelaySeconds, onDelay)
         }
     }
@@ -628,22 +629,25 @@ private fun CallReceivePage(
         val allSameCarrier = state.simOptions.map { it.label.substringBefore(" · ") }.distinct().size == 1
         val chosen = if (config.autoAnswerSimIds.isEmpty() || config.autoAnswerSimIds.size == state.simOptions.size)
             state.simOptions.map { it.id } else config.autoAnswerSimIds.toList()
+        val separator = stringResource(R.string.call_ui_list_separator)
         val summary = when {
-            chosen.isEmpty() -> "不接"
+            chosen.isEmpty() -> stringResource(R.string.call_ui_sim_summary_none)
             chosen.size == state.simOptions.size -> if (allSameCarrier)
                 state.simOptions.first().label.substringBefore(" · ") else
-                state.simOptions.map { it.label.substringBefore(" · ") }.distinct().joinToString("、")
-            chosen.size == 1 -> state.simOptions.firstOrNull { it.id == chosen.first() }?.label ?: "1 张卡"
-            else -> state.simOptions.filter { it.id in chosen }.joinToString("、") { it.label }
+                state.simOptions.map { it.label.substringBefore(" · ") }.distinct().joinToString(separator)
+            chosen.size == 1 -> state.simOptions.firstOrNull { it.id == chosen.first() }?.label
+                ?: stringResource(R.string.call_ui_sim_one_card)
+            else -> state.simOptions.filter { it.id in chosen }.joinToString(separator) { it.label }
         }
         GroupLabel(stringResource(R.string.calls_sims_title))
         GroupCard(Modifier.testTag("call-sims")) {
-            ListRow(MikaIcons.Phone, "接听卡", summary, first = true, onClick = { simPicker = true }) { RowChevron() }
+            ListRow(MikaIcons.Phone, stringResource(R.string.call_ui_answer_sim), summary, first = true,
+                onClick = { simPicker = true }) { RowChevron() }
         }
         if (simPicker) {
             AlertDialog(
                 onDismissRequest = { simPicker = false },
-                title = { Text("接听卡") },
+                title = { Text(stringResource(R.string.call_ui_answer_sim)) },
                 text = {
                     Column {
                         state.simOptions.forEach { sim ->
@@ -666,10 +670,10 @@ private fun CallReceivePage(
                                 Text(sim.label, fontSize = 15.sp, modifier = Modifier.padding(start = 8.dp))
                             }
                         }
-                        Text("只勾一张时,另一个卡打来的电话交给你自己接", fontSize = 12.sp, color = MikaTheme.colors.ink3)
+                        Text(stringResource(R.string.call_ui_sim_pick_note), fontSize = 12.sp, color = MikaTheme.colors.ink3)
                     }
                 },
-                confirmButton = { TextButton(onClick = { simPicker = false }) { Text("完成") } },
+                confirmButton = { TextButton(onClick = { simPicker = false }) { Text(stringResource(R.string.call_ui_done)) } },
             )
         }
         Spacer(Modifier.size(12.dp))
@@ -719,7 +723,7 @@ private fun CallReceivePage(
         }
     }
 
-    GroupLabel("运行与稳定")
+    GroupLabel(stringResource(R.string.call_ui_runtime_health))
     GroupCard(Modifier.testTag("call-runtime-health")) {
         RuntimeHealthSection()
     }
@@ -941,12 +945,13 @@ private fun CallPreferencesPage(
             // 靠扬声器+麦克风说话与录音,效果不如系统通话音频,但不需要 root。
             val ctx = androidx.compose.ui.platform.LocalContext.current
             var acoustic by remember { mutableStateOf(com.wangzan101.mika.calls.AcousticAnswer.enabled(ctx)) }
-            ListRow(MikaIcons.Mic, "免提代接(无通话伴侣时)", if (acoustic) "开:接起后免提说话并录音转写" else "关",
+            ListRow(MikaIcons.Mic, stringResource(R.string.call_ui_acoustic_title),
+                if (acoustic) stringResource(R.string.call_ui_acoustic_on) else stringResource(R.string.call_ui_acoustic_off),
                 onClick = {
                     acoustic = !acoustic
                     com.wangzan101.mika.calls.AcousticAnswer.setEnabled(ctx, acoustic)
                 }) { MikaSwitch(acoustic, null) }
-            FooterNote("适用于 realme/ColorOS 这类不把通话交给第三方 InCallService 的机型。对方声音走扬声器、你自己的麦克风拾音,安静环境下可用;不会替你在通话中实时对话,只做开场白+录音转写。")
+            FooterNote(stringResource(R.string.call_ui_acoustic_note))
             FooterNote(stringResource(R.string.calls_advanced_note))
         }
     }
@@ -1011,9 +1016,7 @@ private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolea
             // 挡自动接听的可能不止一条:内置助手没跑、音频没确认、接听范围为空……
             // 以前这一支只讲助手,用户把助手连上后还是接不了,却看不出还差哪一步。先照实说原因。
             Text(
-                "$reason。内置助手没在跑,电话这一路就没法工作。" +
-                    "把手机的 USB 数据线插到电脑上,在电脑里双击 acs-helper.cmd,或者跑下面这条命令;" +
-                    "助手一连上会自动补好配置、自动开始待命。连上后如果还提示音频没确认,把下面「已实测本机通话双方均能听到声音」勾上。",
+                stringResource(R.string.call_ui_rearm_body_helper, reason),
                 fontSize = 13.sp, color = MikaTheme.colors.ink2,
             )
             Text(
@@ -1023,7 +1026,7 @@ private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolea
                 fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                MikaButton("复制命令", {
+                MikaButton(stringResource(R.string.call_ui_copy_command), {
                     runCatching {
                         ctx.getSystemService(android.content.ClipboardManager::class.java)
                             ?.setPrimaryClip(android.content.ClipData.newPlainText("ACS helper", usbCommand))
@@ -1032,11 +1035,11 @@ private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolea
             }
         } else {
             Text(
-                "$reason。系统可能在重装或升级时收回了电话权限，重新准备一次就好。",
+                stringResource(R.string.call_ui_rearm_body_repair, reason),
                 fontSize = 13.sp, color = MikaTheme.colors.ink2,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                MikaButton("重新准备", { onReprepare() }, enabled = enabled, size = ButtonSize.Small, modifier = Modifier.align(Alignment.CenterVertically))
+                MikaButton(stringResource(R.string.call_ui_reprepare), { onReprepare() }, enabled = enabled, size = ButtonSize.Small, modifier = Modifier.align(Alignment.CenterVertically))
             }
         }
     }
@@ -1087,10 +1090,11 @@ private fun rulesSummary(config: CallConfig): String = when (config.preset) {
         put(config.answerHidden, stringResource(R.string.calls_source_hidden))
         put(config.answerRepeat, stringResource(R.string.calls_source_repeat))
         put(config.answerInternational, stringResource(R.string.calls_source_international))
+        val separator = stringResource(R.string.call_ui_list_separator)
         listOfNotNull(
-            ai.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.calls_summary_ai, it.joinToString("、")) },
-            me.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.calls_summary_me, it.joinToString("、")) },
-        ).joinToString("；")
+            ai.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.calls_summary_ai, it.joinToString(separator)) },
+            me.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.calls_summary_me, it.joinToString(separator)) },
+        ).joinToString(stringResource(R.string.call_ui_clause_separator))
     }
 }
 
@@ -1426,7 +1430,7 @@ private fun ExceptionRow(title: String, note: String, tag: String, onClick: () -
 private fun exceptionNote(context: android.content.Context, numbers: Set<String>, countRes: Int): String {
     val names = remember(numbers) { ContactsList.namesFor(context, numbers).take(3) }
     return if (names.isEmpty()) stringResource(countRes, numbers.size)
-    else names.joinToString("、") + if (numbers.size > names.size) "…" else ""
+    else names.joinToString(stringResource(R.string.call_ui_list_separator)) + if (numbers.size > names.size) "…" else ""
 }
 
 /** 通话卡上的「这通电话是谁」:通讯录名字 / 机构号 / 隐藏 / 国际 / 陌生。 */
@@ -1455,16 +1459,16 @@ private fun callerLabel(context: android.content.Context, number: String?): Stri
 private fun RuntimeHealthSection() {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
-    var summary by remember { mutableStateOf("检查中…") }
+    var summary by remember { mutableStateOf(tr(R.string.call_ui_checking)) }
     var busy by remember { mutableStateOf(false) }
 
     suspend fun refresh() {
         summary = withContext(Dispatchers.IO) {
             val helper = com.wangzan101.mika.cap.phone.PhoneServices.of(ctx).shellControl.restart
             val helperText = when (helper) {
-                com.wangzan101.mika.core.shell.HelperRestart.Wireless -> "助手在线(无线)"
-                com.wangzan101.mika.core.shell.HelperRestart.UsbCommand -> "助手在线(USB)"
-                com.wangzan101.mika.core.shell.HelperRestart.None -> "助手未就绪"
+                com.wangzan101.mika.core.shell.HelperRestart.Wireless -> tr(R.string.call_ui_helper_wireless)
+                com.wangzan101.mika.core.shell.HelperRestart.UsbCommand -> tr(R.string.call_ui_helper_usb)
+                com.wangzan101.mika.core.shell.HelperRestart.None -> tr(R.string.call_ui_helper_not_ready)
             }
             val boot = runCatching {
                 ctx.packageManager.getComponentEnabledSetting(
@@ -1474,14 +1478,17 @@ private fun RuntimeHealthSection() {
             val power = ctx.getSystemService(android.os.PowerManager::class.java)
                 ?.isIgnoringBatteryOptimizations(ctx.packageName) == true
             val heal = com.wangzan101.mika.cap.phone.setup.HealStats.read(ctx)
-            val healText = if (heal.count == 0) "自愈 0 次" else
-                "自愈 " + heal.count + " 次 · 上次 " +
-                    java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
-                        .format(java.util.Date(heal.lastAt ?: 0L)) +
-                    "(" + (heal.lastSource ?: "-") + ")"
-            helperText + " · 严格档:微信/支付宝/小红书/抖音(最严节奏,不可修改)" +
-                " · 开机自启" + (if (boot) "已开" else "未开") +
-                " · 后台保活" + (if (power) "已允许" else "未允许") +
+            val healText = if (heal.count == 0) tr(R.string.call_ui_heal_count, heal.count)
+            else tr(R.string.call_ui_heal_count, heal.count) + " · " + tr(
+                R.string.call_ui_heal_last,
+                java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT)
+                    .format(java.util.Date(heal.lastAt ?: 0L)) + "(" + (heal.lastSource ?: "-") + ")",
+            )
+            helperText + " · " + tr(R.string.call_ui_strict_tier) +
+                " · " + tr(R.string.call_ui_boot_autostart) +
+                (if (boot) tr(R.string.call_ui_state_on) else tr(R.string.call_ui_state_off)) +
+                " · " + tr(R.string.call_ui_background_keepalive) +
+                (if (power) tr(R.string.call_ui_state_allowed) else tr(R.string.call_ui_state_not_allowed)) +
                 " · " + healText
         }
     }
@@ -1494,14 +1501,14 @@ private fun RuntimeHealthSection() {
     ) {
         IconTile(MikaIcons.Shield, TileTone.Neutral)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text("运行与稳定", style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(R.string.call_ui_runtime_health), style = MaterialTheme.typography.titleMedium)
             Text(summary, style = MaterialTheme.typography.bodySmall, color = MikaTheme.colors.ink3)
         }
     }
     HorizontalDivider()
     ListRow(
-        MikaIcons.Gear, "一键自检并修复",
-        if (busy) "正在修复…" else "开机自启 / 后台保活 / 助手在线",
+        MikaIcons.Gear, stringResource(R.string.call_ui_health_fix_title),
+        if (busy) stringResource(R.string.call_ui_healing) else stringResource(R.string.call_ui_health_fix_sub),
         onClick = {
             if (!busy) {
                 busy = true

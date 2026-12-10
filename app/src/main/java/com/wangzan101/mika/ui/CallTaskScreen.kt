@@ -52,6 +52,7 @@ import com.wangzan101.mika.calls.CallPolicy
 import com.wangzan101.mika.calls.CallRuntimeState
 import com.wangzan101.mika.calls.CallSim
 import com.wangzan101.mika.calls.CallTaskBrief
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -140,17 +141,17 @@ internal fun CallTaskScreen(
     if (autoBusy) {
         AlertDialog(
             onDismissRequest = {},
-            title = { Text("通话已结束") },
-            text = { Text("正在把这段通话转成文字…") },
+            title = { Text(stringResource(R.string.call_ui_call_ended)) },
+            text = { Text(stringResource(R.string.call_ui_transcribing_body)) },
             confirmButton = {},
         )
     }
     autoText?.let { text ->
         AlertDialog(
             onDismissRequest = { autoText = null },
-            title = { Text("通话录音转文字") },
+            title = { Text(stringResource(R.string.call_ui_recording_dialog_title)) },
             text = { Text(text, maxLines = 20) },
-            confirmButton = { TextButton(onClick = { autoText = null }) { Text("关闭") } },
+            confirmButton = { TextButton(onClick = { autoText = null }) { Text(stringResource(R.string.call_ui_close)) } },
         )
     }
     var pickingContact by remember { mutableStateOf(false) }
@@ -230,7 +231,7 @@ internal fun CallTaskScreen(
                                 listening = false
                                 if (wav == null) {
                                     android.widget.Toast
-                                        .makeText(context, "没听到说话,再试一次", android.widget.Toast.LENGTH_SHORT)
+                                        .makeText(context, tr(R.string.call_ui_dictation_empty), android.widget.Toast.LENGTH_SHORT)
                                         .show()
                                     return@launch
                                 }
@@ -240,8 +241,8 @@ internal fun CallTaskScreen(
                                 val clean = text.trim()
                                 when {
                                     clean.isEmpty() -> android.widget.Toast
-                                        .makeText(context, "没听到说话,再试一次", android.widget.Toast.LENGTH_SHORT).show()
-                                    clean.startsWith("识别失败") -> android.widget.Toast
+                                        .makeText(context, tr(R.string.call_ui_dictation_empty), android.widget.Toast.LENGTH_SHORT).show()
+                                    clean.startsWith(tr(R.string.call_ui_transcribe_failed_prefix)) -> android.widget.Toast
                                         .makeText(context, clean, android.widget.Toast.LENGTH_SHORT).show()
                                     else -> {
                                         val base = draft.goal.trimEnd()
@@ -253,7 +254,8 @@ internal fun CallTaskScreen(
                     ) {
                         Icon(
                             if (listening) MikaIcons.Stop else MikaIcons.Mic,
-                            contentDescription = if (listening) "正在录音" else "说话输入",
+                            contentDescription = if (listening) stringResource(R.string.call_ui_recording_a11y)
+                                else stringResource(R.string.call_ui_dictation_a11y),
                             tint = if (listening) MikaTheme.colors.warn else MikaTheme.colors.ink3,
                         )
                     }
@@ -262,10 +264,10 @@ internal fun CallTaskScreen(
             supportingText = {
                 Text(
                     when {
-                        listening -> "正在听你说…最长 10 秒,说完会自动转成文字"
-                        transcribing -> "识别中…"
+                        listening -> stringResource(R.string.call_ui_dictation_listening)
+                        transcribing -> stringResource(R.string.call_ui_dictation_transcribing)
                         goalLength > maxGoal -> stringResource(R.string.calls_task_limit, goalLength, maxGoal)
-                        else -> "说清这次要办成什么,AI 照着谈 · " + goalLength + "/" + maxGoal + " · 也可点麦克风说"
+                        else -> stringResource(R.string.call_ui_goal_hint, goalLength, maxGoal)
                     },
                 )
             },
@@ -293,9 +295,9 @@ internal fun CallTaskScreen(
     val extrasFilled = listOf(draft.questions, draft.context, draft.constraints).count { it.isNotBlank() }
     GroupCard {
         CallFoldRow(
-            MikaIcons.Doc, "更多交代", extrasOpen, "call-task-extras-fold",
-            subtitle = if (extrasFilled == 0) "可选 · 要问清的问题 / 补充情况 / 不能承诺什么"
-            else "已填 " + extrasFilled + " 项",
+            MikaIcons.Doc, stringResource(R.string.call_ui_extras_title), extrasOpen, "call-task-extras-fold",
+            subtitle = if (extrasFilled == 0) stringResource(R.string.call_ui_extras_sub_empty)
+            else stringResource(R.string.call_ui_extras_sub_filled, extrasFilled),
         ) { extrasOpen = !extrasOpen }
         if (extrasOpen) {
             Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -325,7 +327,7 @@ internal fun CallTaskScreen(
     if (!ready) {
         GroupCard {
             ListRow(MikaIcons.Gear, stringResource(R.string.calls_device_and_permissions),
-                "打电话前需要先开通权限", first = true, onClick = onSetup) { RowChevron() }
+                stringResource(R.string.call_ui_need_permission), first = true, onClick = onSetup) { RowChevron() }
         }
     }
     CallPrimaryButton(
@@ -537,7 +539,7 @@ private fun CallManualDialBody(
                 Text(stringResource(R.string.calls_outgoing_sim), fontSize = 15.sp, color = MikaTheme.colors.ink)
                 Spacer(Modifier.weight(1f))
                 Text(
-                    simLabel ?: if (sims.isEmpty()) "跟随系统默认卡" else stringResource(R.string.calls_task_pick_sim),
+                    simLabel ?: if (sims.isEmpty()) stringResource(R.string.call_ui_follow_default_sim) else stringResource(R.string.calls_task_pick_sim),
                     fontSize = 14.sp,
                     color = MikaTheme.colors.ink3)
                 Spacer(Modifier.size(6.dp))
@@ -569,9 +571,9 @@ private fun CallManualDialBody(
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.calls_manual_transcribe), fontSize = 15.sp, color = MikaTheme.colors.ink)
                     Text(
-                        if (transcribe) "通话结束后自动转写最近一次录音"
-                        else if (canTranscribe) "打开后,通话结束自动整理成文字"
-                        else "打开后,通话结束自动转写系统录音 ›",
+                        if (transcribe) stringResource(R.string.call_ui_transcribe_on_note)
+                        else if (canTranscribe) stringResource(R.string.call_ui_transcribe_ready_note)
+                        else stringResource(R.string.call_ui_transcribe_blocked_note),
                         fontSize = 13.sp, color = MikaTheme.colors.ink3,
                     )
                 }
@@ -647,14 +649,15 @@ private fun CallContactPickerDialog(onPick: (String) -> Unit, onDismiss: () -> U
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.calls_list_search)) }, singleLine = true)
-                Text("共 " + contacts.size + " 个号码" + if (query.isBlank()) "" else "，匹配 " + shown.size + " 个",
+                Text(stringResource(R.string.call_ui_contacts_total, contacts.size) +
+                    if (query.isBlank()) "" else stringResource(R.string.call_ui_contacts_match, shown.size),
                     fontSize = 12.sp, color = MikaTheme.colors.ink3)
                 if (contacts.isEmpty()) {
                     val missing = androidx.core.content.ContextCompat.checkSelfPermission(
                         context, android.Manifest.permission.READ_CONTACTS,
                     ) != android.content.pm.PackageManager.PERMISSION_GRANTED
                     Text(
-                        if (missing) "读不到通讯录:还没给「通讯录」权限"
+                        if (missing) stringResource(R.string.call_ui_contacts_no_permission)
                         else stringResource(R.string.calls_list_no_contacts),
                         fontSize = 13.sp, color = MikaTheme.colors.ink3,
                     )
@@ -662,13 +665,14 @@ private fun CallContactPickerDialog(onPick: (String) -> Unit, onDismiss: () -> U
                         TextButton(
                             onClick = { contactPermission.launch(android.Manifest.permission.READ_CONTACTS) },
                             modifier = Modifier.testTag("contacts-grant"),
-                        ) { Text("授权读取通讯录", fontSize = 13.sp) }
+                        ) { Text(stringResource(R.string.call_ui_contacts_grant), fontSize = 13.sp) }
                     }
                 }
                 LazyColumn(Modifier.heightIn(max = 380.dp).fillMaxWidth()) {
                     items(shown) { entry ->
                         val number = normaliseDialNumber(entry.first)
-                        val name = entry.second.ifBlank { "未命名" }
+                        val unnamed = stringResource(R.string.call_ui_contact_unnamed)
+                        val name = entry.second.ifBlank { unnamed }
                         Row(
                             Modifier.fillMaxWidth().clickable { onPick(number) }.heightIn(min = 52.dp),
                             verticalAlignment = Alignment.CenterVertically,
@@ -716,19 +720,19 @@ private suspend fun transcribeWav(context: android.content.Context, wav: ByteArr
         app.providers.providers.value,
     )
     if (spec !is com.wangzan101.mika.voice.SpeechEngineSpec.Provider) {
-        return@runCatching "语音转文字当前不是服务商模型,先去设置里选一个支持文件转写的模型。"
+        return@runCatching tr(R.string.call_ui_transcribe_need_provider)
     }
     com.wangzan101.mika.voice.Transcriber(okhttp3.OkHttpClient())
         .transcribe(spec.provider, app.providers.providerKey(spec.provider.id), spec.model, spec.method, wav, "zh")
-}.getOrElse { e -> "识别失败:" + (e.message ?: e.javaClass.simpleName) }
+}.getOrElse { e -> tr(R.string.call_ui_transcribe_failed, e.message ?: e.javaClass.simpleName) }
 
 /** 取最新一条系统通话录音,解码后交给语音识别,返回要显示的文字。 */
 private suspend fun transcribeLatestRecording(context: android.content.Context): String = runCatching {
     val app = context.applicationContext as com.wangzan101.mika.MikaApp
     val item = com.wangzan101.mika.voice.CallRecordings.latest(context)
-        ?: return@runCatching "没找到通话录音:可能是没给「所有文件访问权限」,或系统自动录音没开。点下面的按钮去授权。"
+        ?: return@runCatching tr(R.string.call_ui_recording_missing)
     val wav = com.wangzan101.mika.voice.CallRecordings.toWav(context, item.uri)
-        ?: return@runCatching "这条录音解不开:" + item.name
+        ?: return@runCatching tr(R.string.call_ui_recording_undecodable, item.name)
     val choice = app.speech.choice.value
     val spec = com.wangzan101.mika.voice.SpeechResolver.resolve(
         choice,
@@ -736,12 +740,12 @@ private suspend fun transcribeLatestRecording(context: android.content.Context):
         app.providers.providers.value,
     )
     if (spec !is com.wangzan101.mika.voice.SpeechEngineSpec.Provider) {
-        return@runCatching "语音转文字当前不是服务商模型,先去设置里选一个支持文件转写的模型。"
+        return@runCatching tr(R.string.call_ui_transcribe_need_provider)
     }
     val text = com.wangzan101.mika.voice.Transcriber(okhttp3.OkHttpClient())
         .transcribe(spec.provider, app.providers.providerKey(spec.provider.id), spec.model, spec.method, wav, "zh")
-    if (text.isBlank()) "（这段录音里没识别到说话）" else text
-}.getOrElse { e -> "转写失败:" + (e.message ?: e.javaClass.simpleName) }
+    if (text.isBlank()) tr(R.string.call_ui_recording_silent) else text
+}.getOrElse { e -> tr(R.string.call_ui_transcribe_error, e.message ?: e.javaClass.simpleName) }
 
 /**
  * 「通话后转成文字」的可执行版本：系统不让第三方录通话声音,但系统自己录的通话录音在
@@ -770,7 +774,8 @@ private fun CallRecordingTranscribe() {
         enabled = !busy,
         modifier = Modifier.testTag("call-transcribe-latest"),
     ) {
-        Text(if (busy) "正在转写…" else "转写最近一次通话录音", fontSize = 13.sp)
+        Text(if (busy) stringResource(R.string.call_ui_transcribing_short)
+            else stringResource(R.string.call_ui_transcribe_latest), fontSize = 13.sp)
     }
     message?.let { Text(it, fontSize = 12.sp, color = MikaTheme.colors.ink3) }
     TextButton(
@@ -784,14 +789,14 @@ private fun CallRecordingTranscribe() {
             }
         },
         modifier = Modifier.testTag("call-transcribe-grant"),
-    ) { Text("授予文件访问权限", fontSize = 13.sp) }
+    ) { Text(stringResource(R.string.call_ui_grant_files), fontSize = 13.sp) }
     }
     result?.let { text ->
         AlertDialog(
             onDismissRequest = { result = null },
-            title = { Text("通话录音转文字") },
+            title = { Text(stringResource(R.string.call_ui_recording_dialog_title)) },
             text = { Text(text, maxLines = 20) },
-            confirmButton = { TextButton(onClick = { result = null }) { Text("关闭") } },
+            confirmButton = { TextButton(onClick = { result = null }) { Text(stringResource(R.string.call_ui_close)) } },
         )
     }
 }

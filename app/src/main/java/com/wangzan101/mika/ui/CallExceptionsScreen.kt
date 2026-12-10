@@ -9,8 +9,10 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.R
 import com.wangzan101.mika.calls.CallConfig
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaIcons
@@ -47,30 +49,31 @@ internal fun CallExceptionsScreen(
         )
     }
 
-    PageScaffold("例外名单", onBack, Modifier.testTag("call-exceptions")) {
+    PageScaffold(stringResource(R.string.call_ui_exceptions_title), onBack, Modifier.testTag("call-exceptions")) {
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             // 两段切换
             Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                SegmentButton("我自己接", mine, Modifier.weight(1f).testTag("exceptions-mine")) { mine = true }
-                SegmentButton("必须 AI 接", !mine, Modifier.weight(1f).testTag("exceptions-ai")) { mine = false }
+                SegmentButton(stringResource(R.string.call_ui_tab_mine), mine, Modifier.weight(1f).testTag("exceptions-mine")) { mine = true }
+                SegmentButton(stringResource(R.string.call_ui_tab_ai), !mine, Modifier.weight(1f).testTag("exceptions-ai")) { mine = false }
             }
             Text(
-                if (mine) "这几个号码打来,AI 不会接,只响铃给你" else "这几个号码打来一律交给 AI,不管它在不在接听范围里",
+                if (mine) stringResource(R.string.call_ui_note_mine) else stringResource(R.string.call_ui_note_ai),
                 style = MaterialTheme.typography.bodySmall, color = MikaTheme.colors.ink3,
             )
             // 加号码
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     value = adding, onValueChange = { adding = it }, singleLine = true,
-                    placeholder = { Text("加一个号码") },
+                    placeholder = { Text(stringResource(R.string.call_ui_add_number_hint)) },
                     modifier = Modifier.weight(1f).testTag("exceptions-input"),
                 )
-                CallPrimaryButton("加入", adding.isNotBlank(), { add(adding) }, Modifier.testTag("exceptions-add"))
+                CallPrimaryButton(stringResource(R.string.call_ui_add), adding.isNotBlank(), { add(adding) }, Modifier.testTag("exceptions-add"))
             }
-            GroupLabel(if (mine) "我自己接" else "必须 AI 接")
+            GroupLabel(if (mine) stringResource(R.string.call_ui_tab_mine) else stringResource(R.string.call_ui_tab_ai))
             if (current.isEmpty()) {
                 GroupCard {
-                    ListRow(MikaIcons.Phone, "还没有号码", "加上以后改完立即生效,不用重启", first = true) {}
+                    ListRow(MikaIcons.Phone, stringResource(R.string.call_ui_empty_title),
+                        stringResource(R.string.call_ui_empty_note), first = true) {}
                 }
             } else {
                 LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -78,9 +81,9 @@ internal fun CallExceptionsScreen(
                         GroupCard {
                             ListRow(
                                 MikaIcons.Phone, number,
-                                if (mine) "打来只响铃,AI 不接" else "打来一律交给 AI",
+                                if (mine) stringResource(R.string.call_ui_row_note_mine) else stringResource(R.string.call_ui_row_note_ai),
                                 first = true, onClick = { remove(number) },
-                            ) { Text("移除", color = MikaTheme.colors.warn, style = MaterialTheme.typography.bodyMedium) }
+                            ) { Text(stringResource(R.string.call_ui_remove), color = MikaTheme.colors.warn, style = MaterialTheme.typography.bodyMedium) }
                         }
                     }
                 }
