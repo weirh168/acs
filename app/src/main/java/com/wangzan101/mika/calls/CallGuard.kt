@@ -94,6 +94,11 @@ object CallGuard {
             } catch (e: Throwable) {
                 failure = e.javaClass.simpleName + ": " + (e.message ?: "")
             }
+            // 3) 语音凭据、连接测试这类"从语音档案派生"的标记,重装/重启后可能一时读不到(keystore 还没热),
+            //    而 prerequisite 会拿它们挡自动接听。刷新一次让运行时从档案重算,别让过期的标志把电话挡死。
+            runCatching { app.calls.refresh() }
+                .onFailure { ReminderLog.append(app, "guard: refresh 失败 " + it.message) }
+            creds = runCatching { app.calls.settings.state.value.credentialsConfigured }.getOrDefault(creds)
             // 顺带看一眼抖音授权:快到期或过期就提醒,过期会直接自动授权
             runCatching { com.wangzan101.mika.douyin.DouyinAuthGuard.check(app) }
                 .onFailure { ReminderLog.append(app, "guard: douyin 检查失败 " + it.message) }
