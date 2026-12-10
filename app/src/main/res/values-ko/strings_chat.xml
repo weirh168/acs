@@ -268,4 +268,6 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d개는 보관하지 않음</item>
     </plurals>
+    <string name="chat_app_subtitle">스마트 어시스턴트</string>
+    <string name="drawer_phone_preparing">준비 중…</string>
 </resources>

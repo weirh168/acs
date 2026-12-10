@@ -238,4 +238,13 @@
     <string name="settings_scheduled_quiet_start">وقت البدء</string>
     <string name="settings_scheduled_quiet_end">وقت الانتهاء</string>
     <string name="settings_scheduled_quiet_equal">اختر وقتَي بدء وانتهاء مختلفين لكتم الإشعارات.</string>
+    <string name="routes_row_sub">%1$d خطوات · %2$d نجاح · %3$d إخفاق</string>
+    <string name="routes_title">المسارات</string>
+    <string name="routes_disable">إيقاف</string>
+    <string name="routes_enable">تشغيل</string>
+    <string name="routes_delete">حذف</string>
+    <string name="routes_disabled">متوقفة</string>
+    <string name="routes_miss_reason">آخر إخفاق: %1$s</string>
+    <string name="routes_export">تصدير YAML</string>
+    <string name="routes_last_miss">آخر إخفاق عند الخطوة %1$d</string>
 </resources>

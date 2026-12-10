@@ -296,4 +296,6 @@
         <item quantity="many">%1$d sin archivar</item>
         <item quantity="other">%1$d sin archivar</item>
     </plurals>
+    <string name="chat_app_subtitle">Asistente inteligente</string>
+    <string name="drawer_phone_preparing">Preparando…</string>
 </resources>

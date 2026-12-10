@@ -296,4 +296,6 @@
         <item quantity="many">%1$d não arquivadas</item>
         <item quantity="other">%1$d não arquivadas</item>
     </plurals>
+    <string name="chat_app_subtitle">Assistente inteligente</string>
+    <string name="drawer_phone_preparing">Preparando…</string>
 </resources>

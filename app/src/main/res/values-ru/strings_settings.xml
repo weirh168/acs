@@ -228,4 +228,13 @@
     <string name="settings_scheduled_quiet_start">Время начала</string>
     <string name="settings_scheduled_quiet_end">Время окончания</string>
     <string name="settings_scheduled_quiet_equal">Чтобы отключить звук уведомлений, выберите разное время начала и окончания.</string>
+    <string name="routes_row_sub">%1$d шагов · %2$d успехов · %3$d неудач</string>
+    <string name="routes_title">Маршруты</string>
+    <string name="routes_disable">Выключить</string>
+    <string name="routes_enable">Включить</string>
+    <string name="routes_delete">Удалить</string>
+    <string name="routes_disabled">выкл.</string>
+    <string name="routes_miss_reason">последняя неудача: %1$s</string>
+    <string name="routes_export">Экспорт YAML</string>
+    <string name="routes_last_miss">последняя неудача на шаге %1$d</string>
 </resources>

@@ -20,4 +20,5 @@
     <string name="self_consent_deny">No abrir</string>
     <string name="self_browser_notice">Toca para abrir %1$s en tu navegador</string>
     <string name="self_browser_failed">No se pudo abrir esa página</string>
+    <string name="selfcheck_perms_title">Se restablecieron los permisos de llamadas de IA</string>
 </resources>

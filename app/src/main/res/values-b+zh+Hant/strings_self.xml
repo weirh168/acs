@@ -20,4 +20,5 @@
     <string name="self_consent_deny">不開啟</string>
     <string name="self_browser_notice">點一下在瀏覽器中開啟 %1$s</string>
     <string name="self_browser_failed">打不開這個網頁</string>
+    <string name="selfcheck_perms_title">AI 通話權限已被重設</string>
 </resources>

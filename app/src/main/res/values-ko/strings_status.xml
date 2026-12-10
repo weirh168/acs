@@ -81,4 +81,6 @@
     <string name="sandbox_script">스크립트 실행 중</string>
     <string name="sandbox_online">온라인</string>
     <string name="runtime_preparing">준비 중</string>
+    <string name="settings_phone_ops_degraded">사용 가능(ADB 없는 모드)</string>
+    <string name="settings_phone_ops_degraded_note">이 휴대폰에는 무선 디버깅이 없어 ACS는 접근성으로 동작합니다. 작업이 실행되는 동안 화면을 직접 조작하고, 그동안 화면을 점유하므로 사용자의 작업과 동시에 쓸 수 없습니다.</string>
 </resources>

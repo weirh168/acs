@@ -310,4 +310,6 @@
         <item quantity="many">%1$d не архивировано</item>
         <item quantity="other">%1$d не архивированы</item>
     </plurals>
+    <string name="chat_app_subtitle">Умный помощник</string>
+    <string name="drawer_phone_preparing">Подготовка…</string>
 </resources>

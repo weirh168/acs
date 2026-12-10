@@ -282,4 +282,6 @@
         <item quantity="one">%1$d بایگانی نشد</item>
         <item quantity="other">%1$d بایگانی نشد</item>
     </plurals>
+    <string name="chat_app_subtitle">دستیار هوشمند</string>
+    <string name="drawer_phone_preparing">در حال آماده‌سازی…</string>
 </resources>

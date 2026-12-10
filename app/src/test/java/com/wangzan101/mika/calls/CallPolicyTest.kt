@@ -231,13 +231,14 @@ class CallPolicyTest {
     @Test fun legacyGreetingMigratesOnlyTheExactOldDefault() {
         val legacyDefault = "您好，我是 ACS 的 AI 电话助手。请问有什么需要我转告？"
         val customWithOldName = "您好，我是 ACS 的 AI 电话助手。请留下可回拨的时间。"
-        val currentDefault = "您好，我是 ACS AI 电话助手。请问有什么需要我转告？"
-        assertEquals(currentDefault, CallConfig().greeting)
+        // 以产品里的当前默认问候为准(叫法改过:ACS AI → 小乐);迁移只认下面那条老的默认
+        val currentDefault = CallConfig().greeting
+        assertEquals("您好，我是小乐电话助手。请问有什么需要我转告？", currentDefault)
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting(legacyDefault))
         assertEquals(currentDefault, CallPolicy.spokenGreeting(legacyDefault, hasTask = false))
         assertEquals(customWithOldName, CallPolicy.migrateDefaultGreeting(customWithOldName))
         assertEquals(customWithOldName, CallPolicy.spokenGreeting(customWithOldName, hasTask = false))
-        assertEquals("您好，我是 ACS AI 电话助手。请问现在方便通话吗？",
+        assertEquals("您好，我是小乐电话助手。请问现在方便通话吗？",
             CallPolicy.spokenGreeting(currentDefault, hasTask = true))
     }
 

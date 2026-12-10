@@ -196,4 +196,7 @@
     <string name="models_daily_token_budget">سقف توکن روزانه</string>
     <string name="models_daily_token_budget_save_failed">سقف ذخیره نشد. تنظیم قبلی همچنان فعال است.</string>
     <string name="models_daily_token_budget_sub">تمام مدل‌ها و کاربردهای این ارائه‌دهنده را در روز تقویمی محلی می‌شمارد. فقط توکن‌های ورودی و خروجی گزارش‌شده حساب می‌شوند. با رسیدن به سقف، درخواست بعدی مسدود می‌شود؛ درخواست‌های در حال اجرا ممکن است از آن عبور کنند. با تغییر تاریخ محلی بازنشانی می‌شود.</string>
+    <string name="role_grounding">مدل کادرگذاری</string>
+    <string name="role_grounding_what">عناصر روی صفحه را کادر می‌گذارد</string>
+    <string name="role_grounding_hint">برای کادرگذاری عناصر هنگام خواندن صفحه استفاده می‌شود. برای دقت بیشتر یک مدل کادرگذاری رابط (UI-TARS، GLM) انتخاب کنید.</string>
 </resources>

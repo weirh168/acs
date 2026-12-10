@@ -223,4 +223,13 @@
     <string name="settings_scheduled_quiet_start">Hora de inicio</string>
     <string name="settings_scheduled_quiet_end">Hora de fin</string>
     <string name="settings_scheduled_quiet_equal">Elige horas de inicio y fin distintas para silenciar las notificaciones.</string>
+    <string name="routes_row_sub">%1$d pasos · %2$d éxitos · %3$d fallos</string>
+    <string name="routes_title">Rutas</string>
+    <string name="routes_disable">Desactivar</string>
+    <string name="routes_enable">Activar</string>
+    <string name="routes_delete">Eliminar</string>
+    <string name="routes_disabled">desactivada</string>
+    <string name="routes_miss_reason">último fallo: %1$s</string>
+    <string name="routes_export">Exportar YAML</string>
+    <string name="routes_last_miss">último fallo en el paso %1$d</string>
 </resources>

@@ -213,4 +213,13 @@
     <string name="settings_scheduled_quiet_start">시작 시간</string>
     <string name="settings_scheduled_quiet_end">종료 시간</string>
     <string name="settings_scheduled_quiet_equal">알림을 조용히 표시하려면 시작 시간과 종료 시간을 다르게 선택하세요.</string>
+    <string name="routes_row_sub">%1$d단계 · 성공 %2$d · 실패 %3$d</string>
+    <string name="routes_title">작업 경로</string>
+    <string name="routes_disable">끄기</string>
+    <string name="routes_enable">켜기</string>
+    <string name="routes_delete">삭제</string>
+    <string name="routes_disabled">꺼짐</string>
+    <string name="routes_miss_reason">마지막 실패: %1$s</string>
+    <string name="routes_export">YAML 내보내기</string>
+    <string name="routes_last_miss">%1$d단계에서 마지막 실패</string>
 </resources>

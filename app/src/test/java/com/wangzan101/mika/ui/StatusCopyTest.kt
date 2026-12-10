@@ -88,7 +88,8 @@ class StatusCopyTest {
     fun headsUpCopyForEachCombination() {
         val both = Problem.AttentionLowered(attention = true, result = true)
         val b = StatusCopy.banner(both)
-        assertEquals("「需要你处理」的通知不会弹出", b.title)
+        // 卡片上只留频道名(短标题),完整说明在 detail 里
+        assertEquals("「需要你处理」", b.title)
         assertEquals(
             "要你接手或同意时，这类通知现在只安静地进通知栏，容易错过。「任务结果」的通知也一样。点「去打开」，打开「在屏幕上弹出」。\n" +
                 "系统设置 › 应用 › ACS › 通知 › 需要你处理 › 在屏幕上弹出（有的系统叫「横幅」「悬浮通知」）",

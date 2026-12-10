@@ -229,4 +229,13 @@
     <string name="settings_scheduled_quiet_start">زمان شروع</string>
     <string name="settings_scheduled_quiet_end">زمان پایان</string>
     <string name="settings_scheduled_quiet_equal">برای بی‌صدا کردن اعلان‌ها، زمان شروع و پایان متفاوتی انتخاب کنید.</string>
+    <string name="routes_row_sub">%1$d گام · %2$d موفق · %3$d خطا</string>
+    <string name="routes_title">مسیرها</string>
+    <string name="routes_disable">خاموش کردن</string>
+    <string name="routes_enable">روشن کردن</string>
+    <string name="routes_delete">حذف</string>
+    <string name="routes_disabled">خاموش</string>
+    <string name="routes_miss_reason">آخرین خطا: %1$s</string>
+    <string name="routes_export">خروجی YAML</string>
+    <string name="routes_last_miss">آخرین خطا در گام %1$d</string>
 </resources>

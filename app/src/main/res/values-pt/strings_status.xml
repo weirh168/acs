@@ -85,4 +85,6 @@
     <string name="sandbox_script">Executando um script</string>
     <string name="sandbox_online">online</string>
     <string name="runtime_preparing">Preparando</string>
+    <string name="settings_phone_ops_degraded">Disponível (modo sem ADB)</string>
+    <string name="settings_phone_ops_degraded_note">Este telefone não tem depuração sem fio, então o ACS funciona pela acessibilidade: controla sua própria tela enquanto uma tarefa roda, ocupa a tela nesse meio-tempo e não pode rodar em paralelo com o seu uso.</string>
 </resources>

@@ -87,4 +87,6 @@
     <string name="sandbox_script">Выполняет скрипт</string>
     <string name="sandbox_online">онлайн</string>
     <string name="runtime_preparing">Подготовка</string>
+    <string name="settings_phone_ops_degraded">Доступно (режим без ADB)</string>
+    <string name="settings_phone_ops_degraded_note">На этом телефоне нет беспроводной отладки, поэтому ACS работает через спец. возможности: он управляет вашим экраном, пока идёт задача, занимает его на это время и не может работать параллельно с вами.</string>
 </resources>

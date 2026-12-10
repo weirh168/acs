@@ -338,4 +338,6 @@
         <item quantity="many">%1$d غير مؤرشفة</item>
         <item quantity="other">%1$d غير مؤرشفة</item>
     </plurals>
+    <string name="chat_app_subtitle">مساعد ذكي</string>
+    <string name="drawer_phone_preparing">جارٍ التحضير…</string>
 </resources>

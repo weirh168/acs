@@ -268,4 +268,6 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d tidak diarsipkan</item>
     </plurals>
+    <string name="chat_app_subtitle">Asisten cerdas</string>
+    <string name="drawer_phone_preparing">Menyiapkan…</string>
 </resources>

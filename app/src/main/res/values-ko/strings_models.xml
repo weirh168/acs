@@ -190,4 +190,7 @@
     <string name="models_daily_token_budget">제공업체 일일 Token 예산</string>
     <string name="models_daily_token_budget_sub">현지 달력 날짜를 기준으로 이 제공업체의 모든 모델과 용도에서 보고된 입력 및 출력 Token을 집계합니다. 예산에 도달하면 다음 요청을 차단하며, 진행 중인 요청은 예산을 초과할 수 있습니다. 보고되지 않은 사용량은 0으로 계산하고 현지 날짜가 바뀌면 초기화됩니다.</string>
     <string name="models_daily_token_budget_save_failed">예산을 저장하지 못했습니다. 이전 설정이 그대로 유지됩니다.</string>
+    <string name="role_grounding">그라운딩 모델</string>
+    <string name="role_grounding_what">화면의 요소를 박스로 표시</string>
+    <string name="role_grounding_hint">화면을 읽을 때 요소를 박스로 표시하는 데 씁니다. 정확도를 높이려면 GUI 그라운딩 모델(UI-TARS, GLM)을 고르세요.</string>
 </resources>

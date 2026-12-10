@@ -269,4 +269,5 @@
     <plurals name="drawer_archive_many_skipped">
         <item quantity="other">%1$d 個未歸檔</item>
     </plurals>
+    <string name="chat_app_subtitle">智慧助理</string>
 </resources>
