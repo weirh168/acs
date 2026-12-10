@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
@@ -66,8 +68,8 @@ object CloudCall {
 
     /** 建一个只打一个号码、立刻开始的任务。返回 TaskId 或错误文字。 */
     fun createTask(app: android.content.Context, phone: String): String {
-        val config = load(app) ?: return "还没配置云电话(缺 AK/SK 或号码池)"
-        if (!config.ready) return "云电话配置不完整"
+        val config = load(app) ?: return tr(R.string.calls_more_cloud_not_configured)
+        if (!config.ready) return tr(R.string.calls_more_cloud_config_incomplete)
         val body = JSONObject().apply {
             put("Name", "acs-" + System.currentTimeMillis())
             put("PhoneList", JSONArray().put(JSONObject().put("Phone", phone)))
@@ -97,14 +99,14 @@ object CloudCall {
             .build()
         val response = OkHttpClient().newCall(request).execute()
         val text = response.body?.string().orEmpty()
-        if (!response.isSuccessful) "云电话失败(" + response.code + "):" + text.take(200)
+        if (!response.isSuccessful) tr(R.string.calls_more_cloud_failed, response.code, text.take(200))
         else {
             val json = JSONObject(text)
             val result = json.optJSONObject("Result")
             val id = result?.optString("TaskId").orEmpty()
-            if (id.isNotBlank()) "已交给云端 AI 拨打:" + phoneLabel + "(任务 " + id + ")" else text.take(300)
+            if (id.isNotBlank()) tr(R.string.calls_more_cloud_dispatched, phoneLabel, id) else text.take(300)
         }
-    }.getOrElse { "云电话出错:" + (it.message ?: it.javaClass.simpleName) }
+    }.getOrElse { tr(R.string.calls_more_cloud_error, it.message ?: it.javaClass.simpleName) }
 
     private var phoneLabel = ""
 

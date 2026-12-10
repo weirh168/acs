@@ -1,5 +1,6 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -9,9 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class CallVoiceProfileStoreTest {
+    /** 文案来自资源，断言写的是中文，所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
     private class Backend(var value: String? = null) : CallVoiceProfileBackend {
         override fun read(): String? = value
         override fun write(value: String): Boolean { this.value = value; return true }

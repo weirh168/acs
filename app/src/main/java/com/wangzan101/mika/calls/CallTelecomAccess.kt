@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -37,11 +40,11 @@ internal class CallTelecomAccess(private val context: Context) {
         runCatching { telecom?.hasManageOngoingCallsPermission() == true }.getOrDefault(false)
 
     fun prepare(shell: IMikaShell): String? {
-        if (!supported) return "电话伴侣模式需要 Android 12 及以上、主用户及运营商通话功能"
-        if (!hasPhonePermissions()) return "请在 ACS 的系统权限中允许电话权限"
-        val original = readOp(shell) ?: return "无法读回电话权限状态"
+        if (!supported) return tr(R.string.calls_more_telecom_unsupported)
+        if (!hasPhonePermissions()) return tr(R.string.calls_more_telecom_need_permission)
+        val original = readOp(shell) ?: return tr(R.string.calls_more_telecom_read_op_failed)
         val systemDialer = runCatching { telecom?.defaultDialerPackage }.getOrNull()
-            ?: return "无法读回系统默认拨号器"
+            ?: return tr(R.string.calls_more_telecom_read_dialer_failed)
         // 有的系统(realme/ColorOS)既不给 shell 改 appop,也没有 add-or-remove-call-companion-app。
         // 如果 ACS 本身就是系统默认拨号器,InCallService 会被 Telecom 直接绑定,这条通道不需要。
         val defaultDialer = systemDialer == pkg
@@ -51,7 +54,7 @@ internal class CallTelecomAccess(private val context: Context) {
             val change = command(shell, "cmd appops set --user $user $pkg MANAGE_ONGOING_CALLS allow")
             val changed = change == CallTelecomCommandOutcome.OK && readOp(shell) == "allow"
             if (changed) {
-                if (!journal.edit().putString(PREVIOUS_OP, original).commit()) return "无法保存电话权限还原信息"
+                if (!journal.edit().putString(PREVIOUS_OP, original).commit()) return tr(R.string.calls_more_telecom_save_prev_op_failed)
             } else if (change == CallTelecomCommandOutcome.SHELL_APP_OPS_DENIED && managePermission()) {
                 // 有的系统(realme/部分 ColorOS)不让 shell 改 appop,但 Telecom 经角色已经允许 ACS
                 // 管理通话。这种情况照样启用电话伴侣:没有写过 appop,回滚时也就不去还原它。
@@ -62,14 +65,14 @@ internal class CallTelecomAccess(private val context: Context) {
                 return change.appOpsFailureMessage
             }
         } else if (!managePermission() && !defaultDialer) {
-            return "此系统不允许 ACS 管理运营商通话"
+            return tr(R.string.calls_more_telecom_manage_denied)
         }
         // No public API lists this test override. Reuse external setup when the allow was
         // already granted independently; only remove a registration made by this runtime.
         if (!directMode && (original != "allow" || restoreOp != null || journal.getBoolean(COMPANION, false))) {
             if (!journal.edit().putBoolean(COMPANION, true).commit()) {
                 rollback(shell)
-                return "无法保存电话伴侣还原信息"
+                return tr(R.string.calls_more_telecom_save_prev_state_failed)
             }
             if (command(shell, "cmd telecom add-or-remove-call-companion-app $pkg 1") != CallTelecomCommandOutcome.OK) {
                 if (defaultDialer) {
@@ -78,20 +81,20 @@ internal class CallTelecomAccess(private val context: Context) {
                     directMode = true
                 } else {
                     rollback(shell)
-                    return "此系统未接受电话伴侣注册"
+                    return tr(R.string.calls_more_telecom_register_rejected)
                 }
             }
         }
         if (runCatching { telecom?.defaultDialerPackage }.getOrNull() != systemDialer) {
             rollback(shell)
-            return "系统默认拨号器发生变化，已停止配置"
+            return tr(R.string.calls_more_telecom_dialer_changed)
         }
         val saved = journal.edit().putString(PREPARED, boot)
             .putBoolean(DIRECT, directMode)
             .commit()
         if (!saved) {
             rollback(shell)
-            return "无法保存电话伴侣配置"
+            return tr(R.string.calls_more_telecom_save_config_failed)
         }
         currentBootPrepared = true
         return null
@@ -149,8 +152,8 @@ internal enum class CallTelecomCommandOutcome {
 
     val appOpsFailureMessage: String
         get() = when (this) {
-            SHELL_APP_OPS_DENIED -> "系统限制 ADB 修改通话管理权限（缺少 MANAGE_APP_OPS_MODES），无法启用电话伴侣"
-            else -> "系统未授予管理通话权限"
+            SHELL_APP_OPS_DENIED -> tr(R.string.calls_more_telecom_adb_ops_denied)
+            else -> tr(R.string.calls_more_telecom_permission_not_granted)
         }
 
     companion object {

@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 import kotlinx.coroutines.flow.Flow
 
 interface CallRealtimeSession : AutoCloseable {
@@ -27,7 +30,7 @@ class VolcRealtimeProvider : CallRealtimeProvider {
         credentials: VolcRealtimeCredentials,
         systemPrompt: String,
     ): CallRealtimeSession {
-        require(profile.protocol == CallVoiceProtocol.VOLC_DUPLEX) { "不支持的实时语音协议" }
+        require(profile.protocol == CallVoiceProtocol.VOLC_DUPLEX) { tr(R.string.calls_more_provider_unsupported_protocol) }
         return VolcRealtimeClient(endpoint = profile.endpoint).connect(credentials, VolcRealtimeConfig(
             systemPrompt = systemPrompt,
             speaker = profile.speaker,

@@ -5,14 +5,18 @@ import com.wangzan101.mika.calls.LockedDialGate.Rejection
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+import com.wangzan101.mika.i18n.ChineseTexts
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class LockedDialGateTest {
+    /** 文案来自资源，断言写的是中文，所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
     @Test fun waitsForSecureLockAndClaimsOnlyTheConfirmedSnapshot() {
         var time = 100L
         val gate = LockedDialGate { time }

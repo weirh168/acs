@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 enum class CallAudioMode { DIRECT, REDIRECT }
 enum class CallPhase { IDLE, DIALING, RINGING, CONNECTING, ACTIVE, HOLDING, DISCONNECTING, UNKNOWN }
 enum class CallDirection { INCOMING, OUTGOING }
@@ -226,18 +229,18 @@ internal object CallPolicy {
         val key = number?.let(::incomingMatchKey)
         if (key != null && config.blockedIncomingNumbers.any { incomingMatchKey(it) == key }) return null
         if (matchesPrefix(number, config.blockedPrefixes)) return null
-        if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return "白名单号码"
-        if (matchesPrefix(number, config.allowedPrefixes)) return "必接号段"
+        if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return tr(R.string.calls_more_rule_whitelist)
+        if (matchesPrefix(number, config.allowedPrefixes)) return tr(R.string.calls_more_rule_prefix)
         return when (config.preset) {
-            CallPreset.ALL -> "全部交给 AI"
+            CallPreset.ALL -> tr(R.string.calls_preset_all)
             CallPreset.LIST -> null
             CallPreset.SMART -> when {
-                facts.hidden -> if (config.answerHidden) "隐藏号码" else null
-                facts.inContacts -> if (config.answerContacts) "通讯录联系人" else null
-                facts.spam -> if (config.answerSpam) "骚扰标记号码" else null
-                facts.repeated -> if (config.answerRepeat) "重复来电" else null
-                facts.international -> if (config.answerInternational) "国际号码" else null
-                else -> if (config.answerStrangers) "陌生号码" else null
+                facts.hidden -> if (config.answerHidden) tr(R.string.calls_caller_hidden) else null
+                facts.inContacts -> if (config.answerContacts) tr(R.string.calls_source_contacts) else null
+                facts.spam -> if (config.answerSpam) tr(R.string.calls_source_spam) else null
+                facts.repeated -> if (config.answerRepeat) tr(R.string.calls_source_repeat) else null
+                facts.international -> if (config.answerInternational) tr(R.string.calls_caller_international) else null
+                else -> if (config.answerStrangers) tr(R.string.calls_caller_stranger) else null
             }
         }
     }

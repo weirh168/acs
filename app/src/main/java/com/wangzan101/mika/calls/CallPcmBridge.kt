@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -95,14 +98,14 @@ internal class CallPcmBridge(
         }
         try {
             if (!session.setMuted(false) || (greeting.isNotBlank() && !session.sendGreeting(greeting))) {
-                throw CallMediaFailure("火山未接受本次通话的开场白")
+                throw CallMediaFailure(tr(R.string.calls_more_bridge_greeting_rejected))
             }
             val input = launch(Dispatchers.IO) {
                 val frame = ByteArray(session.inputChunkBytes)
                 var position = 0
                 while (true) {
                     val count = callPipeIo { capture.read(frame, position, frame.size - position) }
-                    if (count < 0) throw CallMediaFailure("运营商音频输入已断开")
+                    if (count < 0) throw CallMediaFailure(tr(R.string.calls_more_bridge_carrier_input_closed))
                     if (count == 0) continue
                     position += count
                     if (position == frame.size) {
@@ -125,7 +128,7 @@ internal class CallPcmBridge(
                         val drop = holdInput.get() || playing || echoTail || looksLikeOwnVoice
                         if (!drop) {
                             releaseCallerInput()
-                            if (!session.sendPcm16(frame)) throw CallMediaFailure("火山音频输入已中断")
+                            if (!session.sendPcm16(frame)) throw CallMediaFailure(tr(R.string.calls_more_bridge_volc_input_stopped))
                             counters?.inputAccepted(frame, System.nanoTime())
                         } else {
                             if (looksLikeOwnVoice) counters?.inputSkippedEcho() else counters?.inputSkippedWhileHeld()
@@ -143,7 +146,7 @@ internal class CallPcmBridge(
                                 val queuedBytes = playbackQueue.offer(event.pcm)
                                 if (queuedBytes == null) {
                                     counters?.outputRejected()
-                                    throw CallMediaFailure("通话待播音频积压超过安全上限，已交还系统")
+                                    throw CallMediaFailure(tr(R.string.calls_more_bridge_pending_backlog))
                                 }
                                 cancelFarewellWaiter()
                                 farewell.audio(event.pcm.size)
@@ -159,7 +162,7 @@ internal class CallPcmBridge(
                                     val cleared = interruptPlayback() && withTimeoutOrNull(750) {
                                         writerLock.withLock { interruptPlayback() }
                                     } == true
-                                    if (!cleared) throw CallMediaFailure("通话音频无法及时停止，已交还系统")
+                                    if (!cleared) throw CallMediaFailure(tr(R.string.calls_more_bridge_cannot_stop))
                                     farewell.afterPairedFlush()
                                 }
                                 // 播放已经冲掉,上行也必须放开:否则这一通电话之后 AI 永远听不到对方。
@@ -201,11 +204,11 @@ internal class CallPcmBridge(
                                 checkFarewell()
                             }
                             is VolcRealtimeEvent.Failed -> throw event.error
-                            VolcRealtimeEvent.Closed -> throw CallMediaFailure("火山语音会话已结束，电话由系统处理")
+                            VolcRealtimeEvent.Closed -> throw CallMediaFailure(tr(R.string.calls_more_bridge_volc_session_closed))
                             else -> Unit
                         }
                     }
-                    throw CallMediaFailure("火山语音连接已断开，电话由系统处理")
+                    throw CallMediaFailure(tr(R.string.calls_more_bridge_volc_disconnected))
                 } finally {
                     input.cancel()
                     flushAssistantText()

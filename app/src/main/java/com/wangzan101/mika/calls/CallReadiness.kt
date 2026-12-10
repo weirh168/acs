@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 /**
  * 「现在能不能自动接听」的唯一判据(纯配置层)。
  *
@@ -18,15 +21,15 @@ internal object CallReadiness {
      * @param nowMs 判断接听时段与"临时暂停"用的时钟(测试可注入)。
      */
     fun configReason(config: CallConfig, nowMs: Long = System.currentTimeMillis()): String? = when {
-        !config.enabled -> "AI 电话已关闭"
-        !config.autoAnswer -> "自动接听未开启"
+        !config.enabled -> tr(R.string.calls_more_readiness_disabled)
+        !config.autoAnswer -> tr(R.string.calls_more_readiness_auto_off)
         // 音频没实测过就接:对方说什么 AI 都听不见、AI 说话对方也听不到——宁可先不接
-        !config.audioVerified -> "请先确认当前模式的双向通话音频"
-        !CallPolicy.inActiveWindow(config, nowMs) -> "当前不在接听时段"
-        CallPolicy.autoAnswerPauseRemainingMs(config, nowMs) > 0L -> "自动接听已暂停"
+        !config.audioVerified -> tr(R.string.calls_more_readiness_audio)
+        !CallPolicy.inActiveWindow(config, nowMs) -> tr(R.string.calls_more_readiness_window)
+        CallPolicy.autoAnswerPauseRemainingMs(config, nowMs) > 0L -> tr(R.string.calls_auto_paused)
         // 没有可接的号码来源等于"接也接不到谁"
-        !CallPolicy.answersSomeCallers(config) -> "还没有允许 AI 接的号码来源"
-        !config.credentialsConfigured -> "请先配置实时语音凭据"
+        !CallPolicy.answersSomeCallers(config) -> tr(R.string.calls_more_readiness_no_sources)
+        !config.credentialsConfigured -> tr(R.string.calls_more_readiness_no_credentials)
         else -> null
     }
 

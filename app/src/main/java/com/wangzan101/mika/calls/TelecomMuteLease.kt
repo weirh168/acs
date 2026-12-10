@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 /** Main-thread policy only. Runtime binds the lease to a single Call and its InCallService. */
 internal class TelecomMuteLease private constructor(private val originalMuted: Boolean) {
     enum class Release {
@@ -77,20 +80,20 @@ internal class TelecomMuteState(private val dedicatedMuteCallback: Boolean) {
 
 /** An allowlist maps known shell outcomes to fixed diagnostics; no raw shell string leaves here. */
 internal fun shellAudioStopDiagnostic(reason: String?): String? = when (val code = reason?.trim()) {
-    "Handset microphone was unmuted." -> "设备麦克风静音已解除，AI 已交还通话"
-    "Cellular audio mode ended.", "Cellular audio ended." -> "运营商通话音频模式已结束，电话由系统处理"
-    "Downlink consumer stopped draining audio." -> "运营商下行音频传输阻塞，电话由系统处理"
-    "Android silenced the cellular audio capture." -> "安卓停止向 AI 提供通话声音，已交还系统"
-    "Uplink playback stopped accepting audio." -> "运营商上行音频播放无进展，电话由系统处理"
-    "Helper released.", "Call audio owner died." -> "内置助手已释放电话音频，电话由系统处理"
+    "Handset microphone was unmuted." -> tr(R.string.calls_more_mute_mic_unmuted)
+    "Cellular audio mode ended.", "Cellular audio ended." -> tr(R.string.calls_more_mute_mode_ended)
+    "Downlink consumer stopped draining audio." -> tr(R.string.calls_more_mute_downlink_blocked)
+    "Android silenced the cellular audio capture." -> tr(R.string.calls_more_mute_silenced)
+    "Uplink playback stopped accepting audio." -> tr(R.string.calls_more_mute_uplink_stalled)
+    "Helper released.", "Call audio owner died." -> tr(R.string.calls_more_mute_helper_released)
     else -> when {
         code == null -> null
-        code.startsWith("Downlink read failed (") -> "设备无法读取运营商下行音频，电话由系统处理"
-        code.startsWith("Uplink write failed (") -> "设备无法写入运营商上行音频，电话由系统处理"
-        code.startsWith("Uplink flush failed:") -> "设备无法清空运营商上行音频，电话由系统处理"
+        code.startsWith("Downlink read failed (") -> tr(R.string.calls_more_mute_downlink_read_failed)
+        code.startsWith("Uplink write failed (") -> tr(R.string.calls_more_mute_uplink_write_failed)
+        code.startsWith("Uplink flush failed:") -> tr(R.string.calls_more_mute_uplink_flush_failed)
         code.startsWith("Uplink did not route to the telephony device (") ||
-            code.startsWith("Uplink unexpectedly routed to device type ") -> "设备上行未路由至运营商通话，电话由系统处理"
-        code.startsWith("Downlink unexpectedly routed to device type ") -> "设备下行未路由至运营商通话，电话由系统处理"
+            code.startsWith("Uplink unexpectedly routed to device type ") -> tr(R.string.calls_more_mute_uplink_routed)
+        code.startsWith("Downlink unexpectedly routed to device type ") -> tr(R.string.calls_more_mute_downlink_routed)
         else -> null
     }
 }
