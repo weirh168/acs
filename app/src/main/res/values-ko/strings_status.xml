@@ -84,4 +84,10 @@
     <string name="settings_phone_ops_degraded">사용 가능(ADB 없는 모드)</string>
     <string name="settings_phone_ops_degraded_note">이 휴대폰에는 무선 디버깅이 없어 ACS는 접근성으로 동작합니다. 작업이 실행되는 동안 화면을 직접 조작하고, 그동안 화면을 점유하므로 사용자의 작업과 동시에 쓸 수 없습니다.</string>
     <string name="probe_secs">%1$s초</string>
+    <string name="ch_douyin_reminder">더우인 알림</string>
+    <string name="ch_douyin_daily">더우인 일일 리포트</string>
+    <string name="ch_xhs_daily">샤오홍슈 일일 리포트</string>
+    <string name="ch_wechat_call">위챗 대신 받기</string>
+    <string name="ch_wechat_call_result">위챗 대신 받기 결과</string>
+    <string name="ch_acoustic_answer">AI 스피커폰 대신 받기</string>
 </resources>

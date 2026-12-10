@@ -84,4 +84,10 @@
     <string name="settings_phone_ops_degraded">利用できます(ADB なしモード)</string>
     <string name="settings_phone_ops_degraded_note">この端末にはワイヤレスデバッグがないため、ACS はアクセシビリティ経由で動作します。タスク実行中はご自身の画面を操作し、その間画面を占有するため、あなたの操作と並行して動かすことはできません。</string>
     <string name="probe_secs">%1$s 秒</string>
+    <string name="ch_douyin_reminder">Douyin のリマインダー</string>
+    <string name="ch_douyin_daily">Douyin 日次レポート</string>
+    <string name="ch_xhs_daily">Xiaohongshu 日次レポート</string>
+    <string name="ch_wechat_call">WeChat 代行応答</string>
+    <string name="ch_wechat_call_result">WeChat 代行応答の結果</string>
+    <string name="ch_acoustic_answer">AI スピーカー代行応答</string>
 </resources>

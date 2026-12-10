@@ -693,14 +693,14 @@ private fun MikaRoot(
                             androidx.compose.material3.AlertDialog(
                                 onDismissRequest = { quitConfirm = false },
                                 title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_title)) },
-                                text = { androidx.compose.material3.Text("ACS 会完全停下来,接打电话、定时任务都不再跑。确定要退出吗?") },
+                                text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_confirm_body)) },
                                 confirmButton = {
                                     androidx.compose.material3.TextButton({ quitConfirm = false; com.wangzan101.mika.quit.MikaQuit.quit(context) }) {
-                                        androidx.compose.material3.Text("退出")
+                                        androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_confirm_action))
                                     }
                                 },
                                 dismissButton = {
-                                    androidx.compose.material3.TextButton({ quitConfirm = false }) { androidx.compose.material3.Text("取消") }
+                                    androidx.compose.material3.TextButton({ quitConfirm = false }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.cancel)) }
                                 },
                             )
                         }

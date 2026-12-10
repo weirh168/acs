@@ -1,5 +1,9 @@
 package com.wangzan101.mika.douyin
 
+
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.R
+
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -257,7 +261,7 @@ object DouyinDaily {
         runCatching {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val ch = NotificationChannel(CHANNEL_ID, "抖音日报", NotificationManager.IMPORTANCE_DEFAULT)
+                val ch = NotificationChannel(CHANNEL_ID, tr(R.string.ch_douyin_daily), NotificationManager.IMPORTANCE_DEFAULT)
                 nm.createNotificationChannel(ch)
             }
             val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -269,7 +273,7 @@ object DouyinDaily {
             val body = summary.lines().filter { it.isNotBlank() }.take(6).joinToString("\n")
             builder
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle("抖音日报")
+                .setContentTitle(tr(R.string.ch_douyin_daily))
                 .setContentText(summary.lines().firstOrNull { it.isNotBlank() } ?: "已跑完")
                 .setStyle(android.app.Notification.BigTextStyle().bigText(body))
                 .setAutoCancel(true)

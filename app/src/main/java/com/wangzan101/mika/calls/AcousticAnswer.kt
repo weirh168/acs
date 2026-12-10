@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+
+import com.wangzan101.mika.i18n.tr
+
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -651,7 +654,7 @@ class AcousticAnswerService : Service() {
     private fun notification(text: String): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "AI 免提代接", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, tr(R.string.ch_acoustic_answer), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL)
             .setContentTitle(getString(R.string.app_name))

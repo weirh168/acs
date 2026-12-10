@@ -88,4 +88,10 @@
     <string name="settings_phone_ops_degraded">Disponível (modo sem ADB)</string>
     <string name="settings_phone_ops_degraded_note">Este telefone não tem depuração sem fio, então o ACS funciona pela acessibilidade: controla sua própria tela enquanto uma tarefa roda, ocupa a tela nesse meio-tempo e não pode rodar em paralelo com o seu uso.</string>
     <string name="probe_secs">%1$s s</string>
+    <string name="ch_douyin_reminder">Lembretes do Douyin</string>
+    <string name="ch_douyin_daily">Relatório diário do Douyin</string>
+    <string name="ch_xhs_daily">Relatório diário do Xiaohongshu</string>
+    <string name="ch_wechat_call">Chamadas do WeChat</string>
+    <string name="ch_wechat_call_result">Resultados de chamadas do WeChat</string>
+    <string name="ch_acoustic_answer">Respostas de IA no viva-voz</string>
 </resources>

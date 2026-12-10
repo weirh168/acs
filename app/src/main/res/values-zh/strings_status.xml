@@ -89,4 +89,10 @@
     <string name="settings_phone_ops_degraded">可用（无 ADB 模式）</string>
     <string name="settings_phone_ops_degraded_note">这台手机没有无线调试,所以走无障碍:任务跑的时候 ACS 直接操作你自己的屏幕,期间屏幕归它用,不能和你并行。</string>
     <string name="probe_secs">%1$s 秒</string>
+    <string name="ch_douyin_reminder">抖音提醒</string>
+    <string name="ch_douyin_daily">抖音日报</string>
+    <string name="ch_xhs_daily">小红书日报</string>
+    <string name="ch_wechat_call">微信代接</string>
+    <string name="ch_wechat_call_result">微信代接结果</string>
+    <string name="ch_acoustic_answer">AI 免提代接</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.wangzan101.mika.douyin
 
+
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.R
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -83,7 +87,7 @@ object DouyinAuthGuard {
         runCatching {
             val manager = app.getSystemService(NotificationManager::class.java) ?: return
             manager.createNotificationChannel(
-                NotificationChannel(CHANNEL, "提醒", NotificationManager.IMPORTANCE_DEFAULT),
+                NotificationChannel(CHANNEL, tr(R.string.ch_douyin_reminder), NotificationManager.IMPORTANCE_DEFAULT),
             )
             val open = app.packageManager.getLaunchIntentForPackage(app.packageName)
             val pending = open?.let {

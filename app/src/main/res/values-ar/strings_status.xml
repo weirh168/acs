@@ -94,4 +94,10 @@
     <string name="settings_phone_ops_degraded">متاح (وضع بدون ADB)</string>
     <string name="settings_phone_ops_degraded_note">لا يوجد تصحيح لاسلكي على هذا الهاتف، لذا يعمل ACS عبر إمكانية الوصول: يتحكم في شاشتك أثناء تشغيل المهمة ويشغلها خلال ذلك، ولا يمكنه العمل بالتوازي مع استخدامك.</string>
     <string name="probe_secs">%1$s ث</string>
+    <string name="ch_douyin_reminder">تذكيرات دوين</string>
+    <string name="ch_douyin_daily">التقرير اليومي لدوين</string>
+    <string name="ch_xhs_daily">التقرير اليومي لشياوهونغشو</string>
+    <string name="ch_wechat_call">مكالمات WeChat</string>
+    <string name="ch_wechat_call_result">نتائج مكالمات WeChat</string>
+    <string name="ch_acoustic_answer">ردود الذكاء الاصطناعي على مكبر الصوت</string>
 </resources>

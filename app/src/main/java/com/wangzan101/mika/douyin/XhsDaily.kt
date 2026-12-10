@@ -1,5 +1,9 @@
 package com.wangzan101.mika.douyin
 
+
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.R
+
 import android.app.AlarmManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -210,7 +214,7 @@ object XhsDaily {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 nm.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, "小红书日报", NotificationManager.IMPORTANCE_DEFAULT),
+                    NotificationChannel(CHANNEL_ID, tr(R.string.ch_xhs_daily), NotificationManager.IMPORTANCE_DEFAULT),
                 )
             }
             val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -222,7 +226,7 @@ object XhsDaily {
             val body = summary.lines().filter { it.isNotBlank() }.take(6).joinToString("\n")
             builder
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle("小红书日报")
+                .setContentTitle(tr(R.string.ch_xhs_daily))
                 .setContentText(summary.lines().firstOrNull { it.isNotBlank() } ?: "已跑完")
                 .setStyle(android.app.Notification.BigTextStyle().bigText(body))
                 .setAutoCancel(true)

@@ -1,5 +1,8 @@
 package com.wangzan101.mika.wechat
 
+
+import com.wangzan101.mika.i18n.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -79,7 +82,7 @@ class WeChatCallService : Service() {
     private fun result(title: String, body: String) {
         val nm = getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "微信代接结果", NotificationManager.IMPORTANCE_DEFAULT))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.ch_wechat_call_result), NotificationManager.IMPORTANCE_DEFAULT))
         }
         val n = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
