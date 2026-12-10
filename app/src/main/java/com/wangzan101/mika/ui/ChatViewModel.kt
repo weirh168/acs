@@ -2047,6 +2047,15 @@ class ChatViewModel(
                 },
             )
         }
+        // 做完后小窗停留 DONE_LINGER_MS 再收起来:先让人看清结果,又不一直占着屏。
+        // 之前 DONE_LINGER_MS 只有声明没人排,小窗做完会一直留着。
+        if (_ui.value.exchanges.getOrNull(liveIndex)?.status is ExchangeStatus.Done) {
+            lingerJob?.cancel()
+            lingerJob = scope.launch {
+                delay(DONE_LINGER_MS)
+                _ui.update { if (it.pip.mode == PipMode.Done) it.copy(pip = PipUi()) else it }
+            }
+        }
         if (!s.active() && s != TaskState.Idle) {
             liveIndex = -1
             // 这一轮可能已先一步存进对话、补到了屏上:按运行编号并成一条
