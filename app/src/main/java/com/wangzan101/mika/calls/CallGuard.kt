@@ -46,6 +46,9 @@ object CallGuard {
             var tries = 0
             var failure: String? = null
             try {
+                // 语音凭据/测试连接是从加密档案派生的,冷启动时还没算出来:先刷新一次再判断,
+                // 免得在这个 false 窗口里把"锁屏后自愈"判成"没配置"
+                runCatching { app.calls.refresh() }
                 val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
                 prefs = "enabled=" + p.getBoolean("enabled", true) + " autoAnswer=" + p.getBoolean("auto_answer", true)
 

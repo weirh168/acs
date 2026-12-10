@@ -277,7 +277,9 @@ internal object CallPolicy {
         // 白名单其次:说了必须 AI 接,就接(哪怕来源开关关着);号段同理
         if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return true
         if (matchesPrefix(number, config.allowedPrefixes)) return true
-        // 机构号默认转给本人(白名单显式要求 AI 接的已经在上面返回了)
+        // 通讯录里的人由你自己接(显式白名单在上面的已经先返回了)
+        if (config.contactsHumanIncoming && f.inContacts) return false
+        // 机构号默认转给本人
         if (config.institutionTransfer && isInstitutionNumber(number)) return false
         return when (config.preset) {
             CallPreset.ALL -> true
