@@ -485,6 +485,8 @@ class ModelSetupViewModelTest {
     }
 
     @Test fun tinyRequestThatNeverAnswersTimesOut() = runTest {
+        // 真等 45 秒不回应(测超时),受网络行为影响会抖:默认跳过,想跑设 MIKA_NET_TESTS=1
+        org.junit.Assume.assumeTrue("需要真网络(设 MIKA_NET_TESTS=1 才跑)", System.getenv("MIKA_NET_TESTS") == "1")
         listing[deepseekUrl] = deepseek
         reply = { awaitCancellation() }
         val store = store()

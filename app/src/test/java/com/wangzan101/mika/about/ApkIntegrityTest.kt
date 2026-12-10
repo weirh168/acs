@@ -10,7 +10,8 @@ class ApkIntegrityTest {
     @get:Rule val temp = TemporaryFolder()
 
     @Test fun acceptsOfficialApk() {
-        ApkIntegrity.requireOfficialUrl("https://github.com/weirh168/mika-mod/releases/download/v0.2.0/Mika.apk")
+        // 官方发布地址以 MikaLinks.RELEASES 为准(仓库改过名,别再写死旧仓库)
+        ApkIntegrity.requireOfficialUrl("${MikaLinks.RELEASES}/download/v0.3.0/app-acs3.apk")
     }
 
     @Test fun rejectsUntrustedDownloads() {
