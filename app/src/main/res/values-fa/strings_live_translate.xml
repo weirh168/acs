@@ -73,5 +73,5 @@
     <string name="lo_locked_hint">قفل شده · لمس به برنامهٔ زیر میرود</string>
     <string name="lt_overlay_lock">قفل و عبور لمس</string>
     <string name="lt_overlay_lock_hint">در حالت قفل، زیرنویس لمس را نمی‌گیرد و دکمه‌های زیرش کار می‌کنند.</string>
-    <string name="lo_tap_hint">برای بستن بزنید · برای قفل نگه دارید</string>
+    <string name="lo_tap_hint">برای بستن بزنید · دوبار برای خروج</string>
 </resources>

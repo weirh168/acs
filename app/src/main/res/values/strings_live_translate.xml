@@ -74,5 +74,5 @@
     <string name="lo_locked_hint">Locked · taps pass through</string>
     <string name="lt_overlay_lock">Locked · taps pass through</string>
     <string name="lt_overlay_lock_hint">When locked the subtitles stop taking touches, so buttons under them work again.</string>
-    <string name="lo_tap_hint">tap to collapse · long-press to lock</string>
+    <string name="lo_tap_hint">tap to collapse · double-tap to exit</string>
 </resources>

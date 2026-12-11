@@ -73,5 +73,5 @@
     <string name="lo_locked_hint">Terkunci · sentuhan diteruskan ke aplikasi di bawah</string>
     <string name="lt_overlay_lock">Kunci dan teruskan sentuhan</string>
     <string name="lt_overlay_lock_hint">Saat terkunci, subtitle tidak menerima sentuhan sehingga tombol di bawahnya berfungsi.</string>
-    <string name="lo_tap_hint">ketuk untuk melipat · tahan untuk mengunci</string>
+    <string name="lo_tap_hint">ketuk untuk melipat · ketuk dua kali untuk keluar</string>
 </resources>

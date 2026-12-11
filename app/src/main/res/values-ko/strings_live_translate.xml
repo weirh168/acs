@@ -73,5 +73,5 @@
     <string name="lo_locked_hint">잠김 · 터치가 아래 앱으로 전달됩니다</string>
     <string name="lt_overlay_lock">잠가서 터치 통과시키기</string>
     <string name="lt_overlay_lock_hint">잠그면 자막이 터치를 받지 않아 아래 버튼을 누를 수 있습니다.</string>
-    <string name="lo_tap_hint">탭하여 접기 · 길게 눌러 잠금</string>
+    <string name="lo_tap_hint">탭하여 접기 · 두 번 탭하여 종료</string>
 </resources>

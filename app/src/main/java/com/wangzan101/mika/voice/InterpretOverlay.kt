@@ -1,5 +1,6 @@
 package com.wangzan101.mika.voice
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.input.pointer.pointerInput
 import com.wangzan101.mika.R
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -75,6 +77,16 @@ object InterpretOverlay {
     /** 胶囊形态还是展开形态。点一下切换。 */
     private val _expanded = kotlinx.coroutines.flow.MutableStateFlow(false)
     val expanded: kotlinx.coroutines.flow.StateFlow<Boolean> = _expanded
+
+    /**
+     * 双击字幕退出：收起浮层并结束这次同传。
+     *
+     * 悬浮字幕是"自己起会话"的模式（看视频用），退出时把会话一起收掉，
+     * 只关窗不动会话会留下一个还在收音的任务。
+     */
+    fun exitOverlay() {
+        main.post { runCatching { InterpretRuntime.stopOverlayMode() } }
+    }
 
     fun toggleExpanded() {
         _expanded.value = !_expanded.value
@@ -346,7 +358,13 @@ private fun SubtitleBar() {
             .clip(shape)
             // 压在视频上要保证可读：底色取卡片色，接近不透明
             .background(c.surface.copy(alpha = 0.95f))
-            .clickable(role = Role.Button) { InterpretOverlay.toggleExpanded() }
+            .pointerInput(Unit) {
+                // 单击展开/收起，双击退出（现成的手势识别，自己判双击容易和拖动打架）
+                detectTapGestures(
+                    onTap = { InterpretOverlay.toggleExpanded() },
+                    onDoubleTap = { InterpretOverlay.exitOverlay() },
+                )
+            }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
