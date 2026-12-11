@@ -79,4 +79,5 @@
     <string name="lt_record_hint">Пишется автоматически во время перевода. Сначала говорите, потом разбирайте.</string>
     <string name="lt_record_make">Сделать документ</string>
     <string name="lt_record_clear">Очистить</string>
+    <string name="lo_exit">Выйти</string>
 </resources>

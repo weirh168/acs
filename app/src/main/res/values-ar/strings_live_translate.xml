@@ -79,4 +79,5 @@
     <string name="lt_record_hint">يُسجّل تلقائيًا أثناء الترجمة. تحدث أولًا ثم رتّب لاحقًا.</string>
     <string name="lt_record_make">تحويل إلى مستند</string>
     <string name="lt_record_clear">مسح</string>
+    <string name="lo_exit">خروج</string>
 </resources>

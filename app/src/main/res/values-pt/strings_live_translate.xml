@@ -79,4 +79,5 @@
     <string name="lt_record_hint">Grava sozinho durante a interpretação. Fale primeiro, organize depois.</string>
     <string name="lt_record_make">Criar documento</string>
     <string name="lt_record_clear">Limpar</string>
+    <string name="lo_exit">Sair</string>
 </resources>

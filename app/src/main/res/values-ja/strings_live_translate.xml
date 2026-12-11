@@ -79,4 +79,5 @@
     <string name="lt_record_hint">通訳中は自動で記録しています。話し終わってから整理できます。</string>
     <string name="lt_record_make">文書にまとめる</string>
     <string name="lt_record_clear">消す</string>
+    <string name="lo_exit">終了</string>
 </resources>

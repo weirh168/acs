@@ -79,4 +79,5 @@
     <string name="lt_record_hint">통역 중에는 자동으로 기록됩니다. 말한 뒤에 정리하세요.</string>
     <string name="lt_record_make">문서로 만들기</string>
     <string name="lt_record_clear">지우기</string>
+    <string name="lo_exit">종료</string>
 </resources>

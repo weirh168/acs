@@ -79,4 +79,5 @@
     <string name="lt_record_hint">Se guarda solo mientras interpretas. Habla primero y ordena después.</string>
     <string name="lt_record_make">Crear documento</string>
     <string name="lt_record_clear">Borrar</string>
+    <string name="lo_exit">Salir</string>
 </resources>

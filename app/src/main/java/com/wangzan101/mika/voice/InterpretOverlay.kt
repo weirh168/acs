@@ -1,5 +1,6 @@
 package com.wangzan101.mika.voice
 
+import androidx.compose.foundation.layout.Arrangement
 import kotlinx.coroutines.delay
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -344,6 +345,24 @@ private fun LockHandle(locked: Boolean) {
     }
 }
 
+
+/** 胶囊展开态里的小按钮：13.5sp、浅底、pill。 */
+@Composable
+private fun CapsuleAction(text: String, onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    Text(
+        text,
+        color = c.accent,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Medium,
+        modifier = Modifier
+            .clip(MikaShapes.Pill)
+            .background(c.accentSoft)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+    )
+}
+
 @Composable
 private fun ThemedSubtitleBar(svc: ScreenAccessibility) {
     val night = (svc.resources.configuration.uiMode and
@@ -367,17 +386,9 @@ private fun SubtitleBar() {
     val expanded by InterpretOverlay.expanded.collectAsState()
     val c = MikaTheme.colors
 
-    var taps by remember { mutableIntStateOf(0) }
-    LaunchedEffect(taps) {
-        if (taps == 0) return@LaunchedEffect
-        delay(380)
-        when (taps) {
-            1 -> InterpretOverlay.toggleExpanded()
-            2 -> InterpretOverlay.exitOverlay()
-            else -> InterpretOverlay.openDoc()
-        }
-        taps = 0
-    }
+    // 上一次点击的时刻：只有"已经展开又立刻再点一下"才算退出，折叠态永远只切形态。
+    // 这样单击永远零延迟（原来等 380ms 才敢动，那是拿最高频的动作去换三击）。
+    var lastTapAt by remember { androidx.compose.runtime.mutableStateOf(0L) }
 
     val src = st.partialSource.ifBlank { st.segments.lastOrNull()?.source.orEmpty() }
     val dst = st.partialTarget.ifBlank { st.segments.lastOrNull()?.target.orEmpty() }
@@ -400,9 +411,15 @@ private fun SubtitleBar() {
             // 压在视频上要保证可读：底色取卡片色，接近不透明
             .background(c.surface.copy(alpha = 0.95f))
             .pointerInput(Unit) {
-                // 单击展开、双击退出、三击整理文档。
-                // 三击里含一次双击，所以不能直接用 onDoubleTap——按次数攒，停手 380ms 再结算。
-                detectTapGestures(onTap = { taps += 1 })
+                detectTapGestures(
+                    onTap = {
+                        val now = System.currentTimeMillis()
+                        val quick = now - lastTapAt <= 350
+                        lastTapAt = now
+                        if (expanded && quick) InterpretOverlay.exitOverlay()
+                        else InterpretOverlay.toggleExpanded()
+                    },
+                )
             }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -420,17 +437,16 @@ private fun SubtitleBar() {
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    // 展开态多给一句用法：不然点一下没字可看，用户会以为点坏了
                     if (expanded) {
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            InterpretOverlay.appCtxString(R.string.lo_tap_hint),
-                            color = c.ink3.copy(alpha = 0.7f),
-                            fontSize = 11.5.sp,
-                            lineHeight = 15.sp,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
+                        Spacer(Modifier.height(8.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CapsuleAction(InterpretOverlay.appCtxString(R.string.lt_record_make)) {
+                                InterpretOverlay.openDoc()
+                            }
+                            CapsuleAction(InterpretOverlay.appCtxString(R.string.lo_exit)) {
+                                InterpretOverlay.exitOverlay()
+                            }
+                        }
                     }
                 }
                 else -> {
@@ -454,6 +470,18 @@ private fun SubtitleBar() {
                         maxLines = if (expanded) 3 else 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    if (expanded) {
+                        Spacer(Modifier.height(8.dp))
+                        // 整理文档、退出都做成看得见的按钮：不用记手势，也不会误触
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            CapsuleAction(InterpretOverlay.appCtxString(R.string.lt_record_make)) {
+                                InterpretOverlay.openDoc()
+                            }
+                            CapsuleAction(InterpretOverlay.appCtxString(R.string.lo_exit)) {
+                                InterpretOverlay.exitOverlay()
+                            }
+                        }
+                    }
                 }
             }
         }

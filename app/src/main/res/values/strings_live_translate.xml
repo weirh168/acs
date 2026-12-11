@@ -80,4 +80,5 @@
     <string name="lt_record_hint">Saved automatically while interpreting. Speak first, tidy up later.</string>
     <string name="lt_record_make">Turn into a document</string>
     <string name="lt_record_clear">Clear</string>
+    <string name="lo_exit">Exit</string>
 </resources>

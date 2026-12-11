@@ -79,4 +79,5 @@
     <string name="lt_record_hint">در حین ترجمه خودکار ثبت میشود. اول صحبت کنید، بعد مرتب کنید.</string>
     <string name="lt_record_make">تبدیل به سند</string>
     <string name="lt_record_clear">پاک کردن</string>
+    <string name="lo_exit">خروج</string>
 </resources>
