@@ -481,6 +481,11 @@ fun ChatScreen(
         )
     }
 
+    // 语音同传三击整理文档：提示词已经写好了，进来就铺到输入框
+    LaunchedEffect(Unit) {
+        com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()?.let { vm.input(it) }
+    }
+
     PageBackground {
         CompositionLocalProvider(LocalMessageMenu provides menuHost) {
             LazyColumn(

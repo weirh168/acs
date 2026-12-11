@@ -239,6 +239,55 @@ object InterpretRuntime {
      * 悬浮字幕模式：翻译成我的语言（看外语视频/开会），且强制不出声。
      * 已经在跑就只换方向，不重开麦克风。
      */
+    /**
+     * 待填进输入框的提示词（三击整理文档用）。
+     *
+     * 不走 Intent extra：主界面常常已经在后台活着，`am start` 只是把任务提到前台，
+     * onCreate/onNewIntent 都不一定跑，提示词就丢了。放在进程内、由聊天页显示时取走最稳。
+     */
+    @Volatile
+    private var pendingPrompt: String? = null
+
+    fun putPendingPrompt(text: String) {
+        pendingPrompt = text
+    }
+
+    fun takePendingPrompt(): String? = pendingPrompt.also { pendingPrompt = null }
+
+    /** 这次同传的记录：一句一行「原文 → 译文」，多说话人时带上说话人。 */
+    fun transcriptText(): String {
+        val segs = state.value.segments
+        if (segs.isEmpty()) return ""
+        return segs.joinToString("\n") { seg ->
+            val who = seg.speaker?.takeIf { it > 0 }?.let { "说话人 $it：" }.orEmpty()
+            who + seg.source.trim() + " → " + seg.target.trim()
+        }
+    }
+
+    /**
+     * 「三击」要用的提示词：把记录交给主模型整理成文档。
+     *
+     * 不在这里自己调模型——整理成长什么样（纪要？清单？待办？）、写成哪个文件，
+     * 都是主模型带工具去做更稳，也才能落到文件里。
+     */
+    fun docPrompt(): String {
+        val body = transcriptText()
+        if (body.isBlank()) return ""
+        return """
+            把下面这段实时同传记录整理成一份能直接用的文档：
+            1. 开头 3-5 行摘要；
+            2. 再按话题分段，每段列要点；
+            3. 单独列出「待办 / 决定 / 提到的数字」；
+            4. 最后附「原话摘录」：关键几句照抄原文并给译文。
+            记录里「原文 → 译文」是同一句话的两个语言，多说话人时前面带「说话人 N：」。
+            整理完存成 Markdown 文件，放到手机的文档目录。
+
+            <记录>
+            $body
+            </记录>
+        """.trimIndent()
+    }
+
     fun startOverlayMode(ctx: Context): String {
         InterpretOverlay.init(ctx)
         muteAudio = true

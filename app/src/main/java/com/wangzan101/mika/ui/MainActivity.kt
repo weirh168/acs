@@ -383,6 +383,8 @@ private var requestedModels by mutableStateOf(false)
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
+    /** 外部塞进来的一段提示词，直接填进输入框（语音同传三击整理文档用）。 */
+    const val EXTRA_PROMPT = "prompt"
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val TAG = "MikaMain"

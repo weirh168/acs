@@ -1,5 +1,10 @@
 package com.wangzan101.mika.voice
 
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Box
@@ -84,6 +89,30 @@ object InterpretOverlay {
      * 悬浮字幕是"自己起会话"的模式（看视频用），退出时把会话一起收掉，
      * 只关窗不动会话会留下一个还在收音的任务。
      */
+    /**
+     * 三击：把这次同传的记录交给主模型整理成文档。
+     *
+     * 做法是拉起主界面并把提示词填进输入框——整理和落文件交给带工具的主模型，
+     * 比在这里悄悄调一次模型牢靠（能看到、能改、能再追问）。
+     */
+    fun openDoc() {
+        val ctx = appCtx ?: return
+        val prompt = InterpretRuntime.docPrompt()
+        if (prompt.isBlank()) {
+            Log.i(TAG, "三击：还没有对话记录，先说话再整理")
+            return
+        }
+        main.post {
+            runCatching {
+                InterpretRuntime.putPendingPrompt(prompt)
+                val i = android.content.Intent(ctx, com.wangzan101.mika.ui.MainActivity::class.java)
+                    .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(i)
+                Log.i(TAG, "三击：已把 ${InterpretRuntime.state.value.segments.size} 段记录交给主界面整理")
+            }.onFailure { Log.w(TAG, "三击：拉不起主界面 ${it.message}") }
+        }
+    }
+
     fun exitOverlay() {
         main.post { runCatching { InterpretRuntime.stopOverlayMode() } }
     }
@@ -338,6 +367,18 @@ private fun SubtitleBar() {
     val expanded by InterpretOverlay.expanded.collectAsState()
     val c = MikaTheme.colors
 
+    var taps by remember { mutableIntStateOf(0) }
+    LaunchedEffect(taps) {
+        if (taps == 0) return@LaunchedEffect
+        delay(380)
+        when (taps) {
+            1 -> InterpretOverlay.toggleExpanded()
+            2 -> InterpretOverlay.exitOverlay()
+            else -> InterpretOverlay.openDoc()
+        }
+        taps = 0
+    }
+
     val src = st.partialSource.ifBlank { st.segments.lastOrNull()?.source.orEmpty() }
     val dst = st.partialTarget.ifBlank { st.segments.lastOrNull()?.target.orEmpty() }
     // 没字的时候也要露一块：否则窗口是空的，用户既看不见也没法把它拖到合适的位置
@@ -359,11 +400,9 @@ private fun SubtitleBar() {
             // 压在视频上要保证可读：底色取卡片色，接近不透明
             .background(c.surface.copy(alpha = 0.95f))
             .pointerInput(Unit) {
-                // 单击展开/收起，双击退出（现成的手势识别，自己判双击容易和拖动打架）
-                detectTapGestures(
-                    onTap = { InterpretOverlay.toggleExpanded() },
-                    onDoubleTap = { InterpretOverlay.exitOverlay() },
-                )
+                // 单击展开、双击退出、三击整理文档。
+                // 三击里含一次双击，所以不能直接用 onDoubleTap——按次数攒，停手 380ms 再结算。
+                detectTapGestures(onTap = { taps += 1 })
             }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
