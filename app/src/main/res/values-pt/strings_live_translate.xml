@@ -70,7 +70,7 @@
     <string name="home_interpret_sub">Cara a cara · legendas de vídeo</string>
     <string name="home_photo_translate">Traduzir foto</string>
     <string name="home_photo_prompt">Copie o texto estrangeiro desta imagem exatamente como aparece e traduza linha por linha para o chinês. Marque com □ os caracteres ilegíveis.</string>
-    <string name="lo_locked_hint">Travado · os toques passam para o app abaixo</string>
+    <string name="lo_locked_hint">Travado · segure a borda esquerda para destravar</string>
     <string name="lt_overlay_lock">Travar e deixar os toques passarem</string>
     <string name="lt_overlay_lock_hint">Travado, a legenda não recebe toques e os botões embaixo voltam a funcionar.</string>
     <string name="lo_tap_hint">toque para recolher · toque duplo para sair</string>

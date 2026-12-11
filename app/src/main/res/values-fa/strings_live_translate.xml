@@ -70,7 +70,7 @@
     <string name="home_interpret_sub">رو‌در‌رو · زیرنویس ویدیو</string>
     <string name="home_photo_translate">ترجمهٔ عکس</string>
     <string name="home_photo_prompt">متن خارجی این تصویر را همان‌گونه که هست بنویس، سپس خط به خط به چینی ترجمه کن. نویسه‌های ناخوانا را با □ مشخص کن.</string>
-    <string name="lo_locked_hint">قفل شده · لمس به برنامهٔ زیر میرود</string>
+    <string name="lo_locked_hint">قفل شده · لبهٔ چپ را نگه دارید تا باز شود</string>
     <string name="lt_overlay_lock">قفل و عبور لمس</string>
     <string name="lt_overlay_lock_hint">در حالت قفل، زیرنویس لمس را نمی‌گیرد و دکمه‌های زیرش کار می‌کنند.</string>
     <string name="lo_tap_hint">برای بستن بزنید · دوبار برای خروج</string>

@@ -70,7 +70,7 @@
     <string name="home_interpret_sub">وجهًا لوجه · ترجمة الفيديو</string>
     <string name="home_photo_translate">ترجمة صورة</string>
     <string name="home_photo_prompt">انسخ النص الأجنبي في هذه الصورة كما هو، ثم ترجمه سطرًا بسطر إلى الصينية. ضع □ مكان المحارف غير المقروءة.</string>
-    <string name="lo_locked_hint">مقفل · تمر اللمسات إلى التطبيق بالأسفل</string>
+    <string name="lo_locked_hint">مقفل · اضغط مطولًا على الحافة اليسرى للفتح</string>
     <string name="lt_overlay_lock">قفل وتمرير اللمسات</string>
     <string name="lt_overlay_lock_hint">عند القفل لا تستقبل الترجمة اللمس، فتعمل الأزرار تحتها.</string>
     <string name="lo_tap_hint">اضغط للطي · اضغط مرتين للخروج</string>

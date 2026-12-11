@@ -287,7 +287,7 @@ object InterpretOverlay {
                 posY + ((w.height - dot) / 2).coerceAtLeast(0),
             ),
             touchable = true,
-        ) { LockHandle(locked) }
+        ) { LockHandle() }
         handle = h
         Log.i(TAG, "圆点已就位 锁定=$locked")
         h?.draggable(object : OverlayDrag {
@@ -349,24 +349,18 @@ object InterpretOverlay {
  * 浮层的 ComposeView 建在无障碍服务里，外面没有任何主题；
  * [SubtitleBar] 读 `MikaTheme.colors`，不套一层就会直接报错、什么都不画。
  */
-/** 锁定后留在原地的小圆点：字幕本体不接触摸了，它是唯一还能长按到的地方。 */
+/**
+ * 锁定后还能长按到的触摸区。
+ *
+ * 画面上什么都看不见——用户要的"只留悬浮字幕"。它只是一个 28dp 的透明命中区，
+ * 压在字幕左端：解锁时字幕自己就能拖/能长按，锁定时字幕不接触摸了，靠它把锁解开。
+ */
 @Composable
-private fun LockHandle(locked: Boolean) {
-    val c = MikaTheme.colors
-    Box(
-        Modifier
-            .size(32.dp)
-            .clip(MikaShapes.Pill)
-            .background(c.surface.copy(alpha = 0.92f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        // 锁定=黄点（点按穿透），解锁=绿点（可拖可长按）
-        Box(Modifier.size(10.dp).background(if (locked) c.warnSolid else c.ok, MikaShapes.Pill))
-    }
+private fun LockHandle() {
+    Box(Modifier.size(28.dp))
 }
 
-
-/** 胶囊展开态里的小按钮：13.5sp、浅底、pill。 */
+/** 胶囊展开态里的小按钮：13sp、浅底、pill。 */
 @Composable
 private fun CapsuleAction(text: String, onClick: () -> Unit) {
     val c = MikaTheme.colors
@@ -438,6 +432,7 @@ private fun SubtitleBar() {
                 .weight(1f, fill = false)
                 .pointerInput(expanded) {
                     detectTapGestures(
+                        onLongPress = { InterpretOverlay.toggleLock() },
                         onTap = {
                             val now = System.currentTimeMillis()
                             val quick = now - lastTapAt <= 350

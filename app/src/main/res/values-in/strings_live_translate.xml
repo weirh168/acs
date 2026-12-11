@@ -70,7 +70,7 @@
     <string name="home_interpret_sub">Tatap muka · subtitle video</string>
     <string name="home_photo_translate">Terjemahan foto</string>
     <string name="home_photo_prompt">Salin teks asing pada gambar ini apa adanya, lalu terjemahkan baris demi baris ke bahasa Mandarin. Tandai karakter yang tidak terbaca dengan □.</string>
-    <string name="lo_locked_hint">Terkunci · sentuhan diteruskan ke aplikasi di bawah</string>
+    <string name="lo_locked_hint">Terkunci · tahan tepi kiri untuk membuka</string>
     <string name="lt_overlay_lock">Kunci dan teruskan sentuhan</string>
     <string name="lt_overlay_lock_hint">Saat terkunci, subtitle tidak menerima sentuhan sehingga tombol di bawahnya berfungsi.</string>
     <string name="lo_tap_hint">ketuk untuk melipat · ketuk dua kali untuk keluar</string>
