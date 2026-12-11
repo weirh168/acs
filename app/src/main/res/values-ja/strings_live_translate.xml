@@ -73,4 +73,5 @@
     <string name="lo_locked_hint">ロック中 · タップは下のアプリに通ります</string>
     <string name="lt_overlay_lock">ロックしてタップを通す</string>
     <string name="lt_overlay_lock_hint">ロック中は字幕がタッチを受け取らず、下のボタンを押せます。</string>
+    <string name="lo_tap_hint">タップで閉じる · 長押しでロック</string>
 </resources>

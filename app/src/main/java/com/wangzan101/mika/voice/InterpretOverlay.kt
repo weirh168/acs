@@ -1,5 +1,17 @@
 package com.wangzan101.mika.voice
 
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Box
+import com.wangzan101.mika.ui.theme.MikaTheme
+import com.wangzan101.mika.ui.theme.MikaShapes
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.clickable
 import com.wangzan101.mika.R
 import android.graphics.PixelFormat
 import android.os.Handler
@@ -58,6 +70,14 @@ object InterpretOverlay {
     @Volatile
     private var appCtx: android.content.Context? = null
 
+    /** 胶囊形态还是展开形态。点一下切换。 */
+    private val _expanded = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val expanded: kotlinx.coroutines.flow.StateFlow<Boolean> = _expanded
+
+    fun toggleExpanded() {
+        _expanded.value = !_expanded.value
+    }
+
     /** 字幕是不是挂着（设置页据此显示「锁定穿透」那一行）。 */
     private val _shown = kotlinx.coroutines.flow.MutableStateFlow(false)
     val shown: kotlinx.coroutines.flow.StateFlow<Boolean> = _shown
@@ -112,6 +132,9 @@ object InterpretOverlay {
 
     fun isShown(): Boolean = window?.isOpen == true
 
+    /** Composable 里取资源（用 init 存下的应用上下文）。 */
+    fun appCtxString(id: Int): String = appCtx?.getString(id).orEmpty()
+
     /** 空态那行提示（拖动提示）。 */
     fun hintText(): String {
         val id = if (_locked.value) com.wangzan101.mika.R.string.lo_locked_hint
@@ -138,12 +161,13 @@ object InterpretOverlay {
                     OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
                     // 解锁时接触摸（才能拖）；锁定时不接触摸（按在字幕上等于按在下面的 App 上）
                     touchable = !isLocked(),
-                ) { SubtitleBar() }
+                ) { ThemedSubtitleBar(svc) }
                 window = w
                 if (w == null) {
                     error = str(R.string.lo_denied)
                 } else {
                     _shown.value = true
+                    _expanded.value = false
                     Log.i(TAG, str(R.string.lo_shown))
                     if (!isLocked()) {
                     w.draggable(object : OverlayDrag {
@@ -180,6 +204,9 @@ object InterpretOverlay {
                         override fun cancel() = Unit
                     }, holdMs = 500)
                     }
+                    main.postDelayed({
+                        Log.i(TAG, "胶囊尺寸 ${w.width}x${w.height} @ $posX,$posY 锁定=${isLocked()}")
+                    }, 500)
                     // 首次居中：窗口宽要等排版完才知道
                     if (!hasSavedPos()) {
                         main.postDelayed({
@@ -208,7 +235,7 @@ object InterpretOverlay {
         val w = host.open(
             OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
             touchable = !isLocked(),
-        ) { SubtitleBar() }
+        ) { ThemedSubtitleBar(svc) }
         window = w
         _shown.value = w != null
         if (w != null && !isLocked()) {
@@ -237,51 +264,107 @@ object InterpretOverlay {
     }
 }
 
-/** 字幕本体：上面一行原文（小、灰），下面一行译文（大、白）。 */
+
+/**
+ * 浮层的 ComposeView 建在无障碍服务里，外面没有任何主题；
+ * [SubtitleBar] 读 `MikaTheme.colors`，不套一层就会直接报错、什么都不画。
+ */
+@Composable
+private fun ThemedSubtitleBar(svc: ScreenAccessibility) {
+    val night = (svc.resources.configuration.uiMode and
+        android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+        android.content.res.Configuration.UI_MODE_NIGHT_YES
+    MikaTheme(dark = night, reduceMotion = true) { SubtitleBar() }
+}
+
+/**
+ * 字幕本体。形制跟着他们的胶囊走：40dp 高、`MikaShapes.Pill`、13.5sp Medium、左侧一个状态点。
+ *
+ * 两种形态：
+ * - 胶囊（默认）：一行，只显示最新译文，够看不挡画面；
+ * - 展开（点一下）：原文一行灰 + 译文最多三行。
+ *
+ * 长按由 [OverlayFrame] 的 hold 接管（锁上拖动），所以这里只处理点按。
+ */
 @Composable
 private fun SubtitleBar() {
     val st by InterpretRuntime.state.collectAsState()
+    val expanded by InterpretOverlay.expanded.collectAsState()
+    val c = MikaTheme.colors
+
     val src = st.partialSource.ifBlank { st.segments.lastOrNull()?.source.orEmpty() }
     val dst = st.partialTarget.ifBlank { st.segments.lastOrNull()?.target.orEmpty() }
     // 没字的时候也要露一块：否则窗口是空的，用户既看不见也没法把它拖到合适的位置
     val idle = src.isBlank() && dst.isBlank()
 
-    Column(
+    val shape = if (expanded) RoundedCornerShape(20.dp) else MikaShapes.Pill
+    val dot = when {
+        st.speaking -> c.warnSolid
+        st.phase == "listening" -> c.ok
+        st.phase == "reconnecting" || st.phase == "failed" -> c.warnSolid
+        idle -> c.ink3
+        else -> c.ok
+    }
+
+    Row(
         Modifier
-            .widthIn(max = 360.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .background(Color(0xF2101012))
+            .widthIn(max = if (expanded) 340.dp else 300.dp)
+            .clip(shape)
+            // 压在视频上要保证可读：底色取卡片色，接近不透明
+            .background(c.surface.copy(alpha = 0.95f))
+            .clickable(role = Role.Button) { InterpretOverlay.toggleExpanded() }
             .padding(horizontal = 14.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (idle) {
-            // 空态给一块能抓的把手：能看见、能拖动，也提醒这是可移动的
-            Text(
-                InterpretOverlay.hintText(),
-                color = Color(0xFF9C9CA3),
-                fontSize = 12.sp,
-                maxLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (src.isNotBlank()) {
-            Text(
-                src,
-                color = Color(0xFF9C9CA3),
-                fontSize = 12.sp,
-                maxLines = 2,
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
-        if (dst.isNotBlank()) {
-            Text(
-                dst,
-                color = Color.White,
-                fontSize = 18.sp,
-                fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
-                textAlign = TextAlign.Start,
-                modifier = Modifier.fillMaxWidth(),
-            )
+        // 状态点：在听绿、播报黄、断开灰
+        Box(Modifier.size(8.dp).background(dot, MikaShapes.Pill))
+        Spacer(Modifier.width(8.dp))
+        Column(Modifier.weight(1f, fill = false)) {
+            when {
+                idle -> Column {
+                    Text(
+                        InterpretOverlay.hintText(),
+                        color = c.ink3,
+                        fontSize = 13.5.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    // 展开态多给一句用法：不然点一下没字可看，用户会以为点坏了
+                    if (expanded) {
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            InterpretOverlay.appCtxString(R.string.lo_tap_hint),
+                            color = c.ink3.copy(alpha = 0.7f),
+                            fontSize = 11.5.sp,
+                            lineHeight = 15.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                else -> {
+                    if (expanded && src.isNotBlank()) {
+                        Text(
+                            src,
+                            color = c.ink3,
+                            fontSize = 11.5.sp,
+                            lineHeight = 15.sp,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                        Spacer(Modifier.height(2.dp))
+                    }
+                    Text(
+                        dst.ifBlank { src },
+                        color = c.ink,
+                        fontSize = if (expanded) 17.sp else 13.5.sp,
+                        lineHeight = if (expanded) 22.sp else 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        maxLines = if (expanded) 3 else 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
         }
     }
 }

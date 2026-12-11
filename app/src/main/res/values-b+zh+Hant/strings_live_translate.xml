@@ -73,4 +73,5 @@
     <string name="lo_locked_hint">已鎖定 · 點按會穿透到下面的 App</string>
     <string name="lt_overlay_lock">鎖定穿透（點按落到下面的 App）</string>
     <string name="lt_overlay_lock_hint">鎖上後字幕不接觸摸，被它擋住的按鈕就能點了。</string>
+    <string name="lo_tap_hint">點一下收起 · 長按鎖定拖動</string>
 </resources>

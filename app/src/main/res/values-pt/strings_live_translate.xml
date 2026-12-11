@@ -73,4 +73,5 @@
     <string name="lo_locked_hint">Travado · os toques passam para o app abaixo</string>
     <string name="lt_overlay_lock">Travar e deixar os toques passarem</string>
     <string name="lt_overlay_lock_hint">Travado, a legenda não recebe toques e os botões embaixo voltam a funcionar.</string>
+    <string name="lo_tap_hint">toque para recolher · segure para travar</string>
 </resources>

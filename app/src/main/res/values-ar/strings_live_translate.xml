@@ -73,4 +73,5 @@
     <string name="lo_locked_hint">مقفل · تمر اللمسات إلى التطبيق بالأسفل</string>
     <string name="lt_overlay_lock">قفل وتمرير اللمسات</string>
     <string name="lt_overlay_lock_hint">عند القفل لا تستقبل الترجمة اللمس، فتعمل الأزرار تحتها.</string>
+    <string name="lo_tap_hint">اضغط للطي · اضغط مطولًا للقفل</string>
 </resources>

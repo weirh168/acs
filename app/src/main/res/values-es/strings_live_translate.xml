@@ -73,4 +73,5 @@
     <string name="lo_locked_hint">Bloqueado · los toques pasan a la app de abajo</string>
     <string name="lt_overlay_lock">Bloquear y dejar pasar los toques</string>
     <string name="lt_overlay_lock_hint">Al bloquear, los subtítulos no reciben toques y los botones de abajo vuelven a funcionar.</string>
+    <string name="lo_tap_hint">toca para plegar · mantén para bloquear</string>
 </resources>
