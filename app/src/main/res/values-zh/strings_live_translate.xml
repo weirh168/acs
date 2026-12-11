@@ -71,4 +71,7 @@
     <string name="home_photo_translate">拍照翻译</string>
     <string name="home_photo_prompt">把这张图里的外文照抄原文，再逐行翻译成中文。看不清的字标 □。</string>
     <string name="lo_drag_hint">按住拖动可以挪位置</string>
+    <string name="lo_locked_hint">已锁定 · 点按会穿透到下面的 App</string>
+    <string name="lt_overlay_lock">锁定穿透（点按落到下面的 App）</string>
+    <string name="lt_overlay_lock_hint">锁上后字幕不接触摸，被它挡住的按钮就能点了。</string>
 </resources>

@@ -69,6 +69,7 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
     // 界面语言：中文时语言名后面带中文名，其它语言只给本地写法
     val zhUi = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "zh"
     var overlayOn by remember { mutableStateOf(InterpretOverlay.isShown()) }
+    var overlayLocked by remember { mutableStateOf(InterpretOverlay.locked.value) }
     var pickerOpen by remember { mutableStateOf(false) }
     var langQuery by remember { mutableStateOf("") }
     var pickerForSource by remember { mutableStateOf(false) }
@@ -329,6 +330,32 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
             color = MikaTheme.colors.ink3,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+        if (overlayOn) {
+            Spacer(Modifier.height(10.dp))
+            GroupCard {
+                Row(
+                    Modifier.fillMaxWidth()
+                        .clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                            InterpretOverlay.toggleLock()
+                            overlayLocked = InterpretOverlay.locked.value
+                        }
+                        .padding(horizontal = 14.dp, vertical = 13.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.lt_overlay_lock), style = MikaType.Body, color = MikaTheme.colors.ink)
+                        Spacer(Modifier.height(2.dp))
+                        Text(
+                            stringResource(R.string.lt_overlay_lock_hint),
+                            style = MikaType.Hint,
+                            color = MikaTheme.colors.ink3,
+                        )
+                    }
+                    RowChevron()
+                }
+            }
+        }
+
         Spacer(Modifier.height(10.dp))
         Text(
             stringResource(R.string.lt_usage, InterpretConfig.usageMinutes(ctx).toInt()),

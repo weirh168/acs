@@ -70,4 +70,7 @@
     <string name="home_interpret_sub">Лицом к лицу · субтитры для видео</string>
     <string name="home_photo_translate">Перевод по фото</string>
     <string name="home_photo_prompt">Перепишите иностранный текст с изображения дословно, затем переведите его построчно на китайский. Нечитаемые символы помечайте □.</string>
+    <string name="lo_locked_hint">Закреплено · нажатия проходят в приложение ниже</string>
+    <string name="lt_overlay_lock">Закрепить и пропускать нажатия</string>
+    <string name="lt_overlay_lock_hint">В закреплённом виде субтитры не принимают касания, и кнопки под ними снова работают.</string>
 </resources>

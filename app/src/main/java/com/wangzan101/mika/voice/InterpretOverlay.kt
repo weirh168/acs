@@ -24,6 +24,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.cap.phone.a11y.OverlayDrag
+import com.wangzan101.mika.cap.phone.a11y.OverlayHold
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -57,6 +58,10 @@ object InterpretOverlay {
     @Volatile
     private var appCtx: android.content.Context? = null
 
+    /** 锁定后窗口不接触摸：按在字幕上等于按在下面的 App 上。 */
+    private val _locked = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val locked: kotlinx.coroutines.flow.StateFlow<Boolean> = _locked
+
     /** 字幕窗口此刻的位置（屏幕像素，左上角）。拖到哪儿下次开还在哪儿。 */
     private var posX = 0
     private var posY = 0
@@ -66,6 +71,29 @@ object InterpretOverlay {
     private fun savedX(): Int? = prefs()?.getInt("x", -1)?.takeIf { it >= 0 }
     private fun savedY(): Int? = prefs()?.getInt("y", -1)?.takeIf { it >= 0 }
     private fun hasSavedPos(): Boolean = savedX() != null && savedY() != null
+
+    private fun isLocked(): Boolean = prefs()?.getBoolean("locked", false) ?: false
+
+    private fun setLocked(v: Boolean) {
+        prefs()?.edit()?.putBoolean("locked", v)?.apply()
+        _locked.value = v
+    }
+
+    /**
+     * 锁定 / 解锁拖拽。
+     *
+     * 锁定时窗口置 NOT_TOUCHABLE，按在字幕上会落到下面的 App——看视频时最需要这个，
+     * 否则字幕挡住的按钮点不到。锁上之后只能从设置页再解开（窗口已经不接触摸了）。
+     */
+    fun toggleLock(): Boolean {
+        val next = !isLocked()
+        setLocked(next)
+        val svc = ScreenAccessibility.instance.value
+        if (svc != null) {
+            main.post { runCatching { reopen(svc) } }
+        }
+        return next
+    }
 
     private fun save(x: Int, y: Int) {
         prefs()?.edit()?.putInt("x", x)?.putInt("y", y)?.apply()
@@ -81,8 +109,11 @@ object InterpretOverlay {
     fun isShown(): Boolean = window?.isOpen == true
 
     /** 空态那行提示（拖动提示）。 */
-    fun hintText(): String = appCtx?.getString(com.wangzan101.mika.R.string.lo_drag_hint)
-        ?: "Drag to move"
+    fun hintText(): String {
+        val id = if (_locked.value) com.wangzan101.mika.R.string.lo_locked_hint
+        else com.wangzan101.mika.R.string.lo_drag_hint
+        return appCtx?.getString(id) ?: if (_locked.value) "Locked" else "Drag to move"
+    }
 
     /** 开一条悬浮字幕；返回空串表示成功，否则是给用户看的原因。 */
     fun show(): String {
@@ -98,16 +129,18 @@ object InterpretOverlay {
                 // 上次拖到哪儿，下次还放哪儿；没拖过就抬到底部手势条上方一点
                 posX = savedX() ?: (dm.widthPixels / 2)
                 posY = savedY() ?: (dm.heightPixels - area.insetBottom - (150 * density).toInt())
+                setLocked(isLocked())
                 val w = host.open(
                     OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
-                    // 要能拖就得接触摸：拖之外的地方（字幕没盖住的）照常交给下面的 App
-                    touchable = true,
+                    // 解锁时接触摸（才能拖）；锁定时不接触摸（按在字幕上等于按在下面的 App 上）
+                    touchable = !isLocked(),
                 ) { SubtitleBar() }
                 window = w
                 if (w == null) {
                     error = str(R.string.lo_denied)
                 } else {
                     Log.i(TAG, str(R.string.lo_shown))
+                    if (!isLocked()) {
                     w.draggable(object : OverlayDrag {
                         private var baseX = 0
                         private var baseY = 0
@@ -132,6 +165,16 @@ object InterpretOverlay {
                             Log.i(TAG, "字幕拖动：结束 → $posX,$posY")
                         }
                     })
+                    // 长按锁上：之后按在字幕上会落到下面的 App
+                    w.holdable(object : OverlayHold {
+                        override fun start(rawX: Float, rawY: Float) = Unit
+                        override fun move(rawX: Float, rawY: Float) = Unit
+                        override fun end(rawX: Float, rawY: Float) {
+                            if (toggleLock()) Log.i(TAG, "字幕已锁定穿透")
+                        }
+                        override fun cancel() = Unit
+                    }, holdMs = 500)
+                    }
                     // 首次居中：窗口宽要等排版完才知道
                     if (!hasSavedPos()) {
                         main.postDelayed({
@@ -150,6 +193,32 @@ object InterpretOverlay {
             }
         }
         return error
+    }
+
+    /** 关掉再按当前锁定状态重开，位置沿用。改 touchable 只能这么做。 */
+    private fun reopen(svc: ScreenAccessibility) {
+        runCatching { window?.close() }
+        window = null
+        val host = svc.overlays()
+        val w = host.open(
+            OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
+            touchable = !isLocked(),
+        ) { SubtitleBar() }
+        window = w
+        if (w != null && !isLocked()) {
+            w.draggable(object : OverlayDrag {
+                private var baseX = 0
+                private var baseY = 0
+                override fun start() { baseX = posX; baseY = posY }
+                override fun move(dx: Float, dy: Float) {
+                    val dm = svc.resources.displayMetrics
+                    posX = (baseX + dx).toInt().coerceIn(0, (dm.widthPixels - w.width).coerceAtLeast(0))
+                    posY = (baseY + dy).toInt().coerceIn(0, (dm.heightPixels - w.height).coerceAtLeast(0))
+                    w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
+                }
+                override fun end(dx: Float, dy: Float) { save(posX, posY) }
+            })
+        }
     }
 
     fun hide() {

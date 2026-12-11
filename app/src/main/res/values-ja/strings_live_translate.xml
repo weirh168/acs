@@ -70,4 +70,7 @@
     <string name="home_interpret_sub">対面翻訳 · 動画の字幕</string>
     <string name="home_photo_translate">写真翻訳</string>
     <string name="home_photo_prompt">この画像の外国語をそのまま書き出し、行ごとに中国語へ翻訳してください。読めない文字は □ にしてください。</string>
+    <string name="lo_locked_hint">ロック中 · タップは下のアプリに通ります</string>
+    <string name="lt_overlay_lock">ロックしてタップを通す</string>
+    <string name="lt_overlay_lock_hint">ロック中は字幕がタッチを受け取らず、下のボタンを押せます。</string>
 </resources>

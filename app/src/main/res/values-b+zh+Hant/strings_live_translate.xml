@@ -70,4 +70,7 @@
     <string name="home_interpret_sub">面對面翻譯 · 看影片字幕</string>
     <string name="home_photo_translate">拍照翻譯</string>
     <string name="home_photo_prompt">把這張圖裡的外文照抄原文，再逐行翻譯成中文。看不清的字標 □。</string>
+    <string name="lo_locked_hint">已鎖定 · 點按會穿透到下面的 App</string>
+    <string name="lt_overlay_lock">鎖定穿透（點按落到下面的 App）</string>
+    <string name="lt_overlay_lock_hint">鎖上後字幕不接觸摸，被它擋住的按鈕就能點了。</string>
 </resources>
