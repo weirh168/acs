@@ -240,6 +240,9 @@ object InterpretRuntime {
      * 悬浮字幕模式：翻译成我的语言（看外语视频/开会），且强制不出声。
      * 已经在跑就只换方向，不重开麦克风。
      */
+    private const val PREFS = "live_translate"
+    private const val KEY_TRANSCRIPT = "last_transcript"
+
     /**
      * 待填进输入框的提示词（三击整理文档用）。
      *
@@ -264,20 +267,44 @@ object InterpretRuntime {
     @Volatile
     private var lastTranscript: List<String> = emptyList()
 
-    fun lastTranscriptCount(): Int = lastTranscript.size
+    fun lastTranscriptCount(): Int {
+        loadTranscript()
+        return lastTranscript.size
+    }
 
-    fun lastTranscriptText(): String = lastTranscript.joinToString("\n")
+    fun lastTranscriptText(): String {
+        loadTranscript()
+        return lastTranscript.joinToString("\n")
+    }
 
     /** 把当前这轮的段落收进"上一次"，退出时调用。 */
     private fun keepTranscript() {
         val segs = _state.value.segments
         if (segs.isEmpty()) return
         val lines = InterpretDoc.lines(segs.map { Triple(it.source, it.target, it.speaker) })
-        if (lines.isNotEmpty()) lastTranscript = lines
+        if (lines.isEmpty()) return
+        lastTranscript = lines
+        // 同时写进偏好：进程被杀、被手动强停之后回来还能整理
+        runCatching {
+            ctxRef?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+                ?.edit()?.putString(KEY_TRANSCRIPT, lines.takeLast(200).joinToString("\n"))?.apply()
+        }
     }
 
     fun clearTranscript() {
         lastTranscript = emptyList()
+        runCatching {
+            ctxRef?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+                ?.edit()?.remove(KEY_TRANSCRIPT)?.apply()
+        }
+    }
+
+    /** 进程刚起来时把上次的记录读回来（只在内存为空时读一次）。 */
+    private fun loadTranscript() {
+        if (lastTranscript.isNotEmpty()) return
+        val saved = ctxRef?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+            ?.getString(KEY_TRANSCRIPT, null) ?: return
+        lastTranscript = saved.split("\n").filter { it.isNotBlank() }
     }
 
     /** 这次同传的记录：一句一行「原文 → 译文」，多说话人时带上说话人。 */
