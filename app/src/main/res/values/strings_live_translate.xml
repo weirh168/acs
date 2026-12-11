@@ -70,4 +70,5 @@
     <string name="home_interpret_sub">Face to face · video subtitles</string>
     <string name="home_photo_translate">Photo translation</string>
     <string name="home_photo_prompt">Copy the foreign text in this image exactly as printed, then translate it line by line into Chinese. Mark characters you cannot read with □.</string>
+    <string name="lo_drag_hint">Drag to move · tapping does nothing</string>
 </resources>

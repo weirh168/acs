@@ -23,6 +23,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.wangzan101.mika.cap.phone.a11y.OverlayDrag
 import com.wangzan101.mika.cap.phone.a11y.OverlayPlacement
 import com.wangzan101.mika.cap.phone.a11y.OverlayWindow
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -56,6 +57,20 @@ object InterpretOverlay {
     @Volatile
     private var appCtx: android.content.Context? = null
 
+    /** 字幕窗口此刻的位置（屏幕像素，左上角）。拖到哪儿下次开还在哪儿。 */
+    private var posX = 0
+    private var posY = 0
+
+    private fun prefs() = appCtx?.getSharedPreferences("live_translate_overlay", android.content.Context.MODE_PRIVATE)
+
+    private fun savedX(): Int? = prefs()?.getInt("x", -1)?.takeIf { it >= 0 }
+    private fun savedY(): Int? = prefs()?.getInt("y", -1)?.takeIf { it >= 0 }
+    private fun hasSavedPos(): Boolean = savedX() != null && savedY() != null
+
+    private fun save(x: Int, y: Int) {
+        prefs()?.edit()?.putInt("x", x)?.putInt("y", y)?.apply()
+    }
+
     fun init(context: android.content.Context) {
         appCtx = context.applicationContext
     }
@@ -64,6 +79,10 @@ object InterpretOverlay {
         runCatching { appCtx?.getString(id, *args).orEmpty() }.getOrDefault("")
 
     fun isShown(): Boolean = window?.isOpen == true
+
+    /** 空态那行提示（拖动提示）。 */
+    fun hintText(): String = appCtx?.getString(com.wangzan101.mika.R.string.lo_drag_hint)
+        ?: "Drag to move"
 
     /** 开一条悬浮字幕；返回空串表示成功，否则是给用户看的原因。 */
     fun show(): String {
@@ -74,14 +93,57 @@ object InterpretOverlay {
             runCatching {
                 val host = svc.overlays()
                 val area = host.area()
-                // 抬到底部手势条上方一点，避开常见播放器的控制栏
-                val y = area.insetBottom + (150 * svc.resources.displayMetrics.density).toInt()
-                window = host.open(
-                    OverlayPlacement(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, y),
-                    touchable = false,
+                val dm = svc.resources.displayMetrics
+                val density = dm.density
+                // 上次拖到哪儿，下次还放哪儿；没拖过就抬到底部手势条上方一点
+                posX = savedX() ?: (dm.widthPixels / 2)
+                posY = savedY() ?: (dm.heightPixels - area.insetBottom - (150 * density).toInt())
+                val w = host.open(
+                    OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
+                    // 要能拖就得接触摸：拖之外的地方（字幕没盖住的）照常交给下面的 App
+                    touchable = true,
                 ) { SubtitleBar() }
-                if (window == null) error = str(R.string.lo_denied)
-                else Log.i(TAG, str(R.string.lo_shown))
+                window = w
+                if (w == null) {
+                    error = str(R.string.lo_denied)
+                } else {
+                    Log.i(TAG, str(R.string.lo_shown))
+                    w.draggable(object : OverlayDrag {
+                        private var baseX = 0
+                        private var baseY = 0
+
+                        override fun start() {
+                            baseX = posX
+                            baseY = posY
+                            Log.i(TAG, "字幕拖动：开始 at $posX,$posY")
+                        }
+
+                        override fun move(dx: Float, dy: Float) {
+                            // 夹在屏幕里，别拖出去找不回来
+                            val maxX = (dm.widthPixels - w.width).coerceAtLeast(0)
+                            val maxY = (dm.heightPixels - w.height).coerceAtLeast(0)
+                            posX = (baseX + dx).toInt().coerceIn(0, maxX)
+                            posY = (baseY + dy).toInt().coerceIn(0, maxY)
+                            w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
+                        }
+
+                        override fun end(dx: Float, dy: Float) {
+                            save(posX, posY)
+                            Log.i(TAG, "字幕拖动：结束 → $posX,$posY")
+                        }
+                    })
+                    // 首次居中：窗口宽要等排版完才知道
+                    if (!hasSavedPos()) {
+                        main.postDelayed({
+                            runCatching {
+                                if (w.isOpen && w.width > 0) {
+                                    posX = ((dm.widthPixels - w.width) / 2).coerceAtLeast(0)
+                                    w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
+                                }
+                            }
+                        }, 120)
+                    }
+                }
             }.onFailure {
                 Log.w(TAG, str(R.string.lo_failed, it.message.orEmpty()))
                 error = str(R.string.lo_failed, it.message.orEmpty())
@@ -105,7 +167,8 @@ private fun SubtitleBar() {
     val st by InterpretRuntime.state.collectAsState()
     val src = st.partialSource.ifBlank { st.segments.lastOrNull()?.source.orEmpty() }
     val dst = st.partialTarget.ifBlank { st.segments.lastOrNull()?.target.orEmpty() }
-    if (src.isBlank() && dst.isBlank()) return
+    // 没字的时候也要露一块：否则窗口是空的，用户既看不见也没法把它拖到合适的位置
+    val idle = src.isBlank() && dst.isBlank()
 
     Column(
         Modifier
@@ -114,6 +177,16 @@ private fun SubtitleBar() {
             .background(Color(0xF2101012))
             .padding(horizontal = 14.dp, vertical = 10.dp),
     ) {
+        if (idle) {
+            // 空态给一块能抓的把手：能看见、能拖动，也提醒这是可移动的
+            Text(
+                InterpretOverlay.hintText(),
+                color = Color(0xFF9C9CA3),
+                fontSize = 12.sp,
+                maxLines = 2,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
         if (src.isNotBlank()) {
             Text(
                 src,
