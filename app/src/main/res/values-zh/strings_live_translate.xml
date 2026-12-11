@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 语音同传：设置页 / 对话板 / 悬浮字幕 / 首页入口 -->
+    <string name="lt_title">语音同传</string>
+    <string name="lt_state_running">正在同传</string>
+    <string name="lt_state_reconnecting">网络波动，重连中</string>
+    <string name="lt_state_connecting">连接中…</string>
+    <string name="lt_state_failed">上一次连接失败</string>
+    <string name="lt_state_nokey">还没填 Key</string>
+    <string name="lt_state_ready">准备好了</string>
+    <string name="lt_hint_nokey">填上百炼 API Key 才能开工</string>
+    <string name="lt_hint_ready">对方说 %1$s，你的话翻成对方语言</string>
+    <string name="lt_their_lang">对方语言</string>
+    <string name="lt_voiced_count">可出译文语音 · 共 %1$d 种</string>
+    <string name="lt_text_only_lang">仅文字 · 这个语言没有译文语音</string>
+    <string name="lt_lang_footer">对方说什么语言就选那个——你的人话会被翻成它。</string>
+    <string name="lt_hotwords">翻译热词</string>
+    <string name="lt_hotwords_hint">一行一条「源词=译文」。人名、公司名、产品代号翻错一次就很显眼，写进来就能钉死。</string>
+    <string name="lt_hotwords_placeholder">人工智能=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">源语种</string>
+    <string name="lt_auto_detect">自动识别（推荐）</string>
+    <string name="lt_source_hint">对方说固定的一种语言时可以指定；不确定就留自动。</string>
+    <string name="lt_audio">音频</string>
+    <string name="lt_voice_out">译音播报</string>
+    <string name="lt_voice_out_hint">把译文念出来。对方不方便看屏时用；播报期间会暂停收音（回声门）。</string>
+    <string name="lt_voice_source">译音来源</string>
+    <string name="lt_voice_native">同传自带 · 29 种语言</string>
+    <string name="lt_voice_cosy">方言音色（CosyVoice）</string>
+    <string name="lt_dialect_voice">方言音色</string>
+    <string name="lt_preview">试听这句</string>
+    <string name="lt_preview_text">你好，我是你的翻译助手，现在用这个音色说话。</string>
+    <string name="lt_speaker_hint">开着语音时必须外放；戴耳机就没有回声，但也听不见对方——面对面建议外放。</string>
+    <string name="lt_open_board">打开对话板</string>
+    <string name="lt_back_to_board">回到对话板</string>
+    <string name="lt_end">结束</string>
+    <string name="lt_overlay_on">关闭悬浮字幕</string>
+    <string name="lt_overlay_off">开启悬浮字幕（看视频/开会）</string>
+    <string name="lt_overlay_hint">悬浮字幕不占界面：字幕叠在屏幕下方任何 App 之上，看外语视频时用。看视频时不出声，免得和画面抢声音。</string>
+    <string name="lt_usage">累计同传 %1$d 分钟 · 按音频时长计费</string>
+    <string name="lt_quick_hint">点开就译</string>
+    <string name="lt_credentials">凭据</string>
+    <string name="lt_key_placeholder">sk-…（北京区）</string>
+    <string name="lt_key_footer">存在系统密钥库里，和主模型 Key 同一套保护；语音会发到云端翻译，不留原始音频。</string>
+    <string name="lt_cosy_note">方言音色会把译文交给 CosyVoice 重新合成，比同传自带译音慢半拍左右；此时同传自带的译音自动关闭，避免两路声音打架。</string>
+
+    <string name="lb_tagline">一块屏、两个方向</string>
+    <string name="lb_sub">举着手机给对方读字幕</string>
+    <string name="lb_speak_prompt">请说话，我翻译给对方看</string>
+    <string name="lb_hold_hint">把手放在桌上，正常说话就行</string>
+    <string name="lb_speaker_n">说话人 %1$d</string>
+    <string name="lb_switch_to_them">换：让对方说</string>
+    <string name="lb_switch_to_me">换：我来应答</string>
+    <string name="lb_voice_on">语音：开</string>
+    <string name="lb_voice_off">语音：关</string>
+    <string name="lb_gate">正在播报（暂停收音）</string>
+    <string name="lb_listening">在听…</string>
+    <string name="lb_connecting">连接中…</string>
+    <string name="lb_reconnecting">网络波动，重连中 %1$s</string>
+    <string name="lb_disconnected">已断开</string>
+    <string name="lb_idle">未开始</string>
+    <string name="lb_into">翻成 %1$s</string>
+
+    <string name="lo_no_a11y">无障碍服务没在运行，悬浮字幕需要它</string>
+    <string name="lo_denied">系统不让开浮层（无障碍服务可能刚断）</string>
+    <string name="lo_shown">悬浮字幕已挂上</string>
+    <string name="lo_failed">开悬浮字幕失败：%1$s</string>
+    <string name="lo_hidden">悬浮字幕已撤</string>
+
+    <string name="home_interpret">语音同传</string>
+    <string name="home_interpret_sub">面对面翻译 · 看视频字幕</string>
+    <string name="home_photo_translate">拍照翻译</string>
+    <string name="home_photo_prompt">把这张图里的外文照抄原文，再逐行翻译成中文。看不清的字标 □。</string>
+</resources>

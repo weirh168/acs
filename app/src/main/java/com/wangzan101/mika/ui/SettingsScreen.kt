@@ -82,7 +82,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
+private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Translate, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
 
 /**
  * 设置首页每行的搜索别名:前几个是原来就有的中文关键词,后面追加英文同义词,英文界面也搜得到。
@@ -276,6 +276,7 @@ fun SettingsScreen(
             onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             onOpenCalls = { page = SettingsPage.Calls },
+                onOpenTranslate = { page = SettingsPage.Translate },
             wechatState = wechatState, wechatBound = wechat.store.account() != null,
             onOpenWechat = { page = SettingsPage.Wechat },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
@@ -323,6 +324,7 @@ fun SettingsScreen(
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = toHome,
         )
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = toHome)
+        SettingsPage.Translate -> LiveTranslateSettingsScreen(onBack = toHome)
         SettingsPage.Notifications -> NotificationsScreen(status, onFix = ::fix, onBack = back)
         SettingsPage.DuringWork -> DuringWorkScreen(
             keepScreenOn, onKeepScreenOn = { flags.setKeepScreenOn(it); keepScreenOn = it },
@@ -467,6 +469,7 @@ fun SettingsContent(
     onOpenModels: () -> Unit,
     onOpenPhoneOps: () -> Unit = {},
     onOpenCalls: () -> Unit = {},
+    onOpenTranslate: () -> Unit = {},
     wechatState: WechatConnectionState = WechatConnectionState.NeedsBinding,
     wechatBound: Boolean = false,
     onOpenWechat: () -> Unit = {},
@@ -574,6 +577,10 @@ fun SettingsContent(
                     callsEnabled?.let { RowValue(if (it) stringResource(R.string.state_on) else stringResource(R.string.state_off)) }
                     RowChevron()
                 }
+            }
+            // 语音同传：面对面翻译 + 看外语视频的同传字幕（不占界面时走悬浮字幕）
+            ListRow(MikaIcons.Mic, "语音同传", "面对面翻译、看外语视频的同传字幕", onClick = onOpenTranslate) {
+                RowChevron()
             }
             // 没有无线调试时还能走"无 ADB 模式"(无障碍直接操作主屏),这条也算可用
             val a11yLiveNow = status.accessibility == AccessibilityState.On ||

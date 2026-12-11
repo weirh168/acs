@@ -412,6 +412,75 @@ fun ChatScreen(
     }
     val menuHost = remember(selecting) { MessageMenuHost(selecting) { menu = it } }
     val menuOpen = menu != null
+    // 拍照翻译：拍一张或从相册选一张，挂到输入框并填好提示词，交给现成的看图能力。
+    // 相机走他们原来的 AttachFiles.newCameraUri（FileProvider + TakePicture），不另建通道。
+    val photoCtx = androidx.compose.ui.platform.LocalContext.current
+    var photoSheet by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    var cameraUri by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null)
+    }
+
+    fun handOverImage(uri: android.net.Uri?) {
+        if (uri == null) return
+        vm.attach(listOf(uri.toString()))
+        vm.input(photoCtx.getString(R.string.home_photo_prompt))
+    }
+
+    val cameraShot = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
+    ) { ok ->
+        val uri = cameraUri
+        cameraUri = null
+        if (ok) handOverImage(uri)
+        else if (uri != null) com.wangzan101.mika.ui.AttachFiles.discardCamera(photoCtx, uri)
+    }
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> handOverImage(uri) }
+
+    // 相机是危险权限：声明了就得先拿到，否则 ACTION_IMAGE_CAPTURE 直接抛 SecurityException
+    val startShot = {
+        runCatching {
+            val uri = com.wangzan101.mika.ui.AttachFiles.newCameraUri(photoCtx)
+            cameraUri = uri
+            cameraShot.launch(uri)
+        }.onFailure {
+            android.widget.Toast.makeText(photoCtx, "打不开相机", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    val askCamera = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) startShot()
+        else android.widget.Toast.makeText(photoCtx, "没有相机权限，可以从相册选图", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    if (photoSheet) {
+        com.wangzan101.mika.ui.components.ActionSheet(
+            title = "拍照翻译",
+            actions = listOf(
+                com.wangzan101.mika.ui.components.SheetAction("拍照") {
+                    photoSheet = false
+                    val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                        photoCtx, android.Manifest.permission.CAMERA,
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (granted) startShot() else askCamera.launch(android.Manifest.permission.CAMERA)
+                },
+                com.wangzan101.mika.ui.components.SheetAction("从相册选") {
+                    photoSheet = false
+                    photoPicker.launch(
+                        androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
+                    )
+                },
+            ),
+            onDismiss = { photoSheet = false },
+        )
+    }
+
     PageBackground {
         CompositionLocalProvider(LocalMessageMenu provides menuHost) {
             LazyColumn(
@@ -419,7 +488,7 @@ fun ChatScreen(
                 state = listState,
                 contentPadding = with(density) {
                     PaddingValues(
-                        start = 16.dp, end = 16.dp, top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + 12.dp,
+                        start = 16.dp, end = 16.dp, top = topHeight.toDp(), bottom = composerHeight.toDp() + 12.dp,
                     )
                 },
             ) {
@@ -432,6 +501,7 @@ fun ChatScreen(
                            },
                            onOpen = { id -> vm.openConversation(id) },
                            onOpenPlans = onOpenPlans,
+                           onTranslatePhoto = { photoSheet = true },
                        )
                     }
                 }
@@ -781,9 +851,11 @@ private fun EmptyState(
     onOpen: (String) -> Unit = {},
     /** 这一节的「全部」:打开定时任务页。 */
     onOpenPlans: () -> Unit = {},
+    /** 拍照翻译:选一张图交给看图能力,照抄原文再逐行翻译。 */
+    onTranslatePhoto: () -> Unit = {},
 ) {
     val c = MikaTheme.colors
-    Column(Modifier.fillMaxWidth().padding(top = 4.dp)) {
+    Column(Modifier.fillMaxWidth()) {
         // 搜对话:复用 ConversationStore.search(标题先出,正文后补)
         val searchCtx = LocalContext.current
         val convStore = remember(searchCtx) {
@@ -847,7 +919,7 @@ private fun EmptyState(
         val columns = (((paneWidth - 32.dp) / (cell + gap)).toInt()).coerceIn(3, 6)
         if (installed.isNotEmpty()) {
             androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.chat_ui_open), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
@@ -1025,18 +1097,63 @@ private fun EmptyState(
                     }
                 }
         }
-        // 浏览器入口:放在定时任务上面,点开和侧栏里的是同一个页面
+        // 浏览器 + 拍照翻译：同一行分两格。拍照翻译走看图能力（照抄原文再逐行翻译），
+        // 和语音同传是两条链路：不占麦克风、不计音频时长。
+        Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier.weight(1f)
+                    .background(c.fill, MikaShapes.Button)
+                    .clickable(role = Role.Button) {
+                        runCatching {
+                            searchCtx.startActivity(
+                                android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
+                                    .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
+                                    .addFlags(
+                                        android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                            android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+                                    ),
+                            )
+                        }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
+                    Text(
+                        stringResource(R.string.chat_ui_browser),
+                        Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2, maxLines = 1,
+                    )
+                }
+            }
+            Box(
+                Modifier.weight(1f)
+                    .background(c.fill, MikaShapes.Button)
+                    .clickable(role = Role.Button) { onTranslatePhoto() }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MikaIcons.Photo, null, Modifier.size(18.dp), tint = c.ink3)
+                    Text(
+                        stringResource(R.string.home_photo_translate),
+                        Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2, maxLines = 1,
+                    )
+                }
+            }
+        }
+        // 语音同传入口:同样放在定时任务上面——面对面翻译和看外语视频都用它
         Box(
-            Modifier.fillMaxWidth().padding(top = 18.dp)
+            Modifier.fillMaxWidth().padding(top = 10.dp)
                 .background(c.fill, MikaShapes.Button)
                 .clickable(role = Role.Button) {
                     runCatching {
                         searchCtx.startActivity(
-                            android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
-                                .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
+                            android.content.Intent(searchCtx, LiveTranslateEntryActivity::class.java)
                                 .addFlags(
                                     android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                        android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+                                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
                                 ),
                         )
                     }
@@ -1044,8 +1161,10 @@ private fun EmptyState(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
-                Text(stringResource(R.string.chat_ui_browser), Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
+                Icon(MikaIcons.Mic, null, Modifier.size(18.dp), tint = c.ink3)
+                Text(stringResource(R.string.home_interpret), Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
+                Spacer(Modifier.weight(1f))
+                Text(stringResource(R.string.home_interpret_sub), style = MikaType.Hint, color = c.ink3)
             }
         }
         // 这一节是本机真实的定时任务:显示本机在跑的(最多三条),点一条去定时任务页改。
