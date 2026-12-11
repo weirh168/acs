@@ -69,6 +69,7 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
     // 界面语言：中文时语言名后面带中文名，其它语言只给本地写法
     val zhUi = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "zh"
     // 直接跟引擎的状态走：以前用 remember 存一份副本，长按锁定后页面还以为没开
+    var duplex by remember { mutableStateOf(InterpretConfig.fullDuplex(ctx)) }
     val overlayOn by InterpretOverlay.shown.collectAsState()
     val overlayLocked by InterpretOverlay.locked.collectAsState()
     val live by InterpretRuntime.state.collectAsState()
@@ -261,6 +262,32 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
                     onCheckedChange = {
                         audio = it
                         InterpretConfig.putWithAudio(ctx, it)
+                    },
+                )
+            }
+        }
+        GroupCard {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(stringResource(R.string.lt_duplex), style = MikaType.Body, color = MikaTheme.colors.ink)
+                    Spacer(Modifier.height(3.dp))
+                    Text(
+                        stringResource(R.string.lt_duplex_hint),
+                        style = MikaType.Hint,
+                        color = MikaTheme.colors.ink3,
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                MikaSwitch(
+                    checked = duplex,
+                    onCheckedChange = {
+                        duplex = it
+                        InterpretConfig.putFullDuplex(ctx, it)
+                        // 通道是在建会话时定的，改它要重开一条
+                        InterpretRuntime.reopen()
                     },
                 )
             }

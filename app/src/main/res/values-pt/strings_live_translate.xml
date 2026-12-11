@@ -21,7 +21,7 @@
     <string name="lt_source_hint">Defina só se eles falam sempre o mesmo idioma; caso contrário, deixe automático.</string>
     <string name="lt_audio">Áudio</string>
     <string name="lt_voice_out">Falar a tradução</string>
-    <string name="lt_voice_out_hint">Lê a tradução em voz alta para quando não podem olhar a tela; durante a fala a gravação pausa (porta de eco).</string>
+    <string name="lt_voice_out_hint">Lê a tradução em voz alta. Com sempre-ouvindo você pode falar enquanto toca; desligado, a gravação pausa.</string>
     <string name="lt_voice_source">Fonte da voz</string>
     <string name="lt_voice_native">Integrada · 29 idiomas</string>
     <string name="lt_voice_cosy">Voz de dialeto (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">Já preenchido; toque em enviar</string>
     <string name="lo_doc_saved">Registro salvo, organizando…</string>
     <string name="lb_speaking_duplex">Falando · pode falar a qualquer momento</string>
+    <string name="lt_duplex">Sempre ouvindo (fale enquanto toca)</string>
+    <string name="lt_duplex_hint">Reprodução e captura usam o mesmo caminho de chamada e o cancelamento de eco remove a sua própria voz. Desative se o som ficar abafado ou houver eco.</string>
 </resources>

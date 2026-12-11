@@ -21,7 +21,7 @@
     <string name="lt_source_hint">Указывайте, только если собеседник всегда говорит на одном языке; иначе оставьте авто.</string>
     <string name="lt_audio">Звук</string>
     <string name="lt_voice_out">Озвучивать перевод</string>
-    <string name="lt_voice_out_hint">Читает перевод вслух, когда собеседник не смотрит на экран; на время озвучки запись приостанавливается (эхо-затвор).</string>
+    <string name="lt_voice_out_hint">Читает перевод вслух. При включённом режиме всегда-слушаю можно говорить во время озвучки.</string>
     <string name="lt_voice_source">Источник голоса</string>
     <string name="lt_voice_native">Встроенный · 29 языков</string>
     <string name="lt_voice_cosy">Диалектный голос (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">Текст готов — нажмите отправить</string>
     <string name="lo_doc_saved">Запись сохранена, обрабатываю…</string>
     <string name="lb_speaking_duplex">Говорю · можно говорить в любой момент</string>
+    <string name="lt_duplex">Всегда слушаю (можно говорить во время озвучки)</string>
+    <string name="lt_duplex_hint">Воспроизведение и запись идут по одному пути и эхо гасится. Отключите, если звук глухой или эхо остаётся.</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="lt_source_hint">相手の言語がいつも同じときだけ指定してください。迷ったら自動のままで。</string>
     <string name="lt_audio">音声</string>
     <string name="lt_voice_out">翻訳を読み上げる</string>
-    <string name="lt_voice_out_hint">画面を見られない相手のために訳文を読み上げます。読み上げ中は録音を止めます（エコー対策）。</string>
+    <string name="lt_voice_out_hint">訳文を読み上げます。「常時受付」がオンなら読み上げ中も話せます。オフにすると読み上げ中は録音を止めます。</string>
     <string name="lt_voice_source">音声の生成元</string>
     <string name="lt_voice_native">内蔵 · 29言語</string>
     <string name="lt_voice_cosy">方言ボイス（CosyVoice）</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">入力済みです。送信してください</string>
     <string name="lo_doc_saved">記録を保存しました。整理中…</string>
     <string name="lb_speaking_duplex">再生中 · いつでも話せます</string>
+    <string name="lt_duplex">常時受付（読み上げ中も話せる）</string>
+    <string name="lt_duplex_hint">再生と録音が同じ通話音声経路を使い、エコーキャンセルが自分の声を消します。声がこもる／エコーが残る場合はオフに。</string>
 </resources>

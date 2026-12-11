@@ -22,7 +22,7 @@
     <string name="lt_source_hint">Set this only if they always speak the same language; otherwise leave it automatic.</string>
     <string name="lt_audio">Audio</string>
     <string name="lt_voice_out">Speak the translation</string>
-    <string name="lt_voice_out_hint">Reads the translation aloud for when they cannot look at the screen; recording pauses while it speaks (echo gate).</string>
+    <string name="lt_voice_out_hint">Read the translation aloud. With always-listening on you can talk while it plays; turn that off and recording pauses during playback.</string>
     <string name="lt_voice_source">Voice source</string>
     <string name="lt_voice_native">Built-in · 29 languages</string>
     <string name="lt_voice_cosy">Dialect voice (CosyVoice)</string>
@@ -87,4 +87,6 @@
     <string name="lo_doc_press_send">Filled in — press send</string>
     <string name="lo_doc_saved">Record saved, organising…</string>
     <string name="lb_speaking_duplex">Speaking · go ahead, still listening</string>
+    <string name="lt_duplex">Always listening (talk while it speaks)</string>
+    <string name="lt_duplex_hint">Playback and capture share the call audio path and echo cancellation strips our own voice. Turn off if the translation sounds muffled or echo still comes through.</string>
 </resources>

@@ -22,7 +22,7 @@
     <string name="lt_source_hint">对方说固定的一种语言时可以指定；不确定就留自动。</string>
     <string name="lt_audio">音频</string>
     <string name="lt_voice_out">译音播报</string>
-    <string name="lt_voice_out_hint">把译文念出来。对方不方便看屏时用；播报期间会暂停收音（回声门）。</string>
+    <string name="lt_voice_out_hint">把译文念出来。开着「边听边说」时，播报期间也能说话；关掉它就会在播报时暂停收音。</string>
     <string name="lt_voice_source">译音来源</string>
     <string name="lt_voice_native">同传自带 · 29 种语言</string>
     <string name="lt_voice_cosy">方言音色（CosyVoice）</string>
@@ -87,4 +87,6 @@
     <string name="lo_doc_press_send">已经填好，点发送就行</string>
     <string name="lo_doc_saved">记录已存好，正在整理…</string>
     <string name="lb_speaking_duplex">正在播报 · 随时可以说</string>
+    <string name="lt_duplex">边听边说（播报时也能说话）</string>
+    <string name="lt_duplex_hint">播放和录音走同一条通话音频通道，回声消除把自己念的声音减掉。如果译文发闷或者仍然串音，关掉它。</string>
 </resources>

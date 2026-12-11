@@ -21,7 +21,7 @@
     <string name="lt_source_hint">حدِّد اللغة فقط إذا كانوا يتحدثون اللغة نفسها دائمًا؛ وإلا فاتركها تلقائية.</string>
     <string name="lt_audio">الصوت</string>
     <string name="lt_voice_out">نطق الترجمة</string>
-    <string name="lt_voice_out_hint">يقرأ الترجمة بصوت عالٍ عندما لا يستطيعون النظر إلى الشاشة؛ يتوقف التسجيل أثناء النطق (بوابة الصدى).</string>
+    <string name="lt_voice_out_hint">يقرأ الترجمة بصوت عالٍ. مع تفعيل الاستماع الدائم يمكنك الكلام أثناء النطق.</string>
     <string name="lt_voice_source">مصدر الصوت</string>
     <string name="lt_voice_native">مدمج · 29 لغة</string>
     <string name="lt_voice_cosy">صوت لهجي (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">تم التعبئة، اضغط إرسال</string>
     <string name="lo_doc_saved">تم حفظ السجل، جارٍ الترتيب…</string>
     <string name="lb_speaking_duplex">يتحدث · يمكنك الكلام في أي وقت</string>
+    <string name="lt_duplex">الاستماع الدائم (تحدث أثناء النطق)</string>
+    <string name="lt_duplex_hint">التشغيل والتسجيل على مسار مكالمة واحد، وإلغاء الصدى يزيل صوتك. أوقفه إذا كان الصوت مكتومًا أو بقي صدى.</string>
 </resources>

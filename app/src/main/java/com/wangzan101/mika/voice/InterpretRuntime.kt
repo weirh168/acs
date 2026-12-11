@@ -84,6 +84,11 @@ object InterpretConfig {
      * 前提是播放和录音都在通话路径上（见 [InterpretDuplex]）；实测本机合计约 38 dB 抑制。
      * 默认开；在个别机型上如果压不住回声，可以关掉退回半双工。
      */
+    fun putFullDuplex(ctx: Context, on: Boolean) {
+        ctx.getSharedPreferences("live_translate", Context.MODE_PRIVATE)
+            .edit().putBoolean("full_duplex", on).apply()
+    }
+
     fun fullDuplex(ctx: Context): Boolean =
         ctx.getSharedPreferences("live_translate", Context.MODE_PRIVATE)
             .getBoolean("full_duplex", true)
@@ -297,7 +302,6 @@ object InterpretRuntime {
 
     fun lastTranscriptCount(): Int {
         loadTranscript()
-        android.util.Log.i("MIKA-INTERP", "读记录：${lastTranscript.size} 行")
         return lastTranscript.size
     }
 

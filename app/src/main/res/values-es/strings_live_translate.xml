@@ -21,7 +21,7 @@
     <string name="lt_source_hint">Fíjalo solo si siempre hablan el mismo idioma; si no, déjalo en automático.</string>
     <string name="lt_audio">Audio</string>
     <string name="lt_voice_out">Leer la traducción</string>
-    <string name="lt_voice_out_hint">Lee la traducción en voz alta para cuando no pueden mirar la pantalla; mientras habla, la grabación se pausa (puerta de eco).</string>
+    <string name="lt_voice_out_hint">Lee la traducción en voz alta. Con siempre-escuchando puedes hablar mientras suena; si lo desactivas, la grabación se pausa.</string>
     <string name="lt_voice_source">Fuente de voz</string>
     <string name="lt_voice_native">Integrada · 29 idiomas</string>
     <string name="lt_voice_cosy">Voz dialectal (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">Ya está escrito; pulsa enviar</string>
     <string name="lo_doc_saved">Registro guardado, organizando…</string>
     <string name="lb_speaking_duplex">Hablando · puedes hablar cuando quieras</string>
+    <string name="lt_duplex">Siempre escuchando (habla mientras suena)</string>
+    <string name="lt_duplex_hint">Reproducción y captura comparten la ruta de llamada y la cancelación de eco quita tu propia voz. Desactívalo si se oye apagado o si aún hay eco.</string>
 </resources>

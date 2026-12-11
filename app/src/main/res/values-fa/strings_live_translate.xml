@@ -21,7 +21,7 @@
     <string name="lt_source_hint">فقط وقتی تنظیم کنید که همیشه یک زبان صحبت می‌کند؛ در غیر این صورت خودکار بگذارید.</string>
     <string name="lt_audio">صدا</string>
     <string name="lt_voice_out">خواندن ترجمه</string>
-    <string name="lt_voice_out_hint">ترجمه را با صدا می‌خواند برای وقتی که نمی‌تواند به صفحه نگاه کند؛ در حین خواندن ضبط متوقف می‌شود (دروازهٔ پژواک).</string>
+    <string name="lt_voice_out_hint">ترجمه را می‌خواند. با روشن بودن همیشه-شنوا در حین پخش هم می‌توانید صحبت کنید.</string>
     <string name="lt_voice_source">منبع صدا</string>
     <string name="lt_voice_native">داخلی · ۲۹ زبان</string>
     <string name="lt_voice_cosy">صدای لهجه‌ای (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">پر شد، ارسال را بزنید</string>
     <string name="lo_doc_saved">ثبت شد، در حال مرتب‌سازی…</string>
     <string name="lb_speaking_duplex">در حال خواندن · هر زمان می‌توانید صحبت کنید</string>
+    <string name="lt_duplex">همیشه شنوا (در حین پخش هم صحبت کنید)</string>
+    <string name="lt_duplex_hint">پخش و ضبط روی یک مسیر تماس هستند و حذف پژواک صدای خودتان را برمی‌دارد. اگر صدا خفه بود یا پژواک ماند، خاموشش کنید.</string>
 </resources>

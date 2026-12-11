@@ -104,6 +104,8 @@ internal class LiveTranslate(
     @Volatile private var speaking = false
     /** 实测开关：true 时播报期间不清零，用来验证回声泄漏。 */
     private var gateOff = false
+    /** 本轮实际是否进入全双工（开关想要 ≠ 真能用）。 */
+    @Volatile private var duplexActive = false
     @Volatile private var running = false
 
     fun start() {
@@ -112,8 +114,13 @@ internal class LiveTranslate(
         if (running) return
         running = true
         val duplex = fullDuplex()
-        val duplexOk = duplex && appContext != null && InterpretDuplex.enter(appContext)
-        if (duplex && !duplexOk) Log.w(TAG, "全双工没进成通话路径，退回半双工")
+        // 想要全双工，但没 AEC 就用不了——宁可退回半双工，也不要让回声漏进转写
+        val aecReady = android.media.audiofx.AcousticEchoCanceler.isAvailable()
+        val duplexOk = duplex && aecReady && appContext != null && InterpretDuplex.enter(appContext)
+        if (duplex && !duplexOk) {
+            Log.w(TAG, "全双工不可用（AEC=${aecReady}），退回半双工门")
+        }
+        duplexActive = duplexOk
         val rec = PcmRecorder(
             streaming = true, unbounded = true,
             source = InterpretDuplex.recordSource(duplexOk),
@@ -238,7 +245,7 @@ internal class LiveTranslate(
                 when (d) {
                     is InterpretAudio.Gate.Decision.Send -> {
                         // 播报期间把样本清零：照发但不让服务端听见我们自己的喇叭
-                        val silence = speaking && !gateOff && !fullDuplex()
+                        val silence = speaking && !gateOff && !duplexActive
                     val out = if (silence) ShortArray(d.pcm.size) else d.pcm
                         s.sendText(appendAudio(out))
                     }

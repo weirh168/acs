@@ -21,7 +21,7 @@
     <string name="lt_source_hint">상대가 늘 같은 언어를 쓸 때만 지정하세요. 아니면 자동으로 두세요.</string>
     <string name="lt_audio">오디오</string>
     <string name="lt_voice_out">번역을 읽어 주기</string>
-    <string name="lt_voice_out_hint">상대가 화면을 보기 어려울 때 번역을 소리로 읽습니다. 읽는 동안에는 녹음을 멈춥니다(에코 방지).</string>
+    <string name="lt_voice_out_hint">번역문을 읽어 줍니다. 항상 듣기가 켜져 있으면 재생 중에도 말할 수 있습니다.</string>
     <string name="lt_voice_source">음성 소스</string>
     <string name="lt_voice_native">내장 · 29개 언어</string>
     <string name="lt_voice_cosy">방언 음성(CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">입력했습니다. 전송을 누르세요</string>
     <string name="lo_doc_saved">기록 저장됨, 정리 중…</string>
     <string name="lb_speaking_duplex">재생 중 · 언제든 말하세요</string>
+    <string name="lt_duplex">항상 듣기(재생 중에도 말하기)</string>
+    <string name="lt_duplex_hint">재생과 녹음이 같은 통화 오디오 경로를 쓰고, 에코 제거가 자기 목소리를 지웁니다. 소리가 먹먹하거나 에코가 남으면 끄세요.</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="lt_source_hint">Isi hanya jika mereka selalu memakai bahasa yang sama; kalau tidak, biarkan otomatis.</string>
     <string name="lt_audio">Audio</string>
     <string name="lt_voice_out">Bacakan terjemahan</string>
-    <string name="lt_voice_out_hint">Membacakan terjemahan saat mereka tidak bisa melihat layar; perekaman berhenti selama pembacaan (gerbang gema).</string>
+    <string name="lt_voice_out_hint">Membacakan terjemahan. Dengan selalu-mendengar Anda bisa bicara saat diputar.</string>
     <string name="lt_voice_source">Sumber suara</string>
     <string name="lt_voice_native">Bawaan · 29 bahasa</string>
     <string name="lt_voice_cosy">Suara dialek (CosyVoice)</string>
@@ -86,4 +86,6 @@
     <string name="lo_doc_press_send">Sudah diisi; tekan kirim</string>
     <string name="lo_doc_saved">Rekaman tersimpan, merapikan…</string>
     <string name="lb_speaking_duplex">Berbicara · silakan bicara kapan saja</string>
+    <string name="lt_duplex">Selalu mendengar (bicara saat diputar)</string>
+    <string name="lt_duplex_hint">Pemutaran dan perekaman memakai jalur panggilan yang sama dan gema dihapus. Matikan jika suara terdengar teredam atau gema masih ada.</string>
 </resources>
