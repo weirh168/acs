@@ -493,6 +493,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
 
         super.onCreate()
+        // 语音同传：把引擎装给 agent（core 只认端口；没装就没有那组工具）
+        com.wangzan101.mika.voice.InterpretPortImpl.install(this)
         // 微信代接:启动时预合成开场白。实测来电时现合成要 10 秒以上,对方早挂了。
         if (BuildConfig.WECHAT_CALL) {
             runCatching { com.wangzan101.mika.wechat.WeChatGreeting.warm(this) }

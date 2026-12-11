@@ -172,6 +172,19 @@
 </activity>
 
         <activity
+            android:name=".ui.LiveTranslateEntryActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.ACS"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.LiveTranslateBoardActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.ACS"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
             android:name=".self.SelfNotificationActivity"
             android:excludeFromRecents="true"
             android:exported="false"
