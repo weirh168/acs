@@ -83,4 +83,6 @@
     <string name="lo_doc_empty">Ainda sem conversa — fale primeiro</string>
     <string name="lo_doc_working">Organizando…</string>
     <string name="lo_doc_failed">Não foi possível abrir o app</string>
+    <string name="lo_doc_press_send">Já preenchido; toque em enviar</string>
+    <string name="lo_doc_saved">Registro salvo, organizando…</string>
 </resources>

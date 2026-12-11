@@ -84,4 +84,6 @@
     <string name="lo_doc_empty">还没有对话记录，先说两句再整理</string>
     <string name="lo_doc_working">正在整理…</string>
     <string name="lo_doc_failed">打不开主界面，稍后再试</string>
+    <string name="lo_doc_press_send">已经填好，点发送就行</string>
+    <string name="lo_doc_saved">记录已存好，正在整理…</string>
 </resources>

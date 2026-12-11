@@ -83,4 +83,6 @@
     <string name="lo_doc_empty">لا يوجد سجل بعد، تحدث أولاً</string>
     <string name="lo_doc_working">جارٍ الترتيب…</string>
     <string name="lo_doc_failed">تعذّر فتح التطبيق</string>
+    <string name="lo_doc_press_send">تم التعبئة، اضغط إرسال</string>
+    <string name="lo_doc_saved">تم حفظ السجل، جارٍ الترتيب…</string>
 </resources>

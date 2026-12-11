@@ -483,11 +483,17 @@ fun ChatScreen(
 
     // 语音同传「整理成文档」：提示词一出现就铺到输入框。
     // 用状态流而不是 LaunchedEffect(Unit)——主界面可能已经在后台活着，(Unit) 不会重跑。
-    val pendingDoc by com.wangzan101.mika.voice.InterpretRuntime.pendingPrompt.collectAsState()
+    val pendingDoc = com.wangzan101.mika.voice.InterpretRuntime.pendingPrompt
+        .collectAsState().value
     LaunchedEffect(pendingDoc) {
-        pendingDoc?.takeIf { it.isNotBlank() }?.let { text ->
-            vm.input(text)
-            com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()
+        val text = pendingDoc?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        // 先铺到输入框（用户看得见要发什么），再直接发出去；
+        // 发不出去（任务在跑/未就绪）就留在输入框里，用户自己按发送
+        vm.input(text)
+        val ok = vm.send(text, check)
+        com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()
+        if (!ok) {
+            Toast.makeText(context, com.wangzan101.mika.R.string.lo_doc_press_send, Toast.LENGTH_SHORT).show()
         }
     }
 

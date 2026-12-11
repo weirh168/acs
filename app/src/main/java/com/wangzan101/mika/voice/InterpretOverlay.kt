@@ -100,12 +100,16 @@ object InterpretOverlay {
         val ctx = appCtx ?: return
         val prompt = InterpretRuntime.docPrompt()
         if (prompt.isBlank()) {
-            // 没有记录也必须给反馈：静默什么都不做，用户会以为按钮坏了
             toast(str(R.string.lo_doc_empty))
             Log.i(TAG, "整理文档：还没有记录")
             return
         }
-        toast(str(R.string.lo_doc_working))
+        // 先落一份原始记录：模型那步可能超时/断网/写盘失败，先把记录保住
+        val saved = InterpretRuntime.saveTranscriptFile()
+        toast(
+            if (saved != null) str(R.string.lo_doc_saved) else str(R.string.lo_doc_working),
+        )
+        Log.i(TAG, "整理文档：已存 ${saved?.name ?: "（落盘失败）"}，准备交给主界面")
         main.post {
             runCatching {
                 InterpretRuntime.putPendingPrompt(prompt)

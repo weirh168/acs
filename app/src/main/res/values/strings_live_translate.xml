@@ -84,4 +84,6 @@
     <string name="lo_doc_empty">No conversation yet — speak first</string>
     <string name="lo_doc_working">Organising…</string>
     <string name="lo_doc_failed">Could not open the chat</string>
+    <string name="lo_doc_press_send">Filled in — press send</string>
+    <string name="lo_doc_saved">Record saved, organising…</string>
 </resources>

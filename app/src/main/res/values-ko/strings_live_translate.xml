@@ -83,4 +83,6 @@
     <string name="lo_doc_empty">아직 대화 기록이 없습니다. 먼저 말하세요</string>
     <string name="lo_doc_working">정리 중…</string>
     <string name="lo_doc_failed">화면을 열 수 없습니다</string>
+    <string name="lo_doc_press_send">입력했습니다. 전송을 누르세요</string>
+    <string name="lo_doc_saved">기록 저장됨, 정리 중…</string>
 </resources>

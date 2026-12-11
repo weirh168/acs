@@ -83,4 +83,6 @@
     <string name="lo_doc_empty">Записи ещё нет — сначала поговорите</string>
     <string name="lo_doc_working">Обрабатываю…</string>
     <string name="lo_doc_failed">Не удалось открыть приложение</string>
+    <string name="lo_doc_press_send">Текст готов — нажмите отправить</string>
+    <string name="lo_doc_saved">Запись сохранена, обрабатываю…</string>
 </resources>

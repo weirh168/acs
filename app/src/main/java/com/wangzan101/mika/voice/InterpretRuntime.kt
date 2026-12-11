@@ -270,10 +270,9 @@ object InterpretRuntime {
 
     /** 把当前这轮的段落收进"上一次"，退出时调用。 */
     private fun keepTranscript() {
-        val lines = _state.value.segments.map { seg ->
-            val who = seg.speaker?.takeIf { it > 0 }?.let { "说话人 $it：" }.orEmpty()
-            who + seg.source.trim() + " → " + seg.target.trim()
-        }
+        val segs = _state.value.segments
+        if (segs.isEmpty()) return
+        val lines = InterpretDoc.lines(segs.map { Triple(it.source, it.target, it.speaker) })
         if (lines.isNotEmpty()) lastTranscript = lines
     }
 
@@ -284,11 +283,34 @@ object InterpretRuntime {
     /** 这次同传的记录：一句一行「原文 → 译文」，多说话人时带上说话人。 */
     fun transcriptText(): String {
         val segs = state.value.segments
-        if (segs.isEmpty()) return ""
-        return segs.joinToString("\n") { seg ->
-            val who = seg.speaker?.takeIf { it > 0 }?.let { "说话人 $it：" }.orEmpty()
-            who + seg.source.trim() + " → " + seg.target.trim()
+        if (segs.isNotEmpty()) {
+            return InterpretDoc.lines(segs.map { Triple(it.source, it.target, it.speaker) })
+                .joinToString("\n")
         }
+        return lastTranscriptText()
+    }
+
+    /**
+     * 先把这次记录落成 Markdown（`files/interpret/`）。
+     *
+     * 整理那一步要靠模型，模型可能超时、断网、写文件失败；
+     * 先留一份原始记录，最坏情况下用户手里也有能看的文件——这是"功能正常"的底线。
+     */
+    fun saveTranscriptFile(): java.io.File? {
+        val ctx = ctxRef ?: return null
+        val body = transcriptText()
+        if (body.isBlank()) return null
+        return runCatching {
+            val dir = java.io.File(ctx.filesDir, "interpret").apply { mkdirs() }
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
+                .format(java.util.Date())
+            val file = java.io.File(dir, "同传记录-$stamp.md")
+            file.writeText(
+                InterpretDoc.markdownFile(stamp, state.value.targetLang, body.split("\n")),
+                Charsets.UTF_8,
+            )
+            file
+        }.onFailure { android.util.Log.w("MIKA-INTERP", "记录落盘失败：${it.message}") }.getOrNull()
     }
 
     /**
@@ -297,23 +319,7 @@ object InterpretRuntime {
      * 不在这里自己调模型——整理成长什么样（纪要？清单？待办？）、写成哪个文件，
      * 都是主模型带工具去做更稳，也才能落到文件里。
      */
-    fun docPrompt(): String {
-        val body = transcriptText().ifBlank { lastTranscriptText() }
-        if (body.isBlank()) return ""
-        return """
-            把下面这段实时同传记录整理成一份能直接用的文档：
-            1. 开头 3-5 行摘要；
-            2. 再按话题分段，每段列要点；
-            3. 单独列出「待办 / 决定 / 提到的数字」；
-            4. 最后附「原话摘录」：关键几句照抄原文并给译文。
-            记录里「原文 → 译文」是同一句话的两个语言，多说话人时前面带「说话人 N：」。
-            整理完存成 Markdown 文件，放到手机的文档目录。
-
-            <记录>
-            $body
-            </记录>
-        """.trimIndent()
-    }
+    fun docPrompt(): String = InterpretDoc.prompt(transcriptText())
 
     fun startOverlayMode(ctx: Context): String {
         InterpretOverlay.init(ctx)
