@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">실시간 통역</string>
+    <string name="lt_state_running">통역 중</string>
+    <string name="lt_state_reconnecting">네트워크가 불안정합니다. 다시 연결 중</string>
+    <string name="lt_state_connecting">연결 중…</string>
+    <string name="lt_state_failed">지난 연결에 실패했습니다</string>
+    <string name="lt_state_nokey">API 키 없음</string>
+    <string name="lt_state_ready">준비됨</string>
+    <string name="lt_hint_nokey">시작하려면 Bailian API 키를 입력하세요</string>
+    <string name="lt_hint_ready">상대는 %1$s, 당신의 말은 상대 언어로 번역됩니다</string>
+    <string name="lt_their_lang">상대 언어</string>
+    <string name="lt_voiced_count">음성 번역 지원 · %1$d개 언어</string>
+    <string name="lt_text_only_lang">텍스트만 · 이 언어는 음성 번역이 없습니다</string>
+    <string name="lt_lang_footer">상대가 쓰는 언어를 고르세요. 당신의 말이 그 언어로 번역됩니다.</string>
+    <string name="lt_hotwords">용어집</string>
+    <string name="lt_hotwords_hint">한 줄에 하나씩 원문=번역 형식으로. 인명·회사명·제품명은 오역이 눈에 띄니 미리 넣어 두면 좋습니다.</string>
+    <string name="lt_hotwords_placeholder">인공지능=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">상대의 말</string>
+    <string name="lt_auto_detect">자동 감지(권장)</string>
+    <string name="lt_source_hint">상대가 늘 같은 언어를 쓸 때만 지정하세요. 아니면 자동으로 두세요.</string>
+    <string name="lt_audio">오디오</string>
+    <string name="lt_voice_out">번역을 읽어 주기</string>
+    <string name="lt_voice_out_hint">상대가 화면을 보기 어려울 때 번역을 소리로 읽습니다. 읽는 동안에는 녹음을 멈춥니다(에코 방지).</string>
+    <string name="lt_voice_source">음성 소스</string>
+    <string name="lt_voice_native">내장 · 29개 언어</string>
+    <string name="lt_voice_cosy">방언 음성(CosyVoice)</string>
+    <string name="lt_dialect_voice">방언 음성</string>
+    <string name="lt_preview">미리 듣기</string>
+    <string name="lt_preview_text">안녕하세요. 이 음성으로 통역합니다.</string>
+    <string name="lt_speaker_hint">음성을 쓸 때는 스피커가 필요합니다. 이어폰이면 에코는 없지만 상대 목소리도 들리지 않습니다. 대면에서는 스피커로 쓰세요.</string>
+    <string name="lt_open_board">대화 보드 열기</string>
+    <string name="lt_back_to_board">대화 보드로 돌아가기</string>
+    <string name="lt_end">끝내기</string>
+    <string name="lt_overlay_on">자막 오버레이 끄기</string>
+    <string name="lt_overlay_off">자막 오버레이(영상·회의)</string>
+    <string name="lt_overlay_hint">자막이 어느 앱 위에도 떠 있고 자리는 차지하지 않습니다. 영상 소리와 겹치지 않도록 소리는 내지 않습니다.</string>
+    <string name="lt_usage">누적 %1$d분 · 음성 길이로 과금</string>
+    <string name="lt_quick_hint">열고 말하면 끝</string>
+    <string name="lt_credentials">인증 정보</string>
+    <string name="lt_key_placeholder">sk-…(베이징 리전)</string>
+    <string name="lt_key_footer">시스템 키스토어에 보관되며 메인 모델 키와 같은 보호를 받습니다. 음성은 번역을 위해 클라우드로 전송되고 보관되지 않습니다.</string>
+    <string name="lt_cosy_note">방언 음성은 번역문을 CosyVoice로 다시 합성하므로 자막보다 0.5초쯤 늦습니다. 그동안 내장 음성은 꺼서 두 소리가 겹치지 않게 합니다.</string>
+
+    <string name="lb_tagline">한 화면, 두 방향</string>
+    <string name="lb_sub">상대가 읽을 수 있게 화면을 들어 주세요</string>
+    <string name="lb_speak_prompt">말해 주세요. 상대에게 보여 줄 형태로 통역합니다</string>
+    <string name="lb_hold_hint">탁자에 두고 평소처럼 말하면 됩니다</string>
+    <string name="lb_speaker_n">화자 %1$d</string>
+    <string name="lb_switch_to_them">전환: 상대가 말하기</string>
+    <string name="lb_switch_to_me">전환: 내가 답하기</string>
+    <string name="lb_voice_on">음성: 켜짐</string>
+    <string name="lb_voice_off">음성: 꺼짐</string>
+    <string name="lb_gate">읽는 중(녹음 일시정지)</string>
+    <string name="lb_listening">듣는 중…</string>
+    <string name="lb_connecting">연결 중…</string>
+    <string name="lb_reconnecting">네트워크가 불안정합니다. 다시 연결 중 %1$s</string>
+    <string name="lb_disconnected">연결 끊김</string>
+    <string name="lb_idle">시작 안 됨</string>
+    <string name="lb_into">%1$s(으)로</string>
+
+    <string name="lo_no_a11y">접근성 서비스가 실행 중이 아닙니다. 자막 오버레이에 필요합니다</string>
+    <string name="lo_denied">시스템이 오버레이를 허용하지 않았습니다(접근성이 방금 끊겼을 수 있음)</string>
+    <string name="lo_shown">자막 오버레이를 띄웠습니다</string>
+    <string name="lo_failed">자막 오버레이를 띄우지 못했습니다: %1$s</string>
+    <string name="lo_hidden">자막 오버레이를 닫았습니다</string>
+    <string name="lo_drag_hint">끌어서 위치를 옮기세요</string>
+
+    <string name="home_interpret">실시간 통역</string>
+    <string name="home_interpret_sub">대면 통역 · 영상 자막</string>
+    <string name="home_photo_translate">사진 번역</string>
+    <string name="home_photo_prompt">이 이미지의 외국어를 그대로 옮겨 적고, 줄마다 중국어로 번역하세요. 읽기 어려운 글자는 □로 표시하세요.</string>
+</resources>

@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">同時通訳</string>
+    <string name="lt_state_running">通訳中</string>
+    <string name="lt_state_reconnecting">通信が不安定です。再接続中</string>
+    <string name="lt_state_connecting">接続中…</string>
+    <string name="lt_state_failed">前回の接続に失敗しました</string>
+    <string name="lt_state_nokey">APIキー未設定</string>
+    <string name="lt_state_ready">準備完了</string>
+    <string name="lt_hint_nokey">開始するにはBailianのAPIキーを入力してください</string>
+    <string name="lt_hint_ready">相手は %1$s、あなたの言葉は相手の言語に翻訳されます</string>
+    <string name="lt_their_lang">相手の言語</string>
+    <string name="lt_voiced_count">音声翻訳あり · %1$d言語</string>
+    <string name="lt_text_only_lang">テキストのみ · この言語に音声翻訳はありません</string>
+    <string name="lt_lang_footer">相手が話す言語を選んでください。あなたの言葉はその言語に翻訳されます。</string>
+    <string name="lt_hotwords">用語集</string>
+    <string name="lt_hotwords_hint">1行に1件、原文=訳文の形式で。人名・社名・製品名は誤訳が目立つので登録しておくと効きます。</string>
+    <string name="lt_hotwords_placeholder">人工知能=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">相手の話す言語</string>
+    <string name="lt_auto_detect">自動判定（推奨）</string>
+    <string name="lt_source_hint">相手の言語がいつも同じときだけ指定してください。迷ったら自動のままで。</string>
+    <string name="lt_audio">音声</string>
+    <string name="lt_voice_out">翻訳を読み上げる</string>
+    <string name="lt_voice_out_hint">画面を見られない相手のために訳文を読み上げます。読み上げ中は録音を止めます（エコー対策）。</string>
+    <string name="lt_voice_source">音声の生成元</string>
+    <string name="lt_voice_native">内蔵 · 29言語</string>
+    <string name="lt_voice_cosy">方言ボイス（CosyVoice）</string>
+    <string name="lt_dialect_voice">方言ボイス</string>
+    <string name="lt_preview">試聴する</string>
+    <string name="lt_preview_text">こんにちは。この声で通訳します。</string>
+    <string name="lt_speaker_hint">音声を出すときはスピーカーが必要です。イヤホンだとエコーはありませんが相手の声も聞こえません。対面ではスピーカーで。</string>
+    <string name="lt_open_board">会話ボードを開く</string>
+    <string name="lt_back_to_board">会話ボードに戻る</string>
+    <string name="lt_end">終了</string>
+    <string name="lt_overlay_on">字幕オーバーレイを消す</string>
+    <string name="lt_overlay_off">字幕オーバーレイ（動画・会議）</string>
+    <string name="lt_overlay_hint">字幕はどのアプリの上にも重なり、場所を取りません。動画の音とぶつからないよう音声は出しません。</string>
+    <string name="lt_usage">累計 %1$d 分 · 音声の長さで課金</string>
+    <string name="lt_quick_hint">開いて話すだけ</string>
+    <string name="lt_credentials">認証情報</string>
+    <string name="lt_key_placeholder">sk-…（北京リージョン）</string>
+    <string name="lt_key_footer">システムのキーストアに保管され、メインモデルのキーと同じ保護がかかります。音声は翻訳のためクラウドに送られ、保存されません。</string>
+    <string name="lt_cosy_note">方言ボイスは訳文をCosyVoiceで合成し直すため、字幕より半秒ほど遅れます。その間は内蔵の音声を止めて二重に鳴らないようにします。</string>
+
+    <string name="lb_tagline">1画面・2方向</string>
+    <string name="lb_sub">相手が読めるよう画面を向けて</string>
+    <string name="lb_speak_prompt">話しかけてください。相手に見せる形で翻訳します</string>
+    <string name="lb_hold_hint">机に置いて普通に話せば大丈夫です</string>
+    <string name="lb_speaker_n">話者 %1$d</string>
+    <string name="lb_switch_to_them">切替：相手が話す</string>
+    <string name="lb_switch_to_me">切替：こちらが答える</string>
+    <string name="lb_voice_on">音声：オン</string>
+    <string name="lb_voice_off">音声：オフ</string>
+    <string name="lb_gate">読み上げ中（録音停止）</string>
+    <string name="lb_listening">聞き取り中…</string>
+    <string name="lb_connecting">接続中…</string>
+    <string name="lb_reconnecting">通信が不安定です。再接続中 %1$s</string>
+    <string name="lb_disconnected">切断されました</string>
+    <string name="lb_idle">未開始</string>
+    <string name="lb_into">%1$s へ</string>
+
+    <string name="lo_no_a11y">アクセシビリティサービスが動いていません。字幕オーバーレイには必要です</string>
+    <string name="lo_denied">システムがオーバーレイを許可しませんでした（アクセシビリティが切れた可能性）</string>
+    <string name="lo_shown">字幕オーバーレイを表示しました</string>
+    <string name="lo_failed">字幕オーバーレイを表示できません：%1$s</string>
+    <string name="lo_hidden">字幕オーバーレイを閉じました</string>
+    <string name="lo_drag_hint">ドラッグで移動できます</string>
+
+    <string name="home_interpret">同時通訳</string>
+    <string name="home_interpret_sub">対面翻訳 · 動画の字幕</string>
+    <string name="home_photo_translate">写真翻訳</string>
+    <string name="home_photo_prompt">この画像の外国語をそのまま書き出し、行ごとに中国語へ翻訳してください。読めない文字は □ にしてください。</string>
+</resources>

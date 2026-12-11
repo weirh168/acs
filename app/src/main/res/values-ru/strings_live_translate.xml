@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">Синхронный перевод</string>
+    <string name="lt_state_running">Переводим</string>
+    <string name="lt_state_reconnecting">Сеть нестабильна, переподключение</string>
+    <string name="lt_state_connecting">Подключение…</string>
+    <string name="lt_state_failed">Прошлое подключение не удалось</string>
+    <string name="lt_state_nokey">Нет ключа API</string>
+    <string name="lt_state_ready">Готово</string>
+    <string name="lt_hint_nokey">Добавьте ключ API Bailian, чтобы начать</string>
+    <string name="lt_hint_ready">Говорят на %1$s; ваши слова переводятся для собеседника</string>
+    <string name="lt_their_lang">Их язык</string>
+    <string name="lt_voiced_count">Озвученный перевод · %1$d языков</string>
+    <string name="lt_text_only_lang">Только текст · для этого языка нет озвучки</string>
+    <string name="lt_lang_footer">Выберите язык собеседника — ваши слова переводятся на него.</string>
+    <string name="lt_hotwords">Глоссарий</string>
+    <string name="lt_hotwords_hint">По одной записи в строке в виде исходник=перевод. Имена, компании и названия продуктов стоит закрепить.</string>
+    <string name="lt_hotwords_placeholder">искусственный интеллект=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">Речь собеседника</string>
+    <string name="lt_auto_detect">Определять автоматически (рекомендуется)</string>
+    <string name="lt_source_hint">Указывайте, только если собеседник всегда говорит на одном языке; иначе оставьте авто.</string>
+    <string name="lt_audio">Звук</string>
+    <string name="lt_voice_out">Озвучивать перевод</string>
+    <string name="lt_voice_out_hint">Читает перевод вслух, когда собеседник не смотрит на экран; на время озвучки запись приостанавливается (эхо-затвор).</string>
+    <string name="lt_voice_source">Источник голоса</string>
+    <string name="lt_voice_native">Встроенный · 29 языков</string>
+    <string name="lt_voice_cosy">Диалектный голос (CosyVoice)</string>
+    <string name="lt_dialect_voice">Диалектный голос</string>
+    <string name="lt_preview">Прослушать</string>
+    <string name="lt_preview_text">Здравствуйте, я ваш переводчик и говорю этим голосом.</string>
+    <string name="lt_speaker_hint">Нужен динамик: в наушниках эха нет, но и собеседника не слышно — при живом общении используйте динамик.</string>
+    <string name="lt_open_board">Открыть панель</string>
+    <string name="lt_back_to_board">Вернуться к панели</string>
+    <string name="lt_end">Стоп</string>
+    <string name="lt_overlay_on">Убрать плавающие субтитры</string>
+    <string name="lt_overlay_off">Плавающие субтитры (видео, встречи)</string>
+    <string name="lt_overlay_hint">Субтитры висят поверх любого приложения и не занимают места; звук выключен, чтобы не спорить с аудио видео.</string>
+    <string name="lt_usage">Всего %1$d мин · оплата по длительности аудио</string>
+    <string name="lt_quick_hint">Открыть и говорить</string>
+    <string name="lt_credentials">Ключ API</string>
+    <string name="lt_key_placeholder">sk-… (регион Пекин)</string>
+    <string name="lt_key_footer">Хранится в системном хранилище ключей с той же защитой, что и ключ основной модели. Аудио уходит в облако для перевода и не сохраняется.</string>
+    <string name="lt_cosy_note">Диалектный голос заново синтезирует каждую строку через CosyVoice, поэтому отстаёт от субтитра примерно на полсекунды; встроенная озвучка при этом отключается, чтобы они не накладывались.</string>
+
+    <string name="lb_tagline">Один экран, два направления</string>
+    <string name="lb_sub">Держите телефон так, чтобы собеседник читал</string>
+    <string name="lb_speak_prompt">Скажите что-нибудь — я переведу для собеседника</string>
+    <string name="lb_hold_hint">Положите телефон на стол и говорите как обычно</string>
+    <string name="lb_speaker_n">Говорящий %1$d</string>
+    <string name="lb_switch_to_them">Переключить: говорит собеседник</string>
+    <string name="lb_switch_to_me">Переключить: отвечаю я</string>
+    <string name="lb_voice_on">Голос: вкл</string>
+    <string name="lb_voice_off">Голос: выкл</string>
+    <string name="lb_gate">Говорит (микрофон на паузе)</string>
+    <string name="lb_listening">Слушаю…</string>
+    <string name="lb_connecting">Подключение…</string>
+    <string name="lb_reconnecting">Сеть нестабильна, переподключение %1$s</string>
+    <string name="lb_disconnected">Отключено</string>
+    <string name="lb_idle">Не начато</string>
+    <string name="lb_into">На %1$s</string>
+
+    <string name="lo_no_a11y">Служба доступности не запущена; без неё плавающие субтитры не работают</string>
+    <string name="lo_denied">Система не разрешила слой поверх экрана (служба доступности могла только что отключиться)</string>
+    <string name="lo_shown">Плавающие субтитры показаны</string>
+    <string name="lo_failed">Не удалось показать субтитры: %1$s</string>
+    <string name="lo_hidden">Плавающие субтитры убраны</string>
+    <string name="lo_drag_hint">Перетащите, чтобы переместить</string>
+
+    <string name="home_interpret">Синхронный перевод</string>
+    <string name="home_interpret_sub">Лицом к лицу · субтитры для видео</string>
+    <string name="home_photo_translate">Перевод по фото</string>
+    <string name="home_photo_prompt">Перепишите иностранный текст с изображения дословно, затем переведите его построчно на китайский. Нечитаемые символы помечайте □.</string>
+</resources>

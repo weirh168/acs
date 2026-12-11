@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">Tradução simultânea</string>
+    <string name="lt_state_running">Traduzindo</string>
+    <string name="lt_state_reconnecting">Rede instável, reconectando</string>
+    <string name="lt_state_connecting">Conectando…</string>
+    <string name="lt_state_failed">A última conexão falhou</string>
+    <string name="lt_state_nokey">Sem chave de API</string>
+    <string name="lt_state_ready">Pronto</string>
+    <string name="lt_hint_nokey">Adicione uma chave de API Bailian para começar</string>
+    <string name="lt_hint_ready">Falam %1$s; suas palavras são traduzidas para eles</string>
+    <string name="lt_their_lang">Idioma deles</string>
+    <string name="lt_voiced_count">Tradução falada · %1$d idiomas</string>
+    <string name="lt_text_only_lang">Somente texto · este idioma não tem tradução falada</string>
+    <string name="lt_lang_footer">Escolha o idioma que eles falam — suas palavras são traduzidas para ele.</string>
+    <string name="lt_hotwords">Glossário</string>
+    <string name="lt_hotwords_hint">Uma entrada por linha como origem=destino. Nomes, empresas e códigos de produto valem fixar.</string>
+    <string name="lt_hotwords_placeholder">inteligência artificial=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">Fala deles</string>
+    <string name="lt_auto_detect">Detectar automaticamente (recomendado)</string>
+    <string name="lt_source_hint">Defina só se eles falam sempre o mesmo idioma; caso contrário, deixe automático.</string>
+    <string name="lt_audio">Áudio</string>
+    <string name="lt_voice_out">Falar a tradução</string>
+    <string name="lt_voice_out_hint">Lê a tradução em voz alta para quando não podem olhar a tela; durante a fala a gravação pausa (porta de eco).</string>
+    <string name="lt_voice_source">Fonte da voz</string>
+    <string name="lt_voice_native">Integrada · 29 idiomas</string>
+    <string name="lt_voice_cosy">Voz de dialeto (CosyVoice)</string>
+    <string name="lt_dialect_voice">Voz de dialeto</string>
+    <string name="lt_preview">Ouvir</string>
+    <string name="lt_preview_text">Olá, sou seu intérprete falando com esta voz.</string>
+    <string name="lt_speaker_hint">O alto-falante precisa estar ligado. Com fones não há eco, mas você também não ouve a pessoa; pessoalmente, use o alto-falante.</string>
+    <string name="lt_open_board">Abrir o painel</string>
+    <string name="lt_back_to_board">Voltar ao painel</string>
+    <string name="lt_end">Encerrar</string>
+    <string name="lt_overlay_on">Remover legendas flutuantes</string>
+    <string name="lt_overlay_off">Legendas flutuantes (vídeo, reuniões)</string>
+    <string name="lt_overlay_hint">As legendas flutuam sobre qualquer app e não ocupam espaço; ficam mudas para não competir com o áudio do vídeo.</string>
+    <string name="lt_usage">%1$d minutos até agora · cobrado pela duração do áudio</string>
+    <string name="lt_quick_hint">Abra e fale</string>
+    <string name="lt_credentials">Chave de API</string>
+    <string name="lt_key_placeholder">sk-… (região de Pequim)</string>
+    <string name="lt_key_footer">Guardada no keystore do sistema, com a mesma proteção da chave do modelo principal. O áudio vai para a nuvem para ser traduzido e não é retido.</string>
+    <string name="lt_cosy_note">Uma voz de dialeto ressintetiza cada linha com o CosyVoice, então fica meio segundo atrás da legenda; a voz integrada desliga para as duas não se sobreporem.</string>
+
+    <string name="lb_tagline">Uma tela, duas direções</string>
+    <string name="lb_sub">Segure o celular para a outra pessoa ler</string>
+    <string name="lb_speak_prompt">Fale algo e eu traduzo para a outra pessoa</string>
+    <string name="lb_hold_hint">Apoie o celular na mesa e fale normalmente</string>
+    <string name="lb_speaker_n">Falante %1$d</string>
+    <string name="lb_switch_to_them">Trocar: eles falam</string>
+    <string name="lb_switch_to_me">Trocar: eu respondo</string>
+    <string name="lb_voice_on">Voz: ligada</string>
+    <string name="lb_voice_off">Voz: desligada</string>
+    <string name="lb_gate">Falando (microfone pausado)</string>
+    <string name="lb_listening">Ouvindo…</string>
+    <string name="lb_connecting">Conectando…</string>
+    <string name="lb_reconnecting">Rede instável, reconectando %1$s</string>
+    <string name="lb_disconnected">Desconectado</string>
+    <string name="lb_idle">Não iniciado</string>
+    <string name="lb_into">Para %1$s</string>
+
+    <string name="lo_no_a11y">O serviço de acessibilidade não está ativo; as legendas flutuantes precisam dele</string>
+    <string name="lo_denied">O sistema recusou a sobreposição; o serviço de acessibilidade pode ter caído agora</string>
+    <string name="lo_shown">Legendas flutuantes ativas</string>
+    <string name="lo_failed">Não foi possível mostrar as legendas: %1$s</string>
+    <string name="lo_hidden">Legendas flutuantes removidas</string>
+    <string name="lo_drag_hint">Arraste para mover</string>
+
+    <string name="home_interpret">Tradução simultânea</string>
+    <string name="home_interpret_sub">Cara a cara · legendas de vídeo</string>
+    <string name="home_photo_translate">Traduzir foto</string>
+    <string name="home_photo_prompt">Copie o texto estrangeiro desta imagem exatamente como aparece e traduza linha por linha para o chinês. Marque com □ os caracteres ilegíveis.</string>
+</resources>

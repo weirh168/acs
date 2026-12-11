@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">Terjemahan langsung</string>
+    <string name="lt_state_running">Menerjemahkan</string>
+    <string name="lt_state_reconnecting">Jaringan tidak stabil, menyambung ulang</string>
+    <string name="lt_state_connecting">Menyambungkan…</string>
+    <string name="lt_state_failed">Sambungan terakhir gagal</string>
+    <string name="lt_state_nokey">Belum ada kunci API</string>
+    <string name="lt_state_ready">Siap</string>
+    <string name="lt_hint_nokey">Tambahkan kunci API Bailian untuk mulai</string>
+    <string name="lt_hint_ready">Mereka berbicara %1$s; kata-kata Anda diterjemahkan untuk mereka</string>
+    <string name="lt_their_lang">Bahasa mereka</string>
+    <string name="lt_voiced_count">Terjemahan bersuara · %1$d bahasa</string>
+    <string name="lt_text_only_lang">Hanya teks · bahasa ini tidak punya terjemahan bersuara</string>
+    <string name="lt_lang_footer">Pilih bahasa yang mereka pakai — kata-kata Anda diterjemahkan ke bahasa itu.</string>
+    <string name="lt_hotwords">Glosarium</string>
+    <string name="lt_hotwords_hint">Satu entri per baris dengan bentuk asal=terjemahan. Nama orang, perusahaan, dan kode produk perlu dikunci.</string>
+    <string name="lt_hotwords_placeholder">kecerdasan buatan=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">Ucapan mereka</string>
+    <string name="lt_auto_detect">Deteksi otomatis (disarankan)</string>
+    <string name="lt_source_hint">Isi hanya jika mereka selalu memakai bahasa yang sama; kalau tidak, biarkan otomatis.</string>
+    <string name="lt_audio">Audio</string>
+    <string name="lt_voice_out">Bacakan terjemahan</string>
+    <string name="lt_voice_out_hint">Membacakan terjemahan saat mereka tidak bisa melihat layar; perekaman berhenti selama pembacaan (gerbang gema).</string>
+    <string name="lt_voice_source">Sumber suara</string>
+    <string name="lt_voice_native">Bawaan · 29 bahasa</string>
+    <string name="lt_voice_cosy">Suara dialek (CosyVoice)</string>
+    <string name="lt_dialect_voice">Suara dialek</string>
+    <string name="lt_preview">Dengarkan</string>
+    <string name="lt_preview_text">Halo, saya penerjemah Anda yang berbicara dengan suara ini.</string>
+    <string name="lt_speaker_hint">Pengeras suara harus aktif. Dengan headphone tidak ada gema, tetapi Anda juga tidak mendengar lawan bicara — untuk tatap muka pakai pengeras suara.</string>
+    <string name="lt_open_board">Buka papan</string>
+    <string name="lt_back_to_board">Kembali ke papan</string>
+    <string name="lt_end">Hentikan</string>
+    <string name="lt_overlay_on">Matikan subtitle mengambang</string>
+    <string name="lt_overlay_off">Subtitle mengambang (video, rapat)</string>
+    <string name="lt_overlay_hint">Subtitle mengambang di atas aplikasi apa pun dan tidak memakan ruang; tanpa suara agar tidak bertabrakan dengan audio video.</string>
+    <string name="lt_usage">%1$d menit sejauh ini · ditagih per durasi audio</string>
+    <string name="lt_quick_hint">Buka dan bicara</string>
+    <string name="lt_credentials">Kunci API</string>
+    <string name="lt_key_placeholder">sk-… (wilayah Beijing)</string>
+    <string name="lt_key_footer">Disimpan di keystore sistem dengan perlindungan yang sama seperti kunci model utama. Audio dikirim ke cloud untuk diterjemahkan dan tidak disimpan.</string>
+    <string name="lt_cosy_note">Suara dialek menyintesis ulang tiap baris lewat CosyVoice, jadi tertinggal sekitar setengah detik dari subtitle; suara bawaan dimatikan agar keduanya tidak tumpang tindih.</string>
+
+    <string name="lb_tagline">Satu layar, dua arah</string>
+    <string name="lb_sub">Angkat ponsel agar mereka bisa membaca</string>
+    <string name="lb_speak_prompt">Bicaralah, saya terjemahkan untuk mereka</string>
+    <string name="lb_hold_hint">Letakkan ponsel di meja dan bicara seperti biasa</string>
+    <string name="lb_speaker_n">Pembicara %1$d</string>
+    <string name="lb_switch_to_them">Tukar: mereka bicara</string>
+    <string name="lb_switch_to_me">Tukar: saya menjawab</string>
+    <string name="lb_voice_on">Suara: aktif</string>
+    <string name="lb_voice_off">Suara: mati</string>
+    <string name="lb_gate">Sedang berbicara (mikrofon dijeda)</string>
+    <string name="lb_listening">Mendengarkan…</string>
+    <string name="lb_connecting">Menyambungkan…</string>
+    <string name="lb_reconnecting">Jaringan tidak stabil, menyambung ulang %1$s</string>
+    <string name="lb_disconnected">Terputus</string>
+    <string name="lb_idle">Belum mulai</string>
+    <string name="lb_into">Ke %1$s</string>
+
+    <string name="lo_no_a11y">Layanan aksesibilitas tidak berjalan; subtitle mengambang memerlukannya</string>
+    <string name="lo_denied">Sistem menolak lapisan mengambang (layanan aksesibilitas mungkin baru terputus)</string>
+    <string name="lo_shown">Subtitle mengambang aktif</string>
+    <string name="lo_failed">Tidak bisa menampilkan subtitle: %1$s</string>
+    <string name="lo_hidden">Subtitle mengambang dilepas</string>
+    <string name="lo_drag_hint">Seret untuk memindahkan</string>
+
+    <string name="home_interpret">Terjemahan langsung</string>
+    <string name="home_interpret_sub">Tatap muka · subtitle video</string>
+    <string name="home_photo_translate">Terjemahan foto</string>
+    <string name="home_photo_prompt">Salin teks asing pada gambar ini apa adanya, lalu terjemahkan baris demi baris ke bahasa Mandarin. Tandai karakter yang tidak terbaca dengan □.</string>
+</resources>

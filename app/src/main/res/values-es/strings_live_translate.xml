@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">Interpretación en vivo</string>
+    <string name="lt_state_running">Interpretando</string>
+    <string name="lt_state_reconnecting">Red inestable, reconectando</string>
+    <string name="lt_state_connecting">Conectando…</string>
+    <string name="lt_state_failed">La última conexión falló</string>
+    <string name="lt_state_nokey">Falta la clave de API</string>
+    <string name="lt_state_ready">Listo</string>
+    <string name="lt_hint_nokey">Añade una clave de API de Bailian para empezar</string>
+    <string name="lt_hint_ready">Hablan %1$s; tus palabras se traducen para ellos</string>
+    <string name="lt_their_lang">Su idioma</string>
+    <string name="lt_voiced_count">Traducción hablada · %1$d idiomas</string>
+    <string name="lt_text_only_lang">Solo texto · este idioma no tiene traducción hablada</string>
+    <string name="lt_lang_footer">Elige el idioma que hablan; tus palabras se traducen a él.</string>
+    <string name="lt_hotwords">Glosario</string>
+    <string name="lt_hotwords_hint">Una entrada por línea como origen=destino. Nombres propios, empresas y referencias de producto conviene fijarlos.</string>
+    <string name="lt_hotwords_placeholder">inteligencia artificial=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">Su habla</string>
+    <string name="lt_auto_detect">Detectar automáticamente (recomendado)</string>
+    <string name="lt_source_hint">Fíjalo solo si siempre hablan el mismo idioma; si no, déjalo en automático.</string>
+    <string name="lt_audio">Audio</string>
+    <string name="lt_voice_out">Leer la traducción</string>
+    <string name="lt_voice_out_hint">Lee la traducción en voz alta para cuando no pueden mirar la pantalla; mientras habla, la grabación se pausa (puerta de eco).</string>
+    <string name="lt_voice_source">Fuente de voz</string>
+    <string name="lt_voice_native">Integrada · 29 idiomas</string>
+    <string name="lt_voice_cosy">Voz dialectal (CosyVoice)</string>
+    <string name="lt_dialect_voice">Voz dialectal</string>
+    <string name="lt_preview">Escuchar</string>
+    <string name="lt_preview_text">Hola, soy tu intérprete hablando con esta voz.</string>
+    <string name="lt_speaker_hint">El altavoz debe estar encendido. Con auriculares no hay eco, pero tampoco oirás a la otra persona; en persona, usa el altavoz.</string>
+    <string name="lt_open_board">Abrir el panel</string>
+    <string name="lt_back_to_board">Volver al panel</string>
+    <string name="lt_end">Detener</string>
+    <string name="lt_overlay_on">Quitar subtítulos flotantes</string>
+    <string name="lt_overlay_off">Subtítulos flotantes (vídeo, reuniones)</string>
+    <string name="lt_overlay_hint">Los subtítulos flotan sobre cualquier app y no ocupan espacio; van sin sonido para no competir con el audio del vídeo.</string>
+    <string name="lt_usage">%1$d minutos hasta ahora · se cobra por duración del audio</string>
+    <string name="lt_quick_hint">Abre y habla</string>
+    <string name="lt_credentials">Clave de API</string>
+    <string name="lt_key_placeholder">sk-… (región de Pekín)</string>
+    <string name="lt_key_footer">Se guarda en el almacén de claves del sistema, con la misma protección que la clave del modelo principal. El audio se envía a la nube para traducirse y no se conserva.</string>
+    <string name="lt_cosy_note">Una voz dialectal vuelve a sintetizar cada línea con CosyVoice, así que va medio segundo por detrás del subtítulo; la voz integrada se apaga para que no se solapen.</string>
+
+    <string name="lb_tagline">Una pantalla, dos direcciones</string>
+    <string name="lb_sub">Sostén el teléfono para que puedan leer</string>
+    <string name="lb_speak_prompt">Di algo y lo traduzco para la otra persona</string>
+    <string name="lb_hold_hint">Apoya el teléfono en la mesa y habla con normalidad</string>
+    <string name="lb_speaker_n">Hablante %1$d</string>
+    <string name="lb_switch_to_them">Cambiar: hablan ellos</string>
+    <string name="lb_switch_to_me">Cambiar: respondo yo</string>
+    <string name="lb_voice_on">Voz: activada</string>
+    <string name="lb_voice_off">Voz: desactivada</string>
+    <string name="lb_gate">Hablando (micrófono en pausa)</string>
+    <string name="lb_listening">Escuchando…</string>
+    <string name="lb_connecting">Conectando…</string>
+    <string name="lb_reconnecting">Red inestable, reconectando %1$s</string>
+    <string name="lb_disconnected">Desconectado</string>
+    <string name="lb_idle">Sin empezar</string>
+    <string name="lb_into">A %1$s</string>
+
+    <string name="lo_no_a11y">El servicio de accesibilidad no está activo; los subtítulos flotantes lo necesitan</string>
+    <string name="lo_denied">El sistema rechazó la capa flotante; puede que el servicio de accesibilidad se acabe de cortar</string>
+    <string name="lo_shown">Subtítulos flotantes activos</string>
+    <string name="lo_failed">No se pudieron mostrar los subtítulos: %1$s</string>
+    <string name="lo_hidden">Subtítulos flotantes retirados</string>
+    <string name="lo_drag_hint">Arrastra para moverlo</string>
+
+    <string name="home_interpret">Interpretación en vivo</string>
+    <string name="home_interpret_sub">Cara a cara · subtítulos de vídeo</string>
+    <string name="home_photo_translate">Traducir foto</string>
+    <string name="home_photo_prompt">Copia el texto extranjero de esta imagen tal como aparece y tradúcelo línea por línea al chino. Marca con □ los caracteres que no se lean.</string>
+</resources>

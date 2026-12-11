@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">ترجمهٔ هم‌زمان</string>
+    <string name="lt_state_running">در حال ترجمه</string>
+    <string name="lt_state_reconnecting">شبکه ناپایدار است، اتصال دوباره</string>
+    <string name="lt_state_connecting">در حال اتصال…</string>
+    <string name="lt_state_failed">اتصال قبلی ناموفق بود</string>
+    <string name="lt_state_nokey">کلید API ثبت نشده</string>
+    <string name="lt_state_ready">آماده</string>
+    <string name="lt_hint_nokey">برای شروع کلید API بایلین را وارد کنید</string>
+    <string name="lt_hint_ready">طرف مقابل %1$s صحبت می‌کند؛ حرف شما به زبان او ترجمه می‌شود</string>
+    <string name="lt_their_lang">زبان طرف مقابل</string>
+    <string name="lt_voiced_count">ترجمهٔ صوتی · %1$d زبان</string>
+    <string name="lt_text_only_lang">فقط متن · برای این زبان ترجمهٔ صوتی وجود ندارد</string>
+    <string name="lt_lang_footer">زبانی را که طرف مقابل صحبت می‌کند انتخاب کنید — حرف شما به آن ترجمه می‌شود.</string>
+    <string name="lt_hotwords">واژه‌نامه</string>
+    <string name="lt_hotwords_hint">در هر خط یک مورد به شکل مبدأ=ترجمه. نام افراد، شرکت‌ها و کد محصول را بهتر است تثبیت کنید.</string>
+    <string name="lt_hotwords_placeholder">هوش مصنوعی=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">گفتار طرف مقابل</string>
+    <string name="lt_auto_detect">تشخیص خودکار (پیشنهادی)</string>
+    <string name="lt_source_hint">فقط وقتی تنظیم کنید که همیشه یک زبان صحبت می‌کند؛ در غیر این صورت خودکار بگذارید.</string>
+    <string name="lt_audio">صدا</string>
+    <string name="lt_voice_out">خواندن ترجمه</string>
+    <string name="lt_voice_out_hint">ترجمه را با صدا می‌خواند برای وقتی که نمی‌تواند به صفحه نگاه کند؛ در حین خواندن ضبط متوقف می‌شود (دروازهٔ پژواک).</string>
+    <string name="lt_voice_source">منبع صدا</string>
+    <string name="lt_voice_native">داخلی · ۲۹ زبان</string>
+    <string name="lt_voice_cosy">صدای لهجه‌ای (CosyVoice)</string>
+    <string name="lt_dialect_voice">صدای لهجه‌ای</string>
+    <string name="lt_preview">شنیدن نمونه</string>
+    <string name="lt_preview_text">سلام، من مترجم شما هستم و با این صدا صحبت می‌کنم.</string>
+    <string name="lt_speaker_hint">بلندگو باید روشن باشد. با هدفون پژواک نیست، اما صدای طرف مقابل هم شنیده نمی‌شود؛ در گفت‌وگوی رو‌در‌رو از بلندگو استفاده کنید.</string>
+    <string name="lt_open_board">باز کردن تختهٔ گفت‌وگو</string>
+    <string name="lt_back_to_board">بازگشت به تخته</string>
+    <string name="lt_end">پایان</string>
+    <string name="lt_overlay_on">خاموش کردن زیرنویس شناور</string>
+    <string name="lt_overlay_off">زیرنویس شناور (ویدیو، جلسه)</string>
+    <string name="lt_overlay_hint">زیرنویس روی هر برنامه‌ای شناور است و جا نمی‌گیرد؛ بی‌صداست تا با صدای ویدیو رقابت نکند.</string>
+    <string name="lt_usage">تا کنون %1$d دقیقه · بر اساس مدت صدا محاسبه می‌شود</string>
+    <string name="lt_quick_hint">باز کن و صحبت کن</string>
+    <string name="lt_credentials">کلید API</string>
+    <string name="lt_key_placeholder">sk-… (منطقهٔ پکن)</string>
+    <string name="lt_key_footer">در مخزن کلید سیستم با همان حفاظت کلید مدل اصلی نگهداری می‌شود. صدا برای ترجمه به فضای ابری می‌رود و ذخیره نمی‌شود.</string>
+    <string name="lt_cosy_note">صدای لهجه‌ای هر خط را دوباره با CosyVoice می‌سازد، پس حدود نیم ثانیه از زیرنویس عقب‌تر است؛ صدای داخلی خاموش می‌شود تا این دو روی هم نیفتند.</string>
+
+    <string name="lb_tagline">یک صفحه، دو جهت</string>
+    <string name="lb_sub">گوشی را بالا بگیرید تا طرف مقابل بخواند</string>
+    <string name="lb_speak_prompt">صحبت کنید تا برای طرف مقابل ترجمه کنم</string>
+    <string name="lb_hold_hint">گوشی را روی میز بگذارید و طبیعی صحبت کنید</string>
+    <string name="lb_speaker_n">گوینده %1$d</string>
+    <string name="lb_switch_to_them">تغییر: طرف مقابل صحبت کند</string>
+    <string name="lb_switch_to_me">تغییر: من پاسخ دهم</string>
+    <string name="lb_voice_on">صدا: روشن</string>
+    <string name="lb_voice_off">صدا: خاموش</string>
+    <string name="lb_gate">در حال خواندن (میکروفون موقتاً قطع)</string>
+    <string name="lb_listening">در حال شنیدن…</string>
+    <string name="lb_connecting">در حال اتصال…</string>
+    <string name="lb_reconnecting">شبکه ناپایدار است، اتصال دوباره %1$s</string>
+    <string name="lb_disconnected">قطع شد</string>
+    <string name="lb_idle">شروع نشده</string>
+    <string name="lb_into">به %1$s</string>
+
+    <string name="lo_no_a11y">سرویس دسترس‌پذیری اجرا نیست؛ زیرنویس شناور به آن نیاز دارد</string>
+    <string name="lo_denied">سیستم لایهٔ شناور را نپذیرفت (شاید سرویس دسترس‌پذیری همین حالا قطع شده)</string>
+    <string name="lo_shown">زیرنویس شناور نمایش داده شد</string>
+    <string name="lo_failed">نمایش زیرنویس ممکن نشد: %1$s</string>
+    <string name="lo_hidden">زیرنویس شناور برداشته شد</string>
+    <string name="lo_drag_hint">برای جابه‌جایی بکشید</string>
+
+    <string name="home_interpret">ترجمهٔ هم‌زمان</string>
+    <string name="home_interpret_sub">رو‌در‌رو · زیرنویس ویدیو</string>
+    <string name="home_photo_translate">ترجمهٔ عکس</string>
+    <string name="home_photo_prompt">متن خارجی این تصویر را همان‌گونه که هست بنویس، سپس خط به خط به چینی ترجمه کن. نویسه‌های ناخوانا را با □ مشخص کن.</string>
+</resources>

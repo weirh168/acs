@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">ترجمة فورية</string>
+    <string name="lt_state_running">جارٍ الترجمة</string>
+    <string name="lt_state_reconnecting">الشبكة غير مستقرة، إعادة الاتصال</string>
+    <string name="lt_state_connecting">جارٍ الاتصال…</string>
+    <string name="lt_state_failed">فشل الاتصال السابق</string>
+    <string name="lt_state_nokey">لا يوجد مفتاح API</string>
+    <string name="lt_state_ready">جاهز</string>
+    <string name="lt_hint_nokey">أضف مفتاح API الخاص بـ Bailian للبدء</string>
+    <string name="lt_hint_ready">يتحدثون %1$s؛ تُترجم كلماتك إليهم</string>
+    <string name="lt_their_lang">لغتهم</string>
+    <string name="lt_voiced_count">ترجمة صوتية · %1$d لغة</string>
+    <string name="lt_text_only_lang">نص فقط · لا توجد ترجمة صوتية لهذه اللغة</string>
+    <string name="lt_lang_footer">اختر اللغة التي يتحدثونها — تُترجم كلماتك إليها.</string>
+    <string name="lt_hotwords">قائمة المصطلحات</string>
+    <string name="lt_hotwords_hint">مدخل واحد في كل سطر بصيغة المصدر=الترجمة. أسماء الأشخاص والشركات ورموز المنتجات تستحق التثبيت.</string>
+    <string name="lt_hotwords_placeholder">الذكاء الاصطناعي=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">كلامهم</string>
+    <string name="lt_auto_detect">كشف تلقائي (موصى به)</string>
+    <string name="lt_source_hint">حدِّد اللغة فقط إذا كانوا يتحدثون اللغة نفسها دائمًا؛ وإلا فاتركها تلقائية.</string>
+    <string name="lt_audio">الصوت</string>
+    <string name="lt_voice_out">نطق الترجمة</string>
+    <string name="lt_voice_out_hint">يقرأ الترجمة بصوت عالٍ عندما لا يستطيعون النظر إلى الشاشة؛ يتوقف التسجيل أثناء النطق (بوابة الصدى).</string>
+    <string name="lt_voice_source">مصدر الصوت</string>
+    <string name="lt_voice_native">مدمج · 29 لغة</string>
+    <string name="lt_voice_cosy">صوت لهجي (CosyVoice)</string>
+    <string name="lt_dialect_voice">صوت لهجي</string>
+    <string name="lt_preview">استمع</string>
+    <string name="lt_preview_text">مرحبًا، أنا مترجمك وأتحدث بهذا الصوت.</string>
+    <string name="lt_speaker_hint">يجب تشغيل مكبر الصوت. مع السماعات لا يوجد صدى، لكنك لن تسمع الطرف الآخر أيضًا؛ في اللقاء المباشر استخدم مكبر الصوت.</string>
+    <string name="lt_open_board">افتح لوحة الحوار</string>
+    <string name="lt_back_to_board">العودة إلى اللوحة</string>
+    <string name="lt_end">إنهاء</string>
+    <string name="lt_overlay_on">إيقاف الترجمة العائمة</string>
+    <string name="lt_overlay_off">ترجمة عائمة (فيديو، اجتماعات)</string>
+    <string name="lt_overlay_hint">تظهر الترجمة فوق أي تطبيق ولا تشغل مساحة؛ وهي صامتة حتى لا تزاحم صوت الفيديو.</string>
+    <string name="lt_usage">%1$d دقيقة حتى الآن · تُحسب بحسب مدة الصوت</string>
+    <string name="lt_quick_hint">افتح وتحدث</string>
+    <string name="lt_credentials">مفتاح API</string>
+    <string name="lt_key_placeholder">sk-… (منطقة بكين)</string>
+    <string name="lt_key_footer">يُحفظ في مخزن مفاتيح النظام بالحماية نفسها المطبقة على مفتاح النموذج الرئيسي. يُرسل الصوت إلى السحابة للترجمة ولا يُحتفظ به.</string>
+    <string name="lt_cosy_note">يعيد الصوت اللهجي تركيب كل سطر عبر CosyVoice، لذا يتأخر نصف ثانية تقريبًا عن الترجمة المكتوبة؛ ويُعطَّل الصوت المدمج حتى لا يتراكما.</string>
+
+    <string name="lb_tagline">شاشة واحدة، اتجاهان</string>
+    <string name="lb_sub">ارفع الهاتف ليقرأ الطرف الآخر</string>
+    <string name="lb_speak_prompt">تحدث وسأترجم للطرف الآخر</string>
+    <string name="lb_hold_hint">ضع الهاتف على الطاولة وتحدث بشكل طبيعي</string>
+    <string name="lb_speaker_n">المتحدث %1$d</string>
+    <string name="lb_switch_to_them">تبديل: ليتحدث الطرف الآخر</string>
+    <string name="lb_switch_to_me">تبديل: لأجيب أنا</string>
+    <string name="lb_voice_on">الصوت: مفعّل</string>
+    <string name="lb_voice_off">الصوت: متوقف</string>
+    <string name="lb_gate">جارٍ النطق (الميكروفون متوقف)</string>
+    <string name="lb_listening">يستمع…</string>
+    <string name="lb_connecting">جارٍ الاتصال…</string>
+    <string name="lb_reconnecting">الشبكة غير مستقرة، إعادة الاتصال %1$s</string>
+    <string name="lb_disconnected">انقطع الاتصال</string>
+    <string name="lb_idle">لم يبدأ</string>
+    <string name="lb_into">إلى %1$s</string>
+
+    <string name="lo_no_a11y">خدمة إمكانية الوصول غير عاملة؛ الترجمة العائمة تحتاجها</string>
+    <string name="lo_denied">رفض النظام الطبقة العائمة (ربما انقطعت خدمة إمكانية الوصول للتو)</string>
+    <string name="lo_shown">ظهرت الترجمة العائمة</string>
+    <string name="lo_failed">تعذّر عرض الترجمة: %1$s</string>
+    <string name="lo_hidden">أُزيلت الترجمة العائمة</string>
+    <string name="lo_drag_hint">اسحب لتغيير الموضع</string>
+
+    <string name="home_interpret">ترجمة فورية</string>
+    <string name="home_interpret_sub">وجهًا لوجه · ترجمة الفيديو</string>
+    <string name="home_photo_translate">ترجمة صورة</string>
+    <string name="home_photo_prompt">انسخ النص الأجنبي في هذه الصورة كما هو، ثم ترجمه سطرًا بسطر إلى الصينية. ضع □ مكان المحارف غير المقروءة.</string>
+</resources>
