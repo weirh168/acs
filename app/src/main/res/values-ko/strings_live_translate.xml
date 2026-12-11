@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">잠가서 터치 통과시키기</string>
     <string name="lt_overlay_lock_hint">잠그면 자막이 터치를 받지 않아 아래 버튼을 누를 수 있습니다.</string>
     <string name="lo_tap_hint">탭하여 접기 · 두 번 탭하여 종료</string>
+    <string name="lt_record_title">대화 기록</string>
+    <string name="lt_record_count">%1$d줄</string>
+    <string name="lt_record_hint">통역 중에는 자동으로 기록됩니다. 말한 뒤에 정리하세요.</string>
+    <string name="lt_record_make">문서로 만들기</string>
+    <string name="lt_record_clear">지우기</string>
 </resources>

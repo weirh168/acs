@@ -223,6 +223,7 @@ object InterpretRuntime {
     }
 
     fun stop(quiet: Boolean = false) {
+        keepTranscript()
         dialect?.stop()
         val s = session ?: return
         session = null
@@ -254,6 +255,32 @@ object InterpretRuntime {
 
     fun takePendingPrompt(): String? = pendingPrompt.also { pendingPrompt = null }
 
+    /**
+     * 上一次的对话记录（退出浮层/结束同传后仍留着）。
+     *
+     * 为什么留：整理常常是事后才想起来的——先说话，回头再整理。
+     * 所以不能一关浮层就把记录扔掉，留最近一次，设置页里能一键整理。
+     */
+    @Volatile
+    private var lastTranscript: List<String> = emptyList()
+
+    fun lastTranscriptCount(): Int = lastTranscript.size
+
+    fun lastTranscriptText(): String = lastTranscript.joinToString("\n")
+
+    /** 把当前这轮的段落收进"上一次"，退出时调用。 */
+    private fun keepTranscript() {
+        val lines = _state.value.segments.map { seg ->
+            val who = seg.speaker?.takeIf { it > 0 }?.let { "说话人 $it：" }.orEmpty()
+            who + seg.source.trim() + " → " + seg.target.trim()
+        }
+        if (lines.isNotEmpty()) lastTranscript = lines
+    }
+
+    fun clearTranscript() {
+        lastTranscript = emptyList()
+    }
+
     /** 这次同传的记录：一句一行「原文 → 译文」，多说话人时带上说话人。 */
     fun transcriptText(): String {
         val segs = state.value.segments
@@ -271,7 +298,7 @@ object InterpretRuntime {
      * 都是主模型带工具去做更稳，也才能落到文件里。
      */
     fun docPrompt(): String {
-        val body = transcriptText()
+        val body = transcriptText().ifBlank { lastTranscriptText() }
         if (body.isBlank()) return ""
         return """
             把下面这段实时同传记录整理成一份能直接用的文档：

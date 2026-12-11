@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">قفل و عبور لمس</string>
     <string name="lt_overlay_lock_hint">در حالت قفل، زیرنویس لمس را نمی‌گیرد و دکمه‌های زیرش کار می‌کنند.</string>
     <string name="lo_tap_hint">برای بستن بزنید · دوبار برای خروج</string>
+    <string name="lt_record_title">ثبت گفتگو</string>
+    <string name="lt_record_count">%1$d خط</string>
+    <string name="lt_record_hint">در حین ترجمه خودکار ثبت میشود. اول صحبت کنید، بعد مرتب کنید.</string>
+    <string name="lt_record_make">تبدیل به سند</string>
+    <string name="lt_record_clear">پاک کردن</string>
 </resources>

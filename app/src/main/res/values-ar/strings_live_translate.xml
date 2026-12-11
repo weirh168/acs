@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">قفل وتمرير اللمسات</string>
     <string name="lt_overlay_lock_hint">عند القفل لا تستقبل الترجمة اللمس، فتعمل الأزرار تحتها.</string>
     <string name="lo_tap_hint">اضغط للطي · اضغط مرتين للخروج</string>
+    <string name="lt_record_title">سجل المحادثة</string>
+    <string name="lt_record_count">%1$d سطرًا</string>
+    <string name="lt_record_hint">يُسجّل تلقائيًا أثناء الترجمة. تحدث أولًا ثم رتّب لاحقًا.</string>
+    <string name="lt_record_make">تحويل إلى مستند</string>
+    <string name="lt_record_clear">مسح</string>
 </resources>

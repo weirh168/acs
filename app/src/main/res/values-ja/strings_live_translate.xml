@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">ロックしてタップを通す</string>
     <string name="lt_overlay_lock_hint">ロック中は字幕がタッチを受け取らず、下のボタンを押せます。</string>
     <string name="lo_tap_hint">タップで閉じる · ダブルタップで終了</string>
+    <string name="lt_record_title">会話の記録</string>
+    <string name="lt_record_count">%1$d 行</string>
+    <string name="lt_record_hint">通訳中は自動で記録しています。話し終わってから整理できます。</string>
+    <string name="lt_record_make">文書にまとめる</string>
+    <string name="lt_record_clear">消す</string>
 </resources>

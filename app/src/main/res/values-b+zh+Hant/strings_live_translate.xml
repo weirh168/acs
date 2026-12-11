@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">鎖定穿透（點按落到下面的 App）</string>
     <string name="lt_overlay_lock_hint">鎖上後字幕不接觸摸，被它擋住的按鈕就能點了。</string>
     <string name="lo_tap_hint">點一下收起 · 雙擊退出</string>
+    <string name="lt_record_title">對話記錄</string>
+    <string name="lt_record_count">%1$d 句</string>
+    <string name="lt_record_hint">開著同傳就自動在記。說完再整理，不用先按開始。</string>
+    <string name="lt_record_make">整理成文件</string>
+    <string name="lt_record_clear">清空</string>
 </resources>

@@ -74,4 +74,9 @@
     <string name="lt_overlay_lock">Закрепить и пропускать нажатия</string>
     <string name="lt_overlay_lock_hint">В закреплённом виде субтитры не принимают касания, и кнопки под ними снова работают.</string>
     <string name="lo_tap_hint">коснитесь, чтобы свернуть · двойной касание — выход</string>
+    <string name="lt_record_title">Запись разговора</string>
+    <string name="lt_record_count">%1$d строк</string>
+    <string name="lt_record_hint">Пишется автоматически во время перевода. Сначала говорите, потом разбирайте.</string>
+    <string name="lt_record_make">Сделать документ</string>
+    <string name="lt_record_clear">Очистить</string>
 </resources>

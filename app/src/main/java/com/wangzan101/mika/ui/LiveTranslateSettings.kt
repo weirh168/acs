@@ -71,6 +71,10 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
     // 直接跟引擎的状态走：以前用 remember 存一份副本，长按锁定后页面还以为没开
     val overlayOn by InterpretOverlay.shown.collectAsState()
     val overlayLocked by InterpretOverlay.locked.collectAsState()
+    val live by InterpretRuntime.state.collectAsState()
+    var recordCount by remember { mutableStateOf(0) }
+    // 当前这轮有段落就算当前，否则算上一次留下的
+    recordCount = live.segments.size.takeIf { it > 0 } ?: InterpretRuntime.lastTranscriptCount()
     var pickerOpen by remember { mutableStateOf(false) }
     var langQuery by remember { mutableStateOf("") }
     var pickerForSource by remember { mutableStateOf(false) }
@@ -331,6 +335,60 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
             color = MikaTheme.colors.ink3,
             modifier = Modifier.padding(horizontal = 4.dp),
         )
+        // 对话记录：先说话，回头再整理。记录自动在跑，这里只管"整不整理、清不清空"
+        if (recordCount > 0) {
+            Spacer(Modifier.height(10.dp))
+            GroupCard {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            stringResource(R.string.lt_record_title),
+                            style = MikaType.Body,
+                            color = MikaTheme.colors.ink,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Text(
+                            stringResource(R.string.lt_record_count, recordCount),
+                            style = MikaType.Hint,
+                            color = MikaTheme.colors.ink3,
+                        )
+                    }
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        stringResource(R.string.lt_record_hint),
+                        style = MikaType.Hint,
+                        color = MikaTheme.colors.ink3,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MikaButton(
+                            text = stringResource(R.string.lt_record_make),
+                            onClick = {
+                                val prompt = InterpretRuntime.docPrompt()
+                                if (prompt.isNotBlank()) {
+                                    InterpretRuntime.putPendingPrompt(prompt)
+                                    ctx.startActivity(
+                                        android.content.Intent(ctx, com.wangzan101.mika.ui.MainActivity::class.java),
+                                    )
+                                }
+                            },
+                            kind = ButtonKind.Primary,
+                            size = ButtonSize.Small,
+                        )
+                        MikaButton(
+                            text = stringResource(R.string.lt_record_clear),
+                            onClick = {
+                                InterpretRuntime.clearTranscript()
+                                recordCount = 0
+                            },
+                            kind = ButtonKind.Text,
+                            size = ButtonSize.Small,
+                        )
+                    }
+                }
+            }
+        }
+
         if (overlayOn) {
             Spacer(Modifier.height(10.dp))
             GroupCard {

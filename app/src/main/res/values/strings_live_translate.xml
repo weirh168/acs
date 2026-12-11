@@ -75,4 +75,9 @@
     <string name="lt_overlay_lock">Locked · taps pass through</string>
     <string name="lt_overlay_lock_hint">When locked the subtitles stop taking touches, so buttons under them work again.</string>
     <string name="lo_tap_hint">tap to collapse · double-tap to exit</string>
+    <string name="lt_record_title">Conversation record</string>
+    <string name="lt_record_count">%1$d lines</string>
+    <string name="lt_record_hint">Saved automatically while interpreting. Speak first, tidy up later.</string>
+    <string name="lt_record_make">Turn into a document</string>
+    <string name="lt_record_clear">Clear</string>
 </resources>
