@@ -15,6 +15,39 @@
 | 方言配音 | 第二个服务 CosyVoice v3-flash：粤语 / 四川话 / 东北话 / 陕西话 / 闽南话 |
 | 文案 | 每条 × 11 语种（默认英文 + zh/ja/ko/es/ru/pt/ar/fa/in/zh-Hant） |
 
+## 回声：从半双工到真全双工
+
+最早是**软件半双工**：播报期间把上行清零，等于对讲机——它念译文时你插话会被丢掉。
+
+实测（同一台机器、同一段测试音、外放 80%）：
+
+| 采集路径 | 收到外放的能量 |
+| --- | --- |
+| 普通 `MIC` 源 | RMS 430 ← 回声确实进了麦克风 |
+| `VOICE_COMMUNICATION`（通话路径，AEC 关） | RMS 23（路径自带降噪 ≈ 25 dB） |
+| 同上 + `AcousticEchoCanceler` | RMS 5（AEC 再加 ≈ 6 dB） |
+
+合计约 38 dB。之前全双工一直做不到，问题不在 AEC 不行，而在**播放走了媒体流**——
+AEC 的参考信号在通话流里，媒体流它根本不知道。
+
+所以现在：
+
+```
+录音：VOICE_COMMUNICATION + AcousticEchoCanceler
+播放：USAGE_VOICE_COMMUNICATION（同传自带播放器 + 方言配音都在内）
+播报期间：不清零
+```
+
+关键实现：`InterpretDuplex`（进/出通话路径、挂 AEC）、`PcmRecorder(source, aec)`、
+两处播放的 AudioAttributes。
+
+关掉开关 `live_translate/full_duplex`（默认 true）就退回半双工，用于个别压不住回声的机型。
+
+代价（要接受）：
+- 译文走通话路径，没有媒体音效，音量按通话音量走
+- 麦克风与 AEC 常开，耗电略高
+- 通话路径的降噪是为近场调的，远场人声是否被吃掉，取决于机型（本机实测正常）
+
 ## 悬浮字幕的交互（设计过三轮，这是收敛后的版本）
 
 ```
@@ -92,10 +125,11 @@ Download/Mika/实时同传记录整理.md             ← 摘要 / 分段要点 
 ## 测试
 
 ```
-:app:testAcs3UnitTest --tests "*Interpret*"     31 条
+:app:testAcs3UnitTest --tests "*Interpret*"     36 条
   InterpretLangsTest   11   语言表 29/31、粤语无语音、被拒代码不在表里
   InterpretAudioTest   10   底噪不开口、句中停顿不断句、AGC 不爆音
   InterpretDocTest     10   空段跳过、缺译文不丢、原文==译文不重复、多说话人才标说话人
+  InterpretDuplexTest   5   全双工时播放必须走通话用途、采集必须走 VOICE_COMMUNICATION
 ```
 
 语言表的数字与探测脚本 `tools/probe_live_translate_langs.py` 绑定，改表要重跑脚本。
