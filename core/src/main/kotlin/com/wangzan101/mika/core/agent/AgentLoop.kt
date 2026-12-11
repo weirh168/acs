@@ -1136,6 +1136,8 @@ class AgentLoop(
         Verb.Tap, Verb.TypeText, Verb.ClearText, Verb.Scroll, Verb.Swipe, Verb.Back, Verb.PressKey,
         Verb.LaunchApp, Verb.OpenLink, Verb.ShareText, Verb.AppAfterTask,
         Verb.SetAlarm, Verb.SetTimer, Verb.SettingsSet,
+        // 同传：短指令（"帮我开同传"）走瘦身工具表，不在这里 = 那句话永远调不到
+        Verb.TranslateStart, Verb.TranslateStop, Verb.TranslateRead,
         Verb.Wait, Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser, Verb.HandleObstacle, Verb.EndNotDone,
     )
 

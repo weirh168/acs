@@ -209,6 +209,12 @@ fun toolDispatcher(
             override val id = "calls"
             override fun open(spec: RunSpec) = com.wangzan101.mika.core.calls.PhoneCallsCapability(port)
         }
+    }, com.wangzan101.mika.core.cap.interpret.InterpretPorts.port?.let { port ->
+        // 语音同传：端口由 App 装进来（没配 Key 就不装），没装就没有这组工具
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.cap.interpret.INTERPRET
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.cap.interpret.InterpretCapability(port)
+        }
     }) + mcpServers.map(::McpClientProvider)
     return RunAssembler(providers).assemble(runSpec, config, stableRefs, FORMER_PREFIX, RENAMED, RETIRED, MOVED)
 }
