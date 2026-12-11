@@ -26,6 +26,10 @@ import kotlinx.coroutines.channels.ReceiveChannel
 class PcmRecorder(
     private val maxMs: Int = 60_000,
     private val streaming: Boolean = false,
+    /** 声源：全双工要 VOICE_COMMUNICATION，AEC 才有参考信号。 */
+    private val source: Int = MediaRecorder.AudioSource.MIC,
+    /** 全双工时给采集挂平台 AEC。 */
+    private val aec: Boolean = false,
     /** 流式时不留整段录音、录多久都行(不预留 [maxMs] 的缓冲,也不到点自停);[stop] 返回空。用于不封顶的会话。 */
     private val unbounded: Boolean = false,
 ) : StreamingRecorder {
@@ -38,6 +42,7 @@ class PcmRecorder(
     private val lock = Any()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var record: AudioRecord? = null
+    private var echo: android.media.audiofx.AcousticEchoCanceler? = null
     private var job: Job? = null
     private var pcm = ShortArray(0)
     private var size = 0
@@ -51,7 +56,7 @@ class PcmRecorder(
             val chunk = Wav.RATE / 20 // 50ms 一块
             val rec = try {
                 AudioRecord(
-                    MediaRecorder.AudioSource.MIC, Wav.RATE,
+                    source, Wav.RATE,
                     AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT,
                     maxOf(minBuf, chunk * 2 * 4),
                 )
@@ -60,6 +65,7 @@ class PcmRecorder(
             } catch (_: IllegalArgumentException) {
                 return false
             }
+            if (aec) echo = InterpretDuplex.attachAec(rec)
             if (rec.state != AudioRecord.STATE_INITIALIZED) {
                 rec.release()
                 return false
@@ -159,6 +165,10 @@ class PcmRecorder(
     }
 
     private fun release(rec: AudioRecord) {
+        // 先放掉 AEC，否则它会跟着 AudioRecord 一起泄漏
+        runCatching { echo?.enabled = false }
+        runCatching { echo?.release() }
+        echo = null
         try { rec.stop() } catch (_: IllegalStateException) {}
         rec.release()
     }

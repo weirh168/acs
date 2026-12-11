@@ -78,6 +78,16 @@ object InterpretConfig {
         prefs(ctx).edit().putString(K_HOTWORDS, value).apply()
 
     /** 把 `源词=译文` 的文本行解析成映射（丢掉空行和没有等号的）。 */
+    /**
+     * 真全双工：播报期间也照常收音，靠平台 AEC 消掉自己放出去的声音。
+     *
+     * 前提是播放和录音都在通话路径上（见 [InterpretDuplex]）；实测本机合计约 38 dB 抑制。
+     * 默认开；在个别机型上如果压不住回声，可以关掉退回半双工。
+     */
+    fun fullDuplex(ctx: Context): Boolean =
+        ctx.getSharedPreferences("live_translate", Context.MODE_PRIVATE)
+            .getBoolean("full_duplex", true)
+
     /** 实测用：把回声门（播报时上行填零）关掉，看会不会漏回声。默认 false = 门照常工作。 */
     fun echoGateOff(ctx: Context): Boolean =
         ctx.getSharedPreferences("live_translate", Context.MODE_PRIVATE)
@@ -206,6 +216,8 @@ object InterpretRuntime {
         val s = LiveTranslate(
             apiKey = { InterpretConfig.apiKey(appCtx) },
             echoGateOff = { InterpretConfig.echoGateOff(appCtx) },
+            fullDuplex = { InterpretConfig.fullDuplex(appCtx) },
+            appContext = appCtx,
             targetLang = { activeTarget },
             withAudio = { !muteAudio && InterpretConfig.withAudio(ctx.applicationContext) },
             // 方言配音时把同传自带的译音关掉，只留文字 + 我们自己的合成音

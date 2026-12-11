@@ -64,6 +64,9 @@ internal class LiveTranslate(
     private val sourceLang: () -> String = { "" },
     /** 实测开关：true 时播报期间不清零上行（验证回声泄漏用）。 */
     private val echoGateOff: () -> Boolean = { false },
+    /** 真全双工：播报也照常收音，靠平台 AEC 消掉自己的声音。 */
+    private val fullDuplex: () -> Boolean = { false },
+    private val appContext: android.content.Context? = null,
     private val onEvent: (Event) -> Unit,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
@@ -108,17 +111,29 @@ internal class LiveTranslate(
         if (gateOff) Log.w(TAG, "回声门已被关闭（实测模式）")
         if (running) return
         running = true
-        val rec = PcmRecorder(streaming = true, unbounded = true)
+        val duplex = fullDuplex()
+        val duplexOk = duplex && appContext != null && InterpretDuplex.enter(appContext)
+        if (duplex && !duplexOk) Log.w(TAG, "全双工没进成通话路径，退回半双工")
+        val rec = PcmRecorder(
+            streaming = true, unbounded = true,
+            source = InterpretDuplex.recordSource(duplexOk),
+            aec = duplexOk,
+        )
         if (!rec.start()) {
             running = false
             onEvent(Event.Failed("麦克风打不开"))
             return
         }
         recorder = rec
-        if (withAudio()) player = Player { v ->
-            speaking = v
-            onEvent(Event.Speaking(v))
-        }.also { it.start() }
+        if (withAudio()) {
+            player = Player(
+                onSpeaking = { v ->
+                    speaking = v
+                    onEvent(Event.Speaking(v))
+                },
+                duplex = { fullDuplex() },
+            ).also { it.start() }
+        }
         work = scope.launch { runLoop(rec) }
         // 播报结束的判定需要有人定期问一句：写完后 350ms 才敢把上行打开（喇叭里还压着尾音）
         scope.launch {
@@ -130,6 +145,7 @@ internal class LiveTranslate(
     }
 
     fun stop() {
+        InterpretDuplex.exit(appContext)
         running = false
         runCatching { socket?.close() }
         socket = null
@@ -222,7 +238,8 @@ internal class LiveTranslate(
                 when (d) {
                     is InterpretAudio.Gate.Decision.Send -> {
                         // 播报期间把样本清零：照发但不让服务端听见我们自己的喇叭
-                        val out = if (speaking && !gateOff) ShortArray(d.pcm.size) else d.pcm
+                        val silence = speaking && !gateOff && !fullDuplex()
+                    val out = if (silence) ShortArray(d.pcm.size) else d.pcm
                         s.sendText(appendAudio(out))
                     }
                     is InterpretAudio.Gate.Decision.Skip -> Unit
@@ -362,7 +379,10 @@ internal class LiveTranslate(
 
     // ── 译文语音播放（24kHz / 单声道 / PCM16）─────────────
 
-    private class Player(private val onSpeaking: (Boolean) -> Unit) {
+    private class Player(
+        private val onSpeaking: (Boolean) -> Unit,
+        private val duplex: () -> Boolean,
+    ) {
         private var track: AudioTrack? = null
         @Volatile private var released = false
         @Volatile private var speaking = false
@@ -376,12 +396,7 @@ internal class LiveTranslate(
             if (min <= 0) return false
             val t = runCatching {
                 AudioTrack.Builder()
-                    .setAudioAttributes(
-                        AudioAttributes.Builder()
-                            .setUsage(AudioAttributes.USAGE_MEDIA)
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                            .build(),
-                    )
+                    .setAudioAttributes(InterpretDuplex.playbackAttributes(duplex()))
                     .setAudioFormat(
                         AudioFormat.Builder()
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)

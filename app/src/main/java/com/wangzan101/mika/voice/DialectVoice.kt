@@ -108,6 +108,10 @@ internal class DialectVoice(
     private fun play(file: File) {
         with(MediaPlayer()) {
             runCatching {
+                // 全双工时这条也得走通话路径，否则它不在 AEC 的参考信号里，等于白念
+                runCatching {
+                    setAudioAttributes(InterpretDuplex.playbackAttributes(InterpretDuplex.on))
+                }
                 setDataSource(file.absolutePath)
                 setOnCompletionListener {
                     it.release()
