@@ -58,6 +58,10 @@ object InterpretOverlay {
     @Volatile
     private var appCtx: android.content.Context? = null
 
+    /** 字幕是不是挂着（设置页据此显示「锁定穿透」那一行）。 */
+    private val _shown = kotlinx.coroutines.flow.MutableStateFlow(false)
+    val shown: kotlinx.coroutines.flow.StateFlow<Boolean> = _shown
+
     /** 锁定后窗口不接触摸：按在字幕上等于按在下面的 App 上。 */
     private val _locked = kotlinx.coroutines.flow.MutableStateFlow(false)
     val locked: kotlinx.coroutines.flow.StateFlow<Boolean> = _locked
@@ -139,6 +143,7 @@ object InterpretOverlay {
                 if (w == null) {
                     error = str(R.string.lo_denied)
                 } else {
+                    _shown.value = true
                     Log.i(TAG, str(R.string.lo_shown))
                     if (!isLocked()) {
                     w.draggable(object : OverlayDrag {
@@ -205,6 +210,7 @@ object InterpretOverlay {
             touchable = !isLocked(),
         ) { SubtitleBar() }
         window = w
+        _shown.value = w != null
         if (w != null && !isLocked()) {
             w.draggable(object : OverlayDrag {
                 private var baseX = 0
@@ -225,6 +231,7 @@ object InterpretOverlay {
         main.post {
             runCatching { window?.close() }
             window = null
+            _shown.value = false
             Log.i(TAG, str(R.string.lo_hidden))
         }
     }

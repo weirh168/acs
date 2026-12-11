@@ -68,8 +68,9 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
     var audio by remember { mutableStateOf(InterpretConfig.withAudio(ctx)) }
     // 界面语言：中文时语言名后面带中文名，其它语言只给本地写法
     val zhUi = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language == "zh"
-    var overlayOn by remember { mutableStateOf(InterpretOverlay.isShown()) }
-    var overlayLocked by remember { mutableStateOf(InterpretOverlay.locked.value) }
+    // 直接跟引擎的状态走：以前用 remember 存一份副本，长按锁定后页面还以为没开
+    val overlayOn by InterpretOverlay.shown.collectAsState()
+    val overlayLocked by InterpretOverlay.locked.collectAsState()
     var pickerOpen by remember { mutableStateOf(false) }
     var langQuery by remember { mutableStateOf("") }
     var pickerForSource by remember { mutableStateOf(false) }
@@ -143,7 +144,7 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
                         android.widget.Toast.makeText(ctx, err, android.widget.Toast.LENGTH_LONG).show()
                     }
                 }
-                overlayOn = InterpretOverlay.isShown()
+                // 状态由 InterpretOverlay.shown 推过来，这里不用手工同步
             },
             kind = ButtonKind.Tonal,
             modifier = Modifier.fillMaxWidth(),
@@ -337,7 +338,6 @@ fun LiveTranslateSettingsScreen(onBack: () -> Unit) {
                     Modifier.fillMaxWidth()
                         .clickable(role = androidx.compose.ui.semantics.Role.Button) {
                             InterpretOverlay.toggleLock()
-                            overlayLocked = InterpretOverlay.locked.value
                         }
                         .padding(horizontal = 14.dp, vertical = 13.dp),
                     verticalAlignment = Alignment.CenterVertically,
