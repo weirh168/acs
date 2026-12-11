@@ -171,6 +171,12 @@
             </intent-filter>
 </activity>
 
+        <!-- AEC 实测验证用，验证完删掉 -->
+        <activity
+            android:name=".voice.AecProbeActivity"
+            android:exported="true"
+            android:theme="@style/Theme.ACS" />
+
         <activity
             android:name=".ui.LiveTranslateEntryActivity"
             android:exported="false"
