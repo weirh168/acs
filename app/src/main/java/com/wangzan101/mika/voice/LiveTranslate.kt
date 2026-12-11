@@ -62,6 +62,8 @@ internal class LiveTranslate(
     private val hotwords: () -> Map<String, String> = { emptyMap() },
     /** 指定源语种；空串 = 自动识别。 */
     private val sourceLang: () -> String = { "" },
+    /** 实测开关：true 时播报期间不清零上行（验证回声泄漏用）。 */
+    private val echoGateOff: () -> Boolean = { false },
     private val onEvent: (Event) -> Unit,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
 ) {
@@ -97,9 +99,13 @@ internal class LiveTranslate(
     private var lastEventAt = 0L
 
     @Volatile private var speaking = false
+    /** 实测开关：true 时播报期间不清零，用来验证回声泄漏。 */
+    private var gateOff = false
     @Volatile private var running = false
 
     fun start() {
+        gateOff = echoGateOff()
+        if (gateOff) Log.w(TAG, "回声门已被关闭（实测模式）")
         if (running) return
         running = true
         val rec = PcmRecorder(streaming = true, unbounded = true)
@@ -216,7 +222,7 @@ internal class LiveTranslate(
                 when (d) {
                     is InterpretAudio.Gate.Decision.Send -> {
                         // 播报期间把样本清零：照发但不让服务端听见我们自己的喇叭
-                        val out = if (speaking) ShortArray(d.pcm.size) else d.pcm
+                        val out = if (speaking && !gateOff) ShortArray(d.pcm.size) else d.pcm
                         s.sendText(appendAudio(out))
                     }
                     is InterpretAudio.Gate.Decision.Skip -> Unit

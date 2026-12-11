@@ -78,6 +78,11 @@ object InterpretConfig {
         prefs(ctx).edit().putString(K_HOTWORDS, value).apply()
 
     /** 把 `源词=译文` 的文本行解析成映射（丢掉空行和没有等号的）。 */
+    /** 实测用：把回声门（播报时上行填零）关掉，看会不会漏回声。默认 false = 门照常工作。 */
+    fun echoGateOff(ctx: Context): Boolean =
+        ctx.getSharedPreferences("live_translate", Context.MODE_PRIVATE)
+            .getBoolean("no_echo_gate", false)
+
     fun hotwordMap(ctx: Context): Map<String, String> =
         hotwords(ctx).lineSequence()
             .map { it.trim() }
@@ -197,8 +202,10 @@ object InterpretRuntime {
             apiKey = { InterpretConfig.apiKey(ctx.applicationContext) },
             voice = { InterpretConfig.voiceName(ctx.applicationContext) },
         )
+        val appCtx = ctx.applicationContext
         val s = LiveTranslate(
-            apiKey = { InterpretConfig.apiKey(ctx.applicationContext) },
+            apiKey = { InterpretConfig.apiKey(appCtx) },
+            echoGateOff = { InterpretConfig.echoGateOff(appCtx) },
             targetLang = { activeTarget },
             withAudio = { !muteAudio && InterpretConfig.withAudio(ctx.applicationContext) },
             // 方言配音时把同传自带的译音关掉，只留文字 + 我们自己的合成音

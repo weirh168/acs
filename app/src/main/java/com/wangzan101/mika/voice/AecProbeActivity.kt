@@ -37,6 +37,17 @@ class AecProbeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // 只改开关：adb ... --ez gate_off true
+        intent?.let { i ->
+            if (i.hasExtra("gate_off")) {
+                val off = i.getBooleanExtra("gate_off", false)
+                getSharedPreferences("live_translate", MODE_PRIVATE).edit()
+                    .putBoolean("no_echo_gate", off).apply()
+                Log.i(TAG, "回声门实测开关 no_echo_gate=$off")
+                finish()
+                return
+            }
+        }
         val vol = (getSystemService(AUDIO_SERVICE) as AudioManager)
         // 尽量把外放拉到 80%，贴近真实使用（外放越大声越难消）
         runCatching {
