@@ -80,4 +80,7 @@
     <string name="lt_record_make">文書にまとめる</string>
     <string name="lt_record_clear">消す</string>
     <string name="lo_exit">終了</string>
+    <string name="lo_doc_empty">まだ会話がありません。先に話してください</string>
+    <string name="lo_doc_working">整理中…</string>
+    <string name="lo_doc_failed">画面を開けませんでした</string>
 </resources>

@@ -80,4 +80,7 @@
     <string name="lt_record_make">تحويل إلى مستند</string>
     <string name="lt_record_clear">مسح</string>
     <string name="lo_exit">خروج</string>
+    <string name="lo_doc_empty">لا يوجد سجل بعد، تحدث أولاً</string>
+    <string name="lo_doc_working">جارٍ الترتيب…</string>
+    <string name="lo_doc_failed">تعذّر فتح التطبيق</string>
 </resources>

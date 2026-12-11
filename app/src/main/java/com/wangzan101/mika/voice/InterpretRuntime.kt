@@ -246,14 +246,14 @@ object InterpretRuntime {
      * 不走 Intent extra：主界面常常已经在后台活着，`am start` 只是把任务提到前台，
      * onCreate/onNewIntent 都不一定跑，提示词就丢了。放在进程内、由聊天页显示时取走最稳。
      */
-    @Volatile
-    private var pendingPrompt: String? = null
+    private val _pendingPrompt = kotlinx.coroutines.flow.MutableStateFlow<String?>(null)
+    val pendingPrompt: kotlinx.coroutines.flow.StateFlow<String?> = _pendingPrompt
 
     fun putPendingPrompt(text: String) {
-        pendingPrompt = text
+        _pendingPrompt.value = text
     }
 
-    fun takePendingPrompt(): String? = pendingPrompt.also { pendingPrompt = null }
+    fun takePendingPrompt(): String? = _pendingPrompt.value.also { _pendingPrompt.value = null }
 
     /**
      * 上一次的对话记录（退出浮层/结束同传后仍留着）。

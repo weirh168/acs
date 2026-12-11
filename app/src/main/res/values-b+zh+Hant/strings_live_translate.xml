@@ -80,4 +80,7 @@
     <string name="lt_record_make">整理成文件</string>
     <string name="lt_record_clear">清空</string>
     <string name="lo_exit">退出</string>
+    <string name="lo_doc_empty">還沒有對話記錄，先說兩句再整理</string>
+    <string name="lo_doc_working">正在整理…</string>
+    <string name="lo_doc_failed">打不開主介面，稍後再試</string>
 </resources>

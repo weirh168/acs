@@ -100,17 +100,23 @@ object InterpretOverlay {
         val ctx = appCtx ?: return
         val prompt = InterpretRuntime.docPrompt()
         if (prompt.isBlank()) {
-            Log.i(TAG, "三击：还没有对话记录，先说话再整理")
+            // 没有记录也必须给反馈：静默什么都不做，用户会以为按钮坏了
+            toast(str(R.string.lo_doc_empty))
+            Log.i(TAG, "整理文档：还没有记录")
             return
         }
+        toast(str(R.string.lo_doc_working))
         main.post {
             runCatching {
                 InterpretRuntime.putPendingPrompt(prompt)
                 val i = android.content.Intent(ctx, com.wangzan101.mika.ui.MainActivity::class.java)
                     .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
                 ctx.startActivity(i)
-                Log.i(TAG, "三击：已把 ${InterpretRuntime.state.value.segments.size} 段记录交给主界面整理")
-            }.onFailure { Log.w(TAG, "三击：拉不起主界面 ${it.message}") }
+                Log.i(TAG, "整理文档：已把 ${InterpretRuntime.state.value.segments.size} 段记录交给主界面整理")
+            }.onFailure {
+                toast(str(R.string.lo_doc_failed))
+                Log.w(TAG, "整理文档：拉不起主界面 ${it.message}")
+            }
         }
     }
 
@@ -169,6 +175,16 @@ object InterpretOverlay {
 
     fun init(context: android.content.Context) {
         appCtx = context.applicationContext
+    }
+
+    /** 浮层这边没有任何界面能显示错误，只能靠 Toast 让人看见。 */
+    private fun toast(text: String) {
+        if (text.isBlank()) return
+        main.post {
+            runCatching {
+                android.widget.Toast.makeText(appCtx, text, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
     }
 
     private fun str(id: Int, vararg args: Any): String =
@@ -410,24 +426,24 @@ private fun SubtitleBar() {
             .clip(shape)
             // 压在视频上要保证可读：底色取卡片色，接近不透明
             .background(c.surface.copy(alpha = 0.95f))
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onTap = {
-                        val now = System.currentTimeMillis()
-                        val quick = now - lastTapAt <= 350
-                        lastTapAt = now
-                        if (expanded && quick) InterpretOverlay.exitOverlay()
-                        else InterpretOverlay.toggleExpanded()
-                    },
-                )
-            }
             .padding(horizontal = 14.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // 状态点：在听绿、播报黄、断开灰
-        Box(Modifier.size(8.dp).background(dot, MikaShapes.Pill))
-        Spacer(Modifier.width(8.dp))
-        Column(Modifier.weight(1f, fill = false)) {
+        Column(
+            Modifier
+                .weight(1f, fill = false)
+                .pointerInput(expanded) {
+                    detectTapGestures(
+                        onTap = {
+                            val now = System.currentTimeMillis()
+                            val quick = now - lastTapAt <= 350
+                            lastTapAt = now
+                            if (expanded && quick) InterpretOverlay.exitOverlay()
+                            else InterpretOverlay.toggleExpanded()
+                        },
+                    )
+                },
+        ) {
             when {
                 idle -> Column {
                     Text(

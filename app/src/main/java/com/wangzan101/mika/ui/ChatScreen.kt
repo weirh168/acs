@@ -481,9 +481,14 @@ fun ChatScreen(
         )
     }
 
-    // 语音同传三击整理文档：提示词已经写好了，进来就铺到输入框
-    LaunchedEffect(Unit) {
-        com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()?.let { vm.input(it) }
+    // 语音同传「整理成文档」：提示词一出现就铺到输入框。
+    // 用状态流而不是 LaunchedEffect(Unit)——主界面可能已经在后台活着，(Unit) 不会重跑。
+    val pendingDoc by com.wangzan101.mika.voice.InterpretRuntime.pendingPrompt.collectAsState()
+    LaunchedEffect(pendingDoc) {
+        pendingDoc?.takeIf { it.isNotBlank() }?.let { text ->
+            vm.input(text)
+            com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()
+        }
     }
 
     PageBackground {

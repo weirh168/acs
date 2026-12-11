@@ -80,4 +80,7 @@
     <string name="lt_record_make">Сделать документ</string>
     <string name="lt_record_clear">Очистить</string>
     <string name="lo_exit">Выйти</string>
+    <string name="lo_doc_empty">Записи ещё нет — сначала поговорите</string>
+    <string name="lo_doc_working">Обрабатываю…</string>
+    <string name="lo_doc_failed">Не удалось открыть приложение</string>
 </resources>

@@ -80,4 +80,7 @@
     <string name="lt_record_make">تبدیل به سند</string>
     <string name="lt_record_clear">پاک کردن</string>
     <string name="lo_exit">خروج</string>
+    <string name="lo_doc_empty">هنوز گفتگویی نیست، اول صحبت کنید</string>
+    <string name="lo_doc_working">در حال مرتب‌سازی…</string>
+    <string name="lo_doc_failed">برنامه باز نشد</string>
 </resources>

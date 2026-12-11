@@ -80,4 +80,7 @@
     <string name="lt_record_make">Buat dokumen</string>
     <string name="lt_record_clear">Hapus</string>
     <string name="lo_exit">Keluar</string>
+    <string name="lo_doc_empty">Belum ada percakapan — bicara dulu</string>
+    <string name="lo_doc_working">Merapikan…</string>
+    <string name="lo_doc_failed">Tidak bisa membuka aplikasi</string>
 </resources>
