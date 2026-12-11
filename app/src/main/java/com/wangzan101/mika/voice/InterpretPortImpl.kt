@@ -44,6 +44,7 @@ object InterpretPortImpl {
         InterpLog.init(app)
         InterpLog.w("install: 端口已装")
         android.util.Log.i("MIKA-INTERP", "agent 端口已装：translate_start / translate_stop / translate_transcript 可用")
+        InterpretRuntime.initApp(app)
         InterpretPorts.port = object : InterpretPort {
             override suspend fun start(targetLang: String?, overlay: Boolean): String {
                 InterpLog.w("agent 调 translate_start target=$targetLang overlay=$overlay")

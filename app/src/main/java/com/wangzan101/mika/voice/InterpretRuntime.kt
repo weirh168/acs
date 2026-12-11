@@ -169,6 +169,14 @@ object InterpretRuntime {
     fun isRunning(): Boolean = session != null
 
     /** 开一条会话；已经在跑就只换目标语种（重开一次传输，但段落不丢）。 */
+    /**
+     * 应用启动时调一次：进程刚起来、还没开会话时，记录/偏好也要能读。
+     * 之前只在 [start] 里设 ctxRef，结果重启后设置页读记录拿到的是 0。
+     */
+    fun initApp(app: Context) {
+        if (ctxRef == null) ctxRef = app.applicationContext
+    }
+
     fun start(ctx: Context, targetLang: String, withAudio: Boolean, keepHistory: Boolean = false): String {
         ctxRef = ctx.applicationContext
         if (session != null) {
@@ -269,6 +277,7 @@ object InterpretRuntime {
 
     fun lastTranscriptCount(): Int {
         loadTranscript()
+        android.util.Log.i("MIKA-INTERP", "读记录：${lastTranscript.size} 行")
         return lastTranscript.size
     }
 
@@ -284,10 +293,19 @@ object InterpretRuntime {
         val lines = InterpretDoc.lines(segs.map { Triple(it.source, it.target, it.speaker) })
         if (lines.isEmpty()) return
         lastTranscript = lines
+        android.util.Log.i("MIKA-INTERP", "记录入库：${lines.size} 行")
         // 同时写进偏好：进程被杀、被手动强停之后回来还能整理
-        runCatching {
-            ctxRef?.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
-                ?.edit()?.putString(KEY_TRANSCRIPT, lines.takeLast(200).joinToString("\n"))?.apply()
+        val c = ctxRef
+        if (c == null) {
+            android.util.Log.w("MIKA-INTERP", "记录未落偏好：ctxRef 为空")
+        } else {
+            runCatching {
+                // commit 而不是 apply：apply 是异步落盘，紧接着被强停就可能丢
+                val ok = c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
+                    .edit().putString(KEY_TRANSCRIPT, lines.takeLast(200).joinToString("\n"))
+                    .commit()
+                android.util.Log.i("MIKA-INTERP", "记录落偏好：$ok，${lines.size} 行")
+            }.onFailure { android.util.Log.w("MIKA-INTERP", "记录落偏好异常：${it.message}") }
         }
     }
 
