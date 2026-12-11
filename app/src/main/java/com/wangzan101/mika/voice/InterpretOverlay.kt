@@ -65,6 +65,8 @@ object InterpretOverlay {
     private const val TAG = "MIKA-INTERP"
     private val main = Handler(Looper.getMainLooper())
     private var window: OverlayWindow? = null
+    /** 锁定后仍可长按的小圆点：字幕本体已经不接触摸，靠它解开。 */
+    private var handle: OverlayWindow? = null
 
     /** 这里不在 Activity 里，拿不到 ctx；由 startOverlayMode 传进来一份应用上下文。 */
     @Volatile
@@ -104,17 +106,17 @@ object InterpretOverlay {
     }
 
     /**
-     * 锁定 / 解锁拖拽。
+     * 锁定 / 解锁。长按字幕锁上，再长按那个小圆点解开。
      *
-     * 锁定时窗口置 NOT_TOUCHABLE，按在字幕上会落到下面的 App——看视频时最需要这个，
-     * 否则字幕挡住的按钮点不到。锁上之后只能从设置页再解开（窗口已经不接触摸了）。
+     * 锁定时字幕窗口置 NOT_TOUCHABLE（按在字幕上落到下面的 App），
+     * 所以另开一个 [handle] 小圆点留在原地——它一直可触摸，长按它就解锁。
      */
     fun toggleLock(): Boolean {
         val next = !isLocked()
         setLocked(next)
         val svc = ScreenAccessibility.instance.value
         if (svc != null) {
-            main.post { runCatching { reopen(svc) } }
+            main.post { runCatching { openWindows(svc) } }
         }
         return next
     }
@@ -149,76 +151,17 @@ object InterpretOverlay {
         var error = ""
         main.post {
             runCatching {
-                val host = svc.overlays()
-                val area = host.area()
+                val area = svc.overlays().area()
                 val dm = svc.resources.displayMetrics
                 val density = dm.density
                 // 上次拖到哪儿，下次还放哪儿；没拖过就抬到底部手势条上方一点
                 posX = savedX() ?: (dm.widthPixels / 2)
                 posY = savedY() ?: (dm.heightPixels - area.insetBottom - (150 * density).toInt())
                 setLocked(isLocked())
-                val w = host.open(
-                    OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
-                    // 解锁时接触摸（才能拖）；锁定时不接触摸（按在字幕上等于按在下面的 App 上）
-                    touchable = !isLocked(),
-                ) { ThemedSubtitleBar(svc) }
-                window = w
-                if (w == null) {
-                    error = str(R.string.lo_denied)
-                } else {
-                    _shown.value = true
-                    _expanded.value = false
-                    Log.i(TAG, str(R.string.lo_shown))
-                    if (!isLocked()) {
-                    w.draggable(object : OverlayDrag {
-                        private var baseX = 0
-                        private var baseY = 0
-
-                        override fun start() {
-                            baseX = posX
-                            baseY = posY
-                            Log.i(TAG, "字幕拖动：开始 at $posX,$posY")
-                        }
-
-                        override fun move(dx: Float, dy: Float) {
-                            // 夹在屏幕里，别拖出去找不回来
-                            val maxX = (dm.widthPixels - w.width).coerceAtLeast(0)
-                            val maxY = (dm.heightPixels - w.height).coerceAtLeast(0)
-                            posX = (baseX + dx).toInt().coerceIn(0, maxX)
-                            posY = (baseY + dy).toInt().coerceIn(0, maxY)
-                            w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
-                        }
-
-                        override fun end(dx: Float, dy: Float) {
-                            save(posX, posY)
-                            Log.i(TAG, "字幕拖动：结束 → $posX,$posY")
-                        }
-                    })
-                    // 长按锁上：之后按在字幕上会落到下面的 App
-                    w.holdable(object : OverlayHold {
-                        override fun start(rawX: Float, rawY: Float) = Unit
-                        override fun move(rawX: Float, rawY: Float) = Unit
-                        override fun end(rawX: Float, rawY: Float) {
-                            if (toggleLock()) Log.i(TAG, "字幕已锁定穿透")
-                        }
-                        override fun cancel() = Unit
-                    }, holdMs = 500)
-                    }
-                    main.postDelayed({
-                        Log.i(TAG, "胶囊尺寸 ${w.width}x${w.height} @ $posX,$posY 锁定=${isLocked()}")
-                    }, 500)
-                    // 首次居中：窗口宽要等排版完才知道
-                    if (!hasSavedPos()) {
-                        main.postDelayed({
-                            runCatching {
-                                if (w.isOpen && w.width > 0) {
-                                    posX = ((dm.widthPixels - w.width) / 2).coerceAtLeast(0)
-                                    w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
-                                }
-                            }
-                        }, 120)
-                    }
-                }
+                _expanded.value = false
+                // 开窗只有一条路：锁定时会连带把「圆点」也开出来，否则锁上以后长按不到任何东西
+                openWindows(svc)
+                if (window == null) error = str(R.string.lo_denied) else Log.i(TAG, str(R.string.lo_shown))
             }.onFailure {
                 Log.w(TAG, str(R.string.lo_failed, it.message.orEmpty()))
                 error = str(R.string.lo_failed, it.message.orEmpty())
@@ -227,37 +170,112 @@ object InterpretOverlay {
         return error
     }
 
-    /** 关掉再按当前锁定状态重开，位置沿用。改 touchable 只能这么做。 */
-    private fun reopen(svc: ScreenAccessibility) {
+    /**
+     * 关掉两扇窗，按当前锁定状态重开，位置沿用。
+     *
+     * 改 `touchable` 只能关掉重开；锁定时额外开一个可触摸的小圆点，
+     * 否则用户锁上以后就再也长按不到任何东西。
+     */
+    /**
+     * 开窗：字幕本体 +（可以一直有的）小圆点。
+     *
+     * 为什么圆点一直留着而不是只在锁定时出现——**长按必须有个稳定的落点**。
+     * 字幕本体里有可点的内容（点一下展开），Compose 的点击会把长按吃掉，
+     * 实测长按字幕不触发；放在圆点这扇小窗上（里面没有任何可点内容）就稳定了。
+     *
+     * - 圆点：短拖 = 整体移动；长按 = 锁定 / 解锁（两种状态来回切）
+     * - 字幕：点 = 展开/收起；解锁时可拖；锁定时整扇窗 NOT_TOUCHABLE，点击穿透
+     */
+    private fun openWindows(svc: ScreenAccessibility) {
         runCatching { window?.close() }
+        runCatching { handle?.close() }
         window = null
+        handle = null
+
+        val locked = isLocked()
         val host = svc.overlays()
+        val dm = svc.resources.displayMetrics
+        val density = dm.density
+
         val w = host.open(
             OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY),
-            touchable = !isLocked(),
+            touchable = !locked,
         ) { ThemedSubtitleBar(svc) }
         window = w
         _shown.value = w != null
-        if (w != null && !isLocked()) {
+        if (w == null) return
+
+        // 字幕：解锁时才接线（锁定时窗口不接触摸，接了也收不到）
+        if (!locked) {
             w.draggable(object : OverlayDrag {
-                private var baseX = 0
-                private var baseY = 0
-                override fun start() { baseX = posX; baseY = posY }
-                override fun move(dx: Float, dy: Float) {
-                    val dm = svc.resources.displayMetrics
-                    posX = (baseX + dx).toInt().coerceIn(0, (dm.widthPixels - w.width).coerceAtLeast(0))
-                    posY = (baseY + dy).toInt().coerceIn(0, (dm.heightPixels - w.height).coerceAtLeast(0))
-                    w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
-                }
+                private var bx = 0
+                private var by = 0
+                override fun start() { bx = posX; by = posY }
+                override fun move(dx: Float, dy: Float) { moveBoth(w, null, bx, by, dx, dy, dm) }
                 override fun end(dx: Float, dy: Float) { save(posX, posY) }
             })
         }
+
+        // 圆点：常驻。位置压在字幕左侧状态点上（锁定时它就是唯一能摸到的地方）
+        val dot = (28 * density).toInt()
+        val h = host.open(
+            OverlayPlacement(
+                Gravity.TOP or Gravity.START,
+                posX + (14 * density).toInt() - (10 * density).toInt(),
+                posY + ((w.height - dot) / 2).coerceAtLeast(0),
+            ),
+            touchable = true,
+        ) { LockHandle(locked) }
+        handle = h
+        Log.i(TAG, "圆点已就位 锁定=$locked")
+        h?.draggable(object : OverlayDrag {
+            private var bx = 0
+            private var by = 0
+            override fun start() { bx = posX; by = posY }
+            override fun move(dx: Float, dy: Float) { moveBoth(w, h, bx, by, dx, dy, dm) }
+            override fun end(dx: Float, dy: Float) { save(posX, posY) }
+        })
+        h?.holdable(object : OverlayHold {
+            override fun start(rawX: Float, rawY: Float) = Unit
+            override fun move(rawX: Float, rawY: Float) = Unit
+            override fun end(rawX: Float, rawY: Float) {
+                val nowLocked = toggleLock()
+                Log.i(TAG, if (nowLocked) "长按：已锁定，点击穿透" else "长按：已解锁，可以拖动")
+            }
+            override fun cancel() = Unit
+        }, holdMs = 500)
+    }
+
+    /** 字幕和圆点一起挪：两者保持相对位置。 */
+    private fun moveBoth(
+        w: OverlayWindow,
+        h: OverlayWindow?,
+        bx: Int,
+        by: Int,
+        dx: Float,
+        dy: Float,
+        dm: android.util.DisplayMetrics,
+    ) {
+        val maxX = (dm.widthPixels - w.width).coerceAtLeast(0)
+        val maxY = (dm.heightPixels - w.height).coerceAtLeast(0)
+        posX = (bx + dx).toInt().coerceIn(0, maxX)
+        posY = (by + dy).toInt().coerceIn(0, maxY)
+        w.place(OverlayPlacement(Gravity.TOP or Gravity.START, posX, posY))
+        h?.place(
+            OverlayPlacement(
+                Gravity.TOP or Gravity.START,
+                posX + (14 * dm.density).toInt() - (10 * dm.density).toInt(),
+                posY + ((w.height - (28 * dm.density).toInt()) / 2).coerceAtLeast(0),
+            ),
+        )
     }
 
     fun hide() {
         main.post {
             runCatching { window?.close() }
+            runCatching { handle?.close() }
             window = null
+            handle = null
             _shown.value = false
             Log.i(TAG, str(R.string.lo_hidden))
         }
@@ -269,6 +287,22 @@ object InterpretOverlay {
  * 浮层的 ComposeView 建在无障碍服务里，外面没有任何主题；
  * [SubtitleBar] 读 `MikaTheme.colors`，不套一层就会直接报错、什么都不画。
  */
+/** 锁定后留在原地的小圆点：字幕本体不接触摸了，它是唯一还能长按到的地方。 */
+@Composable
+private fun LockHandle(locked: Boolean) {
+    val c = MikaTheme.colors
+    Box(
+        Modifier
+            .size(32.dp)
+            .clip(MikaShapes.Pill)
+            .background(c.surface.copy(alpha = 0.92f)),
+        contentAlignment = Alignment.Center,
+    ) {
+        // 锁定=黄点（点按穿透），解锁=绿点（可拖可长按）
+        Box(Modifier.size(10.dp).background(if (locked) c.warnSolid else c.ok, MikaShapes.Pill))
+    }
+}
+
 @Composable
 private fun ThemedSubtitleBar(svc: ScreenAccessibility) {
     val night = (svc.resources.configuration.uiMode and
