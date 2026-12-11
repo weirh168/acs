@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">画面を開けませんでした</string>
     <string name="lo_doc_press_send">入力済みです。送信してください</string>
     <string name="lo_doc_saved">記録を保存しました。整理中…</string>
+    <string name="lb_speaking_duplex">再生中 · いつでも話せます</string>
 </resources>

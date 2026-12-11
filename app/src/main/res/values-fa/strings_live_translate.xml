@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">برنامه باز نشد</string>
     <string name="lo_doc_press_send">پر شد، ارسال را بزنید</string>
     <string name="lo_doc_saved">ثبت شد، در حال مرتب‌سازی…</string>
+    <string name="lb_speaking_duplex">در حال خواندن · هر زمان می‌توانید صحبت کنید</string>
 </resources>

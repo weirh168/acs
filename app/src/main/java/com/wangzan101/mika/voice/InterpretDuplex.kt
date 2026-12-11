@@ -34,24 +34,23 @@ object InterpretDuplex {
     /** 当前是否处于全双工通道（播放端据此决定走哪条路）。 */
     val on: Boolean get() = holding
 
+    /**
+     * 播放端该用哪种用途。全双工必须走通话用途，否则它不在 AEC 的参考信号里。
+     * 单独抽成返回 Int，是为了能在单测里直接断言（AudioAttributes.Builder 在 JVM 单测里会抛）。
+     */
+    fun usage(fullDuplex: Boolean): Int =
+        if (fullDuplex) AudioAttributes.USAGE_VOICE_COMMUNICATION else AudioAttributes.USAGE_MEDIA
+
     /** 播放端该用的 AudioAttributes：全双工时走通话路径，其余走媒体。 */
     fun playbackAttributes(fullDuplex: Boolean): AudioAttributes =
-        if (fullDuplex) {
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-        } else {
-            AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_MEDIA)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
-                .build()
-        }
+        AudioAttributes.Builder()
+            .setUsage(usage(fullDuplex))
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
 
     /** 采集端该用的声源：全双工必须走 VOICE_COMMUNICATION，AEC 才有参考信号。 */
     fun recordSource(fullDuplex: Boolean): Int =
-        if (fullDuplex) MediaRecorder.AudioSource.VOICE_COMMUNICATION
-        else MediaRecorder.AudioSource.MIC
+        if (fullDuplex) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.MIC
 
     /** 进通话路径：模式 + 外放。返回是否成功。 */
     fun enter(ctx: Context): Boolean {

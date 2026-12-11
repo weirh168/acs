@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">Не удалось открыть приложение</string>
     <string name="lo_doc_press_send">Текст готов — нажмите отправить</string>
     <string name="lo_doc_saved">Запись сохранена, обрабатываю…</string>
+    <string name="lb_speaking_duplex">Говорю · можно говорить в любой момент</string>
 </resources>

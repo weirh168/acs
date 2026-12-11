@@ -250,6 +250,7 @@ object InterpretRuntime {
     }
 
     fun stop(quiet: Boolean = false) {
+        dumpForCheck()
         keepTranscript()
         dialect?.stop()
         val s = session ?: return
@@ -325,6 +326,26 @@ object InterpretRuntime {
                     .commit()
                 android.util.Log.i("MIKA-INTERP", "记录落偏好：$ok，${lines.size} 行")
             }.onFailure { android.util.Log.w("MIKA-INTERP", "记录落偏好异常：${it.message}") }
+        }
+    }
+
+    /**
+     * 把这一轮的段落写到**外部**目录（/sdcard/Android/data/&lt;pkg&gt;/files/interpret，文件名 session-时间.txt）。
+     *
+     * `filesDir` 里的东西 adb 拉不到（非 debuggable），出问题只能靠 logcat，
+     * 而 logcat 会轮转——实测时日志被系统刷掉过一次，白测一遍。所以另存一份可拉的。
+     */
+    fun dumpForCheck() {
+        val ctx = ctxRef ?: return
+        val segs = state.value.segments
+        if (segs.isEmpty()) return
+        runCatching {
+            val dir = java.io.File(ctx.getExternalFilesDir(null), "interpret").apply { mkdirs() }
+            val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.US)
+                .format(java.util.Date())
+            java.io.File(dir, "session-$stamp.txt")
+                .writeText(InterpretDoc.lines(segs.map { Triple(it.source, it.target, it.speaker) })
+                    .joinToString("\n"), Charsets.UTF_8)
         }
     }
 
@@ -412,6 +433,7 @@ object InterpretRuntime {
 
     /** 关掉字幕模式：停会话、恢复"要不要出声"按设置来。 */
     fun stopOverlayMode() {
+        dumpForCheck()
         InterpretOverlay.hide()
         stop()
         muteAudio = false

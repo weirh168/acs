@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">Não foi possível abrir o app</string>
     <string name="lo_doc_press_send">Já preenchido; toque em enviar</string>
     <string name="lo_doc_saved">Registro salvo, organizando…</string>
+    <string name="lb_speaking_duplex">Falando · pode falar a qualquer momento</string>
 </resources>

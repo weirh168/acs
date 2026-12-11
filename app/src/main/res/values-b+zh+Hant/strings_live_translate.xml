@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">打不開主介面，稍後再試</string>
     <string name="lo_doc_press_send">已經填好，點傳送就行</string>
     <string name="lo_doc_saved">記錄已存好，正在整理…</string>
+    <string name="lb_speaking_duplex">正在播報 · 隨時可以說</string>
 </resources>

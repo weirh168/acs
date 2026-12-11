@@ -86,4 +86,5 @@
     <string name="lo_doc_failed">Could not open the chat</string>
     <string name="lo_doc_press_send">Filled in — press send</string>
     <string name="lo_doc_saved">Record saved, organising…</string>
+    <string name="lb_speaking_duplex">Speaking · go ahead, still listening</string>
 </resources>

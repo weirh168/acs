@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">화면을 열 수 없습니다</string>
     <string name="lo_doc_press_send">입력했습니다. 전송을 누르세요</string>
     <string name="lo_doc_saved">기록 저장됨, 정리 중…</string>
+    <string name="lb_speaking_duplex">재생 중 · 언제든 말하세요</string>
 </resources>

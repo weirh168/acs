@@ -85,4 +85,5 @@
     <string name="lo_doc_failed">Tidak bisa membuka aplikasi</string>
     <string name="lo_doc_press_send">Sudah diisi; tekan kirim</string>
     <string name="lo_doc_saved">Rekaman tersimpan, merapikan…</string>
+    <string name="lb_speaking_duplex">Berbicara · silakan bicara kapan saja</string>
 </resources>

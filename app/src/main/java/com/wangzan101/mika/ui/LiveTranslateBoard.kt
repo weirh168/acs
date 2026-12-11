@@ -1,5 +1,6 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.voice.InterpretDuplex
 import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
 import android.Manifest
@@ -268,7 +269,9 @@ private fun BoardScreen(
 @Composable
 private fun StatusStrip(st: InterpretRuntime.State) {
     val label = when {
-        st.speaking -> stringResource(R.string.lb_gate)
+        // 全双工下播报期间照常收音，说"暂停收音"就是骗人
+        st.speaking && !InterpretDuplex.on -> stringResource(R.string.lb_gate)
+        st.speaking -> stringResource(R.string.lb_speaking_duplex)
         st.phase == "listening" -> stringResource(R.string.lb_listening)
         st.phase == "connecting" -> stringResource(R.string.lb_connecting)
         st.phase == "reconnecting" -> stringResource(R.string.lb_reconnecting, st.detail)
