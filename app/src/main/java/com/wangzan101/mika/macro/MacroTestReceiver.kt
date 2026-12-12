@@ -20,6 +20,24 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 发消息演练：只发到「文件传输助手」（等于发给自己），不碰任何联系人
+        //   adb shell am broadcast -a com.wangzan101.mika.action.MACRO_TEST -f 0x00000020 \
+        //       --es op wechatsend --es text "自检：$RANDOM"
+        if (intent.getStringExtra("op") == "wechatsend") {
+            val text = intent.getStringExtra("text").orEmpty()
+            val pending = goAsync()
+            Thread {
+                try {
+                    val verdict = kotlinx.coroutines.runBlocking {
+                        com.wangzan101.mika.wechat.WeChatSendDrill.run(context.applicationContext, text)
+                    }
+                    note(context, "wechatsend: $verdict")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 只验「终局比对 + 失败样本」这一条分支：--es op checkoutcome --es expected "甲、乙、丙"
         // 放在 when 前面：这个接收器里已经有一个 "verify"（抖音发布核验），别再抢名字
         if (intent.getStringExtra("op") == "checkoutcome") {
