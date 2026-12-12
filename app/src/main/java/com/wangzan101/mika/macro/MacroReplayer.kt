@@ -225,8 +225,12 @@ object MacroReplayer {
         if (depth > 30) return
         val text = node.text?.toString()?.trim()
         val desc = node.contentDescription?.toString()?.trim()
+        // 先按原策略比；不中再用宽松匹配（忽略空白/全角/大小写）——
+        // App 把「发送」写成「发 送」不该让整条录像判死
         val matches = text == label || desc == label ||
-            (text != null && text.contains(label) && text.length <= label.length + 6)
+            (text != null && text.contains(label) && text.length <= label.length + 6) ||
+            com.wangzan101.mika.core.macro.MacroLabelMatcher.same(label, text) ||
+            com.wangzan101.mika.core.macro.MacroLabelMatcher.same(label, desc)
         if (matches && node.isVisibleToUser) {
             val rect = android.graphics.Rect()
             node.getBoundsInScreen(rect)

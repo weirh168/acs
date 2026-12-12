@@ -60,6 +60,52 @@ internal object MacroFailureLog {
         }.onFailure { Log.w(TAG, "失败样本写不进去：${it.message}") }
     }
 
+    /** 一条被读出来的样本（只解我们写进去的那几个字段）。 */
+    data class Sample(val macroId: String, val app: String, val note: String, val at: String)
+
+    /**
+     * 同一条录像最近是不是反复倒在同一件事上。
+     *
+     * 认知循环里"负结果要能指导下一次"：如果同一个坑踩了三次，
+     * 就不该再装作能自动跑通——直接告诉用户"这条该重录了"，比反复失败有用。
+     */
+    fun repeatAdvice(context: Context, macroId: String, misses: Int, threshold: Int = 3): String? {
+        if (misses < threshold) return null
+        val recent = read(context).filter { it.macroId == macroId }.takeLast(5)
+        if (recent.size < threshold) return null
+        val notes = recent.map { it.note }.distinct()
+        val sameReason = notes.size == 1 && notes.first().isNotBlank()
+        return if (sameReason) {
+            "这条录像已经连续 $misses 次没成，都是同一个原因「${notes.first().take(60)}」——建议重新录一遍"
+        } else {
+            "这条录像已经连续 $misses 次没成（原因不同），建议重新录一遍"
+        }
+    }
+
+    /** 读回样本（最新的在最后）。读不到就当空的，不影响主流程。 */
+    fun read(context: Context): List<Sample> = runCatching {
+        val base = context.getExternalFilesDir(null) ?: context.filesDir
+        val file = File(File(base, "macro"), FILE)
+        if (!file.exists()) return emptyList()
+        file.readLines()
+            .mapNotNull { line -> parse(line) }
+    }.getOrDefault(emptyList())
+
+    /** 极简解析：只按我们自己的写法规整地取字段，够用即可。 */
+    private fun parse(line: String): Sample? {
+        fun field(name: String): String {
+            val key = "\"$name\":\""
+            val i = line.indexOf(key)
+            if (i < 0) return ""
+            val start = i + key.length
+            val end = line.indexOf('"', start)
+            return if (end > start) line.substring(start, end) else ""
+        }
+        val id = field("id")
+        if (id.isEmpty()) return null
+        return Sample(id, field("app"), field("note"), field("at"))
+    }
+
     /** 最小的 JSON 字符串转义：这些字段都是我们自己拼的，不引序列化库。 */
     private fun quote(s: String): String {
         val sb = StringBuilder(s.length + 2)

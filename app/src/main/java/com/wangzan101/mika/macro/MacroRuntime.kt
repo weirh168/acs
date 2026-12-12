@@ -93,8 +93,13 @@ object MacroRuntime {
                         note = result.failure ?: result.note.orEmpty(),
                     )
                 }
+                // 反复失败就别再硬演：直接建议重录（负结果要能指导下一步）
+                val advice = if (!result.ok) {
+                    MacroFailureLog.repeatAdvice(context, macro.id, macro.misses + 1)
+                } else null
+                val failure = listOfNotNull(result.failure, advice).joinToString("；").ifEmpty { null }
                 return MacroRunResult(
-                    result.ok, result.done, result.total, result.failure,
+                    result.ok, result.done, result.total, failure,
                     result.stoppedAt ?: 0, result.expected, result.seen, result.blindSteps,
                 )
             }
