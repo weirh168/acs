@@ -545,8 +545,26 @@ class TaskService : Service() {
                     // 定时任务的结果当场按结局记(和以前一样),判下来没办成再改记;不靠服务一直在
                     if (delivered) run.triggerWindowKey?.let { key ->
                         runCatching {
-                            if (end is TaskState.Succeeded) TriggerRuntime.delivered(app, key)
-                            else TriggerRuntime.actionFailed(app, key, describe(end).second)
+                            if (end is TaskState.Succeeded) {
+                                // 计划声明了判据 → 去系统里读真实状态，不听模型自述
+                                val criteria = TriggerRuntime.criteriaFor(app, key)
+                                val report = criteria?.let {
+                                    com.wangzan101.mika.macro.CriteriaProbe.check(app, it)
+                                }
+                                when (report?.verdict) {
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done ->
+                                        TriggerRuntime.delivered(app, key)
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.NotDone,
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Unknown -> {
+                                        // 有判据但没过 = 不算办成；如实记账，别把失败记成成功
+                                        Log.i(TAG, "criteria not met for $key: ${report.detail}")
+                                        TriggerRuntime.actionFailed(app, key, report.detail)
+                                    }
+                                    null -> TriggerRuntime.delivered(app, key) // 没声明判据，保持老行为
+                                }
+                            } else {
+                                TriggerRuntime.actionFailed(app, key, describe(end).second)
+                            }
                         }.onFailure { Log.w(TAG, "could not record trigger result", it) }
                     }
                 }) {

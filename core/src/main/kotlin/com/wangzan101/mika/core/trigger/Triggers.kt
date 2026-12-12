@@ -28,6 +28,13 @@ data class TriggerDefinition(
     val lastConditionMet: Boolean? = null,
     /** 固定提醒原文；非空时到点直接送达，不启动模型。 */
     val reminderText: String? = null,
+    /**
+     * 这条计划的**成功判据**（见 CriteriaDsl）。
+     *
+     * 声明了就由探针去系统里读真实状态来判断，**不再听模型自述**；
+     * 没声明（null）就还是老行为，不改变任何已有计划。
+     */
+    val criteria: String? = null,
     /** 按指定时区的当地钟点重复；空表示使用固定毫秒间隔或只运行一次。 */
     val calendarTime: String? = null,
     val calendarZone: String? = null,

@@ -321,6 +321,13 @@ object TriggerRuntime {
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_not_started), message)
     }
 
+    /** windowKey 形如 "计划id:计划时间"，取 id 找计划，再解析它声明的判据。 */
+    fun criteriaFor(context: Context, windowKey: String): com.wangzan101.mika.core.macro.Criteria? {
+        val id = windowKey.substringBefore(':')
+        val plan = runCatching { store(context).get(id) }.getOrNull() ?: return null
+        return com.wangzan101.mika.core.macro.CriteriaDsl.parse(plan.criteria)
+    }
+
     private fun hasSavedResult(context: Context, key: String): Boolean =
         FileRunStateStore(File(context.filesDir, "runs-v3.json")).all().any {
             it.triggerWindowKey == key && it.reply != null
