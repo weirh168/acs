@@ -1,5 +1,6 @@
 package com.wangzan101.mika.macro
 
+import android.util.Log
 import android.graphics.Path
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.core.macro.Macro
@@ -21,6 +22,8 @@ import kotlinx.coroutines.delay
  */
 object MacroReplayer {
 
+    private const val TAG = "MIKA-MACRO"
+
     /** [stoppedAt] 是从 1 开始的步号;[expected] 是录制时的名字;[seen] 是当前屏上看到的样子。 */
     data class Result(
         val ok: Boolean,
@@ -32,6 +35,10 @@ object MacroReplayer {
         val seen: String? = null,
         /** 没有名字、只能按坐标点的步数:回放前值得让用户知道。 */
         val blindSteps: List<Int> = emptyList(),
+        /** 终局校验的结论(人话)。ok=true 时也可能有内容(勉强命中)。 */
+        val note: String? = null,
+        /** 终局校验没通过时,屏幕上缺哪些录制时有的字。 */
+        val missing: List<String> = emptyList(),
     )
 
     suspend fun run(
@@ -116,7 +123,41 @@ object MacroReplayer {
             }
             done++
         }
-        return Result(true, done, scaled.actions.size, null, null, null, null, blind)
+        // 步骤全过了不等于做成了：拿录制时的终局文字比对一次（见 MacroOutcome）。
+        // 但要等页面渲染完再判——实测点完立刻读，页面还在加载，会把成功误判成失败。
+        var report = com.wangzan101.mika.core.macro.MacroOutcome.compare(
+            macro.endLabels,
+            readScreenLabels(a11y),
+        )
+        if (report.verdict != com.wangzan101.mika.core.macro.MacroOutcome.Verdict.PASS) {
+            repeat(5) {
+                if (report.verdict == com.wangzan101.mika.core.macro.MacroOutcome.Verdict.PASS) return@repeat
+                kotlinx.coroutines.delay(500)
+                val again = com.wangzan101.mika.core.macro.MacroOutcome.compare(
+                    macro.endLabels,
+                    readScreenLabels(a11y),
+                )
+                if (again.matched.size >= report.matched.size) report = again
+            }
+        }
+        Log.i(TAG, "回放终局校验：${report.summary()}")
+        if (report.verdict == com.wangzan101.mika.core.macro.MacroOutcome.Verdict.FAIL) {
+            return Result(
+                false, done, scaled.actions.size,
+                "步骤都过了，但没到预期界面（缺：${report.missing.joinToString("、")}）",
+                null,
+                report.expected.joinToString("、"),
+                report.seen.joinToString("、"),
+                blind,
+                report.summary(),
+                report.missing,
+            )
+        }
+        return Result(
+            true, done, scaled.actions.size, null, null, null, null, blind,
+            report.summary().takeIf { report.verdict != com.wangzan101.mika.core.macro.MacroOutcome.Verdict.PASS },
+            report.missing,
+        )
     }
 
     /**
@@ -198,6 +239,24 @@ object MacroReplayer {
     }
 
     /** 当前屏上能看到的短文字,用来在「对不上」时告诉用户现场是什么样。 */
+    /** 当前屏的短文字列表（终局校验用）。读不到就是空表，交给上层判"无从校验"。 */
+    fun screenLabels(a11y: ScreenAccessibility): List<String> = readScreenLabels(a11y)
+
+    private fun readScreenLabels(a11y: ScreenAccessibility, limit: Int = 24): List<String> {
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return emptyList()
+        val out = LinkedHashSet<String>()
+        fun walk(node: android.view.accessibility.AccessibilityNodeInfo, depth: Int) {
+            if (depth > 20 || out.size >= limit) return
+            node.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it.length <= 12 }?.let { out += it }
+            node.contentDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() && it.length <= 12 }?.let { out += it }
+            for (i in 0 until node.childCount) {
+                runCatching { node.getChild(i) }.getOrNull()?.let { walk(it, depth + 1) }
+            }
+        }
+        walk(root, 0)
+        return out.toList()
+    }
+
     private fun visibleLabels(a11y: ScreenAccessibility, limit: Int = 8): String {
         val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return "(读不到屏幕)"
         val out = LinkedHashSet<String>()

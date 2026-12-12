@@ -50,6 +50,12 @@ data class Macro(
     val lastUsedMs: Long = 0L,
     val runs: Int = 0,
     val misses: Int = 0,
+    /**
+     * 录制结束时那一屏的稳定文字（见 [MacroOutcome]）。
+     * 回放跑完后拿它比对，防止"33 步全部成功、结果打开的是另一个页面"。
+     * 旧录像没有这一项，留空即可，回放时按"无从校验"处理。
+     */
+    val endLabels: List<String> = emptyList(),
 ) {
     /** 屏幕尺寸变了就按比例换算;同尺寸原样返回。 */
     fun scaledTo(w: Int, h: Int): Macro {

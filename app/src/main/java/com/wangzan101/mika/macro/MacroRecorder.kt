@@ -34,6 +34,8 @@ object MacroRecorder {
         val actions: MutableList<MacroAction> = mutableListOf(),
         var lastAtMs: Long = startedAtMs,
         var truncated: Boolean = false,
+    /** 录制期间屏幕上出现过的短文字（滚动保留最近的），停止时拿来当终局指纹。 */
+    val seenTexts: MutableList<String> = mutableListOf(),
     )
 
     private const val MAX_ACTIONS = 80
@@ -207,6 +209,17 @@ object MacroRecorder {
             )
         }
         if (rec.actions.isEmpty()) return null
+        // 终局指纹要"录完那一刻整屏长什么样"。
+        // 光靠事件流只有零星几个节点（实测只抓到「蓝牙」一个字），太薄；
+        // 所以停录时再从无障碍读一遍真实整屏，两边合并。
+        val live = runCatching {
+            ScreenAccessibility.instance.value
+                ?.let { MacroReplayer.screenLabels(it) }
+                .orEmpty()
+        }.getOrDefault(emptyList())
+        val merged = live + rec.seenTexts.takeLast(40)
+        val endLabels = com.wangzan101.mika.core.macro.MacroOutcome.normalize(merged)
+        log("macro rec: endLabels=${endLabels.joinToString("、")}")
         return Macro(
             id = MacroStore.newId(),
             name = name.ifBlank { "手动录制" },
@@ -215,6 +228,7 @@ object MacroRecorder {
             height = screenH,
             actions = rec.actions.toList(),
             createdAt = rec.startedAtMs,
+            endLabels = endLabels,
         )
     }
 
@@ -230,6 +244,18 @@ object MacroRecorder {
         val rec = current ?: return
         val pkg = event.packageName?.toString() ?: return
         if (pkg != rec.packageName) return
+        // 终局指纹：只收集"这一屏上稳定的短文字"，滑动/切页都会带来 CONTENT_CHANGED
+        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+        ) {
+            for (i in 0 until event.text.size) {
+                val t = event.text[i]?.toString()?.trim().orEmpty()
+                if (t.isNotEmpty() && t.length <= 40) {
+                    rec.seenTexts += t
+                    if (rec.seenTexts.size > 400) rec.seenTexts.removeAt(0)
+                }
+            }
+        }
         val source = runCatching { event.source }.getOrNull() ?: return
         try {
             val bounds = android.graphics.Rect()

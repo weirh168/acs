@@ -20,6 +20,34 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 只验「终局比对 + 失败样本」这一条分支：--es op checkoutcome --es expected "甲、乙、丙"
+        // 放在 when 前面：这个接收器里已经有一个 "verify"（抖音发布核验），别再抢名字
+        if (intent.getStringExtra("op") == "checkoutcome") {
+            val a11y = ScreenAccessibility.instance.value
+            if (a11y == null) {
+                note(context, "checkoutcome: accessibility not running")
+                return
+            }
+            val expected = intent.getStringExtra("expected").orEmpty()
+                .split("、", ",").map { it.trim() }.filter { it.isNotEmpty() }
+            val seen = MacroReplayer.screenLabels(a11y)
+            val report = com.wangzan101.mika.core.macro.MacroOutcome.compare(expected, seen)
+            note(context, "checkoutcome: ${report.verdict} ${report.summary()} | seen=${report.seen.joinToString("、")}")
+            if (report.verdict != com.wangzan101.mika.core.macro.MacroOutcome.Verdict.PASS) {
+                MacroFailureLog.record(
+                    context = context,
+                    macroId = "checkoutcome",
+                    macroName = "自检",
+                    packageName = intent.getStringExtra("pkg").orEmpty(),
+                    step = null,
+                    kind = "outcome",
+                    expected = report.expected.joinToString("、"),
+                    seen = report.seen.joinToString("、"),
+                    note = report.summary(),
+                )
+            }
+            return
+        }
         ReminderLog.append(context, "macro test: op=" + intent.getStringExtra("op"))
         when (intent.getStringExtra("op")) {
             "start" -> {
@@ -69,7 +97,20 @@ class MacroTestReceiver : BroadcastReceiver() {
                                 misses = macro.misses + if (!result.ok && attempted) 1 else 0,
                             ),
                         )
-                        note(context, "run '${macro.name}' ok=${result.ok} ${result.done}/${result.total} ${result.failure.orEmpty()}")
+                        note(context, "run '${macro.name}' ok=${result.ok} ${result.done}/${result.total} ${result.failure.orEmpty()} ${result.note.orEmpty()}")
+                        if (!result.ok || result.note != null) {
+                            MacroFailureLog.record(
+                                context = context,
+                                macroId = macro.id,
+                                macroName = macro.name,
+                                packageName = macro.packageName,
+                                step = result.stoppedAt,
+                                kind = if (result.stoppedAt == null) "outcome" else "step",
+                                expected = result.expected,
+                                seen = result.seen,
+                                note = result.failure ?: result.note.orEmpty(),
+                            )
+                        }
                     } finally {
                         pending.finish()
                     }

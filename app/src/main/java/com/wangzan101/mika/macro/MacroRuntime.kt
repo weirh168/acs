@@ -77,6 +77,22 @@ object MacroRuntime {
                         misses = macro.misses + if (!result.ok && attempted) 1 else 0,
                     ),
                 )
+                // 负结果留存：没做成、或做完没到预期，都留一条样本。
+                // 这不是日志噪声——同一个坑（按钮改字、多一次弹窗）下次还要踩，
+                // 攒下来才能反哺策略。
+                if (!result.ok || result.note != null) {
+                    MacroFailureLog.record(
+                        context = context,
+                        macroId = macro.id,
+                        macroName = macro.name,
+                        packageName = macro.packageName,
+                        step = result.stoppedAt,
+                        kind = if (result.stoppedAt == null) "outcome" else "step",
+                        expected = result.expected,
+                        seen = result.seen,
+                        note = result.failure ?: result.note.orEmpty(),
+                    )
+                }
                 return MacroRunResult(
                     result.ok, result.done, result.total, result.failure,
                     result.stoppedAt ?: 0, result.expected, result.seen, result.blindSteps,
