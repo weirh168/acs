@@ -33,11 +33,14 @@ internal object SmsSendDrill {
         if (to.isBlank() || expect.isBlank()) return "缺少号码或正文，不动作"
 
         val svc = ScreenAccessibility.instance.value ?: return "无障碍没连上"
-        val front = svc.rootInActiveWindow?.packageName?.toString().orEmpty()
-        log("前台=$front")
+
         // 不自己拉 App：后台启动会被系统拦（实测拉起来的是权限框），
         // 所以要求调用方先把写信页打开。
-        if (front != PKG) return "短信 App 不在前台（现在是 $front）：先把写信页打开"
+        val entry = guard(svc, "进入写信页")
+        if (!entry.canAct) {
+            log("前台校验没过：${entry.reason()}")
+            return entry.reason()
+        }
 
         // 保险 1：收件人对不对。
         // 不依赖「收件人：」前缀（实测那个 desc 会随版本/语言变），
@@ -59,6 +62,7 @@ internal object SmsSendDrill {
                 log("找不到正文输入框")
                 return "找不到正文输入框，没发"
             }
+            if (!guard(svc, "填正文").canAct) return guard(svc, "填正文").reason()
             val typed = runCatching {
                 val args = android.os.Bundle().apply {
                     putCharSequence(AccessibilityNodeInfo.ACTION_ARGUMENT_SET_TEXT_CHARSEQUENCE, expect)
@@ -83,6 +87,7 @@ internal object SmsSendDrill {
         // 教训：之前"ACTION_CLICK 失败→点父容器→再点坐标"这套重试链，
         // 在这颗 Button 上产生了重复发送（实测同一条消息出现两次）。
         // 发给别人时重复就是事故，所以这里退化成"一次坐标点击"，宁可不动手也不重复。
+        if (!guard(svc, "点发送").canAct) return guard(svc, "点发送").reason()
         // 点"真正可点的那个"：这颗 Button 自己 clickable=false，
         // 实测直接点它会点空（消息留在输入框里），要点它的父容器。
         // 用节点自己的 bounds（父容器是整条输入栏，中心点会落到别处——实测点到 915,1577 点空了）
@@ -108,6 +113,12 @@ internal object SmsSendDrill {
         )
         repeat(5) {
             if (verdict == SideEffectGate.Verdict.DONE) return@repeat
+            // 判定期间也要盯着前台：被切走了就别再读，直接判没确认
+            val g = guard(svc, "等结果")
+            if (!g.canAct) {
+                log("判定时前台变了：${g.reason()}")
+                return@repeat
+            }
             delay(1000)
             texts = screenTexts(svc)
             verdict = SideEffectGate.judge(
@@ -135,6 +146,22 @@ internal object SmsSendDrill {
             )
         }
         return "${SideEffectGate.describe(verdict)}（$verdict）"
+    }
+
+    /** 动手前问一句：前台还是短信 App 吗？（系统弹窗也算不是） */
+    private fun guard(
+        svc: ScreenAccessibility,
+        step: String,
+    ): com.wangzan101.mika.core.macro.ForegroundGuard.Check {
+        val front = svc.rootInActiveWindow?.packageName?.toString()
+        val c = com.wangzan101.mika.core.macro.ForegroundGuard.check(PKG, front)
+        if (com.wangzan101.mika.core.macro.ForegroundGuard.isSystemOverlay(front) && c.canAct) {
+            // 理论上不会同时成立；真出现就按"不是目标"处理
+            return com.wangzan101.mika.core.macro.ForegroundGuard.Check(
+                com.wangzan101.mika.core.macro.ForegroundGuard.Verdict.WrongApp, front, PKG,
+            )
+        }
+        return c
     }
 
     // ------------------------------------------------------------------ 找

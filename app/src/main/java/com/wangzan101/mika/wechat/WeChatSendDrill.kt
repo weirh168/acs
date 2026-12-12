@@ -52,11 +52,10 @@ internal object WeChatSendDrill {
         // 为什么不再调 startActivity：后台启动会被系统拦下，实际弹的是
         // com.hihonor.android.internal.app 的权限框，随后读屏读到的是那个框，
         // 于是一路对着对话框找「文件传输助手」——比停手更危险。
-        val front = svc.rootInActiveWindow?.packageName?.toString().orEmpty()
-        log("前台=$front")
-        if (front != PKG) {
-            return "微信不在前台（现在是 $front）：先把「$TARGET」打开，我再发"
-        }
+        val front = svc.rootInActiveWindow?.packageName?.toString()
+        val g = com.wangzan101.mika.core.macro.ForegroundGuard.check(PKG, front)
+        log("前台=${front.orEmpty()}")
+        if (!g.canAct) return g.reason().ifEmpty { "微信不在前台：先把「$TARGET」打开，我再发" }
 
         // 1) 进会话：找不到就用搜索框"打字找"（adb 打不了中文，这里走 ACTION_SET_TEXT）
         var chat = findByLabel(svc, TARGET)
@@ -83,6 +82,9 @@ internal object WeChatSendDrill {
         }
 
         // 2) 填字：先确认输入框在，再填，再确认真的填进去了
+        if (!com.wangzan101.mika.core.macro.ForegroundGuard.check(PKG, svc.rootInActiveWindow?.packageName?.toString()).canAct) {
+            return "填字前前台变了，已停手"
+        }
         val box = findEditable(svc)
         if (box == null) {
             log("找不到输入框，停")
@@ -97,6 +99,9 @@ internal object WeChatSendDrill {
         }
 
         // 3) 发送
+        if (!com.wangzan101.mika.core.macro.ForegroundGuard.check(PKG, svc.rootInActiveWindow?.packageName?.toString()).canAct) {
+            return "点发送前前台变了，已停手"
+        }
         val send = findByLabel(svc, "发送")
         if (send == null) {
             log("找不到发送按钮，停")
