@@ -13,6 +13,7 @@ package com.wangzan101.mika.core.macro
  * file:/sdcard/Download/a.md:100  文件至少 100 字节
  * screen:发布成功                  屏幕上出现这几个字
  * msg:文件传输助手:自检 1234        会话里出现这条内容
+ * filehash:/sdcard/a.md:<16进制>    文件内容指纹以这个前缀开头（防"旧文件还在"）
  * ```
  *
  * 写错不抛异常，解析成 null——**判据写坏不能变成"任务永远失败"，也不能变成"永远成功"**，
@@ -36,6 +37,14 @@ object CriteriaDsl {
                 if (path.isEmpty()) return null
                 val min = parts.getOrNull(1)?.trim()?.toLongOrNull() ?: 1L
                 Criteria.FileExists(path, min)
+            }
+            "filehash" -> {
+                val idx = rest.lastIndexOf(':')
+                if (idx <= 0) return null
+                val path = rest.substring(0, idx).trim()
+                val prefix = rest.substring(idx + 1).trim().lowercase()
+                if (path.isEmpty() || prefix.length !in 8..64 || !prefix.all { it in "0123456789abcdef" }) null
+                else Criteria.FileHash(path, prefix)
             }
             "screen" -> rest.trim().takeIf { it.isNotEmpty() }?.let { Criteria.ScreenNode(it) }
             "msg", "message" -> {
@@ -65,5 +74,6 @@ object CriteriaDsl {
         is Criteria.FileExists -> if (c.minBytes > 1) "file:${c.path}:${c.minBytes}" else "file:${c.path}"
         is Criteria.ScreenNode -> "screen:${c.label}"
         is Criteria.Message -> "msg:${c.target}:${c.text}"
+        is Criteria.FileHash -> "filehash:${c.path}:${c.sha256Prefix}"
     }
 }

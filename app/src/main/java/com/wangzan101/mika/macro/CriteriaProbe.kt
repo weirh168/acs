@@ -27,6 +27,7 @@ internal object CriteriaProbe {
         val observed = when (criteria) {
             is Criteria.Alarm -> readAlarm(context)
             is Criteria.FileExists -> readFile(criteria)
+            is Criteria.FileHash -> readFileHash(criteria)
             is Criteria.ScreenNode, is Criteria.Message -> readScreen()
         }
         val report = CriteriaJudge.judge(criteria, observed)
@@ -53,6 +54,14 @@ internal object CriteriaProbe {
         }.getOrElse {
             Observed(readOk = false, readError = "读不到闹钟：${it.message}")
         }
+    }
+
+    private fun readFileHash(c: Criteria.FileHash): Observed = runCatching {
+        val f = File(c.path)
+        if (!f.exists()) return@runCatching Observed(fileExists = false, fileBytes = 0L, readOk = true)
+        Observed(fileExists = true, fileBytes = f.length(), fileSha256 = sha256(f), readOk = true)
+    }.getOrElse {
+        Observed(readOk = false, readError = "读不到文件指纹：${it.message}")
     }
 
     private fun readFile(c: Criteria.FileExists): Observed = runCatching {

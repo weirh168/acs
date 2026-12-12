@@ -86,4 +86,5 @@
     <string name="plans_run_history">История запусков</string>
     <string name="plans_copy">Скопировать как новое расписание</string>
     <string name="plans_fresh_thread">Новый чат при каждом запуске (быстрее)</string>
+    <string name="plans_criteria_mark">criteria set</string>
 </resources>

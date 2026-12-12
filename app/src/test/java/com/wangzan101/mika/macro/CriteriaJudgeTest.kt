@@ -88,6 +88,34 @@ class CriteriaJudgeTest {
     }
 
     @Test
+    fun fileHashMatchesPrefix() {
+        val r = CriteriaJudge.judge(
+            Criteria.FileHash("/sdcard/a.md", "9f86d081884c7d65"),
+            Observed(fileExists = true, fileBytes = 12, fileSha256 = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b"),
+        )
+        assertEquals(Verdict.Done, r.verdict)
+    }
+
+    @Test
+    fun staleFileIsCaughtByHash() {
+        // 旧文件还在、大小也对，只有指纹能拆穿它
+        val r = CriteriaJudge.judge(
+            Criteria.FileHash("/sdcard/report.md", "9f86d081884c7d65"),
+            Observed(fileExists = true, fileBytes = 4096, fileSha256 = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"),
+        )
+        assertEquals(Verdict.NotDone, r.verdict)
+    }
+
+    @Test
+    fun unreadableHashIsUnknown() {
+        val r = CriteriaJudge.judge(
+            Criteria.FileHash("/sdcard/a.md", "9f86d081884c7d65"),
+            Observed(fileExists = true, fileBytes = 10, fileSha256 = null),
+        )
+        assertEquals(Verdict.Unknown, r.verdict)
+    }
+
+    @Test
     fun unreadableProbeIsUnknownNotDone() {
         // 探针失败是最危险的情况：绝不能当成"做完了"
         val r = CriteriaJudge.judge(

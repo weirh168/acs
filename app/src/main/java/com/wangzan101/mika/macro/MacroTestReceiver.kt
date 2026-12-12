@@ -1,6 +1,7 @@
 package com.wangzan101.mika.macro
 
 import android.content.BroadcastReceiver
+import com.wangzan101.mika.task.TriggerRuntime
 import android.content.Context
 import android.content.Intent
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
@@ -20,6 +21,43 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 测试用：建一条带判据的计划 / 删掉它（验证列表上的判据标记）
+        //   --es op planadd --es goal "..." --es criteria "file:/sdcard/a.md" --ei inMinutes 30
+        //   --es op planrm --es id <id>
+        if (intent.getStringExtra("op") == "planadd") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val goal = intent.getStringExtra("goal").orEmpty().ifBlank { "测试计划" }
+                    val criteria = intent.getStringExtra("criteria")
+                    val inMin = intent.getIntExtra("inMinutes", 30).toLong()
+                    val id = java.util.UUID.randomUUID().toString()
+                    val def = com.wangzan101.mika.core.trigger.TriggerDefinition(
+                        id = id,
+                        threadId = "test-plan-" + System.currentTimeMillis(),
+                        goal = goal,
+                        nextAtMs = System.currentTimeMillis() + inMin * 60_000,
+                        criteria = criteria,
+                        source = com.wangzan101.mika.core.trigger.TriggerSource.User,
+                    )
+                    TriggerRuntime.schedule(context.applicationContext, def)
+                    note(context, "planadd: id=$id criteria=$criteria")
+                } catch (e: Throwable) {
+                    note(context, "planadd 失败: " + e.message)
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
+        if (intent.getStringExtra("op") == "planrm") {
+            val id = intent.getStringExtra("id").orEmpty()
+            Thread {
+                runCatching { TriggerRuntime.remove(context.applicationContext, id) }
+                note(context, "planrm: id=$id")
+            }.start()
+            return
+        }
         // 判据自检：--es op criteria --es kind file|alarm|screen
         //   file:   --es path /sdcard/x.md --ei minBytes 1
         //   alarm:  --ei hour 7 --ei minute 30
@@ -30,6 +68,10 @@ class MacroTestReceiver : BroadcastReceiver() {
                 "file" -> com.wangzan101.mika.core.macro.Criteria.FileExists(
                     intent.getStringExtra("path").orEmpty(),
                     intent.getIntExtra("minBytes", 1).toLong(),
+                )
+                "filehash" -> com.wangzan101.mika.core.macro.Criteria.FileHash(
+                    intent.getStringExtra("path").orEmpty(),
+                    intent.getStringExtra("prefix").orEmpty(),
                 )
                 "alarm" -> com.wangzan101.mika.core.macro.Criteria.Alarm(
                     intent.getIntExtra("hour", -1),

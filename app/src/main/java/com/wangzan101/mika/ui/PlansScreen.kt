@@ -496,7 +496,9 @@ private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolea
     val subtitle = plan.conditionGoal?.let {
         tr(if (plan.notifyWhen == ConditionNotify.EachTimeMet) R.string.plans_condition_each else R.string.plans_condition, it, when_)
     } ?: when_
-    val sourceSubtitle = "${planSourceLabel(plan.source)} · $subtitle"
+    // 有判据就在列表上标出来：一眼能看出这条"不是听模型自述，而是读系统状态判的"
+    val criteriaMark = plan.criteria?.takeIf { it.isNotBlank() }?.let { " · " + tr(R.string.plans_criteria_mark) }.orEmpty()
+    val sourceSubtitle = "${planSourceLabel(plan.source)} · $subtitle$criteriaMark"
     val c = MikaTheme.colors
     val delivered = last?.state == TriggerWindowState.Delivered
     // 一次性的任务做完后不能再打开;循环的和从没跑过的可以

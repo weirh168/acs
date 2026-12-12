@@ -84,4 +84,5 @@
     <string name="plans_run_history">تاریخچه اجرا</string>
     <string name="plans_copy">کپی به‌عنوان برنامهٔ جدید</string>
     <string name="plans_fresh_thread">گفتگوی تازه در هر اجرا (سریع‌تر)</string>
+    <string name="plans_criteria_mark">criteria set</string>
 </resources>

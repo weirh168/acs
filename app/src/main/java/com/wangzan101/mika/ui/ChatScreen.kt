@@ -1236,7 +1236,9 @@ private fun HomePlanRow(plan: com.wangzan101.mika.core.trigger.TriggerDefinition
         Icon(MikaIcons.Clock, null, Modifier.size(MikaSize.Icon), tint = c.ink2)
         Column(Modifier.weight(1f)) {
             Text(plan.reminderText ?: plan.goal, style = ExampleText, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(homePlanWhen(plan), fontSize = 12.sp, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val when_ = homePlanWhen(plan) +
+                plan.criteria?.takeIf { it.isNotBlank() }?.let { " · " + tr(R.string.plans_criteria_mark) }.orEmpty()
+            Text(when_, fontSize = 12.sp, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -85,4 +85,5 @@
     <string name="plans_run_history">Histórico de execuções</string>
     <string name="plans_copy">Copiar como nova tarefa</string>
     <string name="plans_fresh_thread">Chat novo a cada execução (mais rápido)</string>
+    <string name="plans_criteria_mark">criteria set</string>
 </resources>

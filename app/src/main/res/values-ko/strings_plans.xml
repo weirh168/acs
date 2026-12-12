@@ -83,4 +83,5 @@
     <string name="plans_run_history">실행 기록</string>
     <string name="plans_copy">새 일정으로 복제</string>
     <string name="plans_fresh_thread">실행할 때마다 새 채팅(더 빠름)</string>
+    <string name="plans_criteria_mark">criteria set</string>
 </resources>

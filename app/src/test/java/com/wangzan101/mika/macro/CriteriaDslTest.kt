@@ -49,6 +49,21 @@ class CriteriaDslTest {
     }
 
     @Test
+    fun fileHashParsesPathAndPrefix() {
+        assertEquals(
+            Criteria.FileHash("/sdcard/a.md", "9f86d081884c7d65"),
+            CriteriaDsl.parse("filehash:/sdcard/a.md:9f86d081884c7d65"),
+        )
+    }
+
+    @Test
+    fun fileHashRejectsNonHexOrTooShort() {
+        assertNull(CriteriaDsl.parse("filehash:/sdcard/a.md:xyzxyzxyzxyz"))
+        assertNull(CriteriaDsl.parse("filehash:/sdcard/a.md:9f86"))
+        assertNull(CriteriaDsl.parse("filehash:/sdcard/a.md"))
+    }
+
+    @Test
     fun brokenInputIsNullNotSomethingTruthy() {
         // 写坏了就是"没声明判据"，绝不猜
         assertNull(CriteriaDsl.parse(null))
@@ -70,6 +85,7 @@ class CriteriaDslTest {
             "file:/sdcard/a.md:100",
             "screen:发布成功",
             "msg:文件传输助手:自检 1234",
+            "filehash:/sdcard/a.md:9f86d081884c7d65",
         ).forEach { text ->
             assertEquals(text, CriteriaDsl.format(CriteriaDsl.parse(text)))
         }

@@ -83,4 +83,5 @@
     <string name="plans_run_history">執行記錄</string>
     <string name="plans_copy">複製為新計畫</string>
     <string name="plans_fresh_thread">每次執行開新對話（較快）</string>
+    <string name="plans_criteria_mark">有判據</string>
 </resources>

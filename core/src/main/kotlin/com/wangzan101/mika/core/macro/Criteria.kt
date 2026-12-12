@@ -22,6 +22,17 @@ sealed interface Criteria {
 
     /** 发消息：目标会话里应该出现 [text]。 */
     data class Message(val target: String, val text: String) : Criteria
+
+    /**
+     * 文件内容指纹：文件的 sha256 应以 [sha256Prefix] 开头。
+     *
+     * 为什么需要它：只判"文件存在"挡不住"内容还是旧的"。
+     * 比如定时把报表写到同一个路径，昨天的文件也在，存在判据会误报成功；
+     * 对内容指纹就能确认这次真的写进去了（写坏的、没写的都对不上）。
+     *
+     * 前缀匹配（8~64 位十六进制）：太长写不进表单，太短又容易撞。
+     */
+    data class FileHash(val path: String, val sha256Prefix: String) : Criteria
 }
 
 /**
@@ -36,6 +47,8 @@ data class Observed(
     val fileBytes: Long? = null,
     /** 屏幕上读到的文字。 */
     val screenTexts: List<String> = emptyList(),
+    /** 文件内容指纹（sha256，十六进制小写）；读不到为 null。 */
+    val fileSha256: String? = null,
     /** 读探针本身是否成功（权限不足、接口抛异常时为 false）。 */
     val readOk: Boolean = true,
     /** 读失败的原因，给用户看。 */
@@ -70,6 +83,7 @@ object CriteriaJudge {
             is Criteria.FileExists -> judgeFile(criteria, observed)
             is Criteria.ScreenNode -> judgeScreen(criteria, observed)
             is Criteria.Message -> judgeMessage(criteria, observed)
+            is Criteria.FileHash -> judgeHash(criteria, observed)
         }
     }
 
@@ -112,6 +126,29 @@ object CriteriaJudge {
             return Report(Verdict.NotDone, "文件只有 $bytes 字节（要求 ≥ ${c.minBytes}）：${c.path}", "换条路子：写入可能被截断，重写一次")
         }
         return Report(Verdict.Done, "文件存在且 $bytes 字节：${c.path}")
+    }
+
+    private fun judgeHash(c: Criteria.FileHash, o: Observed): Report {
+        val want = c.sha256Prefix.trim().lowercase()
+        if (want.isEmpty()) {
+            return Report(Verdict.Unknown, "判据里没写指纹前缀，无法判断", "换条路子：补上 sha256 前缀")
+        }
+        if (o.fileExists == false) {
+            return Report(Verdict.NotDone, "文件不存在：${c.path}", "换条路子：确认路径可写、目录存在")
+        }
+        val got = o.fileSha256?.lowercase()
+        if (got.isNullOrEmpty()) {
+            // 文件在但读不出指纹，不能猜
+            return Report(Verdict.Unknown, "读不到文件指纹：${c.path}", "换条路子：确认这个路径可读")
+        }
+        if (got.startsWith(want)) {
+            return Report(Verdict.Done, "文件内容指纹对得上：${got.take(12)}…")
+        }
+        return Report(
+            Verdict.NotDone,
+            "文件内容指纹对不上（现在是 ${got.take(12)}…，期望以 $want 开头）",
+            "换条路子：内容可能没写进去，或写的是另一份",
+        )
     }
 
     private fun judgeScreen(c: Criteria.ScreenNode, o: Observed): Report {
