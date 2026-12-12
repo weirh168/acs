@@ -40,7 +40,7 @@
     <string name="lt_credentials">Chave de API</string>
     <string name="lt_key_placeholder">sk-… (região de Pequim)</string>
     <string name="lt_key_footer">Guardada no keystore do sistema, com a mesma proteção da chave do modelo principal. O áudio vai para a nuvem para ser traduzido e não é retido.</string>
-    <string name="lt_cosy_note">Uma voz de dialeto ressintetiza cada linha com o CosyVoice, então fica meio segundo atrás da legenda; a voz integrada desliga para as duas não se sobreporem.</string>
+    <string name="lt_cosy_note">A voz de dialeto ressintetiza cada linha com CosyVoice: o áudio começa cerca de 0.4 s após a legenda e toca em streaming.</string>
 
     <string name="lb_tagline">Uma tela, duas direções</string>
     <string name="lb_sub">Segure o celular para a outra pessoa ler</string>

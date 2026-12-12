@@ -40,7 +40,7 @@
     <string name="lt_credentials">مفتاح API</string>
     <string name="lt_key_placeholder">sk-… (منطقة بكين)</string>
     <string name="lt_key_footer">يُحفظ في مخزن مفاتيح النظام بالحماية نفسها المطبقة على مفتاح النموذج الرئيسي. يُرسل الصوت إلى السحابة للترجمة ولا يُحتفظ به.</string>
-    <string name="lt_cosy_note">يعيد الصوت اللهجي تركيب كل سطر عبر CosyVoice، لذا يتأخر نصف ثانية تقريبًا عن الترجمة المكتوبة؛ ويُعطَّل الصوت المدمج حتى لا يتراكما.</string>
+    <string name="lt_cosy_note">يعيد الصوت اللهجي تركيب كل سطر عبر CosyVoice: يبدأ الصوت بعد نحو 0.4 ثانية من الترجمة ثم يتدفق.</string>
 
     <string name="lb_tagline">شاشة واحدة، اتجاهان</string>
     <string name="lb_sub">ارفع الهاتف ليقرأ الطرف الآخر</string>

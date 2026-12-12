@@ -40,7 +40,7 @@
     <string name="lt_credentials">کلید API</string>
     <string name="lt_key_placeholder">sk-… (منطقهٔ پکن)</string>
     <string name="lt_key_footer">در مخزن کلید سیستم با همان حفاظت کلید مدل اصلی نگهداری می‌شود. صدا برای ترجمه به فضای ابری می‌رود و ذخیره نمی‌شود.</string>
-    <string name="lt_cosy_note">صدای لهجه‌ای هر خط را دوباره با CosyVoice می‌سازد، پس حدود نیم ثانیه از زیرنویس عقب‌تر است؛ صدای داخلی خاموش می‌شود تا این دو روی هم نیفتند.</string>
+    <string name="lt_cosy_note">صدای گویشی هر خط را با CosyVoice دوباره می‌سازد: حدود ۰.۴ ثانیه بعد از زیرنویس صدا شروع می‌شود و جریانی پخش می‌گردد.</string>
 
     <string name="lb_tagline">یک صفحه، دو جهت</string>
     <string name="lb_sub">گوشی را بالا بگیرید تا طرف مقابل بخواند</string>

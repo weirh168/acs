@@ -40,7 +40,7 @@
     <string name="lt_credentials">인증 정보</string>
     <string name="lt_key_placeholder">sk-…(베이징 리전)</string>
     <string name="lt_key_footer">시스템 키스토어에 보관되며 메인 모델 키와 같은 보호를 받습니다. 음성은 번역을 위해 클라우드로 전송되고 보관되지 않습니다.</string>
-    <string name="lt_cosy_note">방언 음성은 번역문을 CosyVoice로 다시 합성하므로 자막보다 0.5초쯤 늦습니다. 그동안 내장 음성은 꺼서 두 소리가 겹치지 않게 합니다.</string>
+    <string name="lt_cosy_note">방언 음색은 CosyVoice로 매 문장을 다시 합성합니다. 자막 후 약 0.4초 뒤부터 소리가 나며 이어서 재생됩니다.</string>
 
     <string name="lb_tagline">한 화면, 두 방향</string>
     <string name="lb_sub">상대가 읽을 수 있게 화면을 들어 주세요</string>

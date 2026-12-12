@@ -228,6 +228,7 @@ internal class DialectVoice(
         override fun onOpen(webSocket: WebSocket, response: Response) {
             Log.i(TAG, "方言配音：连接就绪（后续复用它）")
             ws = webSocket
+            connectLatch.countDown() // 不放锁，等连接的人会白等 8 秒（第一版就漏了这一行）
         }
 
         override fun onMessage(webSocket: WebSocket, text: String) {

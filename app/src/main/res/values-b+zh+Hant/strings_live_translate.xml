@@ -40,7 +40,7 @@
     <string name="lt_credentials">憑證</string>
     <string name="lt_key_placeholder">sk-…（北京區）</string>
     <string name="lt_key_footer">存在系統金鑰庫裡，和主模型金鑰同一套保護；語音會送到雲端翻譯，不留原始音訊。</string>
-    <string name="lt_cosy_note">方言音色會把譯文交給 CosyVoice 重新合成，比同傳內建譯音慢半秒左右；此時內建譯音會自動關閉，避免兩路聲音打架。</string>
+    <string name="lt_cosy_note">方言音色會用 CosyVoice 重新合成每一句：字幕出來約 0.4 秒後開始出聲，之後邊收邊播。此時同傳自帶的譯音自動關閉，避免兩路聲音打架。</string>
 
     <string name="lb_tagline">一塊螢幕、兩個方向</string>
     <string name="lb_sub">舉著手機給對方讀字幕</string>

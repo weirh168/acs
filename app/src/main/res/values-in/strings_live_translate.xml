@@ -40,7 +40,7 @@
     <string name="lt_credentials">Kunci API</string>
     <string name="lt_key_placeholder">sk-… (wilayah Beijing)</string>
     <string name="lt_key_footer">Disimpan di keystore sistem dengan perlindungan yang sama seperti kunci model utama. Audio dikirim ke cloud untuk diterjemahkan dan tidak disimpan.</string>
-    <string name="lt_cosy_note">Suara dialek menyintesis ulang tiap baris lewat CosyVoice, jadi tertinggal sekitar setengah detik dari subtitle; suara bawaan dimatikan agar keduanya tidak tumpang tindih.</string>
+    <string name="lt_cosy_note">Suara dialek menyintesis ulang tiap baris dengan CosyVoice: audio mulai sekitar 0.4 detik setelah takarir lalu mengalir.</string>
 
     <string name="lb_tagline">Satu layar, dua arah</string>
     <string name="lb_sub">Angkat ponsel agar mereka bisa membaca</string>

@@ -41,7 +41,7 @@
     <string name="lt_credentials">凭据</string>
     <string name="lt_key_placeholder">sk-…（北京区）</string>
     <string name="lt_key_footer">存在系统密钥库里，和主模型 Key 同一套保护；语音会发到云端翻译，不留原始音频。</string>
-    <string name="lt_cosy_note">方言音色会把译文交给 CosyVoice 重新合成，比同传自带译音慢半拍左右；此时同传自带的译音自动关闭，避免两路声音打架。</string>
+    <string name="lt_cosy_note">方言音色会用 CosyVoice 重新合成每一句：字幕出来约 0.4 秒后开始出声，之后边收边播。此时同传自带的译音自动关闭，避免两路声音打架。</string>
 
     <string name="lb_tagline">一块屏、两个方向</string>
     <string name="lb_sub">举着手机给对方读字幕</string>

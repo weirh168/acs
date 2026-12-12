@@ -41,7 +41,7 @@
     <string name="lt_credentials">API key</string>
     <string name="lt_key_placeholder">sk-… (Beijing region)</string>
     <string name="lt_key_footer">Kept in the system keystore, same protection as the main model key. Audio goes to the cloud to be translated and is not kept.</string>
-    <string name="lt_cosy_note">A dialect voice re-synthesises each line with CosyVoice, so it trails the caption by about half a second; the built-in voice switches off so the two never overlap.</string>
+    <string name="lt_cosy_note">A dialect voice re-synthesises each line with CosyVoice: the first audio arrives about 0.4s after the caption, then streams while it plays. The built-in voice switches off so the two never overlap.</string>
 
     <string name="lb_tagline">One screen, two directions</string>
     <string name="lb_sub">Hold the phone up so they can read</string>

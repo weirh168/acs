@@ -40,7 +40,7 @@
     <string name="lt_credentials">認証情報</string>
     <string name="lt_key_placeholder">sk-…（北京リージョン）</string>
     <string name="lt_key_footer">システムのキーストアに保管され、メインモデルのキーと同じ保護がかかります。音声は翻訳のためクラウドに送られ、保存されません。</string>
-    <string name="lt_cosy_note">方言ボイスは訳文をCosyVoiceで合成し直すため、字幕より半秒ほど遅れます。その間は内蔵の音声を止めて二重に鳴らないようにします。</string>
+    <string name="lt_cosy_note">方言音色は CosyVoice で毎行を再合成します。字幕の約0.4秒後に音声が出始め、そのまま流しながら再生します。</string>
 
     <string name="lb_tagline">1画面・2方向</string>
     <string name="lb_sub">相手が読めるよう画面を向けて</string>
