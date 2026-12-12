@@ -65,17 +65,63 @@ object DouyinPublishVerify {
             }
             delay(1200)
         }
+        // 别急着走：先把"这一屏到底有没有失败信号"读下来
+        val texts = screenTexts(a11y)
+        val candidates = if (seen.isBlank()) emptyList() else listOf(seen)
+        val verdict = com.wangzan101.mika.core.macro.SideEffectGate.judge(
+            com.wangzan101.mika.core.macro.SideEffectGate.Signals(
+                expectedTarget = title,
+                candidates = candidates,
+                screenTexts = texts,
+            ),
+        )
         backHome(a11y)
-        if (seen.isBlank()) return "mismatch"
-        log("matched=" + seen.take(40))
-        return "ok"
+        log("verdict=$verdict texts=" + texts.take(8).joinToString("、"))
+        return when (verdict) {
+            com.wangzan101.mika.core.macro.SideEffectGate.Verdict.DONE -> {
+                log("matched=" + seen.take(40))
+                "ok"
+            }
+            com.wangzan101.mika.core.macro.SideEffectGate.Verdict.PENDING ->
+                "pending：还在审核/发布中，过一会儿再看"
+            com.wangzan101.mika.core.macro.SideEffectGate.Verdict.FAILED ->
+                "failed：看到失败信号（" + texts.filter { t ->
+                    com.wangzan101.mika.core.macro.SideEffectGate.NEGATIVE.any { t.contains(it, true) }
+                }.take(2).joinToString("、") + "）"
+            com.wangzan101.mika.core.macro.SideEffectGate.Verdict.WRONG_TARGET ->
+                "mismatch：作品列表里没有标题对得上的那条"
+            com.wangzan101.mika.core.macro.SideEffectGate.Verdict.UNVERIFIED -> "unknown"
+        }
     }
 
+    /**
+     * 标题匹配：归一化后要求**完整包含**。
+     *
+     * 以前是"两边各取前 6 个字互相包含"——两个不同作品的标题常常前 6 字一样
+     * （都是「今天给大家分享」开头），等于没核验。副作用动作宁可判没匹配上，
+     * 也不能把 A 作品当成 B 已发布。
+     */
     private fun matchTitle(seen: String, title: String): Boolean {
         val a = normalize(seen)
         val b = normalize(title)
         if (a.isEmpty() || b.isEmpty()) return false
-        return a.contains(b.take(6)) || b.contains(a.take(6))
+        return a.contains(b)
+    }
+
+    /** 收当前屏的短文字，交给 SideEffectGate 找否定/进行中/正面信号。 */
+    private fun screenTexts(a11y: ScreenAccessibility, limit: Int = 40): List<String> {
+        val root = runCatching { a11y.rootInActiveWindow }.getOrNull() ?: return emptyList()
+        val out = LinkedHashSet<String>()
+        fun walk(n: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 20 || out.size >= limit) return
+            n.text?.toString()?.trim()?.takeIf { it.isNotEmpty() && it.length <= 20 }?.let { out += it }
+            n.contentDescription?.toString()?.trim()?.takeIf { it.isNotEmpty() && it.length <= 20 }?.let { out += it }
+            for (i in 0 until n.childCount) {
+                runCatching { n.getChild(i) }.getOrNull()?.let { walk(it, depth + 1) }
+            }
+        }
+        walk(root, 0)
+        return out.toList()
     }
 
     private fun normalize(s: String) = s.replace(Regex("[\\s#，。,.!！?？:：;；\"'“”‘’…—]"), "")
