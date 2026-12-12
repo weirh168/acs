@@ -20,6 +20,25 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 发短信演练（验证副作用判据）：先由调用方把写信页打开并预填
+        //   adb shell am start -a android.intent.action.SENDTO -d "smsto:号码" --es sms_body "正文"
+        //   adb shell am broadcast ... --es op smssend --es to 185 7745 8585 --es expect "正文"
+        if (intent.getStringExtra("op") == "smssend") {
+            val to = intent.getStringExtra("to").orEmpty()
+            val expect = intent.getStringExtra("expect").orEmpty()
+            val pending = goAsync()
+            Thread {
+                try {
+                    val verdict = kotlinx.coroutines.runBlocking {
+                        SmsSendDrill.run(context.applicationContext, to, expect)
+                    }
+                    note(context, "smssend: $verdict")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 发消息演练：只发到「文件传输助手」（等于发给自己），不碰任何联系人
         //   adb shell am broadcast -a com.wangzan101.mika.action.MACRO_TEST -f 0x00000020 \
         //       --es op wechatsend --es text "自检：$RANDOM"
