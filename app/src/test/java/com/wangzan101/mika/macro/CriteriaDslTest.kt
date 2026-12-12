@@ -64,6 +64,24 @@ class CriteriaDslTest {
     }
 
     @Test
+    fun fileHashForBuildsUsableCriteria() {
+        val text = CriteriaDsl.fileHashFor("/sdcard/Download/a.md", "18b78a9e4975687851c3bce0bc77470f")
+        assertEquals("filehash:/sdcard/Download/a.md:18b78a9e49756878", text)
+        // 生成出来的必须能被自己解析回去
+        assertEquals(
+            Criteria.FileHash("/sdcard/Download/a.md", "18b78a9e49756878"),
+            CriteriaDsl.parse(text),
+        )
+    }
+
+    @Test
+    fun fileHashForRejectsBadInput() {
+        assertNull(CriteriaDsl.fileHashFor("", "18b78a9e49756878"))
+        assertNull(CriteriaDsl.fileHashFor("/sdcard/a.md", "xyz"))
+        assertNull(CriteriaDsl.fileHashFor("/sdcard/a.md", "18b78a9e"))
+    }
+
+    @Test
     fun brokenInputIsNullNotSomethingTruthy() {
         // 写坏了就是"没声明判据"，绝不猜
         assertNull(CriteriaDsl.parse(null))

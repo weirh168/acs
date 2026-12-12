@@ -67,6 +67,20 @@ object CriteriaDsl {
         return h to m
     }
 
+    /**
+     * 给界面按钮用：拿到"文件路径 + 它的 sha256"就生成一条文件指纹判据。
+     *
+     * 前缀默认取前 16 位：够区分（2^64），又短到能塞进表单。
+     * 指纹不合法就返回 null，界面据此提示"算不出来"，不要生成一条坏判据。
+     */
+    fun fileHashFor(path: String, sha256Hex: String, prefixLen: Int = 16): String? {
+        val p = path.trim()
+        val h = sha256Hex.trim().lowercase()
+        if (p.isEmpty() || h.length < prefixLen || prefixLen !in 8..64) return null
+        if (!h.all { it in "0123456789abcdef" }) return null
+        return "filehash:$p:${h.take(prefixLen)}"
+    }
+
     /** 反向：把判据写回文本（给界面显示/编辑用）。 */
     fun format(c: Criteria?): String? = when (c) {
         null -> null

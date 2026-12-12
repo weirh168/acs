@@ -84,4 +84,8 @@
     <string name="plans_copy">Salin sebagai jadwal baru</string>
     <string name="plans_fresh_thread">Chat baru setiap kali jalan (lebih cepat)</string>
     <string name="plans_criteria_mark">criteria set</string>
+    <string name="plans_criteria_pick_file">Pick a file…</string>
+    <string name="plans_criteria_pick_title">Pick a file to fingerprint</string>
+    <string name="plans_criteria_pick_empty">No text files in Download or Documents yet</string>
+    <string name="plans_criteria_pick_cancel">Cancel</string>
 </resources>

@@ -85,4 +85,8 @@
     <string name="plans_run_history">Run history</string>
     <string name="plans_copy">Copy as new plan</string>
     <string name="plans_criteria_mark">criteria set</string>
+    <string name="plans_criteria_pick_file">Pick a file…</string>
+    <string name="plans_criteria_pick_title">Pick a file to fingerprint</string>
+    <string name="plans_criteria_pick_empty">No text files in Download or Documents yet</string>
+    <string name="plans_criteria_pick_cancel">Cancel</string>
 </resources>

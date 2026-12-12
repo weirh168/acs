@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -70,11 +71,24 @@ fun PlanEditorDialog(
         mutableStateOf(original?.toPlanDraft() ?: initialDraft ?: newPlanDraft(System.currentTimeMillis()))
     }
     var attempted by remember(original?.id) { mutableStateOf(false) }
+    // 「选文件算指纹」的选择器开关
+    var pickingCriteria by remember(original?.id) { mutableStateOf(false) }
     val candidate = runCatching {
         editedTrigger(draft, original, newId, newThreadId, System.currentTimeMillis())
     }
     val preview = candidate.getOrNull()
 
+    if (pickingCriteria) {
+        CriteriaFilePicker(
+            onPick = { path, hash ->
+                // 只取前 16 位：够区分，又能塞进表单
+                com.wangzan101.mika.core.macro.CriteriaDsl.fileHashFor(path, hash)
+                    ?.let { draft = draft.copy(criteria = it) }
+                pickingCriteria = false
+            },
+            onDismiss = { pickingCriteria = false },
+        )
+    }
     MikaDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -179,6 +193,13 @@ fun PlanEditorDialog(
                             draft.criteria, { draft = draft.copy(criteria = it) },
                             tr(R.string.plans_criteria_optional), "plan-editor-criteria", singleLine = false,
                         )
+                        // 不想手写十六进制？选个文件，指纹自己算好填进来
+                        TextButton(
+                            onClick = { pickingCriteria = true },
+                            modifier = Modifier.padding(top = 2.dp),
+                        ) {
+                            Text(tr(R.string.plans_criteria_pick_file))
+                        }
                         if (draft.criteria.isNotBlank()) {
                             Spacer(Modifier.height(6.dp))
                             Text(

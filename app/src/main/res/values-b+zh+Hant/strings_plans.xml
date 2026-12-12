@@ -84,4 +84,8 @@
     <string name="plans_copy">複製為新計畫</string>
     <string name="plans_fresh_thread">每次執行開新對話（較快）</string>
     <string name="plans_criteria_mark">有判據</string>
+    <string name="plans_criteria_pick_file">選檔案自動算指紋…</string>
+    <string name="plans_criteria_pick_title">選一個檔案來算指紋</string>
+    <string name="plans_criteria_pick_empty">「下載」和「文件」裡還沒有文字檔案</string>
+    <string name="plans_criteria_pick_cancel">取消</string>
 </resources>

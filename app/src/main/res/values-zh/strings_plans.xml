@@ -84,4 +84,8 @@
     <string name="plans_run_history">执行记录</string>
     <string name="plans_copy">复制为新计划</string>
     <string name="plans_criteria_mark">有判据</string>
+    <string name="plans_criteria_pick_file">选文件自动算指纹…</string>
+    <string name="plans_criteria_pick_title">选一个文件来算指纹</string>
+    <string name="plans_criteria_pick_empty">「下载」和「文档」里还没有文本文件</string>
+    <string name="plans_criteria_pick_cancel">取消</string>
 </resources>

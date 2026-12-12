@@ -84,4 +84,8 @@
     <string name="plans_copy">새 일정으로 복제</string>
     <string name="plans_fresh_thread">실행할 때마다 새 채팅(더 빠름)</string>
     <string name="plans_criteria_mark">criteria set</string>
+    <string name="plans_criteria_pick_file">Pick a file…</string>
+    <string name="plans_criteria_pick_title">Pick a file to fingerprint</string>
+    <string name="plans_criteria_pick_empty">No text files in Download or Documents yet</string>
+    <string name="plans_criteria_pick_cancel">Cancel</string>
 </resources>
