@@ -33,6 +33,8 @@ class MacroTestReceiver : BroadcastReceiver() {
             val seen = MacroReplayer.screenLabels(a11y)
             val report = com.wangzan101.mika.core.macro.MacroOutcome.compare(expected, seen)
             note(context, "checkoutcome: ${report.verdict} ${report.summary()} | seen=${report.seen.joinToString("、")}")
+            // 分身用户里外部目录可能不可用，同时打一条 logcat，便于 adb 直接看
+            android.util.Log.i("MIKA-MACRO", "checkoutcome: ${report.verdict} ${report.summary()} | seen=${report.seen.joinToString("、")}")
             if (report.verdict != com.wangzan101.mika.core.macro.MacroOutcome.Verdict.PASS) {
                 MacroFailureLog.record(
                     context = context,
