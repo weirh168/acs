@@ -1301,7 +1301,14 @@ class TaskRun(
             if (!conditionCheck && provenance.origin == RunOrigin.Ui) {
                 QuickActions.tryRun(service, runSpec.goal)?.let { quick ->
                     com.wangzan101.mika.core.agent.LatencyTrace.mark("fastpath.done")
-                    return TaskState.Succeeded(quick.answer, verified = true, note = "快速路径:" + quick.action)
+                    // verified 由探针决定：没判据/没证据就是 false，不许自己填成功
+                    val note = buildString {
+                        append("快速路径:")
+                        append(quick.action)
+                        if (!quick.verified) append("（未核实）")
+                        quick.note?.let { append("；").append(it) }
+                    }
+                    return TaskState.Succeeded(quick.answer, verified = quick.verified, note = note)
                 }
             }
             val end = withContext(tally) { agent.run(runSpec, inbox) }

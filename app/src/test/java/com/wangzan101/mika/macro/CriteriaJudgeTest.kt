@@ -27,14 +27,27 @@ class CriteriaJudgeTest {
     }
 
     @Test
+    fun earlierExistingAlarmMakesItUnknownNotFailed() {
+        // 真机踩过：明天 08:22 已存在，再设 09:45 —— 安卓只暴露"最近那个"，
+        // 所以我们**看不到** 09:45。这是读不到，不是没做到，必须判 Unknown。
+        val r = CriteriaJudge.judge(
+            Criteria.Alarm(hour = 9, minute = 45),
+            Observed(alarmHour = 8, alarmMinute = 22),
+        )
+        assertEquals(Verdict.Unknown, r.verdict)
+        assertNotNull(r.retryHint)
+    }
+
+    @Test
     fun alarmMismatchSaysWhatItFound() {
+        // 系统的下一个闹钟比目标**晚**：说明目标根本没建上 → NotDone
         val r = CriteriaJudge.judge(
             Criteria.Alarm(hour = 7, minute = 30),
-            Observed(alarmHour = 6, alarmMinute = 0),
+            Observed(alarmHour = 9, alarmMinute = 0),
         )
         assertEquals(Verdict.NotDone, r.verdict)
         // 报错要能看懂"系统里现在是什么"
-        org.junit.Assert.assertTrue(r.detail.contains("06:00"))
+        org.junit.Assert.assertTrue(r.detail.contains("09:00"))
         org.junit.Assert.assertTrue(r.detail.contains("07:30"))
         assertNotNull(r.retryHint)
     }

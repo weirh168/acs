@@ -76,17 +76,31 @@ object CriteriaJudge {
     private fun judgeAlarm(c: Criteria.Alarm, o: Observed): Report {
         val h = o.alarmHour
         val m = o.alarmMinute
+        val want = "%02d:%02d".format(c.hour, c.minute)
         if (h == null || m == null) {
-            return Report(Verdict.NotDone, "系统里没有下一个闹钟", "换条路子：确认闹钟 App 真建了，或改用系统 API 建闹钟")
+            return Report(Verdict.NotDone, "系统里没有下一个闹钟（期望 $want）", "换条路子：确认闹钟 App 真收到了这个请求")
         }
+        val got = "%02d:%02d".format(h, m)
         if (h == c.hour && m == c.minute) {
-            return Report(Verdict.Done, "系统下一个闹钟是 %02d:%02d".format(h, m))
+            return Report(Verdict.Done, "系统下一个闹钟就是 $got")
         }
-        return Report(
-            Verdict.NotDone,
-            "系统的下一个闹钟是 %02d:%02d，不是 %02d:%02d".format(h, m, c.hour, c.minute),
-            "换条路子：可能被已有闹钟抢了下一个位置，先看已设列表",
-        )
+        // 安卓只暴露"最近的那个闹钟"。如果系统里已经有一个更早的闹钟占了位置，
+        // 我们**看不到**后来设的这个 —— 这是"读不到"，不是"没做到"。
+        // 真机上就吃过这个亏：明天 08:22 已存在，再设 09:45 会被判成失败。
+        val earlier = (h * 60 + m) < (c.hour * 60 + c.minute)
+        return if (earlier) {
+            Report(
+                Verdict.Unknown,
+                "系统里还有更早的闹钟 $got，安卓只暴露最近那个，无法确认 $want 是否已建好",
+                "换条路子：换个更早的时间试，或让用户确认闹钟列表里有没有 $want",
+            )
+        } else {
+            Report(
+                Verdict.NotDone,
+                "系统的下一个闹钟是 $got，期望 $want 没有出现",
+                "换条路子：确认闹钟 App 真的收到了请求（EXTRA_SKIP_UI 可能被机型忽略）",
+            )
+        }
     }
 
     private fun judgeFile(c: Criteria.FileExists, o: Observed): Report {

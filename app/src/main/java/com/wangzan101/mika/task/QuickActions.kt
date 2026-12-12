@@ -18,7 +18,19 @@ import java.util.Calendar
  * 规则判断在 [QuickRules](纯函数、可单测);这里只负责把判定结果落到系统 API 上。
  */
 object QuickActions {
-    data class Hit(val answer: String, val action: String)
+    /**
+     * 快路径的结果。
+     *
+     * [verified] 只能由**探针**写成 true：动作发出去了不等于做成了，
+     * 以前这里一律当成功（TaskRun 里写死 verified = true），正是"执行者自己填成功"。
+     * 没有判据的动作一律 verified=false，如实标成"未核实"。
+     */
+    data class Hit(
+        val answer: String,
+        val action: String,
+        val verified: Boolean = false,
+        val note: String? = null,
+    )
 
     private val SETTINGS_ACTION = mapOf(
         "wlan" to Settings.ACTION_WIFI_SETTINGS, "无线网络" to Settings.ACTION_WIFI_SETTINGS, "无线" to Settings.ACTION_WIFI_SETTINGS,
@@ -68,7 +80,30 @@ object QuickActions {
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
             )
             LatencyTrace.markOnce("fastpath.alarm")
-            Hit("闹钟已设为 " + String.format("%02d:%02d", at.get(Calendar.HOUR_OF_DAY), at.get(Calendar.MINUTE)), "alarm")
+            val h = at.get(Calendar.HOUR_OF_DAY)
+            val min = at.get(Calendar.MINUTE)
+            // 闹钟是异步落库的：给一点时间再读，最多等约 2 秒
+            var report = com.wangzan101.mika.macro.CriteriaProbe.check(
+                ctx, com.wangzan101.mika.core.macro.Criteria.Alarm(h, min),
+            )
+            repeat(4) {
+                if (report.verdict == com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done) return@repeat
+                Thread.sleep(500)
+                report = com.wangzan101.mika.macro.CriteriaProbe.check(
+                    ctx, com.wangzan101.mika.core.macro.Criteria.Alarm(h, min),
+                )
+            }
+            val ok = report.verdict == com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done
+            Hit(
+                answer = if (ok) {
+                    "闹钟已设为 " + String.format("%02d:%02d", h, min)
+                } else {
+                    "闹钟没设上：" + report.detail
+                },
+                action = "alarm",
+                verified = ok,
+                note = if (ok) null else report.retryHint,
+            )
         }
         "timer" -> {
             ctx.startActivity(
@@ -120,7 +155,12 @@ object QuickActions {
             }
             am.setStreamVolume(AudioManager.STREAM_MUSIC, next, 0)
             LatencyTrace.markOnce("fastpath.volume")
-            Hit("媒体音量已调整", "volume")
+            val got = am.getStreamVolume(AudioManager.STREAM_MUSIC)
+            Hit(
+                answer = if (got == next) "媒体音量已调到 $got" else "音量没调到位（现在是 $got，想调成 $next）",
+                action = "volume",
+                verified = got == next,
+            )
         }
         "camera" -> {
             ctx.startActivity(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
@@ -152,7 +192,21 @@ object QuickActions {
             val launch = pm.getLaunchIntentForPackage(hit.packageName) ?: return null
             ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             LatencyTrace.markOnce("fastpath.open")
-            Hit("已打开" + hit.loadLabel(pm), "open")
+            // 点开不等于打开了：读前台包名，最多等 2 秒
+            var front: String? = null
+            repeat(10) {
+                front = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                    ?.rootInActiveWindow?.packageName?.toString()
+                if (front == hit.packageName) return@repeat
+                Thread.sleep(200)
+            }
+            val opened = front == hit.packageName
+            Hit(
+                answer = if (opened) "已打开" + hit.loadLabel(pm) else "没打开" + hit.loadLabel(pm) + "（前台是 " + front + "）",
+                action = "open",
+                verified = opened,
+                note = if (opened) null else "换条路子：确认该应用可启动，或先回到桌面再点",
+            )
         }
         else -> null
     }
