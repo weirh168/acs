@@ -82,16 +82,32 @@ object QuickActions {
             LatencyTrace.markOnce("fastpath.alarm")
             val h = at.get(Calendar.HOUR_OF_DAY)
             val min = at.get(Calendar.MINUTE)
-            // 闹钟是异步落库的：给一点时间再读，最多等约 2 秒
-            var report = com.wangzan101.mika.macro.CriteriaProbe.check(
-                ctx, com.wangzan101.mika.core.macro.Criteria.Alarm(h, min),
-            )
-            repeat(4) {
-                if (report.verdict == com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done) return@repeat
-                Thread.sleep(500)
-                report = com.wangzan101.mika.macro.CriteriaProbe.check(
-                    ctx, com.wangzan101.mika.core.macro.Criteria.Alarm(h, min),
+            val criteria = com.wangzan101.mika.core.macro.Criteria.Alarm(h, min)
+
+            // 验一次：最多等约 2 秒（闹钟是异步落库的）
+            fun attempt(): com.wangzan101.mika.core.macro.CriteriaJudge.Report {
+                var r = com.wangzan101.mika.macro.CriteriaProbe.check(ctx, criteria)
+                repeat(4) {
+                    if (r.verdict == com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done) return@repeat
+                    Thread.sleep(500)
+                    r = com.wangzan101.mika.macro.CriteriaProbe.check(ctx, criteria)
+                }
+                return r
+            }
+            var report = attempt()
+
+            // 复核没过 → **换条路子重试一次**（重新发一次请求，而不是原地干等）
+            if (report.verdict != com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done) {
+                com.wangzan101.mika.core.agent.LatencyTrace.markOnce("fastpath.alarm.retry")
+                ctx.startActivity(
+                    Intent(AlarmClock.ACTION_SET_ALARM)
+                        .putExtra(AlarmClock.EXTRA_HOUR, h)
+                        .putExtra(AlarmClock.EXTRA_MINUTES, min)
+                        .putExtra(AlarmClock.EXTRA_SKIP_UI, true)
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 )
+                Thread.sleep(800)
+                report = attempt()
             }
             val ok = report.verdict == com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done
             Hit(
@@ -193,12 +209,22 @@ object QuickActions {
             ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
             LatencyTrace.markOnce("fastpath.open")
             // 点开不等于打开了：读前台包名，最多等 2 秒
-            var front: String? = null
-            repeat(10) {
-                front = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
-                    ?.rootInActiveWindow?.packageName?.toString()
-                if (front == hit.packageName) return@repeat
-                Thread.sleep(200)
+            fun waitFront(): String? {
+                var f: String? = null
+                repeat(10) {
+                    f = com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                        ?.rootInActiveWindow?.packageName?.toString()
+                    if (f == hit.packageName) return@repeat
+                    Thread.sleep(200)
+                }
+                return f
+            }
+            var front = waitFront()
+            if (front != hit.packageName) {
+                // 换条路子：再启动一次（有些机型第一次启动会被系统拦）
+                runCatching { ctx.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+                Thread.sleep(600)
+                front = waitFront()
             }
             val opened = front == hit.packageName
             Hit(
