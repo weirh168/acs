@@ -1,14 +1,14 @@
 package com.wangzan101.mika.voice
 
-import android.media.MediaPlayer
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTrack
 import android.util.Log
-import java.io.File
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import okhttp3.FormBody
+import java.util.concurrent.TimeUnit
+import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -23,18 +23,26 @@ import org.json.JSONObject
  * ## 为什么是第二个服务
  *
  * 实时同传只出 29 种语言的译文语音，四川话/粤语这类方言音色做不到。
- * CosyVoice（百炼的语音合成）有方言音色，所以这里单独接一条合成链路：
+ * CosyVoice（百炼的语音合成）有方言音色，所以这里单独接一条合成链路。
  *
- * ```
- * 同传出译文文字 ──▶ CosyVoice 合成（方言音色）──▶ MediaPlayer 播
- * ```
+ * ## 延迟是怎么降下来的（第一版慢半拍，这里改了三处）
  *
- * 用法上必须二选一：走方言配音时**关掉同传自带的译文语音**，否则两路声音打架。
+ * 第一版每句都「新建 WebSocket + TLS 握手 → 等整句合成完 → 写 mp3 文件 → MediaPlayer 解码再播」，
+ * 一句从封段到出声 1 秒往上。慢的不是模型，是这三段等待：
+ *
+ * | 改之前 | 改之后 | 省掉的 |
+ * | --- | --- | --- |
+ * | 每句新建 WS（含 TLS） | **连接复用**，一句话一个 task | 200~600 ms |
+ * | 等 `task-finished` 收完整个 mp3 | **边收边播**，首包就出声 | 整句合成时长差 |
+ * | mp3 落盘 + MediaPlayer 解码 | **pcm 直写 AudioTrack** | 50~150 ms |
+ *
+ * 另外把「上一句还在播就丢掉这句」换成**短队列**：宁可晚半句，也不要漏句。
  *
  * ## 协议（实测跑通）
  *
  * `wss://dashscope.aliyuncs.com/api-ws/v1/inference`
- * `run-task` → `continue-task`（文本）→ `finish-task` → 收二进制音频帧（mp3）。
+ * 一条连接上可以连续开多个任务：
+ * `run-task` → `task-started` → `continue-task`（文本）→ `finish-task` → 二进制音频帧 → `task-finished`
  */
 internal class DialectVoice(
     private val apiKey: () -> String,
@@ -47,6 +55,10 @@ internal class DialectVoice(
         private const val URL = "wss://dashscope.aliyuncs.com/api-ws/v1/inference"
         // 方言音色在 v3 上更全（粤语、多方言只有 v3 有）；v3-flash 便宜且够快
         private const val MODEL = "cosyvoice-v3-flash"
+        private const val RATE = 24000
+
+        /** 待播队列上限：超过就丢最旧的（落后太多比漏一句更难受）。 */
+        private const val MAX_QUEUE = 3
 
         /**
          * 方言音色（名字来自百炼官方音色列表，v3 家族上实测都能出声）。
@@ -64,165 +76,285 @@ internal class DialectVoice(
             "longlaotie_v3" to "龙老铁 · 东北话男",
             "longshange_v3" to "龙陕哥 · 陕西话男",
             "longanmin_v3" to "龙安闽 · 闽南话女",
-            "longxiaochun_v3" to "龙小淳 · 普通话女",
+            "longxiaochun_v3" to "龙小春 · 普通话女",
         )
     }
 
-    private val http = OkHttpClient.Builder().build()
+    private val http = OkHttpClient.Builder()
+        .pingInterval(20, TimeUnit.SECONDS) // 空闲连接别被中间设备掐掉，掐了又要重连
+        .build()
     private val io = Executors.newSingleThreadExecutor()
-    private var player: MediaPlayer? = null
-    private val busy = AtomicBoolean(false)
 
-    /** 合成并播放一句；前一句没播完就丢掉这句，避免越说越落后。 */
+    @Volatile private var ws: WebSocket? = null
+    @Volatile private var connectLatch = CountDownLatch(1)
+
+    /** 当前这一个任务的回调（连接复用后靠它把音频帧分给对应任务）。 */
+    @Volatile private var active: Task? = null
+
+    private val queue = ArrayDeque<String>()
+    private var pumping = false
+
+    private var track: AudioTrack? = null
+    private var pcmFormat = true // pcm 播放；万一服务端不认这个格式会自动退回 mp3
+
+    /** 合成并播放一句。前一句没播完就排队，最多排 3 句。 */
     fun speak(text: String) {
         if (text.isBlank()) return
-        if (!busy.compareAndSet(false, true)) {
-            Log.i(TAG, "方言配音：上一句还在播，跳过这句")
-            return
+        synchronized(queue) {
+            if (queue.size >= MAX_QUEUE) {
+                val dropped = queue.removeFirst()
+                Log.w(TAG, "方言配音：排队超限，丢掉最早一句「${dropped.take(12)}」")
+            }
+            queue.addLast(text)
+            if (pumping) return
+            pumping = true
         }
-        io.execute {
-            try {
-                val bytes = kotlinx.coroutines.runBlocking { synth(text) }
-                if (bytes.isEmpty()) {
-                    Log.w(TAG, "方言配音：合成回来是空的")
-                    return@execute
-                }
-                Log.i(TAG, "方言配音：合成成功 ${bytes.size} 字节，音色=${voice()}")
-                val f = File.createTempFile("tts-", ".mp3")
-                f.writeBytes(bytes)
-                play(f)
-            } catch (e: Exception) {
-                Log.w(TAG, "方言配音失败：${e.message}")
-            } finally {
-                busy.set(false)
+        io.execute { pump() }
+    }
+
+    private fun pump() {
+        while (true) {
+            val next = synchronized(queue) { queue.removeFirstOrNull() } ?: break
+            runCatching { speakOne(next) }
+                .onFailure { Log.w(TAG, "方言配音失败：${it.message}") }
+        }
+        // 收尾要在锁里判：刚判空的同时又进来一句，就得自己接着干，
+        // 否则那句会一直躺在队列里没人取（第一版就这么丢过句子）
+        val again = synchronized(queue) {
+            if (queue.isEmpty()) {
+                pumping = false
+                false
+            } else {
+                true
             }
         }
+        if (again) pump()
     }
 
     fun stop() {
-        runCatching { player?.stop() }
-        runCatching { player?.release() }
-        player = null
+        synchronized(queue) { queue.clear() }
+        active?.cancel()
+        active = null
+        runCatching { ws?.close(1000, null) }
+        ws = null
+        runCatching { track?.pause(); track?.flush(); track?.release() }
+        track = null
     }
 
-    private fun play(file: File) {
-        with(MediaPlayer()) {
-            runCatching {
-                // 全双工时这条也得走通话路径，否则它不在 AEC 的参考信号里，等于白念
-                runCatching {
-                    setAudioAttributes(InterpretDuplex.playbackAttributes(InterpretDuplex.on))
+    // ---------------------------------------------------------------- 合成
+
+    private fun speakOne(text: String) {
+        val started = System.currentTimeMillis()
+        if (!ensureConnected()) return
+
+        val taskId = UUID.randomUUID().toString()
+        val task = Task()
+        active = task
+        try {
+            task.send(
+                JSONObject().apply {
+                    put("header", JSONObject().apply {
+                        put("action", "run-task")
+                        put("task_id", taskId)
+                        put("streaming", "duplex")
+                    })
+                    put("payload", JSONObject().apply {
+                        put("task_group", "audio")
+                        put("task", "tts")
+                        put("function", "SpeechSynthesizer")
+                        put("model", MODEL)
+                        put("parameters", JSONObject().apply {
+                            put("text_type", "PlainText")
+                            put("voice", voice())
+                            put("format", if (pcmFormat) "pcm" else "mp3")
+                            put("sample_rate", RATE)
+                        })
+                        put("input", JSONObject())
+                    })
+                }.toString(),
+            )
+            if (!task.awaitStarted(4000)) {
+                Log.w(TAG, "方言配音：task-started 超时")
+                return
+            }
+            task.markStart(started)
+            task.send(
+                JSONObject().apply {
+                    put("header", JSONObject().apply {
+                        put("action", "continue-task")
+                        put("task_id", taskId)
+                        put("streaming", "duplex")
+                    })
+                    put("payload", JSONObject().apply {
+                        put("input", JSONObject().apply { put("text", text) })
+                    })
+                }.toString(),
+            )
+            task.send(
+                JSONObject().apply {
+                    put("header", JSONObject().apply {
+                        put("action", "finish-task")
+                        put("task_id", taskId)
+                        put("streaming", "duplex")
+                    })
+                    put("payload", JSONObject().apply { put("input", JSONObject()) })
+                }.toString(),
+            )
+            task.awaitFinished(30000)
+            Log.i(TAG, "方言配音：首包 ${task.firstByteMs} ms，全句 ${System.currentTimeMillis() - started} ms，音色=${voice()}")
+        } finally {
+            active = null
+        }
+    }
+
+    /** 连接复用：有活着的就留着，没有才连。 */
+    private fun ensureConnected(): Boolean {
+        if (ws != null) return true
+        connectLatch = CountDownLatch(1) // 断线重连要换一把新的锁
+        val key = apiKey()
+        if (key.isBlank()) return false
+
+        // 少这个头就是 401：WebSocket 不会替你带鉴权
+        val req = Request.Builder().url(URL).header("Authorization", "bearer $key").build()
+        val fresh = http.newWebSocket(req, listener)
+        ws = fresh
+        // 首次连接要等 TLS + 握手，之后都走复用
+        val ok = runCatching { connectLatch.await(8, TimeUnit.SECONDS) }.getOrDefault(false)
+        if (!ok) Log.w(TAG, "方言配音：连接超时")
+        return ok
+    }
+
+    private val listener = object : WebSocketListener() {
+        override fun onOpen(webSocket: WebSocket, response: Response) {
+            Log.i(TAG, "方言配音：连接就绪（后续复用它）")
+            ws = webSocket
+        }
+
+        override fun onMessage(webSocket: WebSocket, text: String) {
+            val ev = runCatching {
+                JSONObject(text).optJSONObject("header")?.optString("event").orEmpty()
+            }.getOrDefault("")
+            when (ev) {
+                "task-started" -> active?.onStarted()
+                "task-finished" -> active?.onFinished()
+                "task-failed" -> {
+                    val code = runCatching {
+                        JSONObject(text).optJSONObject("header")?.optString("error_code").orEmpty()
+                    }.getOrDefault("")
+                    Log.w(TAG, "方言配音任务失败($code)：$text")
+                    // 不认 pcm 就退回 mp3，下一条自动换格式
+                    if (pcmFormat && (code == "InvalidParameter" || text.contains("format"))) {
+                        pcmFormat = false
+                        Log.w(TAG, "方言配音：pcm 不被接受，退回 mp3")
+                    }
+                    active?.onFinished()
                 }
-                setDataSource(file.absolutePath)
-                setOnCompletionListener {
-                    it.release()
-                    player = null
-                    file.delete()
-                }
-                setOnPreparedListener { Log.i("MIKA-INTERP", "方言配音：开始播放") }
-                prepare()
-                start()
-                player = this
-            }.onFailure {
-                release()
-                file.delete()
+            }
+        }
+
+        override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
+            active?.onAudio(bytes.toByteArray())
+        }
+
+        override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+            if (ws === webSocket) {
+                Log.w(TAG, "方言配音连接断开：${t.message}")
+                ws = null
+                connectLatch.countDown() // 让等待方别干等
             }
         }
     }
 
-    /** 一次合成：拿完整 mp3 字节。 */
-    private suspend fun synth(text: String): ByteArray = withContext(Dispatchers.IO) {
-        val key = apiKey()
-        if (key.isBlank()) return@withContext ByteArray(0)
-        val out = java.io.ByteArrayOutputStream()
-        val done = java.util.concurrent.CountDownLatch(1)
-        val finished = java.util.concurrent.atomic.AtomicBoolean(false)
-        val taskId = UUID.randomUUID().toString()
-        // 少这个头就是 401：WebSocket 不会替你带鉴权
-        val req = Request.Builder()
-            .url(URL)
-            .header("Authorization", "bearer $key")
-            .build()
-        val ws = http.newWebSocket(req, object : WebSocketListener() {
-            override fun onOpen(webSocket: WebSocket, response: Response) {
-                webSocket.send(
-                    JSONObject().apply {
-                        put("header", JSONObject().apply {
-                            put("action", "run-task")
-                            put("task_id", taskId)
-                            put("streaming", "duplex")
-                        })
-                        put("payload", JSONObject().apply {
-                            put("task_group", "audio")
-                            put("task", "tts")
-                            put("function", "SpeechSynthesizer")
-                            put("model", MODEL)
-                            put("parameters", JSONObject().apply {
-                                put("text_type", "PlainText")
-                                put("voice", voice())
-                                put("format", "mp3")
-                                put("sample_rate", 24000)
-                            })
-                            put("input", JSONObject())
-                        })
-                    }.toString(),
-                )
-            }
+    // ---------------------------------------------------------------- 播放
 
-            override fun onMessage(webSocket: WebSocket, text: String) {
-                val ev = runCatching {
-                    JSONObject(text).optJSONObject("header")?.optString("event").orEmpty()
-                }.getOrDefault("")
-                when (ev) {
-                    "task-started" -> {
-                        webSocket.send(
-                            JSONObject().apply {
-                                put("header", JSONObject().apply {
-                                    put("action", "continue-task")
-                                    put("task_id", taskId)
-                                    put("streaming", "duplex")
-                                })
-                                put("payload", JSONObject().apply {
-                                    put("input", JSONObject().apply { put("text", text) })
-                                })
-                            }.toString(),
-                        )
-                        webSocket.send(
-                            JSONObject().apply {
-                                put("header", JSONObject().apply {
-                                    put("action", "finish-task")
-                                    put("task_id", taskId)
-                                    put("streaming", "duplex")
-                                })
-                                put("payload", JSONObject().apply { put("input", JSONObject()) })
-                            }.toString(),
-                        )
-                    }
-                    "task-finished" -> {
-                        finished.set(true)
-                        done.countDown()
-                        webSocket.close(1000, null)
-                    }
-                    "task-failed" -> {
-                        finished.set(true)
-                        Log.w(TAG, "方言配音任务失败：$text")
-                        done.countDown()
-                        webSocket.close(1000, null)
-                    }
-                }
-            }
+    /**
+     * pcm 直写 AudioTrack：收到多少播多少，不等整句。
+     * 全双工时走通话路径，否则它不在 AEC 的参考信号里，等于白念。
+     */
+    private fun writePcm(bytes: ByteArray) {
+        if (!pcmFormat) return
+        var t = track
+        if (t == null) {
+            val min = AudioTrack.getMinBufferSize(RATE, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            t = runCatching {
+                AudioTrack.Builder()
+                    .setAudioAttributes(
+                        InterpretDuplex.playbackAttributes(InterpretDuplex.on),
+                    )
+                    .setAudioFormat(
+                        AudioFormat.Builder()
+                            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                            .setSampleRate(RATE)
+                            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                            .build(),
+                    )
+                    .setBufferSizeInBytes(maxOf(min, RATE / 2))
+                    .setTransferMode(AudioTrack.MODE_STREAM)
+                    .build()
+                    .also { it.play() }
+            }.getOrNull()
+            track = t
+        }
+        t?.let { runCatching { it.write(bytes, 0, bytes.size) } }
+    }
 
-            override fun onMessage(webSocket: WebSocket, bytes: ByteString) {
-                out.write(bytes.toByteArray())
-            }
+    /** 一个合成任务的簿记：等开始、等结束、记首包时刻。 */
+    private inner class Task {
+        private val started = CountDownLatch(1)
+        private val finished = CountDownLatch(1)
+        @Volatile private var t0 = 0L
+        @Volatile var firstByteMs = -1L
+            private set
+        private var mp3 = java.io.ByteArrayOutputStream()
 
-            override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
-                // 任务已经收尾后我们自己 close，会走到这里报 "Socket is closed"，那不是错
-                if (!finished.get()) Log.w(TAG, "方言配音连接失败：${t.message}")
-                done.countDown()
+        fun send(payload: String) {
+            ws?.send(payload)
+        }
+
+        fun onStarted() = started.countDown()
+
+        fun markStart(startedAt: Long) {
+            t0 = startedAt
+        }
+
+        fun onAudio(bytes: ByteArray) {
+            if (firstByteMs < 0 && t0 > 0) firstByteMs = System.currentTimeMillis() - t0
+            if (pcmFormat) {
+                writePcm(bytes)
+            } else {
+                mp3.write(bytes) // 退回 mp3 时先攒着，收完再解码播
             }
-        })
-        done.await(20, java.util.concurrent.TimeUnit.SECONDS)
-        runCatching { ws.cancel() }
-        out.toByteArray()
+        }
+
+        fun onFinished() {
+            if (!pcmFormat && mp3.size() > 0) {
+                playMp3(mp3.toByteArray())
+                mp3 = java.io.ByteArrayOutputStream()
+            }
+            finished.countDown()
+        }
+
+        fun awaitStarted(ms: Long) = runCatching { started.await(ms, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+
+        fun awaitFinished(ms: Long) = runCatching { finished.await(ms, TimeUnit.MILLISECONDS) }.getOrDefault(false)
+
+        fun cancel() {
+            started.countDown()
+            finished.countDown()
+        }
+    }
+
+    /** 兜底：服务端只给 mp3 时还是走 MediaPlayer（慢一点，但能出声）。 */
+    private fun playMp3(bytes: ByteArray) {
+        runCatching {
+            val f = java.io.File.createTempFile("tts-", ".mp3")
+            f.writeBytes(bytes)
+            val p = android.media.MediaPlayer()
+            p.setAudioAttributes(InterpretDuplex.playbackAttributes(InterpretDuplex.on))
+            p.setDataSource(f.absolutePath)
+            p.setOnCompletionListener { it.release(); f.delete() }
+            p.prepare()
+            p.start()
+        }.onFailure { Log.w(TAG, "方言配音：mp3 兜底播放失败 ${it.message}") }
     }
 }
