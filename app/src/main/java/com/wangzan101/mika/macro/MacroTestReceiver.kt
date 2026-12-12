@@ -20,6 +20,41 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 判据自检：--es op criteria --es kind file|alarm|screen
+        //   file:   --es path /sdcard/x.md --ei minBytes 1
+        //   alarm:  --ei hour 7 --ei minute 30
+        //   screen: --es label "发送"
+        if (intent.getStringExtra("op") == "criteria") {
+            val kind = intent.getStringExtra("kind").orEmpty()
+            val criteria = when (kind) {
+                "file" -> com.wangzan101.mika.core.macro.Criteria.FileExists(
+                    intent.getStringExtra("path").orEmpty(),
+                    intent.getIntExtra("minBytes", 1).toLong(),
+                )
+                "alarm" -> com.wangzan101.mika.core.macro.Criteria.Alarm(
+                    intent.getIntExtra("hour", -1),
+                    intent.getIntExtra("minute", -1),
+                )
+                "screen" -> com.wangzan101.mika.core.macro.Criteria.ScreenNode(
+                    intent.getStringExtra("label").orEmpty(),
+                )
+                else -> {
+                    note(context, "criteria: 不认识的 kind=$kind")
+                    return
+                }
+            }
+            val pending = goAsync()
+            Thread {
+                try {
+                    val report = CriteriaProbe.check(context.applicationContext, criteria)
+                    note(context, "criteria: ${report.verdict} ${report.detail}")
+                    android.util.Log.i("MIKA-CRITERIA", "${report.verdict} ${report.detail}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 发短信演练（验证副作用判据）：先由调用方把写信页打开并预填
         //   adb shell am start -a android.intent.action.SENDTO -d "smsto:号码" --es sms_body "正文"
         //   adb shell am broadcast ... --es op smssend --es to 185 7745 8585 --es expect "正文"

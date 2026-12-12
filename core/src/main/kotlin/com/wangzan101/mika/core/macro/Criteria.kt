@@ -1,0 +1,122 @@
+package com.wangzan101.mika.core.macro
+
+/**
+ * 一条自动化的**成功判据**：写清楚"世界的哪个可观测状态变了才算做成"。
+ *
+ * 为什么要有它：任务的完成状态一直是模型自己说的。
+ * 说"我发出去了"、"我设好闹钟了"，都没有独立证据。这里把"做成"翻译成
+ * 机器能读的东西——系统里的闹钟、磁盘上的文件、屏幕上的控件、会话里的一条消息。
+ *
+ * 判据由**执行者之外**的一步去读（[CriteriaProbe]），执行者无权填"成功"。
+ */
+sealed interface Criteria {
+
+    /** 设闹钟：系统的"下一个闹钟"里应该有这个时间。 */
+    data class Alarm(val hour: Int, val minute: Int, val label: String? = null) : Criteria
+
+    /** 写文件：文件存在且不小于 [minBytes]。 */
+    data class FileExists(val path: String, val minBytes: Long = 1) : Criteria
+
+    /** 界面到位：当前屏上应该出现 [label] 这个控件/文字。 */
+    data class ScreenNode(val label: String) : Criteria
+
+    /** 发消息：目标会话里应该出现 [text]。 */
+    data class Message(val target: String, val text: String) : Criteria
+}
+
+/**
+ * 探针读回来的**观测事实**。执行者只负责产生它，不能改写成"成功"。
+ */
+data class Observed(
+    /** 闹钟：读到的下一个闹钟（本地时间），没有则为 null。 */
+    val alarmHour: Int? = null,
+    val alarmMinute: Int? = null,
+    /** 文件：是否存在、多大。 */
+    val fileExists: Boolean? = null,
+    val fileBytes: Long? = null,
+    /** 屏幕上读到的文字。 */
+    val screenTexts: List<String> = emptyList(),
+    /** 读探针本身是否成功（权限不足、接口抛异常时为 false）。 */
+    val readOk: Boolean = true,
+    /** 读失败的原因，给用户看。 */
+    val readError: String? = null,
+)
+
+/**
+ * 判据裁决：拿 [Criteria] 与 [Observed] 对比。
+ *
+ * 只有三种结论，和任务状态一一对应：
+ * - [Verdict.Done]     证据齐了
+ * - [Verdict.NotDone]  证据明确不符（说明卡在哪）
+ * - [Verdict.Unknown]  读不到证据——**不能算成功**
+ */
+object CriteriaJudge {
+
+    enum class Verdict { Done, NotDone, Unknown }
+
+    data class Report(
+        val verdict: Verdict,
+        val detail: String,
+        /** 建议的"换条路子"提示，失败时才非空。 */
+        val retryHint: String? = null,
+    )
+
+    fun judge(criteria: Criteria, observed: Observed): Report {
+        if (!observed.readOk) {
+            return Report(Verdict.Unknown, observed.readError ?: "探针读不到真实状态，无法判定")
+        }
+        return when (criteria) {
+            is Criteria.Alarm -> judgeAlarm(criteria, observed)
+            is Criteria.FileExists -> judgeFile(criteria, observed)
+            is Criteria.ScreenNode -> judgeScreen(criteria, observed)
+            is Criteria.Message -> judgeMessage(criteria, observed)
+        }
+    }
+
+    private fun judgeAlarm(c: Criteria.Alarm, o: Observed): Report {
+        val h = o.alarmHour
+        val m = o.alarmMinute
+        if (h == null || m == null) {
+            return Report(Verdict.NotDone, "系统里没有下一个闹钟", "换条路子：确认闹钟 App 真建了，或改用系统 API 建闹钟")
+        }
+        if (h == c.hour && m == c.minute) {
+            return Report(Verdict.Done, "系统下一个闹钟是 %02d:%02d".format(h, m))
+        }
+        return Report(
+            Verdict.NotDone,
+            "系统的下一个闹钟是 %02d:%02d，不是 %02d:%02d".format(h, m, c.hour, c.minute),
+            "换条路子：可能被已有闹钟抢了下一个位置，先看已设列表",
+        )
+    }
+
+    private fun judgeFile(c: Criteria.FileExists, o: Observed): Report {
+        if (o.fileExists != true) {
+            return Report(Verdict.NotDone, "文件不存在：${c.path}", "换条路子：确认路径可写、目录存在")
+        }
+        val bytes = o.fileBytes ?: 0L
+        if (bytes < c.minBytes) {
+            return Report(Verdict.NotDone, "文件只有 $bytes 字节（要求 ≥ ${c.minBytes}）：${c.path}", "换条路子：写入可能被截断，重写一次")
+        }
+        return Report(Verdict.Done, "文件存在且 $bytes 字节：${c.path}")
+    }
+
+    private fun judgeScreen(c: Criteria.ScreenNode, o: Observed): Report {
+        val hit = o.screenTexts.any { MacroLabelMatcher.same(c.label, it) }
+        if (hit) return Report(Verdict.Done, "屏幕上出现了「${c.label}」")
+        val seen = o.screenTexts.take(6).joinToString("、")
+        return Report(
+            Verdict.NotDone,
+            "屏幕上没有「${c.label}」（看到的是：$seen）",
+            "换条路子：目标页可能换了文案，先看录制时的写法",
+        )
+    }
+
+    private fun judgeMessage(c: Criteria.Message, o: Observed): Report {
+        // 这里只做"文字在不在屏上"的弱判定；强判定走 SideEffectGate（否定信号/对象唯一）
+        val hasText = o.screenTexts.any { it.contains(c.text) || MacroLabelMatcher.same(c.text, it) }
+        if (!hasText) {
+            return Report(Verdict.NotDone, "会话「${c.target}」里没看到这条内容", "换条路子：确认发送按钮真按到了")
+        }
+        return Report(Verdict.Done, "会话「${c.target}」里出现了这条内容")
+    }
+}
