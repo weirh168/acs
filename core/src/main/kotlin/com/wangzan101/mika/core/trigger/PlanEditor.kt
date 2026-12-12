@@ -21,6 +21,9 @@ enum class PlanValidation {
     InvalidZone,
     InvalidWeekdays,
     InvalidCooldown,
+
+    /** 判据写法不认识（见 CriteriaDsl：alarm:HH:mm / file:path / screen:文字 / msg:会话:内容）。 */
+    InvalidCriteria,
 }
 
 class PlanValidationException(val reason: PlanValidation) : IllegalArgumentException(reason.name)
@@ -42,6 +45,13 @@ data class PlanDraft(
     val cooldownMinutes: String = "",
     /** 每次新开对话(默认开):不带历史,跑得快。关掉则沿用同一个对话。 */
     val freshThread: Boolean = true,
+    /**
+     * 成功判据（CriteriaDsl 写法，留空=不声明）。
+     *
+     * 声明后，这条计划跑完由探针去系统里读真实状态判断做没做成，
+     * 而不是听模型自己说"我做好了"。
+     */
+    val criteria: String = "",
 )
 
 private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
@@ -90,6 +100,7 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
         notifyWhen = notifyWhen,
         cooldownMinutes = cooldownMs?.let { (it / 60_000).toString() }.orEmpty(),
         freshThread = freshThread,
+        criteria = criteria.orEmpty(),
     )
 }
 
@@ -177,6 +188,13 @@ fun editedTrigger(
         if (minutes == null || minutes !in 1..525_600) invalid(PlanValidation.InvalidCooldown)
         minutes * 60_000
     } else null
+    // 判据：留空=不声明；写了就必须能解析，否则表单上直接报错，别存进去
+    val criteriaText = draft.criteria.trim().ifEmpty { null }
+    if (criteriaText != null &&
+        com.wangzan101.mika.core.macro.CriteriaDsl.parse(criteriaText) == null
+    ) {
+        invalid(PlanValidation.InvalidCriteria)
+    }
     val reminderText = content.takeIf { draft.reminder }
     val base = original ?: TriggerDefinition(newId, newThreadId, content, nextAt, source = source)
     val updated = base.copy(
@@ -194,6 +212,7 @@ fun editedTrigger(
         notifyWhen = draft.notifyWhen,
         cooldownMs = cooldownMs,
         freshThread = draft.freshThread,
+        criteria = criteriaText,
     )
     return if (original == null) updated else updated.withConditionHistoryFrom(original)
 }

@@ -36,6 +36,9 @@
     <string name="plans_clock">Местное время (через запятую)</string>
     <string name="plans_zone">Идентификатор часового пояса</string>
     <string name="plans_condition_optional">Условие (необязательно)</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">При изменении</string>
     <string name="plans_notify_each">Каждый раз</string>
     <string name="plans_cooldown_minutes">Минимум минут между запусками (необязательно)</string>

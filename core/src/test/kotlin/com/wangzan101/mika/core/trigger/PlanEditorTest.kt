@@ -13,6 +13,28 @@ class PlanEditorTest {
 
     private fun draft() = newPlanDraft(now, java.time.ZoneId.of(zone)).copy(content = "check the weather")
 
+    @Test fun criteriaIsSavedAndReadBack() {
+        // 用户在计划里写了判据，就要原样存下来，并在编辑时能读回表单
+        val saved = editedTrigger(draft().copy(criteria = "file:/sdcard/Download/a.md:100"), null, "p1", "t1", now)
+        assertEquals("file:/sdcard/Download/a.md:100", saved.criteria)
+        assertEquals("file:/sdcard/Download/a.md:100", saved.toPlanDraft().criteria)
+    }
+
+    @Test fun blankCriteriaMeansNoCriteria() {
+        // 留空 = 不声明判据，老行为；别存成空字符串
+        val saved = editedTrigger(draft().copy(criteria = "   "), null, "p2", "t2", now)
+        assertNull(saved.criteria)
+    }
+
+    @Test fun unknownCriteriaIsRejectedOnSave() {
+        // 写错必须在表单上被拦住，不能悄悄存进去变成一个永远判不了的计划
+        val e = runCatching {
+            editedTrigger(draft().copy(criteria = "bogus:whatever"), null, "p3", "t3", now)
+        }.exceptionOrNull()
+        assertTrue(e is PlanValidationException)
+        assertEquals(PlanValidation.InvalidCriteria, (e as PlanValidationException).reason)
+    }
+
     @Test fun copyingWeeklyPlanKeepsRulesButStartsPausedWithFreshHistory() {
         val original = TriggerDefinition(
             "plan", "thread", "goal", now, conditionGoal = "condition", idleOnly = true,

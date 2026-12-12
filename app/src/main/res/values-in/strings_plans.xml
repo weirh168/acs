@@ -36,6 +36,9 @@
     <string name="plans_clock">Waktu setempat (pisahkan dengan koma)</string>
     <string name="plans_zone">ID zona waktu</string>
     <string name="plans_condition_optional">Kondisi (opsional)</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">Saat berubah</string>
     <string name="plans_notify_each">Setiap kali</string>
     <string name="plans_cooldown_minutes">Menit minimum antar-eksekusi (opsional)</string>

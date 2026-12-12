@@ -36,6 +36,9 @@
     <string name="plans_clock">現地時刻（カンマ区切り）</string>
     <string name="plans_zone">タイムゾーン ID</string>
     <string name="plans_condition_optional">条件（任意）</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">条件が変化した時</string>
     <string name="plans_notify_each">毎回</string>
     <string name="plans_cooldown_minutes">実行間隔の最小分数（任意）</string>

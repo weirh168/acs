@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -173,6 +174,20 @@ fun PlanEditorDialog(
                     )
                     if (!draft.reminder) {
                         Spacer(Modifier.height(10.dp))
+                        // 判据：声明后由探针读系统状态判断做没做成，而不是听模型自述
+                        PlanField(
+                            draft.criteria, { draft = draft.copy(criteria = it) },
+                            tr(R.string.plans_criteria_optional), "plan-editor-criteria", singleLine = false,
+                        )
+                        if (draft.criteria.isNotBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                tr(R.string.plans_criteria_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
                         PlanField(
                             draft.condition, { draft = draft.copy(condition = it) },
                             tr(R.string.plans_condition_optional), "plan-editor-condition", singleLine = false,
@@ -297,4 +312,5 @@ private fun planValidationText(reason: PlanValidation): String = tr(when (reason
     PlanValidation.InvalidZone -> R.string.plans_error_zone
     PlanValidation.InvalidWeekdays -> R.string.plans_error_weekdays
     PlanValidation.InvalidCooldown -> R.string.plans_error_cooldown
+    PlanValidation.InvalidCriteria -> R.string.plans_error_criteria
 })

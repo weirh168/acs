@@ -36,6 +36,9 @@
     <string name="plans_clock">當地時刻（逗號分隔）</string>
     <string name="plans_zone">時區 ID</string>
     <string name="plans_condition_optional">執行條件（可選）</string>
+    <string name="plans_criteria_optional">完成判據（可選）</string>
+    <string name="plans_criteria_hint">例如 alarm:07:30 · file:/sdcard/a.md · screen:發布成功 · msg:會話:內容</string>
+    <string name="plans_error_criteria">判據寫法不認識：可用 alarm:HH:mm、file:路徑[:位元組數]、screen:文字、msg:會話:內容</string>
     <string name="plans_notify_change">條件剛滿足時</string>
     <string name="plans_notify_each">每次滿足時</string>
     <string name="plans_cooldown_minutes">兩次執行至少間隔多少分鐘（可選）</string>

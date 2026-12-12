@@ -36,6 +36,9 @@
     <string name="plans_clock">현지 시간(쉼표로 구분)</string>
     <string name="plans_zone">시간대 ID</string>
     <string name="plans_condition_optional">조건(선택 사항)</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">조건이 바뀔 때</string>
     <string name="plans_notify_each">매번</string>
     <string name="plans_cooldown_minutes">실행 사이 최소 간격(분, 선택 사항)</string>
