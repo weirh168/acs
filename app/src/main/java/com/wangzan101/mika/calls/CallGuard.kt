@@ -192,6 +192,7 @@ object CallGuard {
     /**
      * Wi-Fi 一接上就立刻跑一遍 [ensure]:纯流量下重启后助手起不来,用户只要连一次 Wi-Fi 就该马上点火,
      * 不必等 15 分钟巡检(而且巡检的 alarm 可能被系统延后)。
+     * 纯流量(无 Wi-Fi)时也一样:默认网络(蜂窝)恢复就立刻巡一次,不等 15 分钟。
      */
     private var watchingNetwork = false
 
@@ -206,6 +207,18 @@ object CallGuard {
                 android.net.NetworkRequest.Builder()
                     .addTransportType(android.net.NetworkCapabilities.TRANSPORT_WIFI)
                     .build(),
+                object : android.net.ConnectivityManager.NetworkCallback() {
+                    override fun onAvailable(network: android.net.Network) {
+                        val bg = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)
+                        bg.launch {
+                            runCatching { ensure(app) }
+                            runCatching { scheduleWatchdog(app) }
+                        }
+                    }
+                },
+            )
+            // 纯流量下的恢复:蜂窝默认网络一可用就巡一遍(助手自守夜之外,待命/开关/凭据也顺带补)
+            manager.registerDefaultNetworkCallback(
                 object : android.net.ConnectivityManager.NetworkCallback() {
                     override fun onAvailable(network: android.net.Network) {
                         val bg = kotlinx.coroutines.CoroutineScope(SupervisorJob() + Dispatchers.IO)

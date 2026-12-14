@@ -192,6 +192,27 @@ class HelperHandoffTest {
     }
 
     @Test
+    fun watchScriptRestartsTheSameHelperWithTheNonceFromTheEnvironment() {
+        val script = HelperHandoff.watchScript(apk, "com.wangzan101.mika", 10234, "ab'cd", 4321)
+        // 盯着这个助手进程;它没了、又没有新助手,才再起一个
+        assertTrue(script.contains("while kill -0 4321 2>/dev/null; do sleep 5; done"))
+        assertTrue(script.contains("if pidof 'com.wangzan101.mika:helper' >/dev/null 2>&1; then exit 0; fi"))
+        // 和 adbd/电脑/root 起的是同一条命令;口令只从环境变量 $n 经内建 echo 走管道,不进命令行
+        assertTrue(
+            script,
+            script.contains(
+                "(echo \"\$n\" | CLASSPATH='/data/app/~~x/com.wangzan101.mika-y/base.apk' nohup setsid app_process /system/bin " +
+                    "--nice-name='com.wangzan101.mika:helper' com.wangzan101.mika.shell.HelperMain " +
+                    "'com.wangzan101.mika' 10234 'ab'\\''cd' >/dev/null 2>&1 &)",
+            ),
+        )
+        // 口令不是写死的:脚本里只有 $n 这个引用,没有具体的口令串
+        assertFalse(script.contains("f00d"))
+        // 记录一条日志,方便事后确认是谁把助手拉起来的
+        assertTrue(script.contains("log -t MikaHelperWatch"))
+    }
+
+    @Test
     fun certPinIsSha256HexAndIgnoresSignerOrder() {
         val a = "abc".toByteArray()
         val b = "xyz".toByteArray()

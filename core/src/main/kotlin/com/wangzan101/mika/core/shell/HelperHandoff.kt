@@ -59,6 +59,23 @@ object HelperHandoff {
     fun stdinLine(nonce: String): ByteArray = "$nonce\n".toByteArray(Charsets.UTF_8)
 
     /**
+     * 助手成功交接后自己留下的「守夜」脚本:盯着这个助手进程([pid]),它没了、又没有新助手顶上来,
+     * 就用助手手上那枚下一次交接口令(环境变量 n,不进命令行)把同一条命令再起一次。
+     *
+     * 只用安卓原版 sh / toybox;不需要 Wi-Fi、无线调试、USB 或电脑——纯流量、甚至飞行模式下也能把助手拉回来。
+     * 只拉一次就退出;新助手交接后会拿到新口令、再起一个新的守夜,口令轮换不会断。
+     * 换新助手(如经 adbd / root 起的)时旧守夜看到 `pidof` 有助手就直接退出,不会多起一个。
+     */
+    fun watchScript(apkPath: String, packageName: String, appUid: Int, certPin: String, pid: Int): String {
+        val name = quote(processName(packageName))
+        return "while kill -0 $pid 2>/dev/null; do sleep 5; done\n" +
+            "if pidof $name >/dev/null 2>&1; then exit 0; fi\n" +
+            "log -t MikaHelperWatch \"ACS helper $pid is gone; restarting it without Wi-Fi\" 2>/dev/null\n" +
+            "(echo \"\$n\" | CLASSPATH=${quote(apkPath)} nohup setsid app_process /system/bin --nice-name=$name " +
+            "$HELPER_CLASS ${quote(packageName)} $appUid ${quote(certPin)} >/dev/null 2>&1 &)"
+    }
+
+    /**
      * 经 su 起助手时交给 `su 2000 -c` 的命令:先打一行 `id -u`,App 读到 2000(su 答应了、也切到了 shell 身份)才写口令;
      * 之后和 [command] 一样(口令走标准输入,App 收到交接后关流)。su 没答应时一行也没有,口令就不写出去。
      */
