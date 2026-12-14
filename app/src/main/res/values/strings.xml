@@ -250,4 +250,8 @@
     <string name="calls_notice_standby">The standby service is not running</string>
     <string name="calls_notice_other">Automatic answering is blocked</string>
     <string name="calls_notice_fix">Fix</string>
+    <string name="calls_problem_channel">Call problems</string>
+    <string name="calls_problem_audio_title">AI has no sound on this call</string>
+    <string name="calls_problem_audio_body">The call is connected, but the AI audio channel did not start. The other side may not hear you; take over or call back.</string>
+    <string name="calls_problem_audio_body_why">The call is connected, but AI audio failed: %1$s. The other side may not hear you; take over or call back.</string>
 </resources>

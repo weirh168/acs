@@ -1219,9 +1219,12 @@ class CallRuntime(private val app: MikaApp) {
             debugMediaException(w, e)
             w.mediaCounters.noteStop(e.message ?: tr(R.string.calls_more_rt_ai_not_ready))
             w.stopReason.record(e.message ?: tr(R.string.calls_more_rt_ai_not_ready))
+            // 这通电话可能还连着，但 AI 没声音了：当场告知，别让用户以为在正常通话
+            notifyAudioProblemIfCallAlive(w, e.message)
         } catch (e: CallMediaFailure) {
             debugMediaException(w, e)
             w.mediaCounters.noteStop(e.message ?: tr(R.string.calls_more_rt_audio_failed))
+            notifyAudioProblemIfCallAlive(w, e.message)
             if (w.stopReason.value == null) {
                 w.stopReason.record(shellAudioFailure(w) ?: e.message ?: tr(R.string.calls_more_rt_audio_disconnected))
             }
@@ -1390,9 +1393,29 @@ class CallRuntime(private val app: MikaApp) {
         w.mediaStage = MediaStage.SHELL_OPEN
         w.audioHelper = helper
         val channel = withContext(NonCancellable + Dispatchers.IO) {
-            val result = helper.openCallAudio(w.config.audioMode.wire, w.audioOwner)
+            // 先按配置走；失败就换另一条路(retry once)再试一次。
+            // 真机上 Direct 有时会把上行路由到意外设备类型 → 这一次没有声音，
+            // 而下一次又好了，所以换路重试比直接放弃更值。
+            val preferred = w.config.audioMode
+            val modes = listOf(preferred, preferred.other())
+            var result: android.os.Bundle? = null
+            var lastReason: String? = null
+            for ((attempt, mode) in modes.withIndex()) {
+                val r = helper.openCallAudio(mode.wire, w.audioOwner)
+                if (r?.getBoolean("ready") == true) {
+                    result = r
+                    if (attempt > 0) {
+                        CallDebugLog.note(app, "media", "audio retry ok mode=$mode (first=$preferred)")
+                    }
+                    break
+                }
+                lastReason = r?.getString("reason")
+                CallDebugLog.note(app, "media", "audio open failed mode=$mode reason=${lastReason?.take(120)}")
+                // 这一轮没建起来，给系统一点时间释放，再换路
+                if (attempt == 0) Thread.sleep(250)
+            }
             if (result?.getBoolean("ready") != true) {
-                throw CallProblem(result?.getString("reason")?.take(160)?.takeIf { it.isNotBlank() } ?: tr(R.string.calls_more_rt_no_duplex_established))
+                throw CallProblem(lastReason?.take(160)?.takeIf { it.isNotBlank() } ?: tr(R.string.calls_more_rt_no_duplex_established))
             }
             val down = result.fd("downlink")
             val up = result.fd("uplink")
@@ -1661,6 +1684,19 @@ class CallRuntime(private val app: MikaApp) {
     }
 
     private val CallAudioMode.wire: Int get() = if (this == CallAudioMode.DIRECT) 1 else 2
+
+    /**
+     * AI 音频没建起来/断了，但这通电话还没挂：立刻给用户一条提示。
+     *
+     * 以前这种失败只写进通话记录（标「待处理」），通话当下用户完全不知道
+     * 对方听不见——白说一通。这里只看"电话还在"，不判断原因，原因原文带上。
+     */
+    private fun notifyAudioProblemIfCallAlive(w: Work, reason: String?) {
+        val track = w.track ?: return
+        if (!w.telecomActionIssued) return
+        if (confirmedEnded(track)) return
+        runCatching { notifications.audioProblem(reason.orEmpty()) }
+    }
 
     private fun Bundle.fd(key: String): ParcelFileDescriptor? =
         if (Build.VERSION.SDK_INT >= 33) getParcelable(key, ParcelFileDescriptor::class.java)

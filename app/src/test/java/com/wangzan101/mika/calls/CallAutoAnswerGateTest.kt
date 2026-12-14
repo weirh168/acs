@@ -77,6 +77,15 @@ class CallAutoAnswerGateTest {
     }
 
     @Test
+    fun audioModeSwitchesToTheOtherRoute() {
+        // 建音频通道失败时要能换一条路重试一次
+        assertEquals(CallAudioMode.REDIRECT, CallAudioMode.DIRECT.other())
+        assertEquals(CallAudioMode.DIRECT, CallAudioMode.REDIRECT.other())
+        // 换两次回到原地（只重试一次，不会来回弹）
+        assertEquals(CallAudioMode.DIRECT, CallAudioMode.DIRECT.other().other())
+    }
+
+    @Test
     fun unknownBlockerStillWarns() {
         // 各标志都说就绪但总判据说不能接：也要报，用 OTHER 兜底说明原因
         val r = ready(autoAnswerReady = false)

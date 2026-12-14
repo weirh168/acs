@@ -232,4 +232,8 @@
     <string name="calls_notice_standby">后台待命服务没在跑</string>
     <string name="calls_notice_other">自动接听被挡住了</string>
     <string name="calls_notice_fix">去修复</string>
+    <string name="calls_problem_channel">通话异常</string>
+    <string name="calls_problem_audio_title">这通电话 AI 没有声音</string>
+    <string name="calls_problem_audio_body">电话已接通，但 AI 的音频通道没建起来，对方可能听不到；请接管或重拨。</string>
+    <string name="calls_problem_audio_body_why">电话已接通，但 AI 音频没建起来（%1$s），对方可能听不到；请接管或重拨。</string>
 </resources>

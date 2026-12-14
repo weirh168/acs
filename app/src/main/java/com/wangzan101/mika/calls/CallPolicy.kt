@@ -4,6 +4,15 @@ import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 
 enum class CallAudioMode { DIRECT, REDIRECT }
+
+/**
+ * 另一半的音频通道走法。
+ *
+ * 真机上遇到过：Direct 建通道时「上行被路由到意外设备类型」，这一次就没有声音；
+ * 同一套配置下一次又好了。所以失败时换另一条路再试一次（Direct ↔ Redirect），
+ * 而不是让这通电话变成"AI 接了但听不见"。
+ */
+fun CallAudioMode.other(): CallAudioMode = if (this == CallAudioMode.DIRECT) CallAudioMode.REDIRECT else CallAudioMode.DIRECT
 enum class CallPhase { IDLE, DIALING, RINGING, CONNECTING, ACTIVE, HOLDING, DISCONNECTING, UNKNOWN }
 enum class CallDirection { INCOMING, OUTGOING }
 enum class CallAutoAnswerStage { OFF, BLOCKED, PAUSED, STANDBY, COUNTDOWN, PREPARING, ANSWERING, BUSY }
