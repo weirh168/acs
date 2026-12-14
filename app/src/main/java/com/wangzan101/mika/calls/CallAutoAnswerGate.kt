@@ -95,3 +95,35 @@ internal object CallAutoAnswerGate {
         val autoAnswerReady: Boolean = false,
     )
 }
+
+/**
+ * 稳定性自愈的第一步：内置助手（shell）该不该重连。
+ *
+ * 助手是自动接听的硬前提：它一掉，`autoAnswerReady` 立刻变 false、一个电话都不接。
+ * 但它会自己重连（配过对的机器），只是要人/系统给它一个机会。这里按"该不该试"做判定，
+ * 避免两种情况：
+ * - 它明明在跑还反复 retry（把正常的连接打断）
+ * - 没配对过也 retry（那是无效动作，会刷日志）
+ * - 刚试过又试（一秒钟几十次）
+ */
+internal object CallStability {
+
+    enum class HelperAction { NONE, RETRY }
+
+    data class HelperState(
+        val paired: Boolean,
+        val running: Boolean,
+        /** 上次尝试重连的时间（毫秒）；0 表示没试过。 */
+        val lastRetryAtMs: Long = 0L,
+    )
+
+    /** 两次重连尝试至少隔这么久，别把系统连接打断、也别刷爆日志。 */
+    const val RETRY_COOLDOWN_MS = 60_000L
+
+    fun helperAction(state: HelperState, nowMs: Long): HelperAction = when {
+        state.running -> HelperAction.NONE
+        !state.paired -> HelperAction.NONE
+        state.lastRetryAtMs > 0 && nowMs - state.lastRetryAtMs < RETRY_COOLDOWN_MS -> HelperAction.NONE
+        else -> HelperAction.RETRY
+    }
+}

@@ -117,6 +117,9 @@ class CallStandbyService : Service() {
      * 只要这台手机已经用「无线调试」配过对,就算开机恢复没赶上(开机广播被系统压掉、
      * Wi-Fi 还没连上),这里也会自己把助手拉起来,不用用户插线、也不用点按钮。
      */
+    /** 上次尝试重连内置助手的时间（毫秒），配合 CallStability 的冷却判定。 */
+    private var lastHelperRetryAt = 0L
+
     private fun startHelperSelfHeal() {
         if (healJob != null) return
         val phone = runCatching { PhoneServices.of(applicationContext) }.getOrNull() ?: return
@@ -124,9 +127,20 @@ class CallStandbyService : Service() {
             while (true) {
                 delay(HEAL_INTERVAL_MS)
                 val control = runCatching { phone.shellControl }.getOrNull() ?: continue
-                if (control.status.value == BuiltinShellStatus.Running) continue
-                if (!control.paired) continue
+                val running = control.status.value == BuiltinShellStatus.Running
+                val action = CallStability.helperAction(
+                    CallStability.HelperState(
+                        paired = control.paired,
+                        running = running,
+                        lastRetryAtMs = lastHelperRetryAt,
+                    ),
+                    System.currentTimeMillis(),
+                )
+                if (action != CallStability.HelperAction.RETRY) continue
+                lastHelperRetryAt = System.currentTimeMillis()
+                CallDebugLog.note(applicationContext, "heal", "helper retry status=${control.status.value}")
                 runCatching { control.retry() }
+                    .onFailure { CallDebugLog.note(applicationContext, "heal", "helper retry failed ${it.message}") }
             }
         }
     }

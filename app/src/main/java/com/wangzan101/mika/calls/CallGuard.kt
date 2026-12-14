@@ -43,6 +43,7 @@ object CallGuard {
             var authorized = false
             var standby = false
             var creds = false
+            var helper = "?"
             var tries = 0
             var failure: String? = null
             var userDisabled = false
@@ -100,6 +101,34 @@ object CallGuard {
                         wait++
                     }
                 }
+                // 2b) 内置助手（shell）：自动接听的硬前提，它一掉 autoAnswerReady 就变 false。
+                //     配过对的机器可以自己重连；60 秒最多试一次（别打断正常连接），并等它起来再记日志。
+                val phone = runCatching { com.wangzan101.mika.cap.phone.PhoneServices.of(app) }.getOrNull()
+                if (phone != null) {
+                    val ctl = phone.shellControl
+                    var running = runCatching { ctl.status.value == com.wangzan101.mika.core.shell.BuiltinShellStatus.Running }.getOrDefault(false)
+                    helper = if (running) "Running" else ctl.status.value.toString()
+                    val action = CallStability.helperAction(
+                        CallStability.HelperState(
+                            paired = ctl.paired,
+                            running = running,
+                            lastRetryAtMs = p.getLong("helper_retry_at", 0L),
+                        ),
+                        System.currentTimeMillis(),
+                    )
+                    if (action == CallStability.HelperAction.RETRY) {
+                        p.edit().putLong("helper_retry_at", System.currentTimeMillis()).apply()
+                        runCatching { ctl.retry() }
+                            .onFailure { ReminderLog.append(app, "guard: helper retry 失败 " + it.message) }
+                        var wait = 0
+                        while (!running && wait < 16) {
+                            kotlinx.coroutines.delay(500)
+                            running = runCatching { ctl.status.value == com.wangzan101.mika.core.shell.BuiltinShellStatus.Running }.getOrDefault(false)
+                            wait++
+                        }
+                        helper = if (running) "Running" else ctl.status.value.toString()
+                    }
+                }
             } catch (e: Throwable) {
                 failure = e.javaClass.simpleName + ": " + (e.message ?: "")
             }
@@ -112,7 +141,7 @@ object CallGuard {
             runCatching { com.wangzan101.mika.douyin.DouyinAuthGuard.check(app) }
                 .onFailure { ReminderLog.append(app, "guard: douyin 检查失败 " + it.message) }
             val summary = "guard: " + prefs + " " + switches + " userDisabled=" + userDisabled + " authorized=" + authorized +
-                " standby=" + standby + " tries=" + tries + " creds=" + creds +
+                " standby=" + standby + " helper=" + helper + " tries=" + tries + " creds=" + creds +
                 (failure?.let { " failure=$it" } ?: "")
             ReminderLog.append(app, summary)
             // 起不来就明说:用户最怕的是"电话不接、又不知道为什么"。6 小时内只提醒一次。

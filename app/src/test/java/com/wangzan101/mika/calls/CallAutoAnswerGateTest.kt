@@ -86,6 +86,28 @@ class CallAutoAnswerGateTest {
     }
 
     @Test
+    fun helperHealPolicyOnlyRetriesWhenUseful() {
+        val now = 1_000_000L
+        // 助手在跑：不动（别把正常连接打断）
+        assertEquals(CallStability.HelperAction.NONE,
+            CallStability.helperAction(CallStability.HelperState(paired = true, running = true), now))
+        // 没配对：重连是无效动作
+        assertEquals(CallStability.HelperAction.NONE,
+            CallStability.helperAction(CallStability.HelperState(paired = false, running = false), now))
+        // 配过对、没在跑、没试过 → 该试
+        assertEquals(CallStability.HelperAction.RETRY,
+            CallStability.helperAction(CallStability.HelperState(paired = true, running = false), now))
+        // 刚试过（冷却期内）→ 不再试
+        assertEquals(CallStability.HelperAction.NONE,
+            CallStability.helperAction(
+                CallStability.HelperState(paired = true, running = false, lastRetryAtMs = now - 30_000L), now))
+        // 冷却过了 → 再试
+        assertEquals(CallStability.HelperAction.RETRY,
+            CallStability.helperAction(
+                CallStability.HelperState(paired = true, running = false, lastRetryAtMs = now - 61_000L), now))
+    }
+
+    @Test
     fun unknownBlockerStillWarns() {
         // 各标志都说就绪但总判据说不能接：也要报，用 OTHER 兜底说明原因
         val r = ready(autoAnswerReady = false)
