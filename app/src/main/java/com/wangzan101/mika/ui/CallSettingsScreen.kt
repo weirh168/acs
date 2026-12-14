@@ -578,6 +578,7 @@ private fun CallReceivePage(
                 enabled = controlsEnabled,
                 onReprepare = onReprepare,
                 onStartStandby = onStartStandby,
+                onOpenSettings = onSetup,
             )
         }
     }
@@ -1036,7 +1037,10 @@ private fun CallAnswerBlockedBanner(
     enabled: Boolean,
     onReprepare: () -> Unit,
     onStartStandby: () -> Unit,
+    onOpenSettings: () -> Unit,
 ) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     Column(
         Modifier.fillMaxWidth().background(MikaTheme.colors.badSoft, RoundedCornerShape(12.dp))
             .padding(14.dp).testTag("call-blocked-banner"),
@@ -1051,11 +1055,25 @@ private fun CallAnswerBlockedBanner(
             fontSize = 13.sp, color = MikaTheme.colors.ink2,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            // 每种卡点给**真能修**的动作：
+            // 助手没连时 prepare() 只会回"先连助手"，所以要直接走重连；
+            // 通知没开只能去系统设置；凭据/音频/伴侣走重新准备。
+            val label = if (block == com.wangzan101.mika.calls.CallAutoAnswerGate.Block.STANDBY) R.string.calls_background_start else R.string.calls_notice_fix
             val fix: () -> Unit = when (block) {
+                com.wangzan101.mika.calls.CallAutoAnswerGate.Block.HELPER -> {
+                    {
+                        scope.launch {
+                            runCatching {
+                                (ctx.applicationContext as com.wangzan101.mika.MikaApp).phone.shellControl.retry()
+                            }
+                        }
+                    }
+                }
+                com.wangzan101.mika.calls.CallAutoAnswerGate.Block.NOTIFICATIONS -> onOpenSettings
                 com.wangzan101.mika.calls.CallAutoAnswerGate.Block.STANDBY -> onStartStandby
                 else -> onReprepare
             }
-            MikaButton(stringResource(R.string.calls_notice_fix), { fix() }, enabled = enabled, size = ButtonSize.Small)
+            MikaButton(stringResource(label), { fix() }, enabled = enabled, size = ButtonSize.Small)
         }
     }
 }
