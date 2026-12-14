@@ -21,6 +21,64 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 通话自检：把"现在到底会不会接、卡在哪"一次性打出来
+        //   --es op calldump
+        if (intent.getStringExtra("op") == "calldump") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val app = context.applicationContext
+                    val rt = (app as com.wangzan101.mika.MikaApp).calls
+                    val cfg = rt.settings.state.value
+                    val readiness = com.wangzan101.mika.calls.CallReadiness.configReason(cfg)
+                    val sb = StringBuilder()
+                    sb.append("enabled=").append(cfg.enabled)
+                    sb.append(" autoAnswer=").append(cfg.autoAnswer)
+                    sb.append(" audioVerified=").append(cfg.audioVerified)
+                    sb.append(" preset=").append(cfg.preset)
+                    sb.append(" contactsHumanIncoming=").append(cfg.contactsHumanIncoming)
+                    sb.append(" answerContacts=").append(cfg.answerContacts)
+                    sb.append(" creds=").append(cfg.credentialsConfigured)
+                    sb.append(" allowedNumbers=").append(cfg.allowedIncomingNumbers.size)
+                    sb.append(" inWindow=").append(com.wangzan101.mika.calls.CallPolicy.inActiveWindow(cfg, System.currentTimeMillis()))
+                    sb.append(" pauseMs=").append(com.wangzan101.mika.calls.CallPolicy.autoAnswerPauseRemainingMs(cfg, System.currentTimeMillis()))
+                    sb.append(" answersSome=").append(com.wangzan101.mika.calls.CallPolicy.answersSomeCallers(cfg))
+                    // 各类号码开关 + 机构号转接 + 黑名单数量
+                    sb.append(" | strangers=").append(cfg.answerStrangers)
+                    sb.append(" hidden=").append(cfg.answerHidden)
+                    sb.append(" repeat=").append(cfg.answerRepeat)
+                    sb.append(" intl=").append(cfg.answerInternational)
+                    sb.append(" spam=").append(cfg.answerSpam)
+                    sb.append(" institutionTransfer=").append(cfg.institutionTransfer)
+                    sb.append(" blockedNumbers=").append(cfg.blockedIncomingNumbers.size)
+                    // 运行时那道门:助手/通知/音频
+                    val st = rt.state.value
+                    sb.append(" || rt.autoAnswerReady=").append(st.autoAnswerReady)
+                    sb.append(" audioReady=").append(st.audioReady)
+                    sb.append(" shellConnected=").append(st.shellConnected)
+                    sb.append(" notificationsAvailable=").append(st.notificationsAvailable)
+                    sb.append(" standbyRunning=").append(st.backgroundStandbyRunning)
+                    sb.append(" standbyBlocked=").append(st.backgroundStandbyBlockedReason ?: "-")
+                    sb.append(" blockedReason=").append(st.autoAnswerBlockedReason ?: "-")
+                    // 内置助手（shell）到底什么状态：这是现在唯一卡住的地方
+                    runCatching {
+                        val phone = com.wangzan101.mika.cap.phone.PhoneServices.of(app)
+                        val control = phone.shellControl
+                        sb.append(" || shell.status=").append(control.status.value)
+                        sb.append(" shell.paired=").append(control.paired)
+                        sb.append(" hub.shell=").append(app.phone.hub.shell.value != null)
+                    }.onFailure { sb.append(" || shell.state读取失败=").append(it.message) }
+                    sb.append(" configReason=").append(readiness ?: "OK")
+                    note(context, "calldump: $sb")
+                    android.util.Log.i("MIKA-CALL", "calldump: $sb")
+                } catch (t: Throwable) {
+                    note(context, "calldump 失败: ${t.message}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 测试用：建一条带判据的计划 / 删掉它（验证列表上的判据标记）
         //   --es op planadd --es goal "..." --es criteria "file:/sdcard/a.md" --ei inMinutes 30
         //   --es op planrm --es id <id>

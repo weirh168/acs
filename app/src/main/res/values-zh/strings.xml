@@ -223,4 +223,13 @@
     <string name="macro_replay">原样重放</string>
     <string name="macro_empty">这一遍没录到动作</string>
     <string name="macro_saved_ok">已记住 %1$d 步</string>
+    <string name="calls_notice_title">现在不会自动接听</string>
+    <string name="calls_guard_companion">伴侣权限被系统收回，电话接不了</string>
+    <string name="calls_notice_helper">内置助手未连接</string>
+    <string name="calls_notice_audio">通话音频还没实测通过</string>
+    <string name="calls_notice_notifications">通知权限没开，来电时起不来</string>
+    <string name="calls_notice_credentials">语音凭据没配好或没测通</string>
+    <string name="calls_notice_standby">后台待命服务没在跑</string>
+    <string name="calls_notice_other">自动接听被挡住了</string>
+    <string name="calls_notice_fix">去修复</string>
 </resources>

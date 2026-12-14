@@ -558,6 +558,29 @@ private fun CallReceivePage(
                 modifier = Modifier.testTag("call-enabled"))
         }
     }
+    // 第一道红条:总开关和自动接听都开着,但某道门没过时,先说清"现在不会接"。
+    // 以前只在伴侣权限被收回时提示,助手断开/音频没过时页面照样显示待命,来电一个都不接。
+    run {
+        val gates = com.wangzan101.mika.calls.CallAutoAnswerGate
+        val readiness = com.wangzan101.mika.calls.CallAutoAnswerGate.Readiness(
+            manualReady = state.manualReady,
+            shellConnected = state.shellConnected,
+            audioReady = state.audioReady,
+            notificationsAvailable = state.notificationsAvailable,
+            standbyRunning = state.backgroundStandbyRunning,
+            autoAnswerReady = state.autoAnswerReady,
+        )
+        if (gates.shouldWarn(config, readiness) && state.manualReady) {
+            Spacer(Modifier.size(12.dp))
+            CallAnswerBlockedBanner(
+                block = gates.blockOf(config, readiness),
+                reason = state.autoAnswerBlockedReason ?: state.backgroundStandbyBlockedReason,
+                enabled = controlsEnabled,
+                onReprepare = onReprepare,
+                onStartStandby = onStartStandby,
+            )
+        }
+    }
     // 开关开着、自动接听也开着,但伴侣权限被系统收回:当场给一条带按钮的提示,别让它在后台静默失效
     if (config.enabled && config.autoAnswer && !state.manualReady) {
         Spacer(Modifier.size(12.dp))
@@ -1000,6 +1023,43 @@ private fun CallReadinessActions(
  * 内置助手没连上时「重新准备」根本点不动(准备本身要助手),所以那种情况改成把启动命令摆出来并允许复制:
  * 插线上电脑跑一次,助手一连上 App 会自己补配置、自己开待命,不用再点任何按钮。
  */
+/**
+ * 「现在不会自动接听」红条。
+ *
+ * 用 badSoft(红底)而不是 warnSoft(黄底)：黄条是"建议看看"，红条是"来电话真的不会接"。
+ * 正文直接说卡在哪一步，能修的就地给按钮。
+ */
+@Composable
+private fun CallAnswerBlockedBanner(
+    block: com.wangzan101.mika.calls.CallAutoAnswerGate.Block,
+    reason: String?,
+    enabled: Boolean,
+    onReprepare: () -> Unit,
+    onStartStandby: () -> Unit,
+) {
+    Column(
+        Modifier.fillMaxWidth().background(MikaTheme.colors.badSoft, RoundedCornerShape(12.dp))
+            .padding(14.dp).testTag("call-blocked-banner"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            stringResource(R.string.calls_notice_title),
+            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.bad,
+        )
+        Text(
+            stringResource(com.wangzan101.mika.calls.CallAutoAnswerGate.messageRes(block)) + (reason?.let { "（$it）" } ?: ""),
+            fontSize = 13.sp, color = MikaTheme.colors.ink2,
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            val fix: () -> Unit = when (block) {
+                com.wangzan101.mika.calls.CallAutoAnswerGate.Block.STANDBY -> onStartStandby
+                else -> onReprepare
+            }
+            MikaButton(stringResource(R.string.calls_notice_fix), { fix() }, enabled = enabled, size = ButtonSize.Small)
+        }
+    }
+}
+
 @Composable
 private fun ReArmBanner(reason: String, onReprepare: () -> Unit, enabled: Boolean, shellConnected: Boolean) {
     val ctx = androidx.compose.ui.platform.LocalContext.current

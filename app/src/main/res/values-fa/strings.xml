@@ -224,4 +224,13 @@
     <string name="macro_replay">پخش همان‌طور</string>
     <string name="macro_empty">هیچ حرکتی ثبت نشد</string>
     <string name="macro_saved_ok">%1$d مرحله ذخیره شد</string>
+    <string name="calls_notice_title">Not answering right now</string>
+    <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
+    <string name="calls_notice_helper">The built-in helper is not connected</string>
+    <string name="calls_notice_audio">Call audio has not been verified yet</string>
+    <string name="calls_notice_notifications">Notification permission is off, so a call cannot start it</string>
+    <string name="calls_notice_credentials">The voice credentials are not configured or not tested</string>
+    <string name="calls_notice_standby">The standby service is not running</string>
+    <string name="calls_notice_other">Automatic answering is blocked</string>
+    <string name="calls_notice_fix">Fix</string>
 </resources>
