@@ -146,6 +146,12 @@ class CallStandbyService : Service() {
     }
 
     override fun onDestroy() {
+        // 待命服务被杀：安排一次 30 秒后的巡检，别让用户等 15 分钟才被补回来
+        runCatching {
+            if (applicationContext.let { (it as? com.wangzan101.mika.MikaApp)?.calls?.hasAuthorizedIncomingStandby() } == true) {
+                CallGuard.scheduleSoon(applicationContext, delayMs = 30_000L)
+            }
+        }
         healJob?.cancel()
         scope.cancel()
         runtime?.onStandbyStopped(this)

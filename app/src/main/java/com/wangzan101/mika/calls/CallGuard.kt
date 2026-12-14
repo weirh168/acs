@@ -33,6 +33,9 @@ object CallGuard {
     internal const val PREFS = "mika_call_settings"
     private const val ACTION_CHECK = "com.wangzan101.mika.calls.GUARD_CHECK"
     private const val REQUEST = 90_119
+    /** 急救巡检用独立 requestCode：和 15 分钟巡检共用同一个 PendingIntent 时，
+     *  后写的会把先写的闹钟时间覆盖掉（实测被覆盖成 15 分钟后）。 */
+    private const val REQUEST_SOON = 90_120
     private const val INTERVAL_MS = 15 * 60 * 1000L
 
     suspend fun ensure(context: Context): String {
@@ -215,6 +218,30 @@ object CallGuard {
             )
         }.onFailure { ReminderLog.append(app, "guard: 网络监听失败 " + it.message) }
     }
+
+    /**
+     * 立刻安排一次巡检（[delayMs] 后）——用于"掉线瞬间"的急救，不等 15 分钟那一轮。
+     *
+     * 节流：与上一次急救至少隔 [SOON_COOLDOWN_MS]，避免待命服务被系统反复掐时变成闹钟风暴。
+     */
+    fun scheduleSoon(context: Context, delayMs: Long = 30_000L) {
+        val app = context.applicationContext as? MikaApp ?: return
+        runCatching {
+            val p = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            val now = System.currentTimeMillis()
+            if (now - p.getLong("soon_at", 0L) < SOON_COOLDOWN_MS) return
+            p.edit().putLong("soon_at", now).apply()
+            val manager = app.getSystemService(AlarmManager::class.java) ?: return
+            val pi = PendingIntent.getBroadcast(app, REQUEST_SOON, Intent(app, CallGuardReceiver::class.java).setAction(ACTION_CHECK),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + delayMs, pi)
+            android.os.Handler(android.os.Looper.getMainLooper()).post {
+                com.wangzan101.mika.task.ReminderLog.append(app, "guard: 急救巡检已排（${delayMs / 1000} 秒后）")
+            }
+        }
+    }
+
+    private const val SOON_COOLDOWN_MS = 20_000L
 
     /** 装一次 15 分钟巡检;重复调用只会更新同一个 PendingIntent。 */    fun scheduleWatchdog(context: Context) {
         val app = context.applicationContext ?: return

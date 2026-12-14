@@ -166,6 +166,11 @@ class CallRuntime(private val app: MikaApp) {
                 if (settings.state.value.enabled && current != null) probeAudio()
                 rearmIfNeeded()
                 maybeStartAutoAnswer()
+                // 助手一掉：别等 15 分钟那一轮，马上排一次急救巡检（guard 负责把助手拉回来）
+                if (current == null) {
+                    CallDebugLog.note(app, "heal", "shell lost → schedule quick guard")
+                    runCatching { CallGuard.scheduleSoon(app, delayMs = 30_000L) }
+                }
             }
         }
         scope.launch {
