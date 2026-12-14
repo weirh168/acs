@@ -87,13 +87,28 @@ class MikaInCallService : InCallService() {
         super.onCallRemoved(call)
     }
 
+    override fun onCreate() {
+        super.onCreate()
+        // 系统把 InCallService 绑上了：记一行，方便确认"确实绑回来了"
+        runCatching { CallDebugLog.note(this, "heal", "companion bound (onCreate)") }
+        runCatching { runtime.onCompanionBound() }
+    }
+
+    override fun onBind(intent: Intent?): android.os.IBinder? {
+        runCatching { CallDebugLog.note(this, "heal", "companion bound (onBind)") }
+        return super.onBind(intent)
+    }
+
     override fun onUnbind(intent: Intent?): Boolean {
         clearCalls()
+        // 绑定断了：立刻尝试重新注册/绑定（不等下一次来电）
+        runCatching { runtime.onCompanionBindingLost("onUnbind") }
         return super.onUnbind(intent)
     }
 
     override fun onDestroy() {
         clearCalls()
+        runCatching { runtime.onCompanionBindingLost("onDestroy") }
         super.onDestroy()
     }
 

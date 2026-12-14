@@ -21,6 +21,23 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 模拟伴侣绑定掉线：验证"立刻重新绑定"这条路
+        //   --es op companiondrop
+        if (intent.getStringExtra("op") == "companiondrop") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val rt = (context.applicationContext as com.wangzan101.mika.MikaApp).calls
+                    rt.onCompanionBindingLost("test-hook")
+                    note(context, "companiondrop: 已触发 onCompanionBindingLost")
+                } catch (t: Throwable) {
+                    note(context, "companiondrop 失败: ${t.message}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 规则自检：改「机构号是否交给 AI」等开关（避免用界面盲点）
         //   --es op callrules --es institution true|false
         if (intent.getStringExtra("op") == "callrules") {

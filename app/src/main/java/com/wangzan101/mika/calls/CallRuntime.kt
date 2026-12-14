@@ -388,6 +388,55 @@ class CallRuntime(private val app: MikaApp) {
         publish()
     }
 
+    // ---------- 伴侣（InCallService）绑定断了：立刻重新绑定 ----------
+
+    /** 上次尝试重新绑定伴侣的时间（毫秒）：20 秒内只补一次，避免系统反复解绑时打成死循环。 */
+    private var companionRebindAt = 0L
+
+    /** 系统把 InCallService 绑上（服务创建）时记一行。 */
+    internal fun onCompanionBound() {
+        CallDebugLog.note(app, "heal", "companion bound (service created)")
+    }
+
+    /**
+     * 伴侣绑定断了（[MikaInCallService.onUnbind] / onDestroy）。
+     *
+     * 系统通常要等到下一次来电才重新绑，这段空窗里自动接听是瘫痪的。
+     * 这里立刻补一次：armed 置回 false（界面当场能看出"现在接不了"），
+     * 然后走 [rearmIfNeeded] 重发 companion 注册；同时排 30 秒急救巡检兜底。
+     */
+    internal fun onCompanionBindingLost(reason: String) {
+        CallDebugLog.note(app, "heal", "companion binding lost ($reason)")
+        armed = false
+        publish()
+        val prefs = app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE)
+        if (prefs.getBoolean("user_disabled", false)) {
+            CallDebugLog.note(app, "heal", "companion rebind skipped: user disabled")
+            return
+        }
+        if (!settings.state.value.enabled) {
+            CallDebugLog.note(app, "heal", "companion rebind skipped: ai off")
+            return
+        }
+        val now = System.currentTimeMillis()
+        if (now - companionRebindAt < 20_000L) {
+            CallDebugLog.note(app, "heal", "companion rebind throttled")
+            runCatching { CallGuard.scheduleSoon(app, delayMs = 30_000L) }
+            return
+        }
+        companionRebindAt = now
+        CallDebugLog.note(app, "heal", "companion rebind -> prepare")
+        runCatching { CallGuard.scheduleSoon(app, delayMs = 30_000L) }
+        scope.launch {
+            if (shell == null) {
+                CallDebugLog.note(app, "heal", "companion rebind waits for helper")
+                return@launch
+            }
+            rearmAttempted = false
+            rearmIfNeeded()
+        }
+    }
+
     private fun stopBackgroundStandby() {
         val running = standbyService != null
         standbyStartTimeout?.cancel()
@@ -633,7 +682,9 @@ class CallRuntime(private val app: MikaApp) {
                 armed = true
                 detail = tr(R.string.calls_more_rt_companion_restored)
                 publish()
+                CallDebugLog.note(app, "heal", "companion rearm ok (armed=true)")
             } else {
+                CallDebugLog.note(app, "heal", "companion rearm failed: ${error ?: "not-ready"}")
                 // 这轮没补上(通话中、Telecom 还没准备好):过一会儿再试一次
                 scope.launch {
                     delay(REARM_RETRY_MS)
