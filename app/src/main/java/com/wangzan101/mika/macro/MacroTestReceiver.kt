@@ -21,6 +21,29 @@ import com.wangzan101.mika.task.ReminderLog
 class MacroTestReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent?) {
         if (intent?.action != ACTION) return
+        // 规则自检：改「机构号是否交给 AI」等开关（避免用界面盲点）
+        //   --es op callrules --es institution true|false
+        if (intent.getStringExtra("op") == "callrules") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val rt = (context.applicationContext as com.wangzan101.mika.MikaApp).calls
+                    val cur = rt.settings.state.value
+                    val instRaw = intent.getStringExtra("institution")
+                    val next = if (instRaw == null) cur else cur.copy(
+                        answerInstitution = instRaw.equals("true", true),
+                        institutionTransfer = !instRaw.equals("true", true),
+                    )
+                    rt.settings.save(next)
+                    note(context, "callrules: answerInstitution=${next.answerInstitution} institutionTransfer=${next.institutionTransfer} preset=${next.preset}")
+                } catch (t: Throwable) {
+                    note(context, "callrules 失败: ${t.message}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 通话自检：把"现在到底会不会接、卡在哪"一次性打出来
         //   --es op calldump
         if (intent.getStringExtra("op") == "calldump") {
@@ -50,6 +73,7 @@ class MacroTestReceiver : BroadcastReceiver() {
                     sb.append(" intl=").append(cfg.answerInternational)
                     sb.append(" spam=").append(cfg.answerSpam)
                     sb.append(" institutionTransfer=").append(cfg.institutionTransfer)
+                    sb.append(" answerInstitution=").append(cfg.answerInstitution)
                     sb.append(" blockedNumbers=").append(cfg.blockedIncomingNumbers.size)
                     // 运行时那道门:助手/通知/音频
                     val st = rt.state.value

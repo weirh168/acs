@@ -1171,6 +1171,7 @@ private fun rulesSummary(config: CallConfig): String = when (config.preset) {
         put(config.answerHidden, stringResource(R.string.calls_source_hidden))
         put(config.answerRepeat, stringResource(R.string.calls_source_repeat))
         put(config.answerInternational, stringResource(R.string.calls_source_international))
+        put(config.answerInstitution, stringResource(R.string.calls_source_institution))
         val separator = stringResource(R.string.call_ui_list_separator)
         listOfNotNull(
             ai.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.calls_summary_ai, it.joinToString(separator)) },
