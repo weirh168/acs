@@ -168,8 +168,34 @@ class CallRuntime(private val app: MikaApp) {
                 maybeStartAutoAnswer()
                 // 助手一掉：别等 15 分钟那一轮，马上排一次急救巡检（guard 负责把助手拉回来）
                 if (current == null) {
-                    CallDebugLog.note(app, "heal", "shell lost → schedule quick guard")
+                    CallDebugLog.note(app, "heal", "shell lost → immediate retry + schedule quick guard")
+                    // 兜底：30 秒后的急救巡检（万一立刻这次也没成功）
                     runCatching { CallGuard.scheduleSoon(app, delayMs = 30_000L) }
+                    // 立刻救：先给助手自己的守护 2 秒窗口，还在掉就直接 retry；
+                    // 冷却 60 秒（和 guard 共用 helper_retry_at），避免和守护互相打断。
+                    scope.launch {
+                        delay(2_000)
+                        if (app.phone.hub.shell.value != null) return@launch
+                        val ctl = runCatching { app.phone.shellControl }.getOrNull() ?: return@launch
+                        val prefs = app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE)
+                        val now = System.currentTimeMillis()
+                        val action = CallStability.helperAction(
+                            CallStability.HelperState(
+                                paired = ctl.paired,
+                                running = ctl.status.value == com.wangzan101.mika.core.shell.BuiltinShellStatus.Running,
+                                lastRetryAtMs = prefs.getLong("helper_retry_at", 0L),
+                            ),
+                            now,
+                        )
+                        if (action != CallStability.HelperAction.RETRY) {
+                            CallDebugLog.note(app, "heal", "immediate helper retry skipped (paired=${ctl.paired} status=${ctl.status.value})")
+                            return@launch
+                        }
+                        prefs.edit().putLong("helper_retry_at", now).apply()
+                        CallDebugLog.note(app, "heal", "immediate helper retry")
+                        runCatching { ctl.retry() }
+                            .onFailure { CallDebugLog.note(app, "heal", "immediate helper retry failed ${it.message}") }
+                    }
                 }
             }
         }

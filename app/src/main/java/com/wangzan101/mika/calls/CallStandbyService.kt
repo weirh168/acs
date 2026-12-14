@@ -146,18 +146,57 @@ class CallStandbyService : Service() {
     }
 
     override fun onDestroy() {
-        // 待命服务被杀：安排一次 30 秒后的巡检，别让用户等 15 分钟才被补回来
-        runCatching {
-            if (applicationContext.let { (it as? com.wangzan101.mika.MikaApp)?.calls?.hasAuthorizedIncomingStandby() } == true) {
-                CallGuard.scheduleSoon(applicationContext, delayMs = 30_000L)
-            }
-        }
+        // 待命服务一没就立刻补（不等 30 秒/15 分钟）。
+        // 但**不能和用户对着干**：用户亲手关掉（user_disabled）或把自动接听关掉时，绝不重启。
+        runCatching { healStandbyAfterDeath("onDestroy") }
         healJob?.cancel()
         scope.cancel()
         runtime?.onStandbyStopped(this)
         runtime = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // 用户上滑清后台：系统也会走 onDestroy，但某些 ROM 只给这条 → 同样立刻补
+        runCatching { healStandbyAfterDeath("onTaskRemoved") }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    /**
+     * 待命服务消失后的立刻自愈。
+     *
+     * 规则（都在真机上踩过）：
+     * - 用户关掉的（user_disabled）或自动接听关掉的 → 不重启，否则"我明明关了它还在跑"
+     * - 没授权后台待命 → 不重启（重启也会被系统挡，白费）
+     * - 10 秒内已经重启过一次 → 不重启，改用 30 秒急救巡检（防止服务反复死 → 重启风暴）
+     */
+    private fun healStandbyAfterDeath(reason: String) {
+        val app = applicationContext as? com.wangzan101.mika.MikaApp ?: return
+        val calls = app.calls
+        val prefs = app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE)
+        val cfg = calls.settings.state.value
+        val now = System.currentTimeMillis()
+        val action = CallStability.standbyAction(
+            authorized = calls.hasAuthorizedIncomingStandby(),
+            userDisabled = prefs.getBoolean("user_disabled", false),
+            enabled = cfg.enabled,
+            autoAnswer = cfg.autoAnswer,
+            sinceLastRestartMs = now - prefs.getLong("standby_restart_at", 0L),
+        )
+        when (action) {
+            CallStability.StandbyAction.NONE -> return
+            CallStability.StandbyAction.THROTTLE -> {
+                CallDebugLog.note(app, "heal", "standby $reason → throttle, schedule soon")
+                CallGuard.scheduleSoon(app, delayMs = 30_000L)
+            }
+            CallStability.StandbyAction.RESTART -> {
+                prefs.edit().putLong("standby_restart_at", now).apply()
+                CallDebugLog.note(app, "heal", "standby $reason → immediate restart")
+                runCatching { app.startForegroundService(bootIntent(app)) }
+                    .onFailure { CallDebugLog.note(app, "heal", "standby restart failed ${it.message}") }
+            }
+        }
     }
 
     private data class Notice(val summary: String, val requestId: String?)

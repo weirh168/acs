@@ -120,6 +120,24 @@ internal object CallStability {
     /** 两次重连尝试至少隔这么久，别把系统连接打断、也别刷爆日志。 */
     const val RETRY_COOLDOWN_MS = 60_000L
 
+    /** 待命服务被杀后：绝不给用户"我明明关了它还在跑"的感觉，也不做重启风暴。 */
+    enum class StandbyAction { NONE, RESTART, THROTTLE }
+
+    /** 两次立刻重启至少隔这么久，再快就退化成 30 秒急救巡检。 */
+    const val STANDBY_RESTART_COOLDOWN_MS = 10_000L
+
+    fun standbyAction(
+        authorized: Boolean,
+        userDisabled: Boolean,
+        enabled: Boolean,
+        autoAnswer: Boolean,
+        sinceLastRestartMs: Long,
+    ): StandbyAction = when {
+        !authorized || userDisabled || !enabled || !autoAnswer -> StandbyAction.NONE
+        sinceLastRestartMs < STANDBY_RESTART_COOLDOWN_MS -> StandbyAction.THROTTLE
+        else -> StandbyAction.RESTART
+    }
+
     fun helperAction(state: HelperState, nowMs: Long): HelperAction = when {
         state.running -> HelperAction.NONE
         !state.paired -> HelperAction.NONE

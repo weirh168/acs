@@ -108,6 +108,27 @@ class CallAutoAnswerGateTest {
     }
 
     @Test
+    fun standbyHealPolicyRespectsUserAndThrottles() {
+        fun act(auth: Boolean = true, userDisabled: Boolean = false, enabled: Boolean = true,
+                autoAnswer: Boolean = true, since: Long = 60_000L) =
+            CallStability.standbyAction(auth, userDisabled, enabled, autoAnswer, since)
+
+        // 该重启的情况
+        assertEquals(CallStability.StandbyAction.RESTART, act())
+        // 用户亲手关掉：绝不重启（"我明明关了它还在跑"）
+        assertEquals(CallStability.StandbyAction.NONE, act(userDisabled = true))
+        // 总开关/自动接听关着：不重启
+        assertEquals(CallStability.StandbyAction.NONE, act(enabled = false))
+        assertEquals(CallStability.StandbyAction.NONE, act(autoAnswer = false))
+        // 没授权后台待命：不重启（重启也会被系统挡）
+        assertEquals(CallStability.StandbyAction.NONE, act(auth = false))
+        // 10 秒内刚重启过：不立刻重启，退成 30 秒急救巡检
+        assertEquals(CallStability.StandbyAction.THROTTLE, act(since = 5_000L))
+        // 过 10 秒：可以再立刻重启
+        assertEquals(CallStability.StandbyAction.RESTART, act(since = 11_000L))
+    }
+
+    @Test
     fun unknownBlockerStillWarns() {
         // 各标志都说就绪但总判据说不能接：也要报，用 OTHER 兜底说明原因
         val r = ready(autoAnswerReady = false)
