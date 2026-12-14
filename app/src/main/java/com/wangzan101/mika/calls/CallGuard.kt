@@ -150,6 +150,8 @@ object CallGuard {
                 (failure?.let { " failure=$it" } ?: "")
             ReminderLog.append(app, summary)
             // 起不来就明说:用户最怕的是"电话不接、又不知道为什么"。6 小时内只提醒一次。
+            // 设备画像/能力探测:新系统版本或 OEM 上哪一项不满足,一行就能看出来
+            runCatching { ReminderLog.append(app, com.wangzan101.mika.compat.CapabilityProbe.probe(app).summary()) }
             if (authorized && !standby) notifyBroken(app)
             summary
         }
