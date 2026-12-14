@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.AppLanguage
 import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.Box
@@ -214,7 +216,7 @@ private var requestedModels by mutableStateOf(false)
                 requestedSharedDraft = SharedDraftRequest(SharedDraft("", text), ++shareSerial, inCurrentConversation)
             }
             type.startsWith("image/") -> {
-                val uri = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                val uri = if (AndroidCompat.supportsTypedParcelableExtras()) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
                 if (uri == null || (intent.clipData?.itemCount ?: 0) > 1) {
                     rejectShare()
@@ -300,7 +302,7 @@ private var requestedModels by mutableStateOf(false)
             Fix.OpenAccessibility -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             Fix.OpenAppInfo -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             Fix.AllowNotifications -> {
-                val needsGrant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                val needsGrant = AndroidCompat.requiresPostNotificationsPermission() &&
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
                 // 记一笔:回来后要告诉用户到底改好没有,别让他自己再猜
                 awaitNotifFix = true
@@ -752,7 +754,7 @@ private fun MikaRoot(
             issueUrl = remember {
                 MikaLinks.issueUrl(
                     MikaLinks.Device(
-                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
+                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, AndroidCompat.sdkInt,
                         BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH,
                     ),
                 )

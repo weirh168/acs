@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -37,8 +39,8 @@ class ChatGptSignInService : Service() {
         TaskService.ensureChannels(this)
         // startForegroundService 之后必须尽快进前台,哪怕马上就要停;进不了前台就此停下,登录照常(只是少了这层保护)
         val foreground = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            if (AndroidCompat.needsForegroundServiceType()) {
+                startForeground(NOTIFICATION_ID, notification(), AndroidCompat.foregroundServiceTypeSpecialUse())
             } else {
                 startForeground(NOTIFICATION_ID, notification())
             }

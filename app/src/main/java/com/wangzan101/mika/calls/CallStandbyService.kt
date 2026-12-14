@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -56,8 +58,8 @@ class CallStandbyService : Service() {
         val notificationAllowed = notificationsAvailable(this, create = true)
         if (!promoted) promoted = runCatching {
             val notification = notification(Notice(getString(R.string.calls_standby_checking), null))
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            if (AndroidCompat.needsForegroundServiceType()) {
+                startForeground(NOTIFICATION_ID, notification, AndroidCompat.foregroundServiceTypeSpecialUse())
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
@@ -215,7 +217,7 @@ class CallStandbyService : Service() {
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .apply {
-                if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                if (AndroidCompat.supportsForegroundServiceBehavior()) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 notice.requestId?.let { id ->
                     val cancel = PendingIntent.getBroadcast(this@CallStandbyService, 0,
                         Intent(this@CallStandbyService, CallNotificationAction::class.java)

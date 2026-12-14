@@ -1,5 +1,7 @@
 package com.wangzan101.mika.confirm
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.core.cap.root.ROOT_CONFIRM_APP
 import com.wangzan101.mika.i18n.tr
 import android.app.Notification
@@ -107,7 +109,7 @@ object ConfirmationNotifier {
             )
             return Notification.Action.Builder(null, context.getString(title), pi).apply {
                 // 锁屏上点「同意」要先解锁
-                if (approve && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setAuthenticationRequired(true)
+                if (approve && AndroidCompat.supportsNotificationActionAuthentication()) setAuthenticationRequired(true)
             }.build()
         }
         // 锁屏上只露出要同意哪一类操作,对象和内容解锁后才看得到

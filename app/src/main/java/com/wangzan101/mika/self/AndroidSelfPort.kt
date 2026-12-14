@@ -1,5 +1,7 @@
 package com.wangzan101.mika.self
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -86,7 +88,7 @@ class AndroidSelfPort(
             appVersion = BuildConfig.VERSION_NAME,
             appBuild = BuildConfig.GIT_HASH,
             beta = BuildConfig.BETA,
-            sdk = Build.VERSION.SDK_INT,
+            sdk = AndroidCompat.sdkInt,
             selfOperate = operate,
             selfConfigure = flags.selfConfig(),
             foreground = app.foreground.visible.value,

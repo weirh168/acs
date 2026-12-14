@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import com.wangzan101.mika.task.TaskService
@@ -88,7 +90,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
     }
 
     private fun read() = SystemStatus(
-        sdkInt = Build.VERSION.SDK_INT,
+        sdkInt = AndroidCompat.sdkInt,
         builtinShell = shell.status.value,
         accessibility = accessibilityState(),
         userLocked = userLocked(),
@@ -140,7 +142,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
      * 读不到(系统没有这项或不让读)时当作可能会拦,只是多给一个入口。
      */
     private fun restrictedSettings(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (!AndroidCompat.supportsRestrictedSettingsCheck()) return false
         val mode = runCatching {
             app.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(OP_RESTRICTED_SETTINGS, Process.myUid(), app.packageName)
         }.getOrNull()

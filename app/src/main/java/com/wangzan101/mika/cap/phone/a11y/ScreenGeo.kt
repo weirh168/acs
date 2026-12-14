@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Context
 import android.graphics.Rect
 import android.view.WindowManager
@@ -50,7 +52,7 @@ object ScreenGeo {
         val dm = app.resources.displayMetrics
         val real = runCatching {
             val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
+            if (AndroidCompat.supportsWindowMetrics()) {
                 val b = wm.currentWindowMetrics.bounds
                 b.width() to b.height()
             } else {
@@ -65,7 +67,7 @@ object ScreenGeo {
         // 系统栏高度优先问 WindowInsets(刘海机、手势机、三键机各不相同,读资源值会错);
         // 拿不到才退回 android 的 dimen 资源。
         val insets = runCatching {
-            if (android.os.Build.VERSION.SDK_INT >= 30) {
+            if (AndroidCompat.supportsWindowMetrics()) {
                 val wm = app.getSystemService(Context.WINDOW_SERVICE) as WindowManager
                 val wi = wm.currentWindowMetrics.windowInsets
                     .getInsetsIgnoringVisibility(android.view.WindowInsets.Type.systemBars())

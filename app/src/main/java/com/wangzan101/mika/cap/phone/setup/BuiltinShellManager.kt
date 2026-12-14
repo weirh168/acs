@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -148,9 +150,9 @@ class BuiltinShellManager(
 
     @Synchronized
     fun start() {
-        if (started || Build.VERSION.SDK_INT < MIN_SDK) return
+        if (started || AndroidCompat.sdkInt < MIN_SDK) return
         started = true
-        HandoffJournal.note("manager", "start sdk=${Build.VERSION.SDK_INT}")
+        HandoffJournal.note("manager", "start sdk=${AndroidCompat.sdkInt}")
         usbScript.start()
         root.refresh()
         val e = engine
@@ -234,7 +236,7 @@ class BuiltinShellManager(
             override fun save(port: Int) { prefs.edit().putInt("port", port).apply() }
         }
 
-        override fun paired() = Build.VERSION.SDK_INT >= MIN_SDK && prefs.getBoolean("paired", false)
+        override fun paired() = AndroidCompat.sdkInt >= MIN_SDK && prefs.getBoolean("paired", false)
 
         override fun setPaired(paired: Boolean) {
             prefs.edit().putBoolean("paired", paired).apply()

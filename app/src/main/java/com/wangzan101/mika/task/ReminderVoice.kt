@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -95,7 +97,7 @@ object ReminderVoice {
             .putExtra(EXTRA_PREVIEW, preview)
             .putExtra(EXTRA_FOLLOW_UP, followUp)
         runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (AndroidCompat.supportsForegroundServiceStart()) {
                 context.applicationContext.startForegroundService(intent)
             } else {
                 context.applicationContext.startService(intent)

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.wechat
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.AudioDeviceInfo
@@ -215,7 +217,7 @@ object WeChatGreeting {
         var on = false
         repeat(8) {
             runCatching { am.isSpeakerphoneOn = true }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (AndroidCompat.supportsCommunicationDeviceRouting()) {
                 runCatching {
                     val spk = am.availableCommunicationDevices
                         .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER }
@@ -225,7 +227,7 @@ object WeChatGreeting {
                 }
             }
             on = runCatching { am.isSpeakerphoneOn }.getOrDefault(false) ||
-                (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                (AndroidCompat.supportsCommunicationDeviceRouting() &&
                     runCatching { am.communicationDevice?.type }.getOrNull() == AudioDeviceInfo.TYPE_BUILTIN_SPEAKER)
             if (on) return true
             Thread.sleep(120)
@@ -243,7 +245,7 @@ object WeChatGreeting {
             try {
                 while (!Thread.currentThread().isInterrupted) {
                     runCatching { am.isSpeakerphoneOn = false }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    if (AndroidCompat.supportsCommunicationDeviceRouting()) {
                         runCatching {
                             if (am.communicationDevice?.type != AudioDeviceInfo.TYPE_BUILTIN_EARPIECE) {
                                 am.availableCommunicationDevices
@@ -271,7 +273,7 @@ object WeChatGreeting {
         if (am == null) return false
         repeat(8) {
             runCatching { am.isSpeakerphoneOn = false }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (AndroidCompat.supportsCommunicationDeviceRouting()) {
                 runCatching {
                     val ear = am.availableCommunicationDevices
                         .firstOrNull { it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE }
@@ -285,7 +287,7 @@ object WeChatGreeting {
             }
             Thread.sleep(120)
         }
-        return Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        return AndroidCompat.supportsCommunicationDeviceRouting() &&
             runCatching { am.communicationDevice?.type }.getOrNull() == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
     }
 

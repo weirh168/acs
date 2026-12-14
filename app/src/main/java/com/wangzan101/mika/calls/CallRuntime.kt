@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.tr
 
 import android.annotation.SuppressLint
@@ -1781,7 +1783,7 @@ class CallRuntime(private val app: MikaApp) {
     }
 
     private fun Bundle.fd(key: String): ParcelFileDescriptor? =
-        if (Build.VERSION.SDK_INT >= 33) getParcelable(key, ParcelFileDescriptor::class.java)
+        if (AndroidCompat.supportsTypedParcelableExtras()) getParcelable(key, ParcelFileDescriptor::class.java)
         else getParcelable(key)
 
     private fun validateTarget(w: Work) {

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Intent
 import android.os.Build
 import android.telecom.Call
@@ -17,7 +19,7 @@ class MikaInCallService : InCallService() {
         override fun onDetailsChanged(call: Call, details: Call.Details) = runtime.onCallChanged(this@MikaInCallService, call)
     }
     private val attached = mutableSetOf<Call>()
-    private val muteState = TelecomMuteState(Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+    private val muteState = TelecomMuteState(AndroidCompat.usesDedicatedCallMuteCallback())
     internal val telecomMuted: Boolean? get() = muteState.value
     private var muteDebugEvents = 0
 

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.sp
@@ -397,7 +399,7 @@ private fun saveQrAndScan(context: android.content.Context): Boolean {
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "acs-author-qr.png")
             put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png")
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
+            if (AndroidCompat.supportsMediaStoreRelativePath()) {
                 put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/ACS")
             }
         }

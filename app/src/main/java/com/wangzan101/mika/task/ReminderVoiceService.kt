@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -79,8 +81,8 @@ class ReminderVoiceService : Service() {
             .setSilent(true)
             .addAction(0, getString(R.string.reminder_voice_ack), ackIntent())
             .build()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (AndroidCompat.needsForegroundServiceType()) {
+            startForeground(NOTIFICATION_ID, notification, AndroidCompat.foregroundServiceTypeSpecialUse())
         } else {
             startForeground(NOTIFICATION_ID, notification)
         }
@@ -394,7 +396,7 @@ class ReminderVoiceService : Service() {
     }
 
     private fun ensureChannel() {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+        if (!AndroidCompat.supportsNotificationChannels()) return
         val manager = getSystemService(NotificationManager::class.java)
         val existing = manager.getNotificationChannel(CHANNEL)
         if (existing != null) {

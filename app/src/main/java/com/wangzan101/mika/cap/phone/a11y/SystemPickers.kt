@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -19,7 +21,7 @@ internal object SystemPickers {
         add(Intent(ACTION_REQUEST_PERMISSIONS))
         add(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain"), null))
         add(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Intent(MediaStore.ACTION_PICK_IMAGES))
+        if (AndroidCompat.supportsPhotoPicker()) add(Intent(MediaStore.ACTION_PICK_IMAGES))
     }
 
     fun settingsPackage(pm: PackageManager): String? =

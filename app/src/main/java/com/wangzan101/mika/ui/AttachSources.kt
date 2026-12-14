@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.Manifest
 import android.content.ContentResolver
 import android.content.ContentUris
@@ -110,17 +112,17 @@ object RecentPhotos {
 
     /** 要申请的权限:安卓 14 起连同「部分照片」一起要,13 要读照片,12 及以前要读外部存储。 */
     fun permissions(): Array<String> = when {
-        Build.VERSION.SDK_INT >= 34 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
-        Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+        AndroidCompat.supportsSelectedPhotosAccess() -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
+        AndroidCompat.supportsReadMediaImages() -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
         else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
     }
 
     fun access(context: Context): PhotoAccess {
         fun granted(p: String) = ContextCompat.checkSelfPermission(context, p) == PackageManager.PERMISSION_GRANTED
         return when {
-            Build.VERSION.SDK_INT >= 33 && granted(Manifest.permission.READ_MEDIA_IMAGES) -> PhotoAccess.Full
-            Build.VERSION.SDK_INT >= 34 && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> PhotoAccess.Partial
-            Build.VERSION.SDK_INT < 33 && granted(Manifest.permission.READ_EXTERNAL_STORAGE) -> PhotoAccess.Full
+            AndroidCompat.supportsReadMediaImages() && granted(Manifest.permission.READ_MEDIA_IMAGES) -> PhotoAccess.Full
+            AndroidCompat.supportsSelectedPhotosAccess() && granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED) -> PhotoAccess.Partial
+            !AndroidCompat.supportsReadMediaImages() && granted(Manifest.permission.READ_EXTERNAL_STORAGE) -> PhotoAccess.Full
             else -> PhotoAccess.None
         }
     }

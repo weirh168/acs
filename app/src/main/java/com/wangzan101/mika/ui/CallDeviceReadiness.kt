@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.Manifest
 import android.app.ActivityManager
 import android.app.NotificationManager
@@ -167,7 +169,7 @@ private fun readCallDeviceReadiness(context: Context): CallDeviceReadiness {
     val notificationBlock = runCatching {
         val manager = context.getSystemService(NotificationManager::class.java) ?: return@runCatching CallNotificationBlock.Unknown
         when {
-            Build.VERSION.SDK_INT >= 33 &&
+            AndroidCompat.requiresPostNotificationsPermission() &&
                 context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED ->
                 CallNotificationBlock.Permission
             !manager.areNotificationsEnabled() -> CallNotificationBlock.App

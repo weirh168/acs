@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.ClipData
 import android.content.Context
 import android.content.Intent
@@ -76,7 +78,7 @@ object DiagnosticsExport {
         val voice = ReminderVoice
         appendLine("when=" + SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date()))
         appendLine("app=" + context.packageName)
-        appendLine("sdk=" + android.os.Build.VERSION.SDK_INT + " device=" + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL)
+        appendLine("sdk=" + AndroidCompat.sdkInt + " device=" + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL)
         appendLine("reminder.enabled=" + voice.enabled(context))
         appendLine("reminder.chimeSeconds=" + voice.chimeSeconds(context))
         appendLine("reminder.gapSeconds=" + voice.gapSeconds(context))

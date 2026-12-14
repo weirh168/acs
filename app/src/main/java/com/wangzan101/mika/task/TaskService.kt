@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
 import android.app.ActivityManager
@@ -129,7 +131,7 @@ class TaskService : Service() {
     private fun limit(): ParallelLimit {
         if (!parallel) return ParallelLimit(1, null)
         val lowRam = getSystemService(ActivityManager::class.java).isLowRamDevice
-        return ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, FeatureFlags.get(this).parallelMax(), taskState.secondDisplayFailed)
+        return ParallelCapability.detect(AndroidCompat.sdkInt, lowRam, FeatureFlags.get(this).parallelMax(), taskState.secondDisplayFailed)
             .also { taskState._parallelLimit.value = it }
     }
 
@@ -824,8 +826,8 @@ class TaskService : Service() {
     /** 用 [run] 的进度通知编号进前台;还没有任务对象时用第一个槽位的。 */
     private fun startInForeground(run: TaskRun?, n: Notification) {
         val nid = run?.let { id(ID_PROGRESS, it) } ?: ID_PROGRESS
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (AndroidCompat.needsForegroundServiceType()) {
+            startForeground(nid, n, AndroidCompat.foregroundServiceTypeSpecialUse())
         } else {
             startForeground(nid, n)
         }

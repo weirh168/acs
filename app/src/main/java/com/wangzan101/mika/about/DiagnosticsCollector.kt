@@ -1,5 +1,7 @@
 package com.wangzan101.mika.about
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
@@ -67,7 +69,7 @@ object DiagnosticsCollector {
             generatedAtMs = System.currentTimeMillis(),
             app = DiagnosticsSnapshot.App(BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH, installer(app), language(app)),
             device = DiagnosticsSnapshot.Device(
-                Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList(),
+                Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, AndroidCompat.sdkInt, Build.SUPPORTED_ABIS.toList(),
                 sandbox(SandboxState.get(app).status.value),
             ),
             setup = inputs,

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.voice
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -27,7 +29,7 @@ object SystemSpeech {
      * [silent] 是之前试过、服务不响应的记号(见 [SpeechSettings.systemSilent]):系统只能说有没有,理不理要试了才知道。
      */
     fun capability(context: Context, silent: Boolean = false): SystemCapability {
-        val onDevice = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        val onDevice = AndroidCompat.supportsOnDeviceSpeechRecognition() &&
             runCatching { SpeechRecognizer.isOnDeviceRecognitionAvailable(context) }.getOrDefault(false)
         val online = runCatching { SpeechRecognizer.isRecognitionAvailable(context) }.getOrDefault(false)
         return SystemCapability(available = online || onDevice, onDevice = onDevice, responsive = !silent)
@@ -290,7 +292,7 @@ class SystemSpeechSession(
     private fun open(preferOnDevice: Boolean) {
         if (done()) return
         teardown()
-        val r = if (preferOnDevice && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        val r = if (preferOnDevice && AndroidCompat.supportsOnDeviceSpeechRecognition()) {
             runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
         } else {
             null
@@ -336,7 +338,7 @@ class SystemSpeechSession(
      */
     private fun retag(): Boolean {
         val rec = recognizer ?: return false
-        if (retagged || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (retagged || !AndroidCompat.supportsRecognitionSupportLanguages()) return false
         retagged = true
         val callback = object : RecognitionSupportCallback {
             override fun onSupportResult(support: RecognitionSupport) = answer(support.installedOnDeviceLanguages)

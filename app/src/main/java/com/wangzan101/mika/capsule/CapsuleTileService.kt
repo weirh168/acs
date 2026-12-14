@@ -1,5 +1,7 @@
 package com.wangzan101.mika.capsule
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Context
@@ -55,7 +57,7 @@ class CapsuleTileService : TileService() {
             CapsuleTileAction.OpenApp -> {
                 Toast.makeText(this, tr(R.string.capsule_tile_setup), Toast.LENGTH_LONG).show()
                 val intent = TaskService.openAppIntent(this)
-                if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(
+                if (AndroidCompat.supportsTileServicePendingIntent()) startActivityAndCollapse(PendingIntent.getActivity(
                     this, 7410, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
                 else {
                     @Suppress("DEPRECATION")

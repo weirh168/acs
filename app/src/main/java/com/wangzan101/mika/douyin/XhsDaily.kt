@@ -1,5 +1,7 @@
 package com.wangzan101.mika.douyin
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.R
@@ -212,12 +214,12 @@ object XhsDaily {
     private fun notify(context: Context, summary: String) {
         runCatching {
             val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (AndroidCompat.supportsNotificationChannels()) {
                 nm.createNotificationChannel(
                     NotificationChannel(CHANNEL_ID, tr(R.string.ch_xhs_daily), NotificationManager.IMPORTANCE_DEFAULT),
                 )
             }
-            val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val builder = if (AndroidCompat.supportsNotificationChannels()) {
                 android.app.Notification.Builder(context, CHANNEL_ID)
             } else {
                 @Suppress("DEPRECATION")

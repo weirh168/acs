@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.tr
 import android.app.AlarmManager
 import android.app.Notification
@@ -169,8 +171,7 @@ object TriggerRuntime {
 
     @Synchronized fun list(context: Context): List<TriggerDefinition> = store(context).all()
 
-    fun canScheduleExactly(context: Context): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-        context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    fun canScheduleExactly(context: Context): Boolean = AndroidCompat.canScheduleExactAlarms(context)
 
     @Synchronized fun snapshot(context: Context): TriggerSnapshot = store(context).let {
         TriggerSnapshot(it.all(), it.windows())

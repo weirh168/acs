@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -51,10 +53,10 @@ class ReminderVoiceTestReceiver : BroadcastReceiver() {
             .onFailure { probe(context, "speak threw: ${it.javaClass.simpleName}: ${it.message}") }
     }
 
-    private fun senderUid(): Int = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) sentFromUid else -1
+    private fun senderUid(): Int = if (AndroidCompat.supportsBroadcastSenderUid()) sentFromUid else -1
 
     private fun fromShell(): Boolean =
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) senderUid() in intArrayOf(0, 2000) else false
+        if (AndroidCompat.supportsBroadcastSenderUid()) senderUid() in intArrayOf(0, 2000) else false
 
     companion object {
         const val ACTION_FORCE_NO_WIFI = "com.wangzan101.mika.action.FORCE_NO_WIFI"

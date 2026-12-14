@@ -1,5 +1,7 @@
 package com.wangzan101.mika.wechat
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.GestureDescription
 import android.content.Context
@@ -161,7 +163,7 @@ object WeChatAnswerer {
      * 防截屏窗口或截不到时返回 null,由学到的/默认的点兜底。
      */
     private fun greenAnswerPoint(context: Context, size: Point): Point? {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return null
+        if (!AndroidCompat.supportsAccessibilityScreenshot()) return null
         val svc = ScreenAccessibility.instance.value ?: return null
         val shot = runCatching { runBlocking { svc.takeMainScreenshot() } }.getOrNull()
         if (shot !is ScreenAccessibility.MainShot.Ok) {

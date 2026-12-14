@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import androidx.compose.foundation.lazy.items
 
 import androidx.compose.foundation.lazy.LazyColumn
@@ -557,7 +559,7 @@ private fun CallManualDialBody(
         // 时才拿得到通话音频通路。这里按实际能否录音来决定开不开,不能开就给一键去开通。
         val telecom = context.getSystemService(android.telecom.TelecomManager::class.java)
         val isDefaultDialer = telecom?.defaultDialerPackage == context.packageName
-        val canTranscribe = isDefaultDialer && android.os.Build.VERSION.SDK_INT >= 29
+        val canTranscribe = isDefaultDialer && AndroidCompat.supportsDefaultDialerCallAudio()
         GroupCard {
             Row(
                 Modifier.fillMaxWidth().padding(16.dp).clickable(enabled = !canTranscribe) {

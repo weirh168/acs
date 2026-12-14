@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.shell
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.annotation.SuppressLint
 import android.app.ActivityOptions
 import android.app.AppOpsManager
@@ -117,7 +119,7 @@ class ShellService(
     }
 
     private fun createVirtualDisplay(surface: Surface, width: Int, height: Int, dpi: Int, trusted: Boolean): Int {
-        val flags = displayFlags(Build.VERSION.SDK_INT, trusted)
+        val flags = displayFlags(AndroidCompat.sdkInt, trusted)
         val vd = displayManager.createVirtualDisplay("mika-agent", width, height, dpi, surface, flags)
         val id = vd.display.displayId
         synchronized(displays) { displays[id] = vd }
@@ -186,7 +188,7 @@ class ShellService(
      * 监听在锁外建(注册要走 binder);两次建屏同时进来时只留一个,多出来的关掉。
      */
     private fun ensureOrientationWatch() {
-        if (Build.VERSION.SDK_INT < 34 || synchronized(displays) { orientationWatch != null }) return
+        if (!AndroidCompat.needsDisplayOrientationWatch() || synchronized(displays) { orientationWatch != null }) return
         val watch = runCatching {
             DisplayOrientationWatch(
                 taskManager,
@@ -569,7 +571,7 @@ class ShellService(
         if (asShell) return START_OK
         if (asMika == null) return START_ERROR
         // 安卓 14 起 PendingIntent 的发出方要明说允许它从后台启动页面
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        if (AndroidCompat.needsPendingIntentBackgroundActivityStartMode()) {
             options.setPendingIntentBackgroundActivityStartMode(ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED)
         }
         return try {
@@ -1142,7 +1144,7 @@ class ShellService(
             if (TASK_INFO.getField("taskId").getInt(task) != taskId || top?.packageName != packageName) {
                 return AsciiTextKeys.NOT_SENT
             }
-            val uid = if (Build.VERSION.SDK_INT >= 33) {
+            val uid = if (AndroidCompat.supportsTaskUserIdLookup()) {
                 val user = TASK_INFO.getField("userId").getInt(task)
                 val pm = context.packageManager
                 (pm.javaClass.getMethod("getPackageUidAsUser", String::class.java, Int::class.java, Int::class.java)
@@ -1428,7 +1430,7 @@ class ShellService(
      * 只标 Mika 自己放进去的,还原用户的剪贴板时保持原样。
      */
     private fun markSensitive(clip: ClipData): ClipData {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return clip
+        if (!AndroidCompat.supportsSensitiveClipboard()) return clip
         val extras = clip.description.extras?.let { PersistableBundle(it) } ?: PersistableBundle()
         extras.putBoolean(EXTRA_IS_SENSITIVE, true)
         clip.description.extras = extras

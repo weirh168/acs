@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.content.Context
@@ -161,7 +163,7 @@ object CallGuard {
             if (now - p.getLong("broken_notice_at", 0L) < 6 * 60 * 60 * 1000L) return
             val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
             val channel = "acs_call_guard"
-            if (Build.VERSION.SDK_INT >= 26) {
+            if (AndroidCompat.supportsNotificationChannels()) {
                 manager.createNotificationChannel(
                     android.app.NotificationChannel(
                         channel, context.getString(com.wangzan101.mika.R.string.calls_title),
@@ -249,7 +251,7 @@ object CallGuard {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             // 精确到秒需要 SCHEDULE_EXACT_ALARM 授权(Android 12+;荣耀上要用户点同意)。
             // 没授权就退回不精确版本——系统会拖一个窗口(实测 +22 秒),但至少能跑。
-            val exact = android.os.Build.VERSION.SDK_INT < 31 || runCatching { manager.canScheduleExactAlarms() }.getOrDefault(false)
+            val exact = runCatching { AndroidCompat.canScheduleExactAlarms(manager) }.getOrDefault(false)
             if (exact) {
                 manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + delayMs, pi)
             } else {
@@ -274,7 +276,7 @@ object CallGuard {
                 Intent(app, CallGuardReceiver::class.java).setAction(ACTION_CHECK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            if (Build.VERSION.SDK_INT >= 23) {
+            if (AndroidCompat.supportsIdleAlarm()) {
                 manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + INTERVAL_MS, pi)
             } else {
                 manager.set(AlarmManager.RTC_WAKEUP, System.currentTimeMillis() + INTERVAL_MS, pi)

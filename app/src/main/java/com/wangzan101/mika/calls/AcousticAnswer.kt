@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 
 import com.wangzan101.mika.i18n.tr
 
@@ -77,9 +79,9 @@ class AcousticAnswerService : Service() {
         runCatching { File(filesDir, "acoustic.log").appendText("onCreate\n") }
         // 普通 App 拿不到 phoneCall 类型的前台服务,用 specialUse 即可(只监听响铃)
         prefetchGreeting()
-        if (Build.VERSION.SDK_INT >= 34) {
+        if (AndroidCompat.needsForegroundServiceType()) {
             startForeground(NOTIFY_ID, notification(tr(R.string.calls_more_acoustic_running)),
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+                AndroidCompat.foregroundServiceTypeSpecialUse())
         } else {
             startForeground(NOTIFY_ID, notification(tr(R.string.calls_more_acoustic_running)))
         }
@@ -127,7 +129,7 @@ class AcousticAnswerService : Service() {
         }.onFailure { log("receiver failed: " + it) }
         val tm = getSystemService(TelephonyManager::class.java) ?: return
         telephony = tm
-        if (Build.VERSION.SDK_INT >= 31) {
+        if (AndroidCompat.supportsTelephonyCallback()) {
             val callback = object : android.telephony.TelephonyCallback(),
                 android.telephony.TelephonyCallback.CallStateListener {
                 override fun onCallStateChanged(state: Int) = handleState(state)

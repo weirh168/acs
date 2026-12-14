@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.ui.theme.LocalSkinBackdrop
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.background
@@ -619,8 +621,7 @@ private fun CallReceivePage(
     if (config.enabled && config.autoAnswer) {
         val exactGranted = remember {
             runCatching {
-                android.os.Build.VERSION.SDK_INT < 31 ||
-                    (liveContext.getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() == true)
+                AndroidCompat.canScheduleExactAlarms(liveContext)
             }.getOrDefault(false)
         }
         if (!exactGranted) {

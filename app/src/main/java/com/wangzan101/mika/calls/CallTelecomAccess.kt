@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 
@@ -22,7 +24,7 @@ internal class CallTelecomAccess(private val context: Context) {
     @Volatile private var currentBootPrepared = false
 
     val supported: Boolean
-        get() = Build.VERSION.SDK_INT >= 31 && user == 0 &&
+        get() = AndroidCompat.supportsTelecomManageOngoingCalls() && user == 0 &&
             context.packageManager.hasSystemFeature(PackageManager.FEATURE_TELEPHONY)
 
     fun hasPhonePermissions(): Boolean = listOf(Manifest.permission.READ_PHONE_STATE, Manifest.permission.CALL_PHONE)
@@ -36,7 +38,7 @@ internal class CallTelecomAccess(private val context: Context) {
         return preparedHere && (managePermission() || journal.getBoolean(DIRECT, false))
     }
 
-    private fun managePermission(): Boolean = Build.VERSION.SDK_INT >= 31 &&
+    private fun managePermission(): Boolean = AndroidCompat.supportsTelecomManageOngoingCalls() &&
         runCatching { telecom?.hasManageOngoingCallsPermission() == true }.getOrDefault(false)
 
     fun prepare(shell: IMikaShell): String? {

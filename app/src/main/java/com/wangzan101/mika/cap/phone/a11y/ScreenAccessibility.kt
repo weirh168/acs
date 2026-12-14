@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
@@ -208,7 +210,7 @@ open class ScreenAccessibility : AccessibilityService() {
 
             override fun onFailure(errorCode: Int) {
                 // 屏上有防截屏窗口:安卓 14 起有专门的错误码;更早的系统截出来是黑的,由调用方看画面判断
-                val secure = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                val secure = AndroidCompat.supportsScreenshotSecureWindowError() && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
                 if (cont.isActive) cont.resume(if (secure) MainShot.Secure else MainShot.Failed(errorCode))
             }
         })
@@ -230,7 +232,7 @@ open class ScreenAccessibility : AccessibilityService() {
      * 找不到(如没有窗口号的通知类事件)就丢弃。
      */
     private fun displayOf(event: AccessibilityEvent): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return event.displayId
+        if (AndroidCompat.supportsAccessibilityEventDisplayId()) return event.displayId
         val windowId = event.windowId
         if (windowId == -1) return Display.INVALID_DISPLAY
         val all = windowsOnAllDisplays
