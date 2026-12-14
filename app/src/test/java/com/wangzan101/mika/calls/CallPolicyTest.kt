@@ -109,12 +109,29 @@ class CallPolicyTest {
         // 普通手机号不受影响
         assertFalse(CallPolicy.isInstitutionNumber("13800138000"))
         assertTrue(CallPolicy.callerAllowed(all, "13800138000"))
-        // 关掉这个策略后,机构号也交给 AI
+        // 打开「机构号也交给 AI」后,机构号同样交给 AI
+        for (number in listOf("4008001234", "95588", "10086", "12345", "+864008001234")) {
+            assertTrue(CallPolicy.callerAllowed(all.copy(answerInstitution = true), number))
+        }
+        // 老的 institutionTransfer=false 仍然兼容(等价于 answerInstitution=true)
         assertTrue(CallPolicy.callerAllowed(all.copy(institutionTransfer = false), "4008001234"))
         // 白名单显式要求 AI 接的,优先于机构号策略
         val listed = all.copy(allowedIncomingNumbers = setOf("4008001234"))
         assertTrue(CallPolicy.callerAllowed(listed, "4008001234"))
     }
+    @Test fun institutionSwitchCountsAsASource() {
+        // 智能接听下所有来源都关掉时,启用了机构号也算"还有可接的来电"
+        val none = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,
+            audioVerified = true, preset = CallPreset.SMART,
+            answerStrangers = false, answerRepeat = false)
+        assertFalse(CallPolicy.answersSomeCallers(none))
+        assertTrue(CallPolicy.answersSomeCallers(none.copy(answerInstitution = true)))
+        // 快捷修正:遇到机构号就把机构号来源打开
+        val fixed = CallPolicy.quickFixAnswerCategory(none, "95588", inContacts = false)
+        assertTrue(fixed.answerInstitution)
+        assertTrue(CallPolicy.callerAllowed(fixed, "95588"))
+    }
+
     @Test fun quickFixTurnsOnTheMatchingSource() {
         val base = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,
             audioVerified = true, preset = CallPreset.SMART, answerContacts = false, answerStrangers = false)
@@ -133,8 +150,8 @@ class CallPolicyTest {
         // 只接名单模式:顺手切回智能接听,否则开关不生效
         assertEquals(CallPreset.SMART,
             CallPolicy.quickFixAnswerCategory(base.copy(preset = CallPreset.LIST), "15551234567", false).preset)
-        // 机构号:顺手关掉「机构号转本人」,否则打开了也接不起来
-        assertFalse(CallPolicy.quickFixAnswerCategory(base, "4008001234", false).institutionTransfer)
+        // 机构号:顺手打开「机构号也交给 AI」,否则规则改了也接不起来
+        assertTrue(CallPolicy.quickFixAnswerCategory(base, "4008001234", false).answerInstitution)
     }
     @Test fun selectedSimsLimitAutoAnswer() {
         val all = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,

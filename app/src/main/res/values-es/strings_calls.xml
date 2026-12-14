@@ -146,4 +146,6 @@
     <string name="calls_guard_title">Las llamadas de IA no se pueden contestar ahora</string>
     <string name="calls_guard_body">El asistente integrado o el modo de espera en segundo plano no está activo. Abre ACS › Llamadas de IA › contestar y sigue la indicación (conecta el ordenador una vez o activa la depuración inalámbrica). Se recupera solo cuando el asistente vuelve.</string>
     <string name="calls_rearm_title">La respuesta automática no está disponible ahora</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
 </resources>

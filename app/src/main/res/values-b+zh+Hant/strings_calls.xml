@@ -146,4 +146,6 @@
     <string name="calls_guard_title">AI 電話暫時接不了</string>
     <string name="calls_guard_body">內建助手或背景待命沒起來。打開 ACS 的「AI 接打電話」頁，按提示連一次電腦或開啟無線偵錯；助手一回來會自動恢復。</string>
     <string name="calls_rearm_title">自動接聽暫時用不了</string>
+    <string name="calls_source_institution">機構號（銀行/客服）</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx 開頭。預設關：這類一般想自己接。</string>
 </resources>

@@ -146,4 +146,6 @@
     <string name="calls_guard_title">Panggilan AI belum bisa dijawab sekarang</string>
     <string name="calls_guard_body">Asisten bawaan atau siaga latar belakang belum aktif. Buka ACS › Panggilan AI › jawab dan ikuti petunjuknya (sambungkan komputer sekali atau aktifkan debugging nirkabel). Pulih sendiri setelah asisten kembali.</string>
     <string name="calls_rearm_title">Jawab otomatis belum tersedia sekarang</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
 </resources>

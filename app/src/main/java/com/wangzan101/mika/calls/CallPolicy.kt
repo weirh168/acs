@@ -86,6 +86,14 @@ data class CallConfig(
     val autoAnswerSimIds: Set<String> = emptySet(),
     /** 机构号(400/955xx/100xx)直接转给本人,不交给 AI。 */
     val institutionTransfer: Boolean = true,
+    /**
+     * 机构号也交给 AI（400/800/95xxx/100xx/123xx 开头那类）。
+     *
+     * 默认关：这类是银行/运营商/客服，多数人希望自己接。开启后就走正常的号码规则，
+     * 和陌生号码一样由 AI 先接。与 [institutionTransfer] 互为反面，
+     * 保留旧字段只为兼容已存的设置。
+     */
+    val answerInstitution: Boolean = false,
     /** AI 接不起来时(连不上实时语音、被系统打断):等你接,还是直接挂断。 */
     val fallback: CallFallback = CallFallback.WAIT_USER,
     val autoAnswerPausedUntilMs: Long? = null,
@@ -214,7 +222,7 @@ internal object CallPolicy {
             answerHidden = config.answerHidden || hidden,
             answerInternational = config.answerInternational || (international && !hidden),
             answerStrangers = config.answerStrangers || (!hidden && !inContacts && !international),
-            institutionTransfer = if (isInstitutionNumber(number)) false else config.institutionTransfer,
+            answerInstitution = if (isInstitutionNumber(number)) true else config.answerInstitution,
         )
     }
 
@@ -293,7 +301,10 @@ internal object CallPolicy {
         // 通讯录里的人由你自己接(显式白名单在上面的已经先返回了)
         if (config.contactsHumanIncoming && f.inContacts) return false
         // 机构号默认转给本人
-        if (config.institutionTransfer && isInstitutionNumber(number)) return false
+        // 机构号：新开关打开、或旧设置里已经关掉「转本人」，就交给 AI。
+        // 两个来源都认：老版本用快捷修正把 institutionTransfer 置过 false 的用户不该被改回"自己接"。
+        val institutionToOwner = !config.answerInstitution && config.institutionTransfer
+        if (institutionToOwner && isInstitutionNumber(number)) return false
         return when (config.preset) {
             CallPreset.ALL -> true
             // 只接名单:白名单之外一律不接(隐藏号码没有号码可比,也按不接)
@@ -318,7 +329,7 @@ internal object CallPolicy {
         CallPreset.LIST -> config.allowedIncomingNumbers.isNotEmpty()
         CallPreset.SMART -> config.allowedIncomingNumbers.isNotEmpty() || config.answerContacts ||
             config.answerStrangers || config.answerHidden || config.answerSpam || config.answerRepeat ||
-            config.answerInternational
+            config.answerInternational || config.answerInstitution
     }
 
     fun canStartAutoAnswer(

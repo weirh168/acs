@@ -276,6 +276,8 @@
     <string name="calls_guard_title">AI calls cannot be answered right now</string>
     <string name="calls_guard_body">The built-in helper or background standby is not up. Open ACS › AI calls › answer, and follow the hint (connect the computer once or turn on wireless debugging). It recovers by itself once the helper is back.</string>
     <string name="calls_rearm_title">Auto-answer is unavailable for now</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
 </resources>
 
 

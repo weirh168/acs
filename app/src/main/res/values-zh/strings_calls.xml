@@ -276,6 +276,8 @@
     <string name="calls_guard_title">AI 电话暂时接不了</string>
     <string name="calls_guard_body">内置助手或后台待命没起来。打开 ACS 的「AI 接打电话」页，按提示连一次电脑或打开无线调试；助手一回来会自动恢复。</string>
     <string name="calls_rearm_title">自动接听暂时用不了</string>
+    <string name="calls_source_institution">机构号（银行/客服）</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx 开头。默认关：这类一般想自己接。</string>
 </resources>
 
 

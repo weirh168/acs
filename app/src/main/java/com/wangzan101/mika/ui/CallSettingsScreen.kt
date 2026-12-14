@@ -368,6 +368,9 @@ private fun CallSettingsWorkspace(
                         answerSpam = draft.answerSpam,
                         answerRepeat = draft.answerRepeat,
                         answerInternational = draft.answerInternational,
+                        answerInstitution = draft.answerInstitution,
+                        // 旧的「转给本人」字段跟着反着写，避免别处读到过期开关
+                        institutionTransfer = !draft.answerInstitution,
                         allowedIncomingNumbers = draft.allowed,
                         blockedIncomingNumbers = draft.blocked,
                         allowedPrefixes = draft.allowPrefixes,

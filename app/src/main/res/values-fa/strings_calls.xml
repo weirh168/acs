@@ -146,4 +146,6 @@
     <string name="calls_guard_title">پاسخ خودکار تماس‌های هوش مصنوعی فعلاً ممکن نیست</string>
     <string name="calls_guard_body">دستیار داخلی یا آماده‌به‌کار در پس‌زمینه فعال نیست. ACS › تماس‌های هوش مصنوعی › پاسخ را باز کنید و راهنما را دنبال کنید (یک بار رایانه را وصل کنید یا اشکال‌زدایی بی‌سیم را روشن کنید). با بازگشت دستیار خودکار برمی‌گردد.</string>
     <string name="calls_rearm_title">پاسخ خودکار فعلاً در دسترس نیست</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
 </resources>

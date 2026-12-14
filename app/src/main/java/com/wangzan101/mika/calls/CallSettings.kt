@@ -111,6 +111,7 @@ class CallSettings(
             .putInt("active_end_minute", next.activeEndMinute)
             .putString("fallback", next.fallback.name)
             .putBoolean("institution_transfer", next.institutionTransfer)
+            .putBoolean("answer_institution", next.answerInstitution)
             .putStringSet("auto_sim_ids", next.autoAnswerSimIds)
             .putLong("observe_until_ms", next.observeUntilMs)
             .putLong("auto_answer_paused_until_ms", next.autoAnswerPausedUntilMs ?: 0L)
@@ -222,6 +223,12 @@ class CallSettings(
             fallback = prefs.getString("fallback", null)?.let { n -> CallFallback.entries.firstOrNull { it.name == n } }
                 ?: CallFallback.WAIT_USER,
             institutionTransfer = prefs.getBoolean("institution_transfer", true),
+            // 老用户可能只有 institution_transfer 这个键（旧快捷修正会把它置 false）：
+            // 没有新键时按旧键推导，避免升级后机构号又被改回"自己接"
+            answerInstitution = prefs.getBoolean(
+                "answer_institution",
+                !prefs.getBoolean("institution_transfer", true),
+            ),
             autoAnswerSimIds = prefs.getStringSet("auto_sim_ids", emptySet()).orEmpty(),
             observeUntilMs = 0L,
             blockedIncomingNumbers = prefs.getStringSet("blocklist", emptySet()).orEmpty()

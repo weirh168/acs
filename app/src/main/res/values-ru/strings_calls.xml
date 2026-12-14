@@ -146,4 +146,6 @@
     <string name="calls_guard_title">ИИ-звонки сейчас не принимаются</string>
     <string name="calls_guard_body">Встроенный помощник или фоновый режим ожидания не запущены. Откройте ACS › ИИ-звонки › приём и следуйте подсказке (подключите компьютер один раз или включите беспроводную отладку). Восстановится автоматически, когда помощник вернётся.</string>
     <string name="calls_rearm_title">Автоответ сейчас недоступен</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
 </resources>
