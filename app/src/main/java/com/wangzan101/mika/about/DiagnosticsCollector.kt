@@ -71,6 +71,7 @@ object DiagnosticsCollector {
             device = DiagnosticsSnapshot.Device(
                 Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, AndroidCompat.sdkInt, Build.SUPPORTED_ABIS.toList(),
                 sandbox(SandboxState.get(app).status.value),
+                capabilities = runCatching { com.wangzan101.mika.compat.CapabilityProbe.probe(app).summary() }.getOrNull(),
             ),
             setup = inputs,
             phone = DiagnosticsSnapshot.Phone(

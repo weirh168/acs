@@ -46,6 +46,8 @@ data class DiagnosticsSnapshot(
         val abis: List<String>,
         /** 沙箱(运行环境)的状态:不支持时写原因。 */
         val sandbox: String,
+        /** 能力探测/设备画像一行(页大小、通知、闹钟、悬浮窗、无障碍),排查新系统版本时用。 */
+        val capabilities: String? = null,
     )
 
     data class Phone(
@@ -141,6 +143,7 @@ object Diagnostics {
         line("android", "${d.androidRelease} (SDK ${d.sdk})")
         line("abi", d.abis.joinToString(", ").ifEmpty { "unknown" })
         line("arm64 sandbox", if ("arm64-v8a" in d.abis) "supported (${d.sandbox})" else "not supported (${d.sandbox})")
+        line("capabilities", d.capabilities ?: "unknown")
 
         section("Phone control")
         phone(s)
