@@ -278,6 +278,9 @@
     <string name="calls_rearm_title">自动接听暂时用不了</string>
     <string name="calls_source_institution">机构号（银行/客服）</string>
     <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx 开头。默认关：这类一般想自己接。</string>
+    <string name="calls_exact_alarm_title">精确急救闹钟没授权</string>
+    <string name="calls_exact_alarm_body">内置助手掉线时，系统可能把 30 秒的自动恢复拖后一点（约半分钟）。自动接听不受影响；允许精确闹钟后它会准时补回来。</string>
+    <string name="calls_exact_alarm_grant">去允许精确闹钟</string>
 </resources>
 
 

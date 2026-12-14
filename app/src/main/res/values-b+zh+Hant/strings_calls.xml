@@ -148,4 +148,7 @@
     <string name="calls_rearm_title">自動接聽暫時用不了</string>
     <string name="calls_source_institution">機構號（銀行/客服）</string>
     <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx 開頭。預設關：這類一般想自己接。</string>
+    <string name="calls_exact_alarm_title">精確急救鬧鐘沒授權</string>
+    <string name="calls_exact_alarm_body">內建助手掉線時，系統可能把 30 秒的自動恢復拖後一點（約半分鐘）。自動接聽不受影響；允許精確鬧鐘後它會準時補回來。</string>
+    <string name="calls_exact_alarm_grant">去允許精確鬧鐘</string>
 </resources>

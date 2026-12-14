@@ -234,9 +234,18 @@ object CallGuard {
             val manager = app.getSystemService(AlarmManager::class.java) ?: return
             val pi = PendingIntent.getBroadcast(app, REQUEST_SOON, Intent(app, CallGuardReceiver::class.java).setAction(ACTION_CHECK),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-            manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + delayMs, pi)
+            // 精确到秒需要 SCHEDULE_EXACT_ALARM 授权(Android 12+;荣耀上要用户点同意)。
+            // 没授权就退回不精确版本——系统会拖一个窗口(实测 +22 秒),但至少能跑。
+            val exact = android.os.Build.VERSION.SDK_INT < 31 || runCatching { manager.canScheduleExactAlarms() }.getOrDefault(false)
+            if (exact) {
+                manager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + delayMs, pi)
+            } else {
+                manager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, now + delayMs, pi)
+            }
             android.os.Handler(android.os.Looper.getMainLooper()).post {
-                com.wangzan101.mika.task.ReminderLog.append(app, "guard: 急救巡检已排（${delayMs / 1000} 秒后）")
+                com.wangzan101.mika.task.ReminderLog.append(app,
+                    if (exact) "guard: 急救巡检已排（精确，${delayMs / 1000} 秒后）"
+                    else "guard: 急救巡检已排（非精确，${delayMs / 1000} 秒后；未授权精确闹钟）")
             }
         }
     }

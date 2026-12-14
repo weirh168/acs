@@ -614,6 +614,28 @@ private fun CallReceivePage(
             RingDelayChip(config.autoAnswerDelaySeconds, onDelay)
         }
     }
+    // 精确掉线急救闹钟：没授权时系统会把 30 秒急救往后拖（实测 +22 秒窗口）。
+    // 只陈述事实 + 给一个去授权的入口，不自动跳系统设置。
+    if (config.enabled && config.autoAnswer) {
+        val exactGranted = remember {
+            runCatching {
+                android.os.Build.VERSION.SDK_INT < 31 ||
+                    (liveContext.getSystemService(android.app.AlarmManager::class.java)?.canScheduleExactAlarms() == true)
+            }.getOrDefault(false)
+        }
+        if (!exactGranted) {
+            Spacer(Modifier.size(12.dp))
+            ExactAlarmHint(onGrant = {
+                runCatching {
+                    liveContext.startActivity(
+                        android.content.Intent(android.provider.Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM)
+                            .setData(android.net.Uri.parse("package:${liveContext.packageName}"))
+                            .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                }
+            })
+        }
+    }
     Spacer(Modifier.size(12.dp))
     if (state.aiActive || state.liveTranscript.isNotEmpty()) {
         GroupCard {
@@ -1027,6 +1049,30 @@ private fun CallReadinessActions(
  * 内置助手没连上时「重新准备」根本点不动(准备本身要助手),所以那种情况改成把启动命令摆出来并允许复制:
  * 插线上电脑跑一次,助手一连上 App 会自己补配置、自己开待命,不用再点任何按钮。
  */
+/**
+ * 「精确急救闹钟未授权」黄条。
+ *
+ * 不是阻断：不授权也能用，只是系统会把 30 秒急救拖出一个窗口（实测 +22 秒）。
+ * 所以这里不写"不会接听"，只写"掉线后可能晚一点补回来"。
+ */
+@Composable
+private fun ExactAlarmHint(onGrant: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().background(MikaTheme.colors.warnSoft, RoundedCornerShape(12.dp))
+            .padding(14.dp).testTag("call-exact-alarm-hint"),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(
+            stringResource(R.string.calls_exact_alarm_title),
+            fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.warn,
+        )
+        Text(stringResource(R.string.calls_exact_alarm_body), fontSize = 13.sp, color = MikaTheme.colors.ink2)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+            MikaButton(stringResource(R.string.calls_exact_alarm_grant), { onGrant() }, size = ButtonSize.Small)
+        }
+    }
+}
+
 /**
  * 「现在不会自动接听」红条。
  *
