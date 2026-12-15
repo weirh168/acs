@@ -110,6 +110,10 @@ fun SelfCheckCard(
     val failing = checks.filter { !it.ok }
     val headline = if (failing.isEmpty()) stringResource(R.string.sweep_ui_selfcheck_all_good)
         else stringResource(R.string.sweep_ui_selfcheck_need_fix, failing.size, failing.first().bad)
+    // 设备画像/能力探测一行:新系统版本上哪一项不满足(页大小/通知/闹钟/悬浮窗/无障碍),自检卡直接可读
+    val capabilities = remember {
+        runCatching { com.wangzan101.mika.compat.CapabilityProbe.probe(context).summary() }.getOrNull()
+    }
 
     GroupCard {
         Column(
@@ -126,6 +130,13 @@ fun SelfCheckCard(
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (failing.isEmpty()) MikaTheme.colors.ok else MikaTheme.colors.warn,
             )
+            capabilities?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MikaTheme.colors.ink3,
+                )
+            }
         }
         checks.forEachIndexed { i, check ->
             ListRow(
