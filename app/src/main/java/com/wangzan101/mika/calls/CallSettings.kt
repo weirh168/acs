@@ -93,7 +93,6 @@ class CallSettings(
             .putBoolean(BACKGROUND_AUTHORIZED, next.backgroundStandbyAuthorized)
             .putInt("auto_answer_delay_seconds", next.autoAnswerDelaySeconds)
             .putString("default_outgoing_sim_id", next.defaultOutgoingSimId)
-            .putBoolean("allow_all", next.allowAllIncoming)
             .putStringSet("allowlist", numbers)
             .putStringSet("bypass_incoming", bypass)
             .putBoolean("contacts_human", next.contactsHumanIncoming)
@@ -113,7 +112,6 @@ class CallSettings(
             .putBoolean("institution_transfer", next.institutionTransfer)
             .putBoolean("answer_institution", next.answerInstitution)
             .putStringSet("auto_sim_ids", next.autoAnswerSimIds)
-            .putLong("observe_until_ms", next.observeUntilMs)
             .putLong("auto_answer_paused_until_ms", next.autoAnswerPausedUntilMs ?: 0L)
             .putInt("max_seconds", next.maxCallSeconds)
             .putString("audio_mode", next.audioMode.name)
@@ -204,7 +202,6 @@ class CallSettings(
             autoAnswerDelaySeconds = prefs.getInt("auto_answer_delay_seconds", defaults.autoAnswerDelaySeconds)
                 .coerceIn(CallConfig.MIN_AUTO_ANSWER_DELAY_SECONDS, CallConfig.MAX_AUTO_ANSWER_DELAY_SECONDS),
             defaultOutgoingSimId = prefs.getString("default_outgoing_sim_id", null),
-            allowAllIncoming = prefs.getBoolean("allow_all", false),
             contactsHumanIncoming = prefs.getBoolean("contacts_human", false),
             preset = prefs.getString("preset", null)?.let { n -> CallPreset.entries.firstOrNull { it.name == n } }
                 ?: if (prefs.getBoolean("allow_all", false)) CallPreset.ALL else CallPreset.SMART,
@@ -230,7 +227,6 @@ class CallSettings(
                 !prefs.getBoolean("institution_transfer", true),
             ),
             autoAnswerSimIds = prefs.getStringSet("auto_sim_ids", emptySet()).orEmpty(),
-            observeUntilMs = 0L,
             blockedIncomingNumbers = prefs.getStringSet("blocklist", emptySet()).orEmpty()
                 .mapNotNull(CallPolicy::incomingNumber).distinctBy(CallPolicy::incomingMatchKey)
                 .take(CallPolicy.MAX_ALLOWED_NUMBERS).toSet(),

@@ -208,16 +208,13 @@ class CallPolicyTest {
         assertFalse(CallPolicy.canStartAutoAnswer(ready, ready.copy(audioMode = CallAudioMode.REDIRECT), number, 100L))
     }
 
-    @Test fun bypassWinsOverBothAllowAllAndExplicitAllowlist() {
+    @Test fun bypassWinsOverExplicitAllowlist() {
         val ready = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true, audioVerified = true,
             allowedIncomingNumbers = setOf("13800138000", "028-8123-4567"),
             bypassIncomingNumbers = setOf("+86 138 0013 8000", "0086 28 8123 4567"))
-        for (allowAll in listOf(false, true)) {
-            val config = ready.copy(allowAllIncoming = allowAll)
-            for (number in listOf("13800138000", "008613800138000", "+8613800138000", "02881234567", "+862881234567")) {
-                assertTrue(CallPolicy.isBypassed(config, number))
-                assertFalse(CallPolicy.callerAllowed(config, number))
-            }
+        for (number in listOf("13800138000", "008613800138000", "+8613800138000", "02881234567", "+862881234567")) {
+            assertTrue(CallPolicy.isBypassed(ready, number))
+            assertFalse(CallPolicy.callerAllowed(ready, number))
         }
         for (number in listOf(null, "800138000", "81234567", "+113800138000", "13800138001")) {
             assertFalse(CallPolicy.isBypassed(ready, number))

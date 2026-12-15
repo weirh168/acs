@@ -266,7 +266,7 @@ private fun CallSettingsWorkspace(
                             onToggle = { checked ->
                                 scope.launch {
                                     // 不再有观察期:开关一开就按规则接听
-                                    if (save { it.copy(autoAnswer = checked, observeUntilMs = 0L) } && checked) {
+                                    if (save { it.copy(autoAnswer = checked) } && checked) {
                                         // 权限被系统收走过之后,先把伴侣补回来再起待命
                                         if (!state.manualReady) prepare()
                                         if (device.readiness.standbyNotificationsAllowed) startStandby()

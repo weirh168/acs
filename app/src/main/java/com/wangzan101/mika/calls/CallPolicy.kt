@@ -42,7 +42,6 @@ data class CallSim(val id: String, val label: String, val isDefault: Boolean)
 data class CallConfig(
     val enabled: Boolean = false,
     val autoAnswer: Boolean = false,
-    val allowAllIncoming: Boolean = false,
     val allowedIncomingNumbers: Set<String> = emptySet(),
     val maxCallSeconds: Int = 120,
     val audioMode: CallAudioMode = CallAudioMode.DIRECT,
@@ -78,10 +77,6 @@ data class CallConfig(
     /** 只在一天里的这段时间自动接;两个都是 -1 表示全天。跨零点用 start > end 表示。 */
     val activeStartMinute: Int = -1,
     val activeEndMinute: Int = -1,
-    /** 观察期到期时间:在此之前 AI 只记录不接听。0 表示不在观察期。 */
-    val observeUntilMs: Long = 0L,
-    /** 新开自动接听时给的观察天数。 */
-    val observeDays: Int = 3,
     /** 只在选中的 SIM 上自动接;空集合表示所有 SIM 都接。 */
     val autoAnswerSimIds: Set<String> = emptySet(),
     /** 机构号(400/955xx/100xx)直接转给本人,不交给 AI。 */
@@ -107,7 +102,7 @@ data class CallConfig(
 
     val model: String get() = "1.2.6.1"
     override fun toString(): String =
-        "CallConfig(enabled=$enabled, autoAnswer=$autoAnswer, allowAllIncoming=$allowAllIncoming, " +
+        "CallConfig(enabled=$enabled, autoAnswer=$autoAnswer, " +
             "allowlistSize=${allowedIncomingNumbers.size}, maxCallSeconds=$maxCallSeconds, " +
             "audioMode=$audioMode, audioVerified=$audioVerified, credentialsConfigured=$credentialsConfigured)"
 }
@@ -224,15 +219,6 @@ internal object CallPolicy {
             answerStrangers = config.answerStrangers || (!hidden && !inContacts && !international),
             answerInstitution = if (isInstitutionNumber(number)) true else config.answerInstitution,
         )
-    }
-
-    /** 观察期已取消:开关一开就按规则接听,不再先只记录几天。 */
-    fun observing(config: CallConfig, nowMs: Long = System.currentTimeMillis()): Boolean = false
-
-    /** 观察期还剩几天(向上取整),没过期返回 0。 */
-    fun observeDaysLeft(config: CallConfig, nowMs: Long = System.currentTimeMillis()): Int {
-        val left = config.observeUntilMs - nowMs
-        return if (left <= 0L) 0 else ((left + 86_399_999L) / 86_400_000L).toInt()
     }
 
     fun isBypassed(config: CallConfig, number: String?): Boolean =

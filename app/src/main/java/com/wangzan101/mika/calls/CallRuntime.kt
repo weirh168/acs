@@ -1737,6 +1737,13 @@ class CallRuntime(private val app: MikaApp) {
         w.capture = null
         w.playback = null
         if (helper == null) return@withContext true
+        // 助手进程已经不在时,它那边的通话音频不可能还在跑;本地 capture/playback 上方已关,
+        // 就算恢复完成,不该把"助手死了"记成"音频恢复失败"(ShellCallAudio 也从不改麦克风静音,
+        // microphoneRestored 恒为 true,丢 stats 只会造成虚构失败)。
+        if (!runCatching { helper.asBinder().pingBinder() }.getOrDefault(false)) {
+            w.audioHelper = null
+            return@withContext true
+        }
         runCatching {
             helper.stopCallAudio(w.audioOwner)
             val stats = helper.callAudioStats(w.audioOwner) ?: return@runCatching false
