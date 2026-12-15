@@ -120,6 +120,23 @@ class MacroTestReceiver : BroadcastReceiver() {
             }.start()
             return
         }
+        // 交接流水（助手/无线调试这一路的状态变化）导到最后几行里
+        //   --es op handoff
+        if (intent.getStringExtra("op") == "handoff") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val app = context.applicationContext as com.wangzan101.mika.MikaApp
+                    val lines = app.phone.handoffTail(120)
+                    note(context, "handoff(${lines.size}): " + lines.joinToString(" | "))
+                } catch (t: Throwable) {
+                    note(context, "handoff 失败: ${t.message}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
         // 测试用：建一条带判据的计划 / 删掉它（验证列表上的判据标记）
         //   --es op planadd --es goal "..." --es criteria "file:/sdcard/a.md" --ei inMinutes 30
         //   --es op planrm --es id <id>
