@@ -137,6 +137,38 @@ class MacroTestReceiver : BroadcastReceiver() {
             }.start()
             return
         }
+        // 发一条与定时提醒同样式的通知,验证通知图标与通道
+        //   --es op notif
+        if (intent.getStringExtra("op") == "notif") {
+            val pending = goAsync()
+            Thread {
+                try {
+                    val app = context.applicationContext
+                    val nm = app.getSystemService(android.app.NotificationManager::class.java)
+                    com.wangzan101.mika.task.TaskService.ensureChannels(app)
+                    val n = android.app.Notification.Builder(app, com.wangzan101.mika.task.TaskService.CHANNEL_RESULT)
+                        .setSmallIcon(com.wangzan101.mika.R.drawable.ic_notification)
+                        .setContentTitle(app.getString(com.wangzan101.mika.R.string.trigger_reminder))
+                        .setContentText("图标测试")
+                        .setAutoCancel(true)
+                        .build()
+                    nm.notify(990001, n)
+                    note(context, "notif: posted")
+                } catch (t: Throwable) {
+                    note(context, "notif 失败: ${t.message}")
+                } finally {
+                    pending.finish()
+                }
+            }.start()
+            return
+        }
+        // 撤掉上面的测试通知
+        //   --es op notifcancel
+        if (intent.getStringExtra("op") == "notifcancel") {
+            runCatching { context.getSystemService(android.app.NotificationManager::class.java).cancel(990001) }
+            note(context, "notifcancel: done")
+            return
+        }
         // 测试用：建一条带判据的计划 / 删掉它（验证列表上的判据标记）
         //   --es op planadd --es goal "..." --es criteria "file:/sdcard/a.md" --ei inMinutes 30
         //   --es op planrm --es id <id>
