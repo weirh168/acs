@@ -52,6 +52,8 @@ class ToolRiskTest {
                 "mika_open_screen", "mika_open_file", "mika_notify", "mika_copy",
                 "mika_open_in_browser", "mika_search_in_browser", "mika_login_site", "mika_confirm_login", "mika_favorites",
                 "phone_call_state", "phone_call_dial", "phone_call_answer", "phone_call_hangup", "phone_call_takeover",
+                // 语音同传:不动手机屏幕(offScreen),不走读通道
+                "translate_start", "translate_stop", "translate_transcript",
             // 生图/生视频:会落文件,不是只读
             "acs_draw", "acs_video")
         assertEquals(refused, allTools().filter { !it.readOnly }.map { it.name }.toSet())

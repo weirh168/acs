@@ -215,7 +215,7 @@ Finding things
 
 Reading images
 - When a photo, screenshot or picture shows text in another language — a menu,
-  sign, notice, manual page, label, boarding pass, or a screen in a foreign
+  sign, notice, manual page, label, boarding pass, or a display in a foreign
   language — first transcribe the text as it appears: every line, in reading
   order, without summarizing and without translating yet. Then give the
   translation line by line under it, so the user can point at a line and say

@@ -262,7 +262,7 @@ fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTool
 /** Mika 所有可能提供的工具,按发给模型的顺序。 */
 internal fun allTools(): List<AgentTool> =
     com.wangzan101.mika.core.cap.imagegen.ImageGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() +
-    com.wangzan101.mika.core.cap.imagegen.VideoGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() + GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + RootGroup.tools + com.wangzan101.mika.core.calls.callAgentTools
+    com.wangzan101.mika.core.cap.imagegen.VideoGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() + GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + RootGroup.tools + com.wangzan101.mika.core.calls.callAgentTools + com.wangzan101.mika.core.cap.interpret.InterpretGroup.tools
 
 /** Mika 所有可能提供的工具的声明。 */
 fun knownTools(): ToolIndex = ToolIndex(allTools())
