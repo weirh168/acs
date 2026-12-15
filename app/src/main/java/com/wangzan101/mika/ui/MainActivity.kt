@@ -763,7 +763,6 @@ private fun MikaRoot(
             autoUpdate = autoUpdate,
             onAutoUpdate = app.automaticUpdates::setEnabled,
             onOpenUrl = { openInBrowser(context, it) },
-            onOpenLicense = { nav.push(Route.License) },
             onBack = back,
             diagnostics = {
                 Diagnostics.render(DiagnosticsCollector.collect(context, status))
@@ -875,5 +874,4 @@ private fun com.wangzan101.mika.core.self.SelfScreen.route(): Route = when (this
     com.wangzan101.mika.core.self.SelfScreen.Screens -> Route.Screens
     com.wangzan101.mika.core.self.SelfScreen.About -> Route.About
 }
-
 
