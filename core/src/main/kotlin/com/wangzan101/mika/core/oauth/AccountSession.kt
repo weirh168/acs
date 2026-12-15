@@ -32,7 +32,12 @@ data class OauthTokens(
     val scopes: List<String> = emptyList(),
     /** 换到的接口根;没给为 null。 */
     val apiBase: String? = null,
-)
+) {
+    /** 令牌不进日志/异常信息:data class 自动生成的 toString 会把 accessToken 等原样打出去。 */
+    override fun toString(): String =
+        "OauthTokens(accessToken=***, refreshToken=${if (refreshToken != null) "***" else "null"}, " +
+            "idToken=${if (idToken != null) "***" else "null"}, expiresInSec=$expiresInSec, scopes=$scopes, apiBase=$apiBase)"
+}
 
 /** 换令牌的结果。被拒时 [terminal] 为真表示这份授权不能再用,该清掉重新登录。 */
 sealed interface OauthTokenResult {
@@ -62,6 +67,11 @@ data class AccountSession(
     val tokenUrl: String = "",
 ) {
     val signedIn: Boolean get() = accessToken.isNotEmpty() || refreshToken.isNotEmpty()
+
+    /** 令牌不进日志:data class 自动 toString 会把 accessToken/refreshToken 原样打出来。 */
+    override fun toString(): String =
+        "AccountSession(provider=$provider, accountId=$accountId, label=$label, signedIn=$signedIn, " +
+            "expiresAtMs=$expiresAtMs, scopes=$scopes, apiBase=$apiBase, clientId=$clientId, issuer=$issuer, tokenUrl=$tokenUrl)"
 
     fun signedOut() = copy(accessToken = "", refreshToken = "", expiresAtMs = 0)
 

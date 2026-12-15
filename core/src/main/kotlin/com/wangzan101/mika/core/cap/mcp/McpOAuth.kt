@@ -30,6 +30,9 @@ data class McpOAuthAttempt(
     val redirectUri: String,
 ) {
     val challenge: String get() = Pkce.challenge(verifier)
+
+    /** state/verifier 是 PKCE 的随机值,不进日志。 */
+    override fun toString(): String = "McpOAuthAttempt(redirectUri=$redirectUri)"
 }
 
 /** 授权服务器的端点(RFC 8414 / RFC 9728 发现结果)。 */
@@ -42,7 +45,10 @@ data class McpOAuthServer(
 )
 
 /** 动态注册得到的公开客户端(RFC 7591)。 */
-data class McpOAuthRegistration(val clientId: String, val clientSecret: String?)
+data class McpOAuthRegistration(val clientId: String, val clientSecret: String?) {
+    override fun toString(): String =
+        "McpOAuthRegistration(clientId=$clientId, clientSecret=${if (clientSecret != null) "***" else "null"})"
+}
 
 /** 加密存储的令牌;刷新时只需要 tokenEndpoint、clientId 和 refreshToken。 */
 @Serializable
@@ -57,6 +63,12 @@ data class McpOAuthTokens(
 ) {
     fun isFresh(nowMs: Long = System.currentTimeMillis()): Boolean =
         expiresAtMs == null || nowMs < expiresAtMs - 60_000
+
+    /** 令牌/clientSecret 不进日志。 */
+    override fun toString(): String =
+        "McpOAuthTokens(accessToken=***, refreshToken=${if (refreshToken != null) "***" else "null"}, " +
+            "expiresAtMs=$expiresAtMs, clientId=$clientId, clientSecret=${if (clientSecret != null) "***" else "null"}, " +
+            "tokenEndpoint=$tokenEndpoint, resource=$resource)"
 }
 
 /**
