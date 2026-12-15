@@ -201,11 +201,14 @@ class HelperHandoffTest {
         assertTrue(
             script,
             script.contains(
-                "(echo \"\$n\" | CLASSPATH='/data/app/~~x/com.wangzan101.mika-y/base.apk' nohup setsid app_process /system/bin " +
+                "(echo \"\$n\" | CLASSPATH=\"\$apk\" nohup setsid app_process /system/bin " +
                     "--nice-name='com.wangzan101.mika:helper' com.wangzan101.mika.shell.HelperMain " +
                     "'com.wangzan101.mika' 10234 'ab'\\''cd' >/dev/null 2>&1 &)",
             ),
         )
+        // App 更新后旧 APK 路径会消失:重启前向包管理器取当前 APK;取不到才退回启动时的路径
+        assertTrue(script.contains("apk=\"\$(pm path 'com.wangzan101.mika' 2>/dev/null | head -n 1 | cut -d: -f2)\""))
+        assertTrue(script.contains("[ -n \"\$apk\" ] || apk='/data/app/~~x/com.wangzan101.mika-y/base.apk'"))
         // 口令不是写死的:脚本里只有 $n 这个引用,没有具体的口令串
         assertFalse(script.contains("f00d"))
         // 记录一条日志,方便事后确认是谁把助手拉起来的

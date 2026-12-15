@@ -65,13 +65,17 @@ object HelperHandoff {
      * 只用安卓原版 sh / toybox;不需要 Wi-Fi、无线调试、USB 或电脑——纯流量、甚至飞行模式下也能把助手拉回来。
      * 只拉一次就退出;新助手交接后会拿到新口令、再起一个新的守夜,口令轮换不会断。
      * 换新助手(如经 adbd / root 起的)时旧守夜看到 `pidof` 有助手就直接退出,不会多起一个。
+     * 重启时向包管理器要当前 APK 路径(旧 APK 在应用更新后会被删掉),所以 App 更新后旧守夜也能拉起新版助手。
      */
     fun watchScript(apkPath: String, packageName: String, appUid: Int, certPin: String, pid: Int): String {
         val name = quote(processName(packageName))
         return "while kill -0 $pid 2>/dev/null; do sleep 5; done\n" +
             "if pidof $name >/dev/null 2>&1; then exit 0; fi\n" +
-            "log -t MikaHelperWatch \"ACS helper $pid is gone; restarting it without Wi-Fi\" 2>/dev/null\n" +
-            "(echo \"\$n\" | CLASSPATH=${quote(apkPath)} nohup setsid app_process /system/bin --nice-name=$name " +
+            // App 更新后旧 APK 路径会被删掉:重启时向包管理器要当前 APK,旧守夜也能把新版助手拉起来;拿不到再用启动时的路径
+            "apk=\"\$(pm path ${quote(packageName)} 2>/dev/null | head -n 1 | cut -d: -f2)\"\n" +
+            "[ -n \"\$apk\" ] || apk=${quote(apkPath)}\n" +
+            "log -t MikaHelperWatch \"ACS helper $pid is gone; restarting it (apk=\$apk)\" 2>/dev/null\n" +
+            "(echo \"\$n\" | CLASSPATH=\"\$apk\" nohup setsid app_process /system/bin --nice-name=$name " +
             "$HELPER_CLASS ${quote(packageName)} $appUid ${quote(certPin)} >/dev/null 2>&1 &)"
     }
 
