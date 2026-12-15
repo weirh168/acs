@@ -29,6 +29,7 @@ import org.robolectric.annotation.Config
         Build.VERSION_CODES.TIRAMISU,
         Build.VERSION_CODES.UPSIDE_DOWN_CAKE,
         Build.VERSION_CODES.VANILLA_ICE_CREAM,
+        Build.VERSION_CODES.BAKLAVA,
     ],
 )
 class AndroidCompatTest {

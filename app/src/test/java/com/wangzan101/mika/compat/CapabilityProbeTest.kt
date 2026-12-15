@@ -13,7 +13,7 @@ import org.robolectric.annotation.Config
 
 /** 能力探测:只验证纯读逻辑与摘要格式在多个 SDK 上不抛、取值合理。 */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = Application::class, sdk = [29, 33, 34, 35])
+@Config(application = Application::class, sdk = [29, 33, 34, 35, 36])
 class CapabilityProbeTest {
     private val context: Application get() = RuntimeEnvironment.getApplication()
 
