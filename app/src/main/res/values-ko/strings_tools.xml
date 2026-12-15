@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">긴 목록 읽기</string>
     <string name="tool_douyin_collect_comments">댓글 수집</string>
     <string name="tool_long_screenshot">긴 스크린샷</string>
+    <string name="tool_translate_start">실시간 통역 시작</string>
+    <string name="tool_translate_stop">실시간 통역 중지</string>
+    <string name="tool_translate_transcript">실시간 통역 기록 읽기</string>
 </resources>

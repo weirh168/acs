@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">خواندن فهرست بلند</string>
     <string name="tool_douyin_collect_comments">گردآوری نظرها</string>
     <string name="tool_long_screenshot">تصویر بلند</string>
+    <string name="tool_translate_start">شروع ترجمهٔ هم‌زمان</string>
+    <string name="tool_translate_stop">توقف ترجمهٔ هم‌زمان</string>
+    <string name="tool_translate_transcript">خواندن رونوشت ترجمهٔ هم‌زمان</string>
 </resources>

@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">Прочитать длинный список</string>
     <string name="tool_douyin_collect_comments">Собрать комментарии</string>
     <string name="tool_long_screenshot">Длинный снимок</string>
+    <string name="tool_translate_start">Запустить синхронный перевод</string>
+    <string name="tool_translate_stop">Остановить синхронный перевод</string>
+    <string name="tool_translate_transcript">Прочитать запись перевода</string>
 </resources>

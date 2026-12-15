@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">Baca daftar panjang</string>
     <string name="tool_douyin_collect_comments">Kumpulkan komentar</string>
     <string name="tool_long_screenshot">Tangkapan layar panjang</string>
+    <string name="tool_translate_start">Mulai terjemahan langsung</string>
+    <string name="tool_translate_stop">Hentikan terjemahan langsung</string>
+    <string name="tool_translate_transcript">Baca catatan terjemahan langsung</string>
 </resources>

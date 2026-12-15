@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">Leer una lista larga</string>
     <string name="tool_douyin_collect_comments">Recopilar comentarios</string>
     <string name="tool_long_screenshot">Captura larga</string>
+    <string name="tool_translate_start">Iniciar interpretación en vivo</string>
+    <string name="tool_translate_stop">Detener interpretación en vivo</string>
+    <string name="tool_translate_transcript">Leer el registro de interpretación</string>
 </resources>

@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">讀長列表</string>
     <string name="tool_douyin_collect_comments">採評論</string>
     <string name="tool_long_screenshot">長截圖</string>
+    <string name="tool_translate_start">開語音同傳</string>
+    <string name="tool_translate_stop">停語音同傳</string>
+    <string name="tool_translate_transcript">讀同傳紀錄</string>
 </resources>

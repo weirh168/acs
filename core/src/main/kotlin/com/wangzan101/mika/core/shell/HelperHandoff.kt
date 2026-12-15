@@ -107,9 +107,12 @@ object HelperHandoff {
         // 只要手机没重启就一直有效;重启后再跑一次这条命令即可。
         // 口令只经环境变量交给守夜进程(ps 里看不到环境),不进任何命令行参数。
         val rawName = processName(packageName)
-        val restart = "(echo \"\$n\" | CLASSPATH=$apkPath nohup setsid app_process /system/bin" +
-            " --nice-name=$rawName $HELPER_CLASS $packageName $appUid $certPin >/dev/null 2>&1 &)"
-        val supervisor = "( nohup setsid sh -c 'while true; do if ! pidof $rawName >/dev/null 2>&1; then $restart; fi; sleep 60; done'" +
+        // 守夜里重启命令的路径/包名等经位置参数传给内层 sh:外层 sh -c '…' 是单引号串,
+        // 不能再把 quote() 的引号嵌进去(路径含空格/单引号时整段脚本会断)。内层 $1..$4 由位置参数给。
+        val supervisor = "( nohup setsid sh -c 'while true; do if ! pidof \"\$1\" >/dev/null 2>&1; then " +
+            "(echo \"\$n\" | CLASSPATH=\"\$2\" nohup setsid app_process /system/bin --nice-name=\"\$1\" " +
+            "$HELPER_CLASS \"\$3\" $appUid \"\$4\" >/dev/null 2>&1 &); fi; sleep 60; done' " +
+            "mika-usb-supervisor ${quote(rawName)} ${quote(apkPath)} ${quote(packageName)} ${quote(certPin)}" +
             " >/dev/null 2>&1 & )"
         return """
             |#!/system/bin/sh

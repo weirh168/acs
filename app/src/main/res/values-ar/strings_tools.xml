@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">قراءة قائمة طويلة</string>
     <string name="tool_douyin_collect_comments">جمع التعليقات</string>
     <string name="tool_long_screenshot">لقطة طويلة</string>
+    <string name="tool_translate_start">بدء الترجمة الفورية</string>
+    <string name="tool_translate_stop">إيقاف الترجمة الفورية</string>
+    <string name="tool_translate_transcript">قراءة سجل الترجمة الفورية</string>
 </resources>

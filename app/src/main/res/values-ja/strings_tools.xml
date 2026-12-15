@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">長いリストを読む</string>
     <string name="tool_douyin_collect_comments">コメントを集める</string>
     <string name="tool_long_screenshot">長いスクリーンショット</string>
+    <string name="tool_translate_start">同時通訳を開始</string>
+    <string name="tool_translate_stop">同時通訳を停止</string>
+    <string name="tool_translate_transcript">同時通訳の記録を読む</string>
 </resources>

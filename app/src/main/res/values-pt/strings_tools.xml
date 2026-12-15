@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">Ler uma lista longa</string>
     <string name="tool_douyin_collect_comments">Coletar comentários</string>
     <string name="tool_long_screenshot">Captura longa</string>
+    <string name="tool_translate_start">Iniciar tradução simultânea</string>
+    <string name="tool_translate_stop">Parar tradução simultânea</string>
+    <string name="tool_translate_transcript">Ler o registro da tradução</string>
 </resources>

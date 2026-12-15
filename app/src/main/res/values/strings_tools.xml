@@ -110,4 +110,7 @@
     <string name="tool_read_long_list">Read a long list</string>
     <string name="tool_douyin_collect_comments">Collect comments</string>
     <string name="tool_long_screenshot">Long screenshot</string>
+    <string name="tool_translate_start">Start live interpretation</string>
+    <string name="tool_translate_stop">Stop live interpretation</string>
+    <string name="tool_translate_transcript">Read live interpretation record</string>
 </resources>
