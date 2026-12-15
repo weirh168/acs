@@ -46,7 +46,9 @@ android {
         applicationId = "com.wangzan101.mika.mod"
         resValue("string", "app_name", "ACS")
         minSdk = 29
-        targetSdk = 35
+        // 2026-12 起升到 36(Android 16)。compileSdk 已是 36;行为变化见
+        // _acs-audit-findings.md「Android 版本适配」与 ci.yml 的 android-compat 矩阵。
+        targetSdk = 36
         versionCode = 271
         versionName = "3.26"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
