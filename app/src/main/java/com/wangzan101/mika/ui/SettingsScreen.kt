@@ -20,8 +20,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
 import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -59,6 +63,9 @@ import com.wangzan101.mika.cap.web.WebProxy
 import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.settings.notificationOverview
 import com.wangzan101.mika.task.ParallelCapability
+import com.wangzan101.mika.task.PluginUiFiles
+import com.wangzan101.mika.task.PluginPermissions
+import com.wangzan101.mika.task.BackupActions
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GroupCard
@@ -82,7 +89,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Wechat, DuringWork, Capsule, Language, Notifications, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive }
+private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Translate, Wechat, DuringWork, Capsule, Language, Notifications, ReminderVoice, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
+
+/**
+ * 设置首页每行的搜索别名:前几个是原来就有的中文关键词,后面追加英文同义词,英文界面也搜得到。
+ * 匹配还是 [SettingsContent] 里的 hit(...) 做(contains,不分大小写),这里只放词表。
+ */
+private object SettingsSearchAliases {
+    val CALLS = arrayOf("打电话", "接电话", "call", "calls", "phone", "dial", "answer")
+    val PHONE_OPS = arrayOf("无障碍", "权限", "accessibility", "permission", "phone control")
+    val DURING_WORK = arrayOf("节奏", "声音", "pace", "rhythm", "sound", "voice")
+    val CAPSULE = arrayOf("悬浮", "胶囊", "capsule", "floating", "overlay")
+    val LANGUAGE = arrayOf("字体", "深浅色", "font", "theme", "dark", "light", "appearance")
+    val PERSONAL_START = arrayOf("启动", "首屏", "launch", "startup", "start", "boot")
+    val MODEL = arrayOf("大模型", "服务商", "Token", "model", "provider", "llm")
+    val WECHAT = arrayOf("微信", "wechat", "weixin")
+val NOTIFICATIONS = arrayOf("弹窗", "通知", "notification", "popup", "alert")
+val REMINDER_VOICE = arrayOf("提醒", "播报", "语音", "reminder", "voice", "dnd", "打扰")
+    val MEMORY = arrayOf("记忆", "数据", "memory", "data")
+    val ARCHIVE = arrayOf("归档", "收起", "archive", "collapse")
+    val APP_ACCESS = arrayOf("权限", "屏幕", "permission", "screen", "access")
+    val RECOMMENDATIONS = arrayOf("推荐", "首页", "recommend", "suggestion", "suggest")
+    val ADVANCED = arrayOf("代理", "其他", "proxy", "advanced", "other")
+    val ABOUT = arrayOf("版本", "更新", "version", "update")
+}
 
 /**
  * 设置页:总状态卡 + 常用 / 我的数据 / 其他。高级与其他只增加一层,各子页返回来时的页面。
@@ -97,6 +127,7 @@ fun SettingsScreen(
     onFix: (Fix) -> Unit,
     onBack: () -> Unit,
     onOpenModels: () -> Unit,
+    onOpenPlans: () -> Unit = {},
     onOpenMemory: (() -> Unit)? = null,
     /** 任务运行里的「自主模式」:当前值和换它的办法。 */
     autonomous: Boolean = false,
@@ -195,7 +226,7 @@ fun SettingsScreen(
             SettingsPage.RunStats, SettingsPage.Proactive -> SettingsPage.Developer
             SettingsPage.SelfCheck -> SettingsPage.Recovery
             SettingsPage.Sandbox, SettingsPage.Recovery, SettingsPage.ComputerAccess,
-            SettingsPage.McpServers, SettingsPage.Root, SettingsPage.Developer -> SettingsPage.Advanced
+            SettingsPage.McpServers, SettingsPage.Root, SettingsPage.Developer, SettingsPage.Macro, SettingsPage.Douyin -> SettingsPage.Advanced
             SettingsPage.Routes -> SettingsPage.MyData
             else -> SettingsPage.Home
         }
@@ -242,6 +273,8 @@ fun SettingsScreen(
                 onToggle = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(disabled = !r.disabled) } }; reload() } },
                 onDelete = { id -> scope.launch { withContext(Dispatchers.IO) { routeStore.remove(id) }; reload() } },
                 onClear = { scope.launch { withContext(Dispatchers.IO) { routeStore.clear() }; reload() } },
+                // 改名只影响显示:匹配仍按原话模板,不给它设名字就清掉
+                onRename = { id, label -> scope.launch { withContext(Dispatchers.IO) { routeStore.update(id) { r -> r.copy(label = label) } }; reload() } },
                 onBack = { page = SettingsPage.MyData },
             )
         }
@@ -251,12 +284,14 @@ fun SettingsScreen(
             onBack = onBack, onProblem = onProblem, onOpenModels = onOpenModels,
             onOpenPhoneOps = { page = SettingsPage.PhoneOps },
             onOpenCalls = { page = SettingsPage.Calls },
+                onOpenTranslate = { page = SettingsPage.Translate },
             wechatState = wechatState, wechatBound = wechat.store.account() != null,
             onOpenWechat = { page = SettingsPage.Wechat },
             onOpenAppAccess = { page = SettingsPage.AppAccess },
             onOpenDuringWork = { page = SettingsPage.DuringWork },
             capsuleMode = capsuleMode, onOpenCapsule = { page = SettingsPage.Capsule },
-            onOpenNotifications = { page = SettingsPage.Notifications },
+onOpenNotifications = { page = SettingsPage.Notifications },
+onOpenReminderVoice = { page = SettingsPage.ReminderVoice },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             personalStart = personalStart,
             onPersonalStart = { flags.setPersonalStart(it); personalStart = it },
@@ -265,10 +300,15 @@ fun SettingsScreen(
             onOpenMemory = { page = SettingsPage.MyData },
         callsEnabled = callsEnabled,
             onOpenRecommendations = { page = SettingsPage.Recommendations },
+            onOpenPlans = onOpenPlans,
             onOpenAdvanced = { page = SettingsPage.Advanced },
-            versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
-        )
-        SettingsPage.Advanced -> AdvancedSettingsContent(
+versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
+)
+SettingsPage.ReminderVoice -> ReminderVoiceSettingsScreen(
+onFix = onFix,
+onBack = { page = SettingsPage.Home },
+)
+SettingsPage.Advanced -> AdvancedSettingsContent(
             proxy = proxy, proxyNote = proxy?.let { NetProxyCopy.subtitle(it, browserProxy) }, onOpenProxy = { editingProxy = true },
             modelBaseUrl = configs.firstOrNull()?.baseUrl,
             onClearProxy = {
@@ -284,6 +324,9 @@ fun SettingsScreen(
             mcpServersCount = mcpServers?.servers?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
+            onOpenDiagnostics = { page = SettingsPage.Diagnostics },
+            onOpenMacro = { page = SettingsPage.Macro },
+        onOpenDouyin = { page = SettingsPage.Douyin },
             onBack = toHome,
             onQuit = { confirmingQuit = true },
         )
@@ -294,6 +337,7 @@ fun SettingsScreen(
             onRepair = { onFix(Fix.RepairPhoneHelper) }, onUnpair = { onFix(Fix.UnpairPhoneHelper) }, onBack = toHome,
         )
         SettingsPage.Calls -> CallSettingsScreen((context.applicationContext as com.wangzan101.mika.MikaApp).calls, onBack = toHome)
+        SettingsPage.Translate -> LiveTranslateSettingsScreen(onBack = toHome)
         SettingsPage.Notifications -> NotificationsScreen(status, onFix = ::fix, onBack = back)
         SettingsPage.DuringWork -> DuringWorkScreen(
             keepScreenOn, onKeepScreenOn = { flags.setKeepScreenOn(it); keepScreenOn = it },
@@ -336,10 +380,14 @@ fun SettingsScreen(
             grounding = visionConfig?.let { GroundingSetting(it.model, it.capabilities.groundingVerified) },
             onGrounding = { verified -> scope.launch { withContext(Dispatchers.IO) { store.setVisionGroundingVerified(verified) } } },
             onOpenRunStats = { page = SettingsPage.RunStats },
+            onOpenDiagnostics = { page = SettingsPage.Diagnostics },
             onOpenProactive = { page = SettingsPage.Proactive },
         )
         SettingsPage.RunStats -> RunStatsScreen(remember { RunStore(context).metrics }, onBack = back)
         SettingsPage.Proactive -> com.wangzan101.mika.proactive.ProactiveScreen(onBack = back)
+        SettingsPage.Diagnostics -> DiagnosticsScreen(onBack = back)
+        SettingsPage.Macro -> MacroScreen(onBack = back)
+        SettingsPage.Douyin -> DouyinScreen(onBack = back)
     }
 
     if (editingProxy) NetProxyDialog(
@@ -434,6 +482,7 @@ fun SettingsContent(
     onOpenModels: () -> Unit,
     onOpenPhoneOps: () -> Unit = {},
     onOpenCalls: () -> Unit = {},
+    onOpenTranslate: () -> Unit = {},
     wechatState: WechatConnectionState = WechatConnectionState.NeedsBinding,
     wechatBound: Boolean = false,
     onOpenWechat: () -> Unit = {},
@@ -441,14 +490,16 @@ fun SettingsContent(
     onOpenDuringWork: () -> Unit = {},
     /** 悬浮胶囊此刻的选择,写在「悬浮胶囊」一行的右边。 */
     capsuleMode: CapsuleMode = CapsuleMode.DEFAULT,
-    onOpenCapsule: () -> Unit = {},
-    onOpenNotifications: () -> Unit = {},
+onOpenCapsule: () -> Unit = {},
+onOpenNotifications: () -> Unit = {},
+onOpenReminderVoice: () -> Unit = {},
     /** 此刻选的界面语言,写在「语言与外观」一行的右边。 */
     language: AppLanguage = AppLanguage.System,
     onOpenLanguage: () -> Unit = {},
     onOpenMemory: (() -> Unit)? = null,
     callsEnabled: Boolean? = null,
     onOpenRecommendations: () -> Unit = {},
+    onOpenPlans: () -> Unit = {},
     onOpenAdvanced: () -> Unit = {},
     versionName: String = "",
     updateVersion: String? = null,
@@ -459,6 +510,11 @@ fun SettingsContent(
     autoArchiveDays: Int = 0,
     onOpenAutoArchive: () -> Unit = {},
 ) {
+    val permissionContext = LocalContext.current
+    var permissionTick by remember { mutableIntStateOf(0) }
+    val permissionEntries = remember(permissionTick) {
+        PluginPermissions.entries(permissionContext)
+    }
     val degradedScreen = FeatureFlags.get(LocalContext.current).degradedScreen()
     val check = Prerequisites.check(status, hasMainModel = mainModel != null, degradedScreen = degradedScreen)
     PageScaffold(stringResource(R.string.settings_title), onBack) {
@@ -483,8 +539,9 @@ fun SettingsContent(
         val tLanguage = stringResource(R.string.settings_language_appearance)
         val tPersonalStart = stringResource(R.string.settings_personal_start)
         val tModel = stringResource(R.string.settings_model)
-        val tWechat = stringResource(R.string.wechat_title)
-        val tNotif = StatusCopy.NOTIFICATIONS
+val tWechat = stringResource(R.string.wechat_title)
+val tNotif = StatusCopy.NOTIFICATIONS
+val tReminder = stringResource(R.string.reminder_voice_channel)
         val tMemory = stringResource(R.string.settings_memory_data)
         val tArchive = stringResource(R.string.settings_auto_archive)
         val tAppAccess = stringResource(R.string.appaccess_title)
@@ -492,41 +549,62 @@ fun SettingsContent(
         val tAdvanced = stringResource(R.string.settings_advanced)
         val tAbout = stringResource(R.string.settings_about)
         // 我的数据 / 其他 也纳入搜索:搜「记忆」「归档」「推荐」都能命中
-        val dataShown = hit(tMemory, "记忆", "数据") || hit(tArchive, "归档", "收起") || hit(tAppAccess, "权限", "屏幕")
-        val otherShown = hit(tRecommend, "推荐", "首页") || hit(tAdvanced, "代理", "其他") || hit(tAbout, "版本", "更新")
+        val dataShown = hit(tMemory, *SettingsSearchAliases.MEMORY) || hit(tArchive, *SettingsSearchAliases.ARCHIVE) || hit(tAppAccess, *SettingsSearchAliases.APP_ACCESS)
+val otherShown = hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS) || hit(tAdvanced, *SettingsSearchAliases.ADVANCED) || hit(tAbout, *SettingsSearchAliases.ABOUT)
+val reminderShown = hit(tReminder, *SettingsSearchAliases.REMINDER_VOICE)
         // 用和行内一致的判定(含别名),否则别名命中时还会误报「没有匹配」
         val anyShown = listOf(
-            hit(tCalls, "打电话", "接电话"),
-            hit(tPhoneOps, "无障碍", "权限"),
-            hit(tDuringWork, "节奏", "声音"),
-            hit(tCapsule, "悬浮", "胶囊"),
-            hit(tLanguage, "字体", "深浅色"),
-            hit(tPersonalStart, "启动", "首屏"),
-            hit(tModel, "大模型", "服务商", "Token"),
-            hit(tWechat, "微信"),
-            hit(tNotif, "弹窗", "通知"),
-            dataShown, otherShown,
+            hit(tCalls, *SettingsSearchAliases.CALLS),
+            hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS),
+            hit(tDuringWork, *SettingsSearchAliases.DURING_WORK),
+            hit(tCapsule, *SettingsSearchAliases.CAPSULE),
+            hit(tLanguage, *SettingsSearchAliases.LANGUAGE),
+            hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START),
+            hit(tModel, *SettingsSearchAliases.MODEL),
+            hit(tWechat, *SettingsSearchAliases.WECHAT),
+hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS),
+reminderShown,
+dataShown, otherShown,
         ).any { it }
 
-        SearchField(settingsQuery, { settingsQuery = it }, "搜索设置项", Modifier.testTag("settings-search"))
+        SearchField(settingsQuery, { settingsQuery = it }, stringResource(R.string.sweep_ui_settings_search_hint), Modifier.testTag("settings-search"))
         if (!anyShown) {
-            Text("没有匹配「" + settingsQuery + "」的设置", fontSize = 13.sp, color = MikaTheme.colors.ink3,
+            Text(stringResource(R.string.sweep_ui_settings_search_empty, settingsQuery), fontSize = 13.sp, color = MikaTheme.colors.ink3,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp))
         }
 
         // 组内一行都没命中时,组名也不显示
-        val aiShown = hit(tCalls, "打电话", "接电话") || hit(tPhoneOps, "无障碍", "权限") || hit(tDuringWork, "节奏", "声音")
-        val handyShown = hit(tCapsule, "悬浮", "胶囊") || hit(tLanguage, "字体", "深浅色") || hit(tPersonalStart, "启动", "首屏")
-        val connShown = hit(tModel, "大模型", "服务商", "Token") || hit(tWechat, "微信") || hit(tNotif, "弹窗", "通知")
+        val aiShown = hit(tCalls, *SettingsSearchAliases.CALLS) || hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS) || hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)
+        val handyShown = hit(tCapsule, *SettingsSearchAliases.CAPSULE) || hit(tLanguage, *SettingsSearchAliases.LANGUAGE) || hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START)
+val connShown = hit(tModel, *SettingsSearchAliases.MODEL) || hit(tWechat, *SettingsSearchAliases.WECHAT) ||
+hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS) || reminderShown
         // 三组按「我想干什么」排,不按模块名排;AI 接打电话是核心能力,放第一行
+        // 自检卡:搜索时藏起来,免得挡结果
+        if (q.isEmpty()) {
+            SelfCheckCard(
+                status = status,
+                mainModel = mainModel,
+                wechatBound = wechatBound,
+onOpenPhoneOps = onOpenPhoneOps,
+onOpenNotifications = onOpenNotifications,
+onOpenReminderVoice = onOpenReminderVoice,
+                onOpenModels = onOpenModels,
+                onOpenPlans = onOpenPlans,
+                onOpenWechat = onOpenWechat,
+            )
+        }
         if (aiShown) GroupLabel(stringResource(R.string.settings_group_ai))
         GroupCard {
-            if (hit(tCalls, "打电话", "接电话")) {
+            if (hit(tCalls, *SettingsSearchAliases.CALLS)) {
                 ListRow(MikaIcons.Phone, tCalls, stringResource(R.string.calls_entry_sub), first = true, onClick = onOpenCalls) {
                     // 彩色胶囊只表示健康;开关状态用灰字值
                     callsEnabled?.let { RowValue(if (it) stringResource(R.string.state_on) else stringResource(R.string.state_off)) }
                     RowChevron()
                 }
+            }
+            // 语音同传：面对面翻译 + 看外语视频的同传字幕（不占界面时走悬浮字幕）
+            ListRow(MikaIcons.Mic, "语音同传", "面对面翻译、看外语视频的同传字幕", onClick = onOpenTranslate) {
+                RowChevron()
             }
             // 没有无线调试时还能走"无 ADB 模式"(无障碍直接操作主屏),这条也算可用
             val a11yLiveNow = status.accessibility == AccessibilityState.On ||
@@ -535,7 +613,7 @@ fun SettingsContent(
                 (status.builtinShell == BuiltinShellStatus.Running && a11yLiveNow) ||
                     (com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() && a11yLiveNow)
                 )
-            if (hit(tPhoneOps, "无障碍", "权限")) {
+            if (hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS)) {
                 ListRow(MikaIcons.Phone, tPhoneOps, stringResource(R.string.settings_phone_ops_sub), onClick = onOpenPhoneOps) {
                     PhoneOpsPill(status)
                     // 没通时行内直接给动作,不用点进子页才知道要补什么
@@ -547,27 +625,27 @@ fun SettingsContent(
                     RowChevron()
                 }
             }
-            if (hit(tDuringWork, "节奏", "声音")) {
+            if (hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)) {
                 ListRow(MikaIcons.Moon, tDuringWork, stringResource(R.string.settings_during_work_sub), onClick = onOpenDuringWork) { RowChevron() }
             }
         }
 
-        if (handyShown) GroupLabel("用起来顺手")
+        if (handyShown) GroupLabel(stringResource(R.string.sweep_ui_settings_group_handy))
         GroupCard {
-            if (hit(tCapsule, "悬浮", "胶囊")) {
+            if (hit(tCapsule, *SettingsSearchAliases.CAPSULE)) {
                 ListRow(MikaIcons.Message, tCapsule, CapsuleSettingsCopy.SUBTITLE, first = true, onClick = onOpenCapsule) {
                     RowValue(CapsuleSettingsCopy.label(capsuleMode))
                     RowChevron()
                 }
             }
-            if (hit(tLanguage, "字体", "深浅色")) {
+            if (hit(tLanguage, *SettingsSearchAliases.LANGUAGE)) {
                 ListRow(MikaIcons.Globe, tLanguage, stringResource(R.string.settings_language_sub), onClick = onOpenLanguage) {
                     RowValue(languageLabel(language))
                     RowChevron()
                 }
             }
             onPersonalStart?.let { change ->
-                if (hit(tPersonalStart, "启动", "首屏")) {
+                if (hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START)) {
                     ListRow(MikaIcons.Spark, tPersonalStart, stringResource(R.string.settings_personal_start_sub)) {
                         MikaSwitch(personalStart, change, Modifier.semantics { contentDescription = tPersonalStart })
                     }
@@ -577,7 +655,7 @@ fun SettingsContent(
 
         if (connShown) GroupLabel(stringResource(R.string.settings_group_connect))
         GroupCard {
-            if (hit(tModel, "大模型", "服务商", "Token")) {
+            if (hit(tModel, *SettingsSearchAliases.MODEL)) {
                 ListRow(MikaIcons.Spark, tModel, stringResource(R.string.settings_model_sub), first = true, onClick = onOpenModels) {
                     RowValue(mainModel ?: stringResource(R.string.settings_not_set))
                     RowChevron()
@@ -585,32 +663,47 @@ fun SettingsContent(
                 // 1.57:接地命中率(进程内),看图模型灵不灵一眼能看出来
                 val grounding = com.wangzan101.mika.core.vision.GroundingStats.counts.collectAsState().value
                 if (grounding.attempts > 0) {
-                    ListRow(null, "看图定位", "命中 ${grounding.hits} / 尝试 ${grounding.attempts}（纯看图 ${grounding.bySight}）")
+                    ListRow(
+                        null,
+                        stringResource(R.string.sweep_ui_settings_grounding_title),
+                        stringResource(
+                            R.string.sweep_ui_settings_grounding_sub,
+                            grounding.hits, grounding.attempts, grounding.bySight,
+                        ),
+                    )
                 }
             }
-            if (hit(tWechat, "微信")) {
+            if (hit(tWechat, *SettingsSearchAliases.WECHAT)) {
                 ListRow(MikaIcons.Chats, tWechat, stringResource(R.string.wechat_settings_sub), onClick = onOpenWechat) {
                     WechatEntryStatus(wechatState, wechatBound)
                     RowChevron()
                 }
             }
             val (notifText, notifTone) = StatusCopy.notificationSummary(status.notificationOverview().summary)
-            if (hit(tNotif, "弹窗", "通知")) {
-                ListRow(MikaIcons.Bell, tNotif, stringResource(R.string.settings_notif_sub), onClick = onOpenNotifications) {
-                    RowValue(notifText, notifTone)
-                    RowChevron()
-                }
-            }
-        }
+if (hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS)) {
+ListRow(MikaIcons.Bell, tNotif, stringResource(R.string.settings_notif_sub), onClick = onOpenNotifications) {
+RowValue(notifText, notifTone)
+RowChevron()
+}
+}
+if (reminderShown) {
+ListRow(
+MikaIcons.Mic,
+tReminder,
+stringResource(R.string.settings_reminder_voice_sub),
+onClick = onOpenReminderVoice,
+) { RowChevron() }
+}
+}
 
         if (dataShown) GroupLabel(stringResource(R.string.settings_privacy))
         GroupCard {
             onOpenMemory?.let {
-                if (hit(tMemory, "记忆", "数据")) {
+                if (hit(tMemory, *SettingsSearchAliases.MEMORY)) {
                     ListRow(MikaIcons.Heart, tMemory, stringResource(R.string.settings_memory_sub), first = true, onClick = it) { RowChevron() }
                 }
             }
-            if (hit(tArchive, "归档", "收起")) ListRow(
+            if (hit(tArchive, *SettingsSearchAliases.ARCHIVE)) ListRow(
                 MikaIcons.Archive,
                 stringResource(R.string.settings_auto_archive),
                 stringResource(R.string.settings_auto_archive_sub),
@@ -623,28 +716,123 @@ fun SettingsContent(
                 )
                 RowChevron()
             }
-            if (hit(tAppAccess, "权限", "屏幕")) {
+            if (hit(tAppAccess, *SettingsSearchAliases.APP_ACCESS)) {
                 ListRow(MikaIcons.Shield, tAppAccess, stringResource(R.string.appaccess_row_sub), onClick = onOpenAppAccess) { RowChevron() }
             }
         }
 
         if (otherShown) GroupLabel(stringResource(R.string.settings_other))
         GroupCard {
-            if (hit(tRecommend, "推荐", "首页")) {
-                ListRow(MikaIcons.Message, tRecommend, "首页那几张推荐卡，可以关掉", first = true, onClick = onOpenRecommendations) { RowChevron() }
+            if (hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS)) {
+                ListRow(MikaIcons.Message, tRecommend, stringResource(R.string.sweep_ui_settings_recommend_sub), first = true, onClick = onOpenRecommendations) { RowChevron() }
             }
-            if (hit(tAdvanced, "代理", "其他")) {
+            if (hit(tAdvanced, *SettingsSearchAliases.ADVANCED)) {
                 ListRow(MikaIcons.Wrench, tAdvanced, stringResource(R.string.settings_advanced_sub), onClick = onOpenAdvanced) { RowChevron() }
             }
         }
+        if (permissionEntries.isNotEmpty()) {
+            GroupLabel("插件权限")
+            GroupCard {
+                permissionEntries.forEachIndexed { index, entry ->
+                    ListRow(
+                        MikaIcons.Shield,
+                        "${entry.pluginName} · ${entry.permission}",
+                        if (entry.granted) "已授权 · 点击撤销" else "未授权 · 点击授权",
+                        first = index == 0,
+                        onClick = {
+                            PluginPermissions.setGranted(
+                                permissionContext, entry.pluginId, entry.permission, !entry.granted,
+                            )
+                            permissionTick++
+                        },
+                    ) {
+                        RowChevron()
+                    }
+                }
+            }
+        }
+        var backupStatus by remember { mutableStateOf("") }
+        var backupPassword by remember { mutableStateOf("") }
+        var confirmRestore by remember { mutableStateOf(false) }
+        val backupScope = rememberCoroutineScope()
+        GroupLabel("备份与恢复")
         GroupCard {
-            if (hit(tAbout, "版本", "更新")) ListRow(MikaIcons.Info, tAbout, first = true, onClick = onOpenAbout) {
+            OutlinedTextField(
+                value = backupPassword,
+                onValueChange = { backupPassword = it },
+                label = { Text("备份密码（可选，AES-256-GCM）") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            ListRow(
+                MikaIcons.Archive,
+                "创建备份",
+                backupStatus.ifBlank { "保存到 /workspace/ACS-backup.acs" },
+                first = true,
+                onClick = {
+                    backupScope.launch {
+                        backupStatus = BackupActions.run(permissionContext, "create", backupPassword)
+                    }
+                },
+            ) { RowChevron() }
+            ListRow(
+                MikaIcons.Archive,
+                "查看备份",
+                backupStatus.ifBlank { "预览备份内容，不会修改数据" },
+                onClick = {
+                    backupScope.launch {
+                        backupStatus = BackupActions.run(permissionContext, "preview", backupPassword)
+                    }
+                },
+            ) { RowChevron() }
+            ListRow(
+                MikaIcons.Archive,
+                "恢复备份",
+                "会覆盖插件和预设，按钮即确认恢复",
+                onClick = {
+                    confirmRestore = true
+                },
+            ) { RowChevron() }
+        }
+        if (confirmRestore) {
+            AlertDialog(
+                onDismissRequest = { confirmRestore = false },
+                title = { Text("确认恢复备份") },
+                text = { Text("将覆盖 /opt/mika/plugins 和 /opt/mika/presets。此操作不可撤销。") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmRestore = false
+                        backupScope.launch {
+                            backupStatus = BackupActions.run(permissionContext, "restore", backupPassword)
+                        }
+                    }) { Text("确认恢复") }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmRestore = false }) { Text("取消") }
+                },
+            )
+        }
+        val pluginSettings = PluginUiFiles.list(LocalContext.current).filter { it.slot == "settings.sections" }
+        if (pluginSettings.isNotEmpty()) {
+            GroupLabel("插件")
+            GroupCard {
+                pluginSettings.forEachIndexed { index, item ->
+                    ListRow(MikaIcons.Spark, item.title, item.subtitle, first = index == 0)
+                }
+            }
+        }
+        GroupCard {
+            if (hit(tAbout, *SettingsSearchAliases.ABOUT)) ListRow(MikaIcons.Info, tAbout, first = true, onClick = onOpenAbout) {
                 TrailingValue(AboutCopy.settingsValue(updateVersion, versionName))
                 RowChevron()
             }
         }
     }
 }
+
+/** 一条探测结果:分区名、给人看的摘要,以及这一项到底通不通。成败只看 [reachable],不看文案。 */
+private data class ProbeLine(val label: String, val summary: String, val reachable: Boolean)
 
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
 @Composable
@@ -671,6 +859,9 @@ fun AdvancedSettingsContent(
     onOpenRoot: () -> Unit = {},
     showDeveloper: Boolean = false,
     onOpenDeveloper: () -> Unit = {},
+    onOpenDiagnostics: () -> Unit = {},
+    onOpenMacro: () -> Unit = {},
+    onOpenDouyin: () -> Unit = {},
     onQuit: () -> Unit = {},
 ) {
     PageScaffold(stringResource(R.string.settings_advanced), onBack) {
@@ -678,20 +869,30 @@ fun AdvancedSettingsContent(
         if (proxy != null || webSearch != null || sandboxRow != null || computerAccess != null || mcpServersCount != null || showRoot) {
         // 结论卡:先回答「通不通」,再让人改设置
         var probing by remember { mutableStateOf(false) }
-        var probeLines by remember { mutableStateOf<List<Pair<String, String>>?>(null) }
+        var probeLines by remember { mutableStateOf<List<ProbeLine>?>(null) }
+        // 结论看结构化结果,不再靠文案里有没有"秒"(翻译后会失效)
+        var probeOk by remember { mutableStateOf(true) }
         // 最近几次失败的时间点:5 分钟内两次就给个主动提示
         var failureTimes by remember { mutableStateOf<List<Long>>(emptyList()) }
         val probeScope = rememberCoroutineScope()
         val probeContext = LocalContext.current
+        // 分区名只用来显示;「哪一项失败」看每条记录里的 reachable,不再从文案里猜
+        val probeModelsLabel = stringResource(R.string.ui_misc_probe_models)
+        val probeSearchLabel = stringResource(R.string.ui_misc_probe_web_search)
+        val probeUpdateLabel = stringResource(R.string.ui_misc_probe_update)
+        val probeSearchOff = stringResource(R.string.ui_misc_probe_search_off)
+        val probeSearchIncomplete = stringResource(R.string.ui_misc_probe_search_incomplete)
         // 探测逻辑抽成函数:首次测量与「关掉代理再测一次」共用
         val runProbe: () -> Unit = {
             probing = true
             probeScope.launch {
-                val lines = mutableListOf<Pair<String, String>>()
+                val lines = mutableListOf<ProbeLine>()
+                var ok = true
                 modelBaseUrl?.takeIf { it.isNotBlank() }?.let { base ->
                     // 模型服务只要连得上就算通(401/403 也说明网络到了)
                     val r = com.wangzan101.mika.net.NetworkProbe.head(base) { it in 100..499 }
-                    lines += "模型服务" to com.wangzan101.mika.net.ProbeResult.summary(r)
+                    lines += ProbeLine(probeModelsLabel, com.wangzan101.mika.net.ProbeResult.summary(r), r.reachable)
+                    if (!r.reachable) ok = false
                 }
                 val searchSettings = com.wangzan101.mika.settings.WebSearchSettings.get(probeContext)
                 val searchConfig = runCatching { searchSettings.get() }.getOrNull()
@@ -699,10 +900,12 @@ fun AdvancedSettingsContent(
                 when {
                     searchService != null -> {
                         val s = com.wangzan101.mika.net.SearchProbe.run(searchService)
-                        lines += "网页搜索" to com.wangzan101.mika.net.ProbeResult.summary(s)
+                        lines += ProbeLine(probeSearchLabel, com.wangzan101.mika.net.ProbeResult.summary(s), s.reachable)
+                        if (!s.reachable) ok = false
                     }
-                    searchConfig?.enabled != true -> lines += "网页搜索" to "未启用"
-                    else -> lines += "网页搜索" to "没填完整"
+                    // 没配好搜索就没有「通」这回事:记成没通,与旧文案判定(未启用/没填完整都算失败)一致
+                    searchConfig?.enabled != true -> lines += ProbeLine(probeSearchLabel, probeSearchOff, false)
+                    else -> lines += ProbeLine(probeSearchLabel, probeSearchIncomplete, false)
                 }
                 // GitHub 的 release 接口不认 HEAD(会回 404),用 GET 只取状态码
                 val d = com.wangzan101.mika.net.NetworkProbe.head(
@@ -710,45 +913,62 @@ fun AdvancedSettingsContent(
                     method = "GET",
                     accept = { it in 200..399 || it == 403 || it == 404 },
                 )
-                lines += "下载更新" to com.wangzan101.mika.net.ProbeResult.summary(d)
+                lines += ProbeLine(probeUpdateLabel, com.wangzan101.mika.net.ProbeResult.summary(d), d.reachable)
+                if (!d.reachable) ok = false
                 probeLines = lines
                 probing = false
             }
         }
-        val allOk = probeLines?.all { it.second.endsWith("秒") } ?: true
+        val allOk = probeLines?.let { probeOk } ?: true
         GroupCard(Modifier.testTag("net-conclusion")) {
             ListRow(
                 MikaIcons.Globe,
                 when {
-                    probeLines == null -> "网络"
-                    allOk -> "网络正常"
-                    else -> "网络有点问题"
+                    probeLines == null -> stringResource(R.string.ui_misc_net_state_unknown)
+                    allOk -> stringResource(R.string.ui_misc_net_state_ok)
+                    else -> stringResource(R.string.ui_misc_net_state_bad)
                 },
-                probeLines?.joinToString(" · ") { it.first + " " + it.second }
-                    ?: "点右边测一下，看模型、搜索、下载通不通",
+                probeLines?.joinToString(" · ") { it.label + " " + it.summary }
+                    ?: stringResource(R.string.ui_misc_net_hint_idle),
                 first = true,
             ) {
                 TextButton(
                     onClick = { runProbe() },
                     enabled = !probing,
                     modifier = Modifier.testTag("net-probe"),
-                ) { Text(if (probing) "测着…" else "测一下", fontSize = 14.sp) }
+                ) {
+                    Text(
+                        if (probing) stringResource(R.string.ui_misc_net_probing) else stringResource(R.string.ui_misc_net_probe),
+                        fontSize = 14.sp,
+                    )
+                }
             }
             // 有失败就给下一步:配了代理就建议先关掉,没配且是搜索失败就直接去改搜索设置
             val recentFailures = failureTimes.count { System.currentTimeMillis() - it <= 5 * 60_000L }
             if (recentFailures >= 2) {
-                NetProbeRetryRow("5 分钟内连着两次不通，代理可能有问题", if (proxy?.isNotBlank() == true) "先关掉代理" else "去改搜索设置") {
+                NetProbeRetryRow(
+                    stringResource(R.string.ui_misc_net_repeat_fail),
+                    if (proxy?.isNotBlank() == true) stringResource(R.string.ui_misc_net_turn_off_proxy)
+                    else stringResource(R.string.ui_misc_net_open_search_settings),
+                ) {
                     if (proxy?.isNotBlank() == true) { onClearProxy(); runProbe() } else onOpenWebSearch()
                 }
             }
             if (probeLines != null && !allOk) {
-                val searchFailed = probeLines?.any { it.first == "网页搜索" && !it.second.endsWith("秒") } == true
+                // 搜索这一项通不通,看探测时记下的 reachable:文案翻译后长短不一,靠后缀"秒"会误判
+                val searchFailed = probeLines?.firstOrNull { it.label == probeSearchLabel }?.reachable == false
                 if (proxy?.isNotBlank() == true) {
-                    NetProbeRetryRow("看起来是代理的问题，要不要先关掉再试？", "关掉代理再测一次") {
+                    NetProbeRetryRow(
+                        stringResource(R.string.ui_misc_net_proxy_suspect),
+                        stringResource(R.string.ui_misc_net_proxy_retry),
+                    ) {
                         onClearProxy(); runProbe()
                     }
                 } else if (searchFailed) {
-                    NetProbeRetryRow("网页搜索没通，可能是服务或额度的问题", "去改搜索设置") {
+                    NetProbeRetryRow(
+                        stringResource(R.string.ui_misc_net_search_broken),
+                        stringResource(R.string.ui_misc_net_open_search_settings),
+                    ) {
                         onOpenWebSearch()
                     }
                 }
@@ -759,12 +979,12 @@ fun AdvancedSettingsContent(
                 var first = true
                 fun take(): Boolean = first.also { first = false }
                 proxy?.let {
-                    ListRow(MikaIcons.Link, NetProxyCopy.TITLE, "填了就走代理，不填就直连", first = take(), onClick = onOpenProxy) {
+                    ListRow(MikaIcons.Link, NetProxyCopy.TITLE, stringResource(R.string.ui_misc_proxy_row_sub), first = take(), onClick = onOpenProxy) {
                         RowValue(NetProxyCopy.value(it))
                         // 代理坏了要能立刻关掉,不用点进子页
                         if (it.isNotBlank()) {
                             TextButton(onClick = onClearProxy, modifier = Modifier.testTag("net-proxy-off")) {
-                                Text("关掉", fontSize = 13.sp)
+                                Text(stringResource(R.string.ui_misc_proxy_off), fontSize = 13.sp)
                             }
                         }
                         RowChevron()
@@ -776,12 +996,12 @@ fun AdvancedSettingsContent(
                     }
                 }
                 if (sandboxRow != null) {
-                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), "已就绪，不用管", first = take(), onClick = onOpenSandbox) {
+                    ListRow(MikaIcons.Terminal, stringResource(R.string.settings_sandbox), stringResource(R.string.ui_misc_sandbox_row_sub), first = take(), onClick = onOpenSandbox) {
                         RowValue(sandboxValue(sandboxRow)); RowChevron()
                     }
                 }
                 mcpServersCount?.let { count ->
-                    ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_title), "0 个也能正常用", first = take(), onClick = onOpenMcpServers) {
+                    ListRow(MikaIcons.Link, stringResource(R.string.mcp_servers_title), stringResource(R.string.ui_misc_mcp_row_sub), first = take(), onClick = onOpenMcpServers) {
                         RowValue(stringResource(R.string.mcp_servers_count, count)); RowChevron()
                     }
                 }
@@ -794,9 +1014,9 @@ fun AdvancedSettingsContent(
         }
         // 连接电脑属于调试通道,不属于「网络」
         computerAccess?.let { on ->
-            GroupLabel("调试")
+            GroupLabel(stringResource(R.string.ui_misc_group_debug))
             GroupCard {
-                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), "只有排查问题才要用", first = true,
+                ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), stringResource(R.string.ui_misc_computer_row_sub), first = true,
                     onClick = onOpenComputerAccess) {
                     RowValue(stringResource(if (on) R.string.state_on else R.string.state_off)); RowChevron()
                 }
@@ -806,6 +1026,9 @@ fun AdvancedSettingsContent(
             GroupLabel(stringResource(R.string.settings_maintenance))
             GroupCard {
                 ListRow(MikaIcons.Wrench, stringResource(R.string.settings_recovery), first = true, onClick = onOpenRecovery) { RowChevron() }
+                ListRow(MikaIcons.Spark, stringResource(R.string.macro_title), stringResource(R.string.macro_intro_sub), onClick = onOpenMacro) { RowChevron() }
+                ListRow(MikaIcons.Globe, stringResource(R.string.ui_misc_douyin_title), stringResource(R.string.ui_misc_douyin_row_sub), onClick = onOpenDouyin) { RowChevron() }
+                ListRow(MikaIcons.Code, stringResource(R.string.settings_diagnostics), onClick = onOpenDiagnostics) { RowChevron() }
             }
         }
         if (showDeveloper) {
@@ -870,13 +1093,14 @@ private fun StatusSummary(
         onlyLoweredNotifications -> Unit
         problem == null -> {
             // 一句人话说清「现在能干什么」,不让人滚到底才发现问题
-            val abilities = buildList {
-                add(if (phoneOpsReady) "能看屏幕" else "屏幕操作没通")
-                if (callsEnabled != null) add(if (callsEnabled) "能接电话" else "接电话已关")
-                if (wechatConnected) add("连着微信")
-            }
+            val screenLine = if (phoneOpsReady) stringResource(R.string.ui_misc_abilities_screen_ok)
+            else stringResource(R.string.ui_misc_abilities_screen_bad)
+            val abilities = mutableListOf(screenLine)
+            if (callsEnabled == true) abilities += stringResource(R.string.ui_misc_abilities_calls_ok)
+            if (callsEnabled == false) abilities += stringResource(R.string.ui_misc_abilities_calls_off)
+            if (wechatConnected) abilities += stringResource(R.string.ui_misc_abilities_wechat)
             StateCard(
-                MikaIcons.Check, "AI 现在能用", abilities.joinToString(" · "),
+                MikaIcons.Check, stringResource(R.string.ui_misc_status_ai_ready), abilities.joinToString(" · "),
                 TileTone.Ok, Modifier.testTag("settings-status"),
             )
         }
@@ -902,7 +1126,7 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
     ) {
         androidx.compose.material3.Text(
-            "看起来是代理的问题，要不要先关掉再试？",
+            stringResource(R.string.ui_misc_net_proxy_suspect),
             fontSize = 13.sp,
             color = MikaTheme.colors.ink2,
             modifier = Modifier.weight(1f),
@@ -915,22 +1139,6 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 

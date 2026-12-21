@@ -2,6 +2,7 @@ package com.wangzan101.mika.voice
 
 import android.content.Context
 import android.content.SharedPreferences
+import com.wangzan101.mika.settings.BuiltInSecrets
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.KeyCipher
 import com.wangzan101.mika.settings.KeystoreKeyCipher
@@ -97,6 +98,14 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
     fun clearDoubao() {
         prefs.edit().remove(DOUBAO_KEY).apply()
         if (_choice.value is SpeechChoice.Doubao) set(SpeechChoice.Off)
+    }
+
+    /** ACS-6 构建内置流式语音 Key：语音输入也固定使用它。其他构建该字段为空，不生效。 */
+    private fun ensureBuiltInDoubao() {
+        val key = BuiltInSecrets.streamingVoiceKey().trim()
+        if (key.isEmpty()) return
+        if (doubaoCredentials()?.apiKey == key) return
+        runCatching { saveDoubao(DoubaoCredentials(apiKey = key), DoubaoProtocol.DURATION) }
     }
 
     /** 上次用过的自建 Fun-ASR 服务地址,换去别的引擎后再选回来不用重填。 */
@@ -289,8 +298,12 @@ class SpeechSettings(private val prefs: SharedPreferences, private val cipher: K
         /** 连着这么多次不响应才记下。 */
         const val SILENT_STRIKES = 2
 
-        fun get(context: Context) = SpeechSettings(
-            context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
-        )
+        fun get(context: Context): SpeechSettings {
+            val settings = SpeechSettings(
+                context.applicationContext.getSharedPreferences(FeatureFlags.PREFS, Context.MODE_PRIVATE),
+            )
+            settings.ensureBuiltInDoubao()
+            return settings
+        }
     }
 }

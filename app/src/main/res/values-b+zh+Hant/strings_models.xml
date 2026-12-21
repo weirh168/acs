@@ -192,4 +192,7 @@
     <string name="models_daily_token_budget">服務商每日 Token 預算</string>
     <string name="models_daily_token_budget_sub">按本地日曆日統計這家所有模型和用途的已回報輸入與輸出 Token。達到預算後不再發起下一次請求；進行中的請求可能超量，未回報用量按 0 計。本地日期變更後自動恢復。</string>
     <string name="models_daily_token_budget_save_failed">預算儲存失敗，原設定未變。</string>
+    <string name="role_grounding">校準模型</string>
+    <string name="role_grounding_what">在螢幕上框出元素</string>
+    <string name="role_grounding_hint">讀螢幕時用來框出元素。想要更精準，請選支援 GUI 校準的模型（UI-TARS、GLM）。</string>
 </resources>

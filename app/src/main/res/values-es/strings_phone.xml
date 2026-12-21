@@ -172,4 +172,16 @@
     <string name="phone_root_note">ACS encontró su en este teléfono. Un asistente iniciado con root sigue ejecutándose con el mismo usuario limitado y permisos que uno iniciado por depuración inalámbrica.</string>
     <string name="phone_root_entry_on">Inicio automático del asistente; comandos root activados</string>
     <string name="phone_root_entry_off">Inicio automático del asistente; comandos root desactivados</string>
+    <string name="phone_pair_first_time">El primer emparejamiento requiere escribir el código una vez: ACS aún no puede leer la pantalla. Después se empareja solo mientras la accesibilidad esté activada.</string>
+    <string name="phone_eye">Diagnóstico de emparejamiento</string>
+    <string name="phone_eye_title">Diagnóstico de emparejamiento</string>
+    <string name="phone_eye_a11y">Accesibilidad</string>
+    <string name="phone_eye_windows">Ventanas de Ajustes</string>
+    <string name="phone_eye_code">Código detectado</string>
+    <string name="phone_eye_port">Puerto detectado</string>
+    <string name="phone_eye_port_found">Ventana de emparejamiento detectada</string>
+    <string name="phone_eye_status">Estado actual</string>
+    <string name="phone_eye_none">Todavía no se ha mirado</string>
+    <string name="phone_eye_yes">Sí</string>
+    <string name="phone_eye_no">No</string>
 </resources>

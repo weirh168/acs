@@ -27,6 +27,12 @@ object MikaIcons {
             paths.forEach { addPath(addPathNodes(it), fill = SolidColor(Color.Black)) }
         }.build()
 
+    val Person = stroke(
+        "person",
+        "M8.6 8 a3.4 3.4 0 1 0 6.8 0 a3.4 3.4 0 1 0 -6.8 0",
+        "M5.4 19.4 c0 -3.5 2.9 -5.4 6.6 -5.4 s6.6 1.9 6.6 5.4",
+    )
+
     val Menu = stroke("menu", "M4 7 h16 M4 12 h16 M4 17 h10")
     /** 新对话:一支笔。 */
     val New = stroke("new", "M12 20 h8", "M16.5 3.5 a2.1 2.1 0 0 1 3 3 L7 19 l-4 1 l1 -4 z")

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.wechat
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -24,8 +26,8 @@ class WechatService : Service() {
         TaskService.ensureChannels(this)
         if (intent?.action == ACTION_TURN_OFF && !FeatureFlags.get(this).quitRequested()) runtime.setEnabled(false)
         val foreground = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            if (AndroidCompat.needsForegroundServiceType()) {
+                startForeground(NOTIFICATION_ID, notification(), AndroidCompat.foregroundServiceTypeSpecialUse())
             } else startForeground(NOTIFICATION_ID, notification())
         }.onFailure { Log.w("MikaWechat", "WeChat service could not enter the foreground", it) }.isSuccess
         if (!foreground || FeatureFlags.get(this).quitRequested() || !runtime.sync()) {

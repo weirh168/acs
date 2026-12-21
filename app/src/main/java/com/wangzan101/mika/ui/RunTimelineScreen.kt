@@ -58,6 +58,7 @@ import com.wangzan101.mika.ui.components.StepItem
 import com.wangzan101.mika.ui.components.StepState
 import com.wangzan101.mika.ui.components.TopBar
 import com.wangzan101.mika.ui.components.ValueTone
+import com.wangzan101.mika.task.PluginUiFiles
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
@@ -120,6 +121,17 @@ fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
                         }
                     }
                     item("trace") { RunTraceSection(vm.runId) }
+                    val detailSlots = PluginUiFiles.list(context).filter { it.slot == "detail.sections" }
+                    if (detailSlots.isNotEmpty()) {
+                        item("plugin-detail-label") { GroupLabel("插件") }
+                        item("plugin-detail") {
+                            GroupCard {
+                                detailSlots.forEachIndexed { index, item ->
+                                    ListRow(MikaIcons.Spark, item.title, item.subtitle, first = index == 0)
+                                }
+                            }
+                        }
+                    }
                     if (u.steps.isNotEmpty()) {
                         item("label") { GroupLabel(trPlural(R.plurals.timeline_total_steps, u.steps.size)) }
                         item("steps") {

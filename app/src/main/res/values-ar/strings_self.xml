@@ -20,4 +20,5 @@
     <string name="self_consent_deny">عدم الفتح</string>
     <string name="self_browser_notice">اضغط لفتح %1$s في متصفحك</string>
     <string name="self_browser_failed">تعذّر فتح هذه الصفحة</string>
+    <string name="selfcheck_perms_title">تمت إعادة تعيين أذونات مكالمات الذكاء الاصطناعي</string>
 </resources>

@@ -68,6 +68,7 @@ import com.wangzan101.mika.settings.ModelOptions
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.LicenseStore
 import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
@@ -105,6 +106,20 @@ fun ModelSetupScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val trialLocked = remember { LicenseStore(context).trialLocked() }
+    val trialProviders by store.providers.collectAsState()
+    // 3 天免费试用期内不能改 AI 引擎设置；首次上手（onboarding）允许完成第一次模型配置。
+    if (!isAdminDevice(context) && trialLocked && !onboarding && trialProviders.isNotEmpty()) {
+        Page(stringResource(R.string.ui_misc_trial_lock_title), onBack) {
+            Text(
+                stringResource(R.string.ui_misc_trial_lock_body),
+                modifier = Modifier.padding(top = 16.dp),
+                fontSize = 13.sp,
+                color = MikaTheme.colors.ink2,
+            )
+        }
+        return
+    }
     val vm = remember {
         val signIns = (context.applicationContext as? MikaApp)?.chatGptSignIn ?: ChatGptSignIns(scope)
         ModelSetupViewModel(
@@ -299,6 +314,8 @@ fun ModelSetupContent(ui: ModelSetupUi, onboarding: Boolean, actions: ModelSetup
                 } else {
                     RolesSection(ui, onPick, actions.setReasoningEffort, actions.openSpeech, actions.setModelContext)
                     ProvidersSection(ui, actions)
+                    // 技能模型（只读）：电脑上导出的 roles 表，让手机上也能看到技能用的是哪个模型
+                    SkillModelsSection()
                     actions.openUsage?.let { openUsage ->
                         GroupCard {
                             ListRow(MikaIcons.Chart, UsageCopy.TITLE, first = true, onClick = openUsage) { RowChevron() }

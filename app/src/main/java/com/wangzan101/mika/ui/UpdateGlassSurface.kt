@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -87,7 +89,7 @@ internal fun UpdateGlassSurface(
         if (backdrop != null) {
             Box(Modifier.matchParentSize()
                 .graphicsLayer {
-                    renderEffect = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && size.width > 0f && size.height > 0f) {
+                    renderEffect = if (AndroidCompat.supportsRuntimeShader() && size.width > 0f && size.height > 0f) {
                         refractedEffect(material, size.width, size.height, density, base, dark)
                     } else {
                         val blur = material.blur.dp.toPx()
@@ -99,7 +101,7 @@ internal fun UpdateGlassSurface(
                     val delta = backdrop.origin - origin
                     translate(delta.x, delta.y) { drawLayer(backdrop.layer) }
                     if (material.scrim > 0f) drawRect(UpdateGlassScrim.copy(alpha = material.scrim))
-                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                    if (!AndroidCompat.supportsRuntimeShader()) {
                         drawRect(base.copy(alpha = if (dark) 0.90f else 0.67f))
                     }
                 })

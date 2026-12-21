@@ -70,6 +70,7 @@ import com.wangzan101.mika.core.shell.SetupView
 import com.wangzan101.mika.core.shell.StepMark
 import com.wangzan101.mika.settings.SystemStatus
 import com.wangzan101.mika.cap.phone.PhoneServices
+import com.wangzan101.mika.cap.phone.setup.PairingEye
 import com.wangzan101.mika.ui.components.PageBackground
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.TopBar
@@ -498,6 +499,14 @@ private fun CurrentStepBody(
         }
         if (view.autoRead) AutoReadHint() else NotifyGuide()
         if (view.portFound && !view.autoRead) Text(PhoneSetupCopy.PORT_FOUND, Modifier.padding(top = 8.dp), fontSize = 13.sp, color = MikaTheme.colors.ok)
+        // 第一次要手填一次,之后自动:写在配对这一步,免得下次以为坏了
+        Text(
+            PhoneSetupCopy.FIRST_TIME,
+            Modifier.padding(top = 10.dp).fillMaxWidth().testTag("setup-pairing-first-time"),
+            fontSize = 12.sp, lineHeight = 17.sp, color = MikaTheme.colors.ink3,
+        )
+        // 只报「有没有读到」,不显示配对码;哪台机型读不到时看这里
+        PairingEyeEntry()
     }
     // 无障碍一步推荐跳过:配对后 Mika 自己打开,也不会被「受限制的设置」拦住
     val a11y = step == SetupStep.Accessibility
@@ -692,5 +701,50 @@ fun PhoneSetupLine(onOpen: () -> Unit) {
             PhoneSetupCopy.DEGRADED_ACTION, Modifier.clickable(onClick = onOpen).padding(4.dp).testTag("phone-setup-open"),
             fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = MikaTheme.colors.accent,
         )
+    }
+}
+
+/** 配对诊断的入口:只在配对这一步出现,点开看它此刻看到了什么(不显示配对码本身)。 */
+@Composable
+private fun PairingEyeEntry() {
+    val context = LocalContext.current
+    val pairing = remember { PhoneServices.of(context).pairing }
+    val eye by pairing.eye.collectAsState()
+    var open by rememberSaveable { mutableStateOf(false) }
+    LinkText(PhoneSetupCopy.EYE, "setup-pairing-eye") { open = true }
+    if (open) PairingEyeSheet(eye, onDismiss = { open = false })
+}
+
+@Composable
+private fun PairingEyeSheet(eye: PairingEye?, onDismiss: () -> Unit) {
+    val yes = stringResource(R.string.phone_eye_yes)
+    val no = stringResource(R.string.phone_eye_no)
+    fun mark(b: Boolean) = if (b) yes else no
+    MikaDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.phone_eye_title)) },
+        text = {
+            Column {
+                if (eye == null) {
+                    Text(stringResource(R.string.phone_eye_none), fontSize = 14.sp, lineHeight = 20.sp)
+                } else {
+                    EyeLine(stringResource(R.string.phone_eye_a11y), mark(eye.accessibility))
+                    EyeLine(stringResource(R.string.phone_eye_windows), eye.windows.toString())
+                    EyeLine(stringResource(R.string.phone_eye_code), mark(eye.code))
+                    EyeLine(stringResource(R.string.phone_eye_port), eye.port?.toString() ?: no)
+                    EyeLine(stringResource(R.string.phone_eye_port_found), mark(eye.portFound))
+                    EyeLine(stringResource(R.string.phone_eye_status), PhoneSetupCopy.statusValue(eye.status).first)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
+
+@Composable
+private fun EyeLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+        Text(label, fontSize = 14.sp, color = MikaTheme.colors.ink3)
+        Text(value, fontSize = 14.sp, color = MikaTheme.colors.ink)
     }
 }

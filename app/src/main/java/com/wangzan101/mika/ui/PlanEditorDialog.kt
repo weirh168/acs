@@ -6,11 +6,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -69,11 +71,24 @@ fun PlanEditorDialog(
         mutableStateOf(original?.toPlanDraft() ?: initialDraft ?: newPlanDraft(System.currentTimeMillis()))
     }
     var attempted by remember(original?.id) { mutableStateOf(false) }
+    // 「选文件算指纹」的选择器开关
+    var pickingCriteria by remember(original?.id) { mutableStateOf(false) }
     val candidate = runCatching {
         editedTrigger(draft, original, newId, newThreadId, System.currentTimeMillis())
     }
     val preview = candidate.getOrNull()
 
+    if (pickingCriteria) {
+        CriteriaFilePicker(
+            onPick = { path, hash ->
+                // 只取前 16 位：够区分，又能塞进表单
+                com.wangzan101.mika.core.macro.CriteriaDsl.fileHashFor(path, hash)
+                    ?.let { draft = draft.copy(criteria = it) }
+                pickingCriteria = false
+            },
+            onDismiss = { pickingCriteria = false },
+        )
+    }
     MikaDialog(
         onDismissRequest = onDismiss,
         title = {
@@ -173,6 +188,27 @@ fun PlanEditorDialog(
                     )
                     if (!draft.reminder) {
                         Spacer(Modifier.height(10.dp))
+                        // 判据：声明后由探针读系统状态判断做没做成，而不是听模型自述
+                        PlanField(
+                            draft.criteria, { draft = draft.copy(criteria = it) },
+                            tr(R.string.plans_criteria_optional), "plan-editor-criteria", singleLine = false,
+                        )
+                        // 不想手写十六进制？选个文件，指纹自己算好填进来
+                        TextButton(
+                            onClick = { pickingCriteria = true },
+                            modifier = Modifier.padding(top = 2.dp),
+                        ) {
+                            Text(tr(R.string.plans_criteria_pick_file))
+                        }
+                        if (draft.criteria.isNotBlank()) {
+                            Spacer(Modifier.height(6.dp))
+                            Text(
+                                tr(R.string.plans_criteria_hint),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Spacer(Modifier.height(10.dp))
                         PlanField(
                             draft.condition, { draft = draft.copy(condition = it) },
                             tr(R.string.plans_condition_optional), "plan-editor-condition", singleLine = false,
@@ -195,6 +231,16 @@ fun PlanEditorDialog(
                         }
                     }
                     PlanSwitch(tr(R.string.plans_when_idle), draft.whenIdle, { draft = draft.copy(whenIdle = it) }, "plan-editor-idle")
+                    // 每次新开对话：AI 任务的历史会累积，一条每晚跑的计划几天就涨到百万 token；
+                    // 开着这个（默认）每次从干净上下文开始。提醒模式不启动模型，不显示。
+                    if (!draft.reminder) {
+                        PlanSwitch(
+                            tr(R.string.plans_fresh_thread),
+                            draft.freshThread,
+                            { draft = draft.copy(freshThread = it) },
+                            "plan-editor-fresh-thread",
+                        )
+                    }
                     PlanSwitch(tr(R.string.plans_enabled), draft.enabled, { draft = draft.copy(enabled = it) }, "plan-editor-enabled")
 
                     preview?.let { plan ->
@@ -287,4 +333,5 @@ private fun planValidationText(reason: PlanValidation): String = tr(when (reason
     PlanValidation.InvalidZone -> R.string.plans_error_zone
     PlanValidation.InvalidWeekdays -> R.string.plans_error_weekdays
     PlanValidation.InvalidCooldown -> R.string.plans_error_cooldown
+    PlanValidation.InvalidCriteria -> R.string.plans_error_criteria
 })

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="about_tagline">Tu asistente personal en el teléfono, que hace las cosas por ti</string>
+    <string name="about_tagline">Tu agente personalizado, hace las cosas automáticamente</string>
     <string name="about_check">Buscar actualizaciones</string>
     <string name="about_check_sub">Obtén nuevas versiones desde GitHub Releases</string>
     <string name="about_check_sub_new">Hay una versión nueva</string>

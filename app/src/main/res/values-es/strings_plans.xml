@@ -36,6 +36,9 @@
     <string name="plans_clock">Horas locales (separadas por comas)</string>
     <string name="plans_zone">ID de zona horaria</string>
     <string name="plans_condition_optional">Condición (opcional)</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">Al cambiar</string>
     <string name="plans_notify_each">Cada vez</string>
     <string name="plans_cooldown_minutes">Minutos mínimos entre ejecuciones (opcional)</string>
@@ -81,4 +84,10 @@
     <string name="trigger_busy">Esta tarea sigue en ejecución</string>
     <string name="plans_run_history">Historial de ejecuciones</string>
     <string name="plans_copy">Copiar como nueva tarea</string>
+    <string name="plans_fresh_thread">Chat nuevo en cada ejecución (más rápido)</string>
+    <string name="plans_criteria_mark">criteria set</string>
+    <string name="plans_criteria_pick_file">Pick a file…</string>
+    <string name="plans_criteria_pick_title">Pick a file to fingerprint</string>
+    <string name="plans_criteria_pick_empty">No text files in Download or Documents yet</string>
+    <string name="plans_criteria_pick_cancel">Cancel</string>
 </resources>

@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Navegación inferior y hoja «Mío» -->
+    <string name="sweep_ui_nav_new_chat">Nuevo chat</string>
+    <string name="sweep_ui_nav_skills">Habilidades</string>
+    <string name="sweep_ui_nav_mine">Mío</string>
+    <string name="sweep_ui_mine_settings">Ajustes</string>
+    <string name="sweep_ui_mine_call_settings">Ajustes de llamadas</string>
+    <string name="sweep_ui_mine_scheduled">Tareas programadas</string>
+    <string name="sweep_ui_mine_admin">Administrador</string>
+    <string name="sweep_ui_mine_files">Archivos</string>
+    <string name="sweep_ui_mine_about">Acerca de ACS</string>
+    <string name="sweep_ui_mine_quit">Salir de ACS del todo</string>
+
+    <!-- Tarjeta de autocomprobación en Ajustes -->
+    <string name="sweep_ui_selfcheck_title">Autocomprobación</string>
+    <string name="sweep_ui_selfcheck_all_good">Todo listo: hoy los recordatorios funcionan</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d por resolver — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">Accesibilidad conectada</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">La accesibilidad no está conectada: ni contestar por ti ni controlar el teléfono funcionarán</string>
+    <string name="sweep_ui_selfcheck_notify_ok">Las notificaciones pueden aparecer</string>
+    <string name="sweep_ui_selfcheck_notify_bad">Sin avisos emergentes: recordatorios como «necesita tu intervención» quedan enterrados</string>
+    <string name="sweep_ui_selfcheck_plans_ok">%1$d recordatorios programados</string>
+    <string name="sweep_ui_selfcheck_plans_bad">Aún no hay tareas programadas: nadie te despertará mañana</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Sin Wi-Fi: el control del teléfono usa la pantalla de inicio</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Sin Wi-Fi y sin accesibilidad: el control del teléfono no está disponible</string>
+    <string name="sweep_ui_selfcheck_silent_bad">El teléfono está en silencio o vibración: los recordatorios pueden no sonar. Permite interrupciones para la lectura de recordatorios</string>
+    <string name="sweep_ui_selfcheck_model_ok">Modelo principal: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">Sin modelo principal</string>
+    <string name="sweep_ui_selfcheck_model_bad">Aún no hay modelo principal: la IA no puede conversar ni ejecutar tareas</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">Contestar llamadas de WeChat está activo</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">Contestar llamadas de WeChat está en pausa: las llamadas solo te avisan</string>
+
+    <!-- Búsqueda de ajustes y subtítulos de fila -->
+    <string name="sweep_ui_settings_search_hint">Buscar ajustes</string>
+    <string name="sweep_ui_settings_search_empty">Ningún ajuste coincide con «%1$s»</string>
+    <string name="sweep_ui_settings_group_handy">Cómodo cada día</string>
+    <string name="sweep_ui_settings_grounding_title">Ubicación en pantalla</string>
+    <string name="sweep_ui_settings_grounding_sub">Aciertos %1$d / intentos %2$d (%3$d solo con imagen)</string>
+    <string name="sweep_ui_settings_recommend_sub">Las tarjetas de recomendación de la pantalla de inicio; puedes desactivarlas</string>
+
+    <!-- Sección de modelos de habilidades -->
+    <string name="sweep_ui_skill_models_title">Modelos de habilidades</string>
+    <string name="sweep_ui_skill_models_loading">Leyendo…</string>
+    <string name="sweep_ui_skill_models_unreadable">No se puede leer la tabla de modelos de habilidades</string>
+    <string name="sweep_ui_skill_models_empty">Aún no hay tabla de modelos de habilidades</string>
+    <string name="sweep_ui_skill_models_reload">Recargar</string>
+    <string name="sweep_ui_skill_models_refresh">Actualizar</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s B, %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(no existe)</string>
+    <string name="sweep_ui_skill_models_howto">Ejecuta llm.py export en tu ordenador, copia el archivo con adb push a cualquiera de las rutas de arriba y pulsa «Recargar».</string>
+    <string name="sweep_ui_skill_models_export">" · exportado %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · config. %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">No se usa</string>
+    <string name="sweep_ui_skill_models_source">Origen %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">Solo lectura: qué modelo usa una habilidad lo decide model_config.json en tu ordenador, y esto muestra cómo se interpretó ese archivo. Los chats de ACS siguen usando el modelo elegido en «Uso» arriba.</string>
+    <string name="sweep_ui_skill_role_main">Modelo principal · redacta la narración</string>
+    <string name="sweep_ui_skill_role_light">Modelo ligero · respuestas cortas</string>
+    <string name="sweep_ui_skill_role_vision">Modelo de imagen · esta habilidad no lo usa</string>
+
+    <!-- Historial de llamadas -->
+    <string name="sweep_ui_call_summary_updated">Resumen actualizado</string>
+    <string name="sweep_ui_call_auto_answered">Contestada por la IA · %1$s</string>
+
+    <!-- Al volver de los ajustes de notificaciones del sistema -->
+    <string name="sweep_ui_notif_fix_ok">Las notificaciones ya funcionan; ese punto de la autocomprobación se pondrá en verde</string>
+    <string name="sweep_ui_notif_fix_failed">Aún no funciona: puede que el canal siga bloqueado. Vuelve a entrar y activa «notificaciones emergentes».</string>
+
+    <!-- Chip y avisos de la grabación manual -->
+    <string name="sweep_ui_macro_recording_steps">● Grabando · %1$d pasos</string>
+    <string name="sweep_ui_macro_save">Guardar</string>
+    <string name="sweep_ui_macro_discard">Descartar</string>
+    <string name="sweep_ui_macro_discarded_toast">Grabación descartada (%1$d pasos); no se guardó nada</string>
+    <string name="sweep_ui_macro_default_name">Grabación %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">Guardado «%1$s» · %2$d pasos\nPuedes renombrarla o repetirla en Ajustes › Grabación manual</string>
+    <string name="sweep_ui_macro_save_failed_toast">Error al guardar; esta grabación no se escribió en ningún archivo</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">La accesibilidad se desconectó, así que esta grabación dejó de capturar. Inténtalo cuando vuelva</string>
+
+    <!-- Notificación de llamada entrante de WeChat -->
+    <string name="sweep_ui_wechat_call_notif_title">Llamada de WeChat</string>
+    <string name="sweep_ui_wechat_call_notif_action">Que conteste la IA</string>
+
+    <!-- Notificación de permisos que faltan -->
+    <string name="sweep_ui_perm_notification_access">Acceso a notificaciones</string>
+    <string name="sweep_ui_perm_accessibility">Accesibilidad</string>
+    <string name="sweep_ui_perm_missing_body">Falta: %1$s. Sin ello, la IA no recibirá llamadas entrantes; pulsa aquí para restaurarlo.</string>
+    <string name="sweep_ui_perm_restore_action">Restaurar</string>
+
+    <!-- Notificación de caducidad de la autorización de Douyin -->
+    <string name="sweep_ui_douyin_expiry_title">La autorización de Douyin caduca en %1$d minutos</string>
+    <string name="sweep_ui_douyin_expiry_body">Pulsa aquí para escanear de nuevo; con un escaneo se renueva</string>
+    <string name="sweep_ui_douyin_expired_title">La autorización de Douyin ha caducado</string>
+    <string name="sweep_ui_douyin_expired_body">La autorización automática no funcionó. Pulsa aquí para escanear (el código QR ya está listo)</string>
+
+    <!-- Usos en la pantalla de modelos -->
+    <string name="sweep_ui_role_picture">Lector de imágenes</string>
+    <string name="sweep_ui_role_picture_what">Se usa para fotos y dibujos de habilidades</string>
+    <string name="sweep_ui_role_picture_hint">Lee fotos y las imágenes dentro de las habilidades; elige «Igual que el modelo de imagen» para no separarlo. Leer la pantalla siempre usa el modelo de imagen.</string>
+    <string name="sweep_ui_role_image">Generador de imágenes</string>
+    <string name="sweep_ui_role_image_what">Se usa para dibujar e ilustrar</string>
+    <string name="sweep_ui_role_image_hint">Se usa cuando ACS dibuja una imagen; elige «Desactivado» y no dibujará.</string>
+    <string name="sweep_ui_role_video">Generador de vídeo</string>
+    <string name="sweep_ui_role_video_what">Se usa para hacer vídeos</string>
+    <string name="sweep_ui_role_video_hint">Se usa cuando ACS hace un vídeo; elige «Desactivado» y no lo hará.</string>
+    <string name="sweep_ui_role_same_as_vision">Igual que el modelo de imagen</string>
+    <string name="sweep_ui_off_no_image">Sin imágenes</string>
+    <string name="sweep_ui_off_no_video">Sin vídeos</string>
+    <string name="sweep_ui_off_no_picture">Sin lectura de imágenes</string>
+    <string name="sweep_ui_grounding_same_vision">Comparte el modelo de imagen</string>
+    <string name="sweep_ui_picture_same_vision">La lectura de imágenes comparte el modelo de imagen</string>
+    <string name="sweep_ui_member_only_pick_role">Solo los suscriptores pueden elegir sus propios modelos; este plan solo puede usar AGNES</string>
+</resources>

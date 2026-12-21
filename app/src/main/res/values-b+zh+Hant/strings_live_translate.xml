@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lt_title">語音同傳</string>
+    <string name="lt_state_running">正在同傳</string>
+    <string name="lt_state_reconnecting">網路不穩，重新連線中</string>
+    <string name="lt_state_connecting">連線中…</string>
+    <string name="lt_state_failed">上一次連線失敗</string>
+    <string name="lt_state_nokey">還沒填金鑰</string>
+    <string name="lt_state_ready">準備好了</string>
+    <string name="lt_hint_nokey">填上百鍊 API 金鑰才能開始</string>
+    <string name="lt_hint_ready">對方說 %1$s，你的話會翻成對方的語言</string>
+    <string name="lt_their_lang">對方語言</string>
+    <string name="lt_voiced_count">可出譯文語音 · 共 %1$d 種</string>
+    <string name="lt_text_only_lang">僅文字 · 這個語言沒有譯文語音</string>
+    <string name="lt_lang_footer">對方說什麼語言就選那個——你的話會被翻成它。</string>
+    <string name="lt_hotwords">翻譯熱詞</string>
+    <string name="lt_hotwords_hint">一行一條「原詞=譯文」。人名、公司名、產品代號翻錯一次就很明顯，寫進來就能固定下來。</string>
+    <string name="lt_hotwords_placeholder">人工智慧=Artificial Intelligence\nKubernetes=K8s</string>
+    <string name="lt_source_lang">來源語言</string>
+    <string name="lt_auto_detect">自動辨識（建議）</string>
+    <string name="lt_source_hint">對方說固定的一種語言時可以指定；不確定就維持自動。</string>
+    <string name="lt_audio">音訊</string>
+    <string name="lt_voice_out">譯音朗讀</string>
+    <string name="lt_voice_out_hint">把譯文唸出來。開著「邊聽邊說」時，播報期間也能說話；關掉它就會在播報時暫停收音。</string>
+    <string name="lt_voice_source">譯音來源</string>
+    <string name="lt_voice_native">同傳內建 · 29 種語言</string>
+    <string name="lt_voice_cosy">方言音色（CosyVoice）</string>
+    <string name="lt_dialect_voice">方言音色</string>
+    <string name="lt_preview">試聽這句</string>
+    <string name="lt_preview_text">你好，我是你的翻譯助手，現在用這個音色說話。</string>
+    <string name="lt_speaker_hint">開著語音時必須擴音；戴耳機沒有回聲，但也聽不見對方——面對面建議擴音。</string>
+    <string name="lt_open_board">打開對話板</string>
+    <string name="lt_back_to_board">回到對話板</string>
+    <string name="lt_end">結束</string>
+    <string name="lt_overlay_on">關閉懸浮字幕</string>
+    <string name="lt_overlay_off">開啟懸浮字幕（看影片／開會）</string>
+    <string name="lt_overlay_hint">懸浮字幕不佔畫面：字幕疊在任何 App 之上，看外語影片時用。看影片時不出聲，免得和畫面搶聲音。</string>
+    <string name="lt_usage">累計同傳 %1$d 分鐘 · 依音訊長度計費</string>
+    <string name="lt_quick_hint">點開就譯</string>
+    <string name="lt_credentials">憑證</string>
+    <string name="lt_key_placeholder">sk-…（北京區）</string>
+    <string name="lt_key_footer">存在系統金鑰庫裡，和主模型金鑰同一套保護；語音會送到雲端翻譯，不留原始音訊。</string>
+    <string name="lt_cosy_note">方言音色會用 CosyVoice 重新合成每一句：字幕出來約 0.4 秒後開始出聲，之後邊收邊播。此時同傳自帶的譯音自動關閉，避免兩路聲音打架。</string>
+
+    <string name="lb_tagline">一塊螢幕、兩個方向</string>
+    <string name="lb_sub">舉著手機給對方讀字幕</string>
+    <string name="lb_speak_prompt">請說話，我翻譯給對方看</string>
+    <string name="lb_hold_hint">把手機放在桌上，正常說話就行</string>
+    <string name="lb_speaker_n">說話人 %1$d</string>
+    <string name="lb_switch_to_them">換：讓對方說</string>
+    <string name="lb_switch_to_me">換：我來回答</string>
+    <string name="lb_voice_on">語音：開</string>
+    <string name="lb_voice_off">語音：關</string>
+    <string name="lb_gate">正在朗讀（暫停收音）</string>
+    <string name="lb_listening">在聽…</string>
+    <string name="lb_connecting">連線中…</string>
+    <string name="lb_reconnecting">網路不穩，重新連線中 %1$s</string>
+    <string name="lb_disconnected">已斷線</string>
+    <string name="lb_idle">未開始</string>
+    <string name="lb_into">翻成 %1$s</string>
+
+    <string name="lo_no_a11y">無障礙服務沒在執行，懸浮字幕需要它</string>
+    <string name="lo_denied">系統不讓開浮層（無障礙服務可能剛斷）</string>
+    <string name="lo_shown">懸浮字幕已掛上</string>
+    <string name="lo_failed">開啟懸浮字幕失敗：%1$s</string>
+    <string name="lo_hidden">懸浮字幕已撤下</string>
+    <string name="lo_drag_hint">按住拖動可以挪位置</string>
+
+    <string name="home_interpret">語音同傳</string>
+    <string name="home_interpret_sub">面對面翻譯 · 看影片字幕</string>
+    <string name="home_photo_translate">拍照翻譯</string>
+    <string name="home_photo_prompt">把這張圖裡的外文照抄原文，再逐行翻譯成中文。看不清的字標 □。</string>
+    <string name="lo_locked_hint">已鎖定 · 長按左端空白解鎖</string>
+    <string name="lt_overlay_lock">鎖定穿透（點按落到下面的 App）</string>
+    <string name="lt_overlay_lock_hint">鎖上後字幕不接觸摸，被它擋住的按鈕就能點了。</string>
+    <string name="lo_tap_hint">點一下收起 · 雙擊退出</string>
+    <string name="lt_record_title">對話記錄</string>
+    <string name="lt_record_count">%1$d 句</string>
+    <string name="lt_record_hint">開著同傳就自動在記。說完再整理，不用先按開始。</string>
+    <string name="lt_record_make">整理成文件</string>
+    <string name="lt_record_clear">清空</string>
+    <string name="lo_exit">退出</string>
+    <string name="lo_doc_empty">還沒有對話記錄，先說兩句再整理</string>
+    <string name="lo_doc_working">正在整理…</string>
+    <string name="lo_doc_failed">打不開主介面，稍後再試</string>
+    <string name="lo_doc_press_send">已經填好，點傳送就行</string>
+    <string name="lo_doc_saved">記錄已存好，正在整理…</string>
+    <string name="lb_speaking_duplex">正在播報 · 隨時可以說</string>
+    <string name="lt_duplex">邊聽邊說（播報時也能說話）</string>
+    <string name="lt_duplex_hint">播放和錄音走同一條通話音訊通道，回聲消除把自己念的聲音減掉。如果譯文發悶或仍然串音，關掉它。</string>
+</resources>

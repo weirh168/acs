@@ -1,5 +1,13 @@
 package com.wangzan101.mika.ui
-
+import android.media.RingtoneManager
+import android.net.Uri
+import androidx.compose.foundation.layout.heightIn
+import com.wangzan101.mika.ui.components.RowChevron
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.size
+import com.wangzan101.mika.ui.theme.MikaSize
+import com.wangzan101.mika.task.RingtonePreview
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
@@ -14,6 +22,7 @@ import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.core.trigger.CONDITION_COOLDOWN
@@ -41,6 +51,8 @@ import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.EmptyNote
 import com.wangzan101.mika.ui.components.FooterNote
+import com.wangzan101.mika.task.ReminderRun
+import com.wangzan101.mika.task.ReminderVoice
 import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.GroupLabel
 import com.wangzan101.mika.ui.components.ListRow
@@ -104,6 +116,228 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 tone = TileTone.Warn,
             ) { MikaButton(tr(R.string.turn_on_go), { act { context.startActivity(TriggerRuntime.exactAlarmSettings(context)) } }, kind = ButtonKind.Primary, size = ButtonSize.Small) }
         }
+        // 仅提醒的语音播报开关:默认开,和 AI 通话用同一个音色
+        var ringtone by remember { mutableStateOf(ReminderVoice.ringtoneUri(context)) }
+        var pickingRingtone by remember { mutableStateOf(false) }
+        // 提醒参数:响多久、隔多久、响几轮
+        var tuning by remember { mutableStateOf<String?>(null) }
+        var chimeSeconds by remember { mutableIntStateOf(ReminderVoice.chimeSeconds(context)) }
+        var gapSeconds by remember { mutableIntStateOf(ReminderVoice.gapSeconds(context)) }
+        var rounds by remember { mutableIntStateOf(ReminderVoice.rounds(context)) }
+        var followUpMinutes by remember { mutableIntStateOf(ReminderVoice.followUpMinutes(context)) }
+        var showingHistory by remember { mutableStateOf(false) }
+        val ringtoneLabel = remember(ringtone) {
+            when (ringtone) {
+                null -> tr(R.string.plans_ringtone_follow)
+                ReminderVoice.SILENT -> tr(R.string.plans_ringtone_silent)
+                else -> runCatching {
+                    RingtoneManager.getRingtone(context, Uri.parse(ringtone))?.getTitle(context)
+                }.getOrNull() ?: tr(R.string.plans_ringtone_follow)
+            }
+        }
+        // 上次提醒的摘要:没有记录就说没有,不要留空白让人以为坏了
+        val lastReminderText = remember {
+            val last = ReminderRun.last(context)
+            when {
+                last == null -> tr(R.string.plans_last_none)
+                last.acked -> tr(R.string.plans_last_acked, formatTime(last.at), last.rounds)
+                else -> tr(R.string.plans_last_unacked, formatTime(last.at), last.rounds)
+            }
+        }
+        var voiceEnabled by remember { mutableStateOf(ReminderVoice.enabled(context)) }
+        GroupCard {
+            ListRow(
+                null, tr(R.string.plans_voice_title), tr(R.string.plans_voice_sub),
+                first = true,
+                onClick = { voiceEnabled = !voiceEnabled; ReminderVoice.setEnabled(context, voiceEnabled) },
+            ) {
+                MikaSwitch(
+                    voiceEnabled,
+                    { on -> voiceEnabled = on; ReminderVoice.setEnabled(context, on) },
+                    Modifier.testTag("plans-voice-switch"),
+                )
+            }
+            ListRow(
+                null, tr(R.string.plans_ringtone_title), ringtoneLabel,
+                onClick = { pickingRingtone = true },
+            ) { RowChevron() }
+            // 提醒参数:响多久、隔多久、响几轮,都能按自己的作息调
+            ListRow(
+                null, tr(R.string.plans_tuning_chime),
+                tr(R.string.plans_seconds, chimeSeconds),
+                onClick = { tuning = "chime" },
+            ) { RowChevron() }
+            ListRow(
+                null, tr(R.string.plans_tuning_gap),
+                tr(R.string.plans_seconds, gapSeconds),
+                onClick = { tuning = "gap" },
+            ) { RowChevron() }
+            ListRow(
+                null, tr(R.string.plans_tuning_rounds),
+                tr(R.string.plans_rounds, rounds),
+                onClick = { tuning = "rounds" },
+            ) { RowChevron() }
+            // 解锁即确认:闹钟式提醒里,拿起手机解锁就不用再去点通知
+            var ackOnUnlock by remember { mutableStateOf(ReminderVoice.ackOnUnlock(context)) }
+            ListRow(
+                null, tr(R.string.plans_ack_unlock_title), tr(R.string.plans_ack_unlock_sub),
+                onClick = {
+                    ackOnUnlock = !ackOnUnlock
+                    ReminderVoice.setAckOnUnlock(context, ackOnUnlock)
+                },
+            ) {
+                MikaSwitch(
+                    ackOnUnlock,
+                    { on -> ackOnUnlock = on; ReminderVoice.setAckOnUnlock(context, on) },
+                    Modifier.testTag("plans-ack-unlock"),
+                )
+            }
+            // 没确认就再提醒一次:0 表示不补;点进去选几分钟
+            ListRow(
+                null, tr(R.string.plans_followup_title),
+                if (followUpMinutes <= 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, followUpMinutes),
+                onClick = { tuning = "followup" },
+            ) { RowChevron() }
+            // 上次提醒:响没响、几轮、有没有被确认;点进去看最近 20 次
+            ListRow(
+                null, tr(R.string.plans_last_title), lastReminderText,
+                onClick = { showingHistory = true },
+            ) { RowChevron() }
+        }
+        // 关掉选择器后别让试听继续响
+        DisposableEffect(pickingRingtone) {
+            onDispose { RingtonePreview.stop() }
+        }
+        // 参数选择:三行共用一个对话框,按 tuning 区分
+        // 提醒历史:最近 20 次的「几轮 / 有没有确认」,出问题先看这里
+        if (showingHistory) {
+            val items = ReminderRun.history(context, limit = 20)
+            MikaDialog(
+                onDismissRequest = { showingHistory = false },
+                title = { Text(tr(R.string.plans_history_title)) },
+                text = {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        if (items.isEmpty()) {
+                            Text(tr(R.string.plans_last_none))
+                        }
+                        items.forEachIndexed { i, item ->
+                            ListRow(
+                                null,
+                                formatTime(item.at) + "  " +
+                                    if (item.acked) {
+                                        tr(R.string.plans_history_acked, item.rounds)
+                                    } else {
+                                        tr(R.string.plans_history_unacked, item.rounds)
+                                    },
+                                item.text,
+                                first = i == 0,
+                            ) {}
+                        }
+                    }
+                },
+            )
+        }
+        tuning?.let { which ->
+            val options = when (which) {
+                "chime" -> listOf(5, 10, 15, 30)
+                "gap" -> listOf(20, 30, 60, 120)
+                "followup" -> listOf(0, 5, 10, 15, 30)
+                else -> listOf(1, 2, 3, 5)
+            }
+            val current = when (which) {
+                "chime" -> chimeSeconds
+                "gap" -> gapSeconds
+                "followup" -> followUpMinutes
+                else -> rounds
+            }
+            MikaDialog(
+                onDismissRequest = { tuning = null },
+                title = {
+                    Text(
+                        when (which) {
+                            "chime" -> tr(R.string.plans_tuning_chime)
+                            "gap" -> tr(R.string.plans_tuning_gap)
+                            "followup" -> tr(R.string.plans_followup_title)
+                            else -> tr(R.string.plans_tuning_rounds)
+                        },
+                    )
+                },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        options.forEachIndexed { i, value ->
+                            val label = when (which) {
+                                "rounds" -> tr(R.string.plans_rounds, value)
+                                "followup" -> if (value == 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, value)
+                                else -> tr(R.string.plans_seconds, value)
+                            }
+                            ListRow(
+                                null,
+                                if (value == current) "✓ " + label else label,
+                                first = i == 0,
+                                onClick = {
+                                    when (which) {
+                                        "chime" -> { chimeSeconds = value; ReminderVoice.setChimeSeconds(context, value) }
+                                        "gap" -> { gapSeconds = value; ReminderVoice.setGapSeconds(context, value) }
+                                        "followup" -> { followUpMinutes = value; ReminderVoice.setFollowUpMinutes(context, value) }
+                                        else -> { rounds = value; ReminderVoice.setRounds(context, value) }
+                                    }
+                                    tuning = null
+                                },
+                            ) {}
+                        }
+                    }
+                },
+            )
+        }
+        if (pickingRingtone) {
+            val options = remember {
+                val list = mutableListOf<Pair<String, String?>>(
+                    tr(R.string.plans_ringtone_follow) to null,
+                    tr(R.string.plans_ringtone_silent) to ReminderVoice.SILENT,
+                )
+                val seen = mutableSetOf<String>()
+                for (type in intArrayOf(RingtoneManager.TYPE_ALARM, RingtoneManager.TYPE_RINGTONE)) {
+                    val manager = RingtoneManager(context).apply { setType(type) }
+                    val cursor = manager.cursor
+                    while (cursor.moveToNext()) {
+                        val uri = manager.getRingtoneUri(cursor.position)?.toString() ?: continue
+                        if (!seen.add(uri)) continue
+                        val title = cursor.getString(RingtoneManager.TITLE_COLUMN_INDEX) ?: continue
+                        list += title to uri
+                    }
+                    cursor.close()
+                }
+                list.take(24)
+            }
+            MikaDialog(
+                onDismissRequest = { pickingRingtone = false },
+                title = { Text(tr(R.string.plans_ringtone_pick)) },
+                text = {
+                    Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState())) {
+                        options.forEachIndexed { i, option ->
+                            val uri = option.second
+                            ListRow(null, option.first, first = i == 0, onClick = {
+                                ReminderVoice.setRingtoneUri(context, uri)
+                                ringtone = uri
+                                pickingRingtone = false
+                            }) {
+                                // 试听:只在有具体铃声文件时给按钮(「跟随系统」和「不响铃」没有)
+                                if (uri != null && uri != ReminderVoice.SILENT) {
+                                    IconButton(onClick = { RingtonePreview.play(context, Uri.parse(uri)) }) {
+                                        Icon(
+                                            MikaIcons.Sound,
+                                            contentDescription = tr(R.string.plans_ringtone_preview),
+                                            tint = MikaTheme.colors.accent,
+                                            modifier = Modifier.size(MikaSize.Icon),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+            )
+        }
         SegmentedControl(
             listOf(tr(R.string.plans_running_n, running.size), tr(R.string.plans_stopped_n, stopped.size)), segment, { segment = it },
             tags = listOf("plans-segment-running", "plans-segment-stopped"),
@@ -135,7 +369,25 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                 SheetAction(tr(R.string.plans_run_history)) {
                     if (act()) viewingHistory = plan.id
                 },
+            // 跳过下一次:今天不想让它响,不用整个关掉
+            SheetAction(tr(R.string.plans_skip_next)) {
+                act {
+                    val next = TriggerRuntime.skipNext(context, plan.id)
+                    if (next != null) {
+                        val msg = if (next < 0) {
+                            tr(R.string.plans_skip_once_off)
+                        } else {
+                            tr(R.string.plans_skip_done, formatPlanTime(next))
+                        }
+                        android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                }
+            },
                 SheetAction(tr(R.string.plans_run_now)) { act { TriggerRuntime.runNow(context, plan.id) } },
+            // 试跑:真走一遍铃声 → 播报 → 通知,只念一轮,20 秒内确认明早会不会响
+            SheetAction(tr(R.string.plans_preview_reminder)) {
+                act { ReminderVoice.speak(context, plan.reminderText ?: plan.goal, preview = true) }
+            },
                 SheetAction(tr(R.string.plans_edit_time)) { editing = plan },
                 SheetAction(tr(R.string.plans_copy)) { copying = plan },
                 SheetAction(tr(R.string.confirm_delete), destructive = true) { deleting = plan },
@@ -244,7 +496,9 @@ private fun PlanRow(plan: TriggerDefinition, last: TriggerWindow?, first: Boolea
     val subtitle = plan.conditionGoal?.let {
         tr(if (plan.notifyWhen == ConditionNotify.EachTimeMet) R.string.plans_condition_each else R.string.plans_condition, it, when_)
     } ?: when_
-    val sourceSubtitle = "${planSourceLabel(plan.source)} · $subtitle"
+    // 有判据就在列表上标出来：一眼能看出这条"不是听模型自述，而是读系统状态判的"
+    val criteriaMark = plan.criteria?.takeIf { it.isNotBlank() }?.let { " · " + tr(R.string.plans_criteria_mark) }.orEmpty()
+    val sourceSubtitle = "${planSourceLabel(plan.source)} · $subtitle$criteriaMark"
     val c = MikaTheme.colors
     val delivered = last?.state == TriggerWindowState.Delivered
     // 一次性的任务做完后不能再打开;循环的和从没跑过的可以
@@ -284,4 +538,14 @@ private fun windowLabel(w: TriggerWindow): String = when (w.state) {
     TriggerWindowState.Failed -> tr(R.string.step_failed)
     TriggerWindowState.Unknown -> tr(R.string.plans_result_pending)
     TriggerWindowState.Claimed, TriggerWindowState.Dispatched, TriggerWindowState.ActionDispatched -> tr(R.string.plans_running_now)
+}
+
+/** 「上次提醒」里用的短时间:今天只显示时分,更早显示月日时分。 */
+private fun formatTime(at: Long): String {
+    val then = java.util.Calendar.getInstance().apply { timeInMillis = at }
+    val now = java.util.Calendar.getInstance()
+    val sameDay = then.get(java.util.Calendar.YEAR) == now.get(java.util.Calendar.YEAR) &&
+        then.get(java.util.Calendar.DAY_OF_YEAR) == now.get(java.util.Calendar.DAY_OF_YEAR)
+    val pattern = if (sameDay) "HH:mm" else "M月d日 HH:mm"
+    return java.text.SimpleDateFormat(pattern, java.util.Locale.getDefault()).format(java.util.Date(at))
 }

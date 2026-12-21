@@ -212,4 +212,7 @@
     <string name="models_daily_token_budget">ميزانية Token اليومية للمزود</string>
     <string name="models_daily_token_budget_sub">تُحسب رموز الإدخال والإخراج المُبلغ عنها لجميع نماذج هذا المزود وأغراضه خلال اليوم المحلي. عند بلوغ الحد يُحظر الطلب التالي، وقد تتجاوزه الطلبات الجارية. الاستخدام غير المُبلغ عنه يساوي صفرًا، وتُستأنف الطلبات عند تغير التاريخ المحلي.</string>
     <string name="models_daily_token_budget_save_failed">تعذر حفظ الميزانية. ما زال الإعداد السابق ساريًا.</string>
+    <string name="role_grounding">نموذج التأطير</string>
+    <string name="role_grounding_what">يؤطّر العناصر على الشاشة</string>
+    <string name="role_grounding_hint">يُستخدم لتأطير العناصر عند قراءة الشاشة. اختر نموذج تأطير واجهات (UI-TARS أو GLM) لدقة أفضل.</string>
 </resources>

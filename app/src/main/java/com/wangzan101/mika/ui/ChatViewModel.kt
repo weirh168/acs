@@ -43,6 +43,8 @@ import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.QueuedFollowUp
 import com.wangzan101.mika.task.QueuedSource
+import com.wangzan101.mika.task.PresetOption
+import com.wangzan101.mika.task.PluginUiAction
 import com.wangzan101.mika.task.unconsumed
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -69,7 +71,7 @@ import kotlin.coroutines.CoroutineContext
 
 /** 界面对任务服务能做的事;真机上由 TaskService 实现,测试里换成记录调用。 */
 interface TaskActions {
-    fun start(goal: String, conversationId: String)
+    fun start(goal: String, conversationId: String, presetId: String? = null)
     /** 任务进行中在它的对话里插的话;[messageId] 用来跟这句话的去向。 */
     fun steer(conversationId: String, messageId: String, text: String) = start(text, conversationId)
     /** 任务进行中在这个对话里排下一件;先持久化,失败返回 false。[startIfIdle] 为假只落盘,不抢在原话任务前开始。 */
@@ -320,6 +322,13 @@ data class ChatUi(
     /** 沙箱就绪时输入框旁才有附件按钮。 */
     val attachEnabled: Boolean = false,
     val input: String = "",
+    /** 创造模式：开启后新消息会自动带上“用创造模式”的意图。 */
+    val creatorMode: Boolean = false,
+    /** ACS-10 Creator Runtime 预设：可用列表、当前选中项。 */
+    val presetOptions: List<PresetOption> = emptyList(),
+    val presetId: String? = null,
+    /** P2：插件提交的声明式 home.actions 槽位。 */
+    val pluginUi: List<PluginUiAction> = emptyList(),
     val attachments: List<PendingAttachment> = emptyList(),
     /** 正在把附件复制进工作区(发送时)。 */
     val importing: Boolean = false,
@@ -478,12 +487,19 @@ class ChatViewModel(
     /** 正在跟用户学习时不另开任务，也不把这句话记成已经开始。 */
     private val teaching: () -> Boolean = { false },
     private val onTeachingBlocked: () -> Unit = {},
+    private val presets: () -> List<PresetOption> = { emptyList() },
+    private val presetEnabledWriter: (String, Boolean) -> Unit = { _, _ -> },
+    private val pluginUiProvider: () -> List<PluginUiAction> = { emptyList() },
 ) {
     /** 用户在对话页上关掉留在后台的那一页。 */
     fun closeKeptPage() = closeKept()
 
     private val _ui = MutableStateFlow(ChatUi())
     val ui: StateFlow<ChatUi> = _ui.asStateFlow()
+
+    init {
+        reloadPresets()
+    }
 
     /** 从搜索或文件库过来的一次性跳转;聊天页滚到目标后清掉。 */
     private val _jump = MutableStateFlow<ChatJump?>(null)
@@ -545,6 +561,36 @@ class ChatViewModel(
         }
         _ui.update { it.copy(input = text, sharedDraft = updatedShared) }
     }
+
+    fun toggleCreatorMode() {
+        _ui.update { it.copy(creatorMode = !it.creatorMode) }
+    }
+
+    fun selectPreset(id: String?) {
+        _ui.update { ui ->
+            if (id != null && ui.presetOptions.none { it.id == id && it.enabled }) return@update ui
+            ui.copy(presetId = if (ui.presetId == id) null else id)
+        }
+    }
+
+    fun setPresetEnabled(id: String, enabled: Boolean) {
+        presetEnabledWriter(id, enabled)
+        reloadPresets()
+    }
+
+    private fun reloadPresets() {
+        _ui.update { ui ->
+            val list = runCatching { presets() }.getOrDefault(emptyList())
+            ui.copy(
+                presetOptions = list,
+                presetId = ui.presetId?.takeIf { id -> list.any { it.id == id && it.enabled } }
+                    ?: list.firstOrNull { it.isDefault && it.enabled }?.id,
+                pluginUi = runCatching { pluginUiProvider() }.getOrDefault(emptyList()),
+            )
+        }
+    }
+
+    fun refreshPresets() = reloadPresets()
 
     private fun keepDraft() {
         draftStateChanged = true
@@ -1047,7 +1093,9 @@ class ChatViewModel(
         if (ui.importing) return false
         val queuedAttachments = ui.composer != ComposerMode.Idle && ui.followUpMode == FollowUpMode.Queue
         val sendingAttachments = ui.attachments.isNotEmpty() && (ui.composer == ComposerMode.Idle || queuedAttachments)
-        val sent = sendQuoted(text.trim(), ui, check)
+        val words = text.trim()
+        val outgoing = if (ui.creatorMode && "创造模式" !in words) "用创造模式，$words" else words
+        val sent = sendQuoted(outgoing, ui, check)
         if (sent && !sendingAttachments) {
             val shared = ui.sharedDraft
             if (shared != null) {
@@ -1218,13 +1266,13 @@ class ChatViewModel(
             pendingStart = scope.launch {
                 serviceBusy.first { !it }
                 pendingStart = null
-                actions.start(goal, id)
+                actions.start(goal, id, _ui.value.presetId)
                 // 等着期间插的话:原话的任务先开始,再交给它
                 held.toList().also { held.clear() }.forEach { n -> actions.steer(id, n.id, n.text) }
                 // 排队项早已持久化;原话任务收尾时服务按 FIFO 取出,不在这里重写或抢跑
             }
         } else {
-            actions.start(goal, id)
+            actions.start(goal, id, _ui.value.presetId)
         }
     }
 
@@ -2047,6 +2095,15 @@ class ChatViewModel(
                 },
             )
         }
+        // 做完后小窗停留 DONE_LINGER_MS 再收起来:先让人看清结果,又不一直占着屏。
+        // 之前 DONE_LINGER_MS 只有声明没人排,小窗做完会一直留着。
+        if (_ui.value.exchanges.getOrNull(liveIndex)?.status is ExchangeStatus.Done) {
+            lingerJob?.cancel()
+            lingerJob = scope.launch {
+                delay(DONE_LINGER_MS)
+                _ui.update { if (it.pip.mode == PipMode.Done) it.copy(pip = PipUi()) else it }
+            }
+        }
         if (!s.active() && s != TaskState.Idle) {
             liveIndex = -1
             // 这一轮可能已先一步存进对话、补到了屏上:按运行编号并成一条
@@ -2327,6 +2384,9 @@ class ToolLabels(private val tools: ToolIndex, private val legacy: LegacyNames =
             "系统命令" to R.string.tool_shell,
             "root 命令" to R.string.tool_root,
             "通话状态" to R.string.calls_tool_state,
+            "开语音同传" to R.string.tool_translate_start,
+            "停语音同传" to R.string.tool_translate_stop,
+            "读同传记录" to R.string.tool_translate_transcript,
             "拨打电话" to R.string.calls_tool_dial,
             "AI 接听" to R.string.calls_answer,
             "挂断电话" to R.string.calls_tool_hangup,
@@ -2392,6 +2452,39 @@ class ToolLabels(private val tools: ToolIndex, private val legacy: LegacyNames =
             "点击" to R.string.tool_tap,
             "输入文字" to R.string.tool_type,
             "清空输入框" to R.string.tool_clear,
+            "打开图片" to R.string.tool_view_image,
+            "画图" to R.string.tool_draw,
+            "做视频" to R.string.tool_video,
+            "交给抖音发布" to R.string.tool_douyin_publish,
+            "关注名单" to R.string.tool_douyin_follow_list,
+            "写评论" to R.string.tool_douyin_comment_write,
+            "原样回放" to R.string.tool_douyin_replay,
+            "发布作品" to R.string.tool_douyin_publish_works,
+            "发手机视频" to R.string.tool_douyin_send_video,
+            "发评论" to R.string.tool_douyin_comment_send,
+            "取文案素材" to R.string.tool_douyin_copy_material,
+            "手机视频投稿方案" to R.string.tool_douyin_video_plan,
+            "投稿方案" to R.string.tool_douyin_submit_plan,
+            "按文字点击" to R.string.tool_tap_by_text,
+            "核对发布" to R.string.tool_douyin_verify_publish,
+            "检查登录" to R.string.tool_check_login,
+            "点赞" to R.string.tool_douyin_like,
+            "看发布台账" to R.string.tool_douyin_publish_log,
+            "看平台规则" to R.string.tool_douyin_platform_rules,
+            "看录制" to R.string.tool_douyin_recording,
+            "看手机里的视频" to R.string.tool_douyin_phone_videos,
+            "看抖音作品" to R.string.tool_douyin_works,
+            "看抖音授权" to R.string.tool_douyin_auth,
+            "看抖音评论" to R.string.tool_douyin_comments,
+            "看抖音资料" to R.string.tool_douyin_profile,
+            "看用量" to R.string.tool_usage,
+            "看电脑上的视频" to R.string.tool_douyin_pc_videos,
+            "看评论台账" to R.string.tool_douyin_comment_log,
+            "评论草稿" to R.string.tool_douyin_comment_draft,
+            "读取列表" to R.string.tool_read_list,
+            "读长列表" to R.string.tool_read_long_list,
+            "采评论" to R.string.tool_douyin_collect_comments,
+            "长截图" to R.string.tool_long_screenshot,
         )
     }
 }

@@ -47,6 +47,11 @@ class OnboardingState(context: Context) {
         prefs.edit().putBoolean(MODEL_DONE, true).apply()
     }
 
+    /** 试用到期清掉原模型后，重新走一遍配置模型的引导。 */
+    fun resetModelSetup() {
+        prefs.edit().putBoolean(MODEL_DONE, false).apply()
+    }
+
     private companion object {
         const val PREFS = "onboarding"
         const val MODEL_DONE = "model_setup_done"

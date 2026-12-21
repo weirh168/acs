@@ -200,4 +200,7 @@
     <string name="models_daily_token_budget">Presupuesto diario de tokens</string>
     <string name="models_daily_token_budget_sub">Cuenta los tokens de entrada y salida informados para todos los modelos y usos de este proveedor durante el día local. Al llegar al límite se bloquea la siguiente solicitud; las solicitudes en curso pueden superarlo. El uso no informado cuenta como 0 y se restablece al cambiar la fecha local.</string>
     <string name="models_daily_token_budget_save_failed">No se pudo guardar el presupuesto. La configuración anterior sigue activa.</string>
+    <string name="role_grounding">Modelo de grounding</string>
+    <string name="role_grounding_what">delimita elementos en pantalla</string>
+    <string name="role_grounding_hint">Se usa para delimitar elementos al leer la pantalla. Elige un modelo de GUI-grounding (UI-TARS, GLM) para mayor precisión.</string>
 </resources>

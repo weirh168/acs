@@ -213,4 +213,13 @@
     <string name="settings_scheduled_quiet_start">開始時間</string>
     <string name="settings_scheduled_quiet_end">結束時間</string>
     <string name="settings_scheduled_quiet_equal">請設定不同的開始與結束時間，通知才會靜音。</string>
+    <string name="routes_row_sub">%1$d 步 · 成功 %2$d 次 · 失誤 %3$d 次</string>
+    <string name="routes_title">操作路線</string>
+    <string name="routes_disable">停用</string>
+    <string name="routes_enable">啟用</string>
+    <string name="routes_delete">刪除</string>
+    <string name="routes_disabled">已停用</string>
+    <string name="routes_miss_reason">上次失誤：%1$s</string>
+    <string name="routes_export">匯出 YAML</string>
+    <string name="routes_last_miss">上次失誤在第 %1$d 步</string>
 </resources>

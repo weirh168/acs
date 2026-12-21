@@ -172,4 +172,16 @@
     <string name="phone_root_note">偵測到這台手機上有 su。用 root 啟動的手機助手仍以同樣的受限身分執行,權限和經無線偵錯啟動時一樣。</string>
     <string name="phone_root_entry_on">自動啟動助手;root 指令已開啟</string>
     <string name="phone_root_entry_off">自動啟動助手;root 指令已關閉</string>
+    <string name="phone_pair_first_time">第一次配對要手動填一次配對碼（這時 ACS 還沒權限自己讀螢幕）。之後無障礙開著，重新配對會自動完成，不用再填。</string>
+    <string name="phone_eye">配對診斷</string>
+    <string name="phone_eye_title">配對診斷</string>
+    <string name="phone_eye_a11y">無障礙</string>
+    <string name="phone_eye_windows">系統設定視窗</string>
+    <string name="phone_eye_code">讀到配對碼</string>
+    <string name="phone_eye_port">讀到連接埠</string>
+    <string name="phone_eye_port_found">已找到配對視窗</string>
+    <string name="phone_eye_status">目前狀態</string>
+    <string name="phone_eye_none">還沒開始看</string>
+    <string name="phone_eye_yes">有</string>
+    <string name="phone_eye_no">沒有</string>
 </resources>

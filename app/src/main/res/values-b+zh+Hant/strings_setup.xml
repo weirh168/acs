@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome_title">你好,我是 ACS</string>
-    <string name="welcome_lead">你手機上的私人助理。\n說要做什麼,我在背景替你辦完。</string>
+    <string name="welcome_lead">專屬定製智能體，辦事全自動。\n說要做什麼,我在背景替你辦完。</string>
     <string name="welcome_note">開始前需要配一個模型、開啟手機操作,約 3 分鐘</string>
     <string name="welcome_start">開始設定</string>
     <string name="welcome_apps">操作 App</string>

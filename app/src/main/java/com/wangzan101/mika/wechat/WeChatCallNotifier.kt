@@ -1,5 +1,8 @@
 package com.wangzan101.mika.wechat
 
+
+import com.wangzan101.mika.i18n.tr
+
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -16,7 +19,7 @@ object WeChatCallNotifier {
     fun prompt(context: Context, title: String, text: String) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         if (nm.getNotificationChannel(CHANNEL) == null) {
-            nm.createNotificationChannel(NotificationChannel(CHANNEL, "微信代接", NotificationManager.IMPORTANCE_HIGH))
+            nm.createNotificationChannel(NotificationChannel(CHANNEL, tr(R.string.ch_wechat_call), NotificationManager.IMPORTANCE_HIGH))
         }
         val target = Intent(context, WeChatCallService::class.java)
             .setAction(WeChatCallService.ACTION_ARM)
@@ -28,11 +31,11 @@ object WeChatCallNotifier {
         )
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
-            .setContentTitle("微信来电")
+            .setContentTitle(tr(R.string.sweep_ui_wechat_call_notif_title))
             .setContentText(title)
             .setStyle(NotificationCompat.BigTextStyle().bigText(title + if (text.isBlank()) "" else " · " + text))
             .setContentIntent(pi)
-            .addAction(R.drawable.ic_notification, "让 AI 接", pi)
+            .addAction(R.drawable.ic_notification, tr(R.string.sweep_ui_wechat_call_notif_action), pi)
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_CALL)

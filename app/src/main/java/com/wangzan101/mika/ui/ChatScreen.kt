@@ -1,5 +1,8 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.i18n.trPlural
+import com.wangzan101.mika.i18n.uiLocale
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -53,6 +56,8 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
@@ -84,6 +89,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -115,6 +121,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
@@ -149,6 +156,10 @@ import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.task.SteerNote
 import com.wangzan101.mika.task.SteerState
 import com.wangzan101.mika.task.TaskService
+import com.wangzan101.mika.task.PresetOption
+import com.wangzan101.mika.task.PluginUiAction
+import com.wangzan101.mika.task.PluginFileWatcher
+import com.wangzan101.mika.task.PluginHostActions
 import com.wangzan101.mika.task.unconsumed
 import com.wangzan101.mika.ui.components.BarIconButton
 import com.wangzan101.mika.ui.components.ButtonKind
@@ -220,7 +231,18 @@ fun ChatScreen(
     onOpenTeach: (String) -> Unit = {},
     /** 首页推荐任务。不传时用本机保存的那一份;测试传入单独的存储,避免改到用户的数据。 */
     recommendations: RecommendedTaskStore? = null,
+    /** 首页「定时任务」那一节的「全部」:打开定时任务页。 */
+    onOpenPlans: () -> Unit = {},
+    /** 输入栏下面的三栏导航(新对话/技能/我的);由 ChatWithDrawer 传进来。 */
+    bottomNav: (@Composable () -> Unit)? = null,
 ) {
+    val pluginWatchContext = LocalContext.current
+    val hostContext = LocalContext.current
+    DisposableEffect(pluginWatchContext, vm) {
+        val watcher = PluginFileWatcher(pluginWatchContext) { vm.refreshPresets() }
+        watcher.start()
+        onDispose { watcher.stop() }
+    }
     // 授权到期或从未激活:一进首页就把会员申请摆出来(每个进程只弹一次,关掉可继续看页面)
     val licCtx = androidx.compose.ui.platform.LocalContext.current
     var licenseGate by remember { mutableStateOf(false) }
@@ -230,17 +252,25 @@ fun ChatScreen(
             licenseGate = false
             return@LaunchedEffect
         }
-        val lic = com.wangzan101.mika.settings.LicenseStore(licCtx).load()
+        val lic = com.wangzan101.mika.settings.LicenseStore(licCtx).ensureAutoTrial()
         licenseGate = lic == null || !lic.active()
     }
     if (licenseGate) {
         // 强制:没有有效授权就用不了,窗口不可关闭
-        com.wangzan101.mika.ui.MembershipDialog(forced = true, onDismiss = {})
+        com.wangzan101.mika.ui.MembershipDialog(
+            forced = true,
+            onDismiss = {},
+            onActivated = { licenseGate = false },
+        )
     }
     val recommendationStore = recommendations
         ?: (LocalContext.current.applicationContext as? MikaApp)?.recommendedTasks
     val recommendedTasksFlow = remember(recommendationStore) {
-        recommendationStore?.also { it.ensureLoaded { ChatCopy.recommendationSeeds() } }?.tasks
+        recommendationStore?.also {
+            it.ensureLoaded { ChatCopy.recommendationSeeds() }
+            // 本机还是旧默认(快递/关注/群聊/闹钟)就换成定时任务示例;用户自己加过或改过则不动
+            it.replaceIfAllLegacy(ChatCopy.LEGACY_SEED_TEXTS) { ChatCopy.recommendationSeeds() }
+        }?.tasks
             ?: MutableStateFlow<List<RecommendedTask>>(emptyList())
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
@@ -274,6 +304,7 @@ fun ChatScreen(
     // 推荐任务可以直接填进空输入框;已有内容时先确认,不能因误触把草稿换掉。
     var pendingExample by remember { mutableStateOf<String?>(null) }
     var retryFailures by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var presetManager by remember { mutableStateOf(false) }
     var voiceHolding by remember { mutableStateOf(false) }
     var editRequest by remember { mutableIntStateOf(0) }
     var composerHeight by rememberSaveable { mutableIntStateOf(0) }
@@ -400,6 +431,91 @@ fun ChatScreen(
     }
     val menuHost = remember(selecting) { MessageMenuHost(selecting) { menu = it } }
     val menuOpen = menu != null
+    // 拍照翻译：拍一张或从相册选一张，挂到输入框并填好提示词，交给现成的看图能力。
+    // 相机走他们原来的 AttachFiles.newCameraUri（FileProvider + TakePicture），不另建通道。
+    val photoCtx = androidx.compose.ui.platform.LocalContext.current
+    var photoSheet by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf(false)
+    }
+    var cameraUri by androidx.compose.runtime.remember {
+        androidx.compose.runtime.mutableStateOf<android.net.Uri?>(null)
+    }
+
+    fun handOverImage(uri: android.net.Uri?) {
+        if (uri == null) return
+        vm.attach(listOf(uri.toString()))
+        vm.input(photoCtx.getString(R.string.home_photo_prompt))
+    }
+
+    val cameraShot = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.TakePicture(),
+    ) { ok ->
+        val uri = cameraUri
+        cameraUri = null
+        if (ok) handOverImage(uri)
+        else if (uri != null) com.wangzan101.mika.ui.AttachFiles.discardCamera(photoCtx, uri)
+    }
+    val photoPicker = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia(),
+    ) { uri -> handOverImage(uri) }
+
+    // 相机是危险权限：声明了就得先拿到，否则 ACTION_IMAGE_CAPTURE 直接抛 SecurityException
+    val startShot = {
+        runCatching {
+            val uri = com.wangzan101.mika.ui.AttachFiles.newCameraUri(photoCtx)
+            cameraUri = uri
+            cameraShot.launch(uri)
+        }.onFailure {
+            android.widget.Toast.makeText(photoCtx, "打不开相机", android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+    val askCamera = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) startShot()
+        else android.widget.Toast.makeText(photoCtx, "没有相机权限，可以从相册选图", android.widget.Toast.LENGTH_SHORT).show()
+    }
+
+    if (photoSheet) {
+        com.wangzan101.mika.ui.components.ActionSheet(
+            title = "拍照翻译",
+            actions = listOf(
+                com.wangzan101.mika.ui.components.SheetAction("拍照") {
+                    photoSheet = false
+                    val granted = androidx.core.content.ContextCompat.checkSelfPermission(
+                        photoCtx, android.Manifest.permission.CAMERA,
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    if (granted) startShot() else askCamera.launch(android.Manifest.permission.CAMERA)
+                },
+                com.wangzan101.mika.ui.components.SheetAction("从相册选") {
+                    photoSheet = false
+                    photoPicker.launch(
+                        androidx.activity.result.PickVisualMediaRequest(
+                            androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly,
+                        ),
+                    )
+                },
+            ),
+            onDismiss = { photoSheet = false },
+        )
+    }
+
+    // 语音同传「整理成文档」：提示词一出现就铺到输入框。
+    // 用状态流而不是 LaunchedEffect(Unit)——主界面可能已经在后台活着，(Unit) 不会重跑。
+    val pendingDoc = com.wangzan101.mika.voice.InterpretRuntime.pendingPrompt
+        .collectAsState().value
+    LaunchedEffect(pendingDoc) {
+        val text = pendingDoc?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        // 先铺到输入框（用户看得见要发什么），再直接发出去；
+        // 发不出去（任务在跑/未就绪）就留在输入框里，用户自己按发送
+        vm.input(text)
+        val ok = vm.send(text, check)
+        com.wangzan101.mika.voice.InterpretRuntime.takePendingPrompt()
+        if (!ok) {
+            Toast.makeText(context, com.wangzan101.mika.R.string.lo_doc_press_send, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     PageBackground {
         CompositionLocalProvider(LocalMessageMenu provides menuHost) {
             LazyColumn(
@@ -407,15 +523,25 @@ fun ChatScreen(
                 state = listState,
                 contentPadding = with(density) {
                     PaddingValues(
-                        start = 16.dp, end = 16.dp, top = topHeight.toDp() + 4.dp, bottom = composerHeight.toDp() + 12.dp,
+                        start = 16.dp, end = 16.dp, top = topHeight.toDp(), bottom = composerHeight.toDp() + 12.dp,
                     )
                 },
             ) {
                 if (ui.exchanges.isEmpty() && ui.blocked == null) {
                     item("empty") {
-                        EmptyState(ui.conversationId, recommendedTasks, onPick = { prompt ->
-                            if (input.isEmpty()) vm.input(prompt) else pendingExample = prompt
-                        }, onOpen = { id -> vm.openConversation(id) })
+                        EmptyState(
+                           ui.conversationId, recommendedTasks,
+                           pluginUi = ui.pluginUi,
+                      onPick = { prompt ->
+                              if (input.isEmpty()) vm.input(prompt) else pendingExample = prompt
+                          },
+                           onHostAction = { action ->
+                               scope.launch { vm.input(PluginHostActions.run(hostContext, action)) }
+                           },
+                           onOpen = { id -> vm.openConversation(id) },
+                           onOpenPlans = onOpenPlans,
+                           onTranslatePhoto = { photoSheet = true },
+                       )
                     }
                 }
                 ui.exchanges.forEachIndexed { i, ex ->
@@ -500,16 +626,16 @@ fun ChatScreen(
                         Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Text("做完了", fontSize = 12.sp, color = MikaTheme.colors.ink)
+                        Text(stringResource(R.string.chat_ui_run_done), fontSize = 12.sp, color = MikaTheme.colors.ink)
                         Text(
-                            "留着",
+                            stringResource(R.string.chat_ui_keep),
                             fontSize = 12.sp, color = MikaTheme.colors.ink3,
                             modifier = Modifier
                                 .clickable(role = Role.Button) { askReturnHome = false }
                                 .padding(start = 10.dp, end = 2.dp, top = 4.dp, bottom = 4.dp),
                         )
                         Text(
-                            "回首页",
+                            stringResource(R.string.chat_ui_back_home),
                             fontSize = 12.sp, color = MikaTheme.colors.accent,
                             modifier = Modifier
                                 .clickable(role = Role.Button) {
@@ -523,12 +649,27 @@ fun ChatScreen(
             }
         }
         val composerCtx = LocalContext.current
+        val imeOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+        Column(
+            Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }
+                .onSizeChanged { composerHeight = it.height },
+        ) {
         Composer(
-            Modifier.align(Alignment.BottomCenter).behindMenu(menuOpen) { lift.value }.onSizeChanged { composerHeight = it.height },
+            Modifier.fillMaxWidth(),
             backdrop = backdrop,
             text = input,
             draftKey = ui.conversationId,
             onText = vm::input,
+            creatorMode = ui.creatorMode,
+            onCreatorMode = vm::toggleCreatorMode,
+            presets = ui.presetOptions,
+            selectedPreset = ui.presetId,
+            onSelectPreset = vm::selectPreset,
+            onOpenPresets = { vm.refreshPresets(); presetManager = true },
+            pluginChips = ui.pluginUi.filter { it.slot == "composer.chips" },
+            onHostAction = { action ->
+                scope.launch { vm.input(PluginHostActions.run(hostContext, action)) }
+            },
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
             onSend = { vm.send(input, check) },
@@ -582,8 +723,12 @@ fun ChatScreen(
             steerTarget = if (ui.followUpMode == FollowUpMode.Steer) last?.goal?.let(ChatCopy::plainTitle) else null,
             onVoiceHolding = { voiceHolding = it },
             editRequest = editRequest,
+            navBarBelow = bottomNav != null,
         )
 
+            // 键盘弹起时把三栏收起来:否则它占着高度,输入框会被顶到离键盘很远的地方
+            if (!imeOpen) bottomNav?.invoke()
+        }
         AgentPip(
             pip = ui.pip,
             frame = frame,
@@ -710,6 +855,46 @@ fun ChatScreen(
         )
     }
 
+    if (presetManager) {
+        MikaDialog(
+            onDismissRequest = { presetManager = false },
+            title = { Text("预设") },
+            text = {
+                Column {
+                    if (ui.presetOptions.isEmpty()) {
+                        Text("暂无预设；可在创造模式中登记。", style = MikaType.Hint, color = c.ink3)
+                    }
+                    ui.presetOptions.forEach { preset ->
+                        Row(
+                            Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Column(Modifier.weight(1f)) {
+                                Text(preset.name, style = MikaType.Body, color = c.ink)
+                                val links = buildList {
+                                    if (preset.linkedWorkflows.isNotEmpty()) {
+                                        add("Workflow: " + preset.linkedWorkflows.joinToString(", "))
+                                    }
+                                    if (preset.linkedPlugins.isNotEmpty()) {
+                                        add("插件: " + preset.linkedPlugins.joinToString(", "))
+                                    }
+                                }
+                                if (links.isNotEmpty()) {
+                                    Text(links.joinToString(" · "), style = MikaType.Hint, color = c.ink3)
+                                }
+                            }
+                            androidx.compose.material3.Checkbox(
+                                preset.enabled,
+                                onCheckedChange = { vm.setPresetEnabled(preset.id, it) },
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton({ presetManager = false }) { Text("完成") } },
+        )
+    }
+
     if (ui.pendingSharedDraft != null) {
         MikaDialog(
             onDismissRequest = vm::cancelPendingSharedDraft,
@@ -753,14 +938,16 @@ private fun EmptyState(
     tasks: List<RecommendedTask>,
     onPick: (String) -> Unit,
     onOpen: (String) -> Unit = {},
+    /** 这一节的「全部」:打开定时任务页。 */
+    onOpenPlans: () -> Unit = {},
+    /** 拍照翻译:选一张图交给看图能力,照抄原文再逐行翻译。 */
+    onTranslatePhoto: () -> Unit = {},
+    /** P2:插件提交的声明式 home.actions 槽位,宿主负责渲染。 */
+    pluginUi: List<PluginUiAction> = emptyList(),
+    onHostAction: (PluginUiAction) -> Unit = {},
 ) {
     val c = MikaTheme.colors
-    val hour = remember(conversation) { LocalTime.now().hour }
     Column(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(start = 8.dp, end = 8.dp)) {
-            Text(ChatCopy.greeting(hour), style = MikaType.LargeTitle, color = c.ink)
-            Text(ChatCopy.EMPTY_PROMPT, Modifier.padding(top = 6.dp), style = EmptyLead, color = c.ink2)
-        }
         // 搜对话:复用 ConversationStore.search(标题先出,正文后补)
         val searchCtx = LocalContext.current
         val convStore = remember(searchCtx) {
@@ -787,33 +974,14 @@ private fun EmptyState(
             if (result != null) hits = mapHits(result.hits.map { it.id })
             searching = false
         }
-        // 首页这一格改成浏览器入口:和抽屉里的「浏览器」是同一个页面
-        Box(
-            Modifier.fillMaxWidth().padding(top = 16.dp)
-                .background(c.fill, MikaShapes.Button)
-                .clickable(role = Role.Button) {
-                    runCatching {
-                        searchCtx.startActivity(
-                            android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
-                                .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
-                                .addFlags(
-                                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
-                                        android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
-                                ),
-                        )
-                    }
-                }
-                .padding(horizontal = 14.dp, vertical = 10.dp),
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
-                Text("浏览器", Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2)
-            }
-        }
         if (query.isNotBlank()) {
             Column(Modifier.padding(top = 10.dp)) {
                 if (hits.isEmpty()) {
-                    Text(if (searching) "搜索中…" else "没找到「" + query + "」相关的对话", Modifier.padding(start = 8.dp), style = EmptyLead, color = c.ink2)
+                    Text(
+                        if (searching) stringResource(R.string.chat_ui_searching)
+                        else stringResource(R.string.chat_ui_search_no_results, query),
+                        Modifier.padding(start = 8.dp), style = EmptyLead, color = c.ink2,
+                    )
                 } else {
                     MikaCard {
                         hits.take(8).forEachIndexed { i, (id, title) ->
@@ -824,33 +992,39 @@ private fun EmptyState(
             }
             return@Column
         }
-        // 直接打开:用户排过序就用他的顺序,点一下就走,长按移到最前
+        // 打开:最近常用的排前面(用过就自动往前),长按把某个换掉
         val quickCtx = LocalContext.current
         var orderVersion by remember { mutableStateOf(0) }
         val installed = remember(quickCtx, orderVersion) {
             val pm = quickCtx.packageManager
-            val order = com.wangzan101.mika.settings.QuickAppsStore.order(quickCtx)
+            // 最近常用的排前面;没用过的保持用户自己排的顺序
+            val order = com.wangzan101.mika.settings.QuickAppsStore.rankedOrder(quickCtx)
             order.map { pkg -> pkg to com.wangzan101.mika.settings.QuickAppsStore.labelOf(quickCtx, pkg) }
                 .filter { (pkg, _) -> runCatching { pm.getApplicationInfo(pkg, 0) }.isSuccess }
         }
         val pm = quickCtx.packageManager
         var appPage by remember { mutableStateOf(0) }
+        // 列数按可用宽度算:小屏 3 列、常见屏 4 列、折叠屏/平板 5-6 列,不用固定 4 列硬挤
+        val cell = 64.dp
+        val gap = 16.dp
+        val paneWidth = LocalConfiguration.current.screenWidthDp.dp
+        val columns = (((paneWidth - 32.dp) / (cell + gap)).toInt()).coerceIn(3, 6)
         if (installed.isNotEmpty()) {
             androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().padding(top = 16.dp, start = 8.dp, end = 8.dp),
+                Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text("直接打开", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
-                if (installed.size > 4) {
-                    Text("换一批", Modifier.clickable(role = Role.Button) { appPage++ },
+                Text(stringResource(R.string.chat_ui_open), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+                if (installed.size > columns) {
+                    Text(stringResource(R.string.chat_ui_shuffle), Modifier.clickable(role = Role.Button) { appPage++ },
                         style = ExampleText, color = c.accent)
                 }
             }
             Row(
                 Modifier.fillMaxWidth().padding(top = 12.dp, start = 8.dp, end = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(18.dp),
+                horizontalArrangement = Arrangement.spacedBy(gap),
             ) {
-                val size = 4
+                val size = columns
                 val start = (appPage * size) % installed.size
                 installed.drop(start).plus(installed.take(start)).take(size).forEach { (pkg, label) ->
                     val icon = remember(pkg) {
@@ -869,13 +1043,16 @@ private fun EmptyState(
                                 val intent = pm.getLaunchIntentForPackage(pkg)
                                 if (intent == null) {
                                     android.widget.Toast
-                                        .makeText(quickCtx, "打不开这个 App", android.widget.Toast.LENGTH_SHORT)
+                                        .makeText(quickCtx, tr(R.string.chat_ui_cannot_open_app), android.widget.Toast.LENGTH_SHORT)
                                         .show()
                                 } else {
+                                    // 记一次使用:下次这个 App 自己排到前面
+                                    com.wangzan101.mika.settings.QuickAppsStore.recordUse(quickCtx, pkg)
+                                    orderVersion++
                                     runCatching { quickCtx.startActivity(intent) }
                                         .onFailure {
                                             android.widget.Toast
-                                                .makeText(quickCtx, "打不开这个 App", android.widget.Toast.LENGTH_SHORT)
+                                                .makeText(quickCtx, tr(R.string.chat_ui_cannot_open_app), android.widget.Toast.LENGTH_SHORT)
                                                 .show()
                                         }
                                 }
@@ -927,16 +1104,16 @@ private fun EmptyState(
             Column(Modifier.padding(horizontal = 11.dp, vertical = 7.dp)) {
                 when {
                     !callsOn -> {
-                        Text("接听已关", fontSize = 12.sp, color = c.ink3)
-                        Text("打来你自己接", Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_off), fontSize = 12.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_off_hint), Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
                     }
                     todayCalls > 0 -> Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("$todayCalls 通", fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
-                        Text("今天 AI 替你接的", Modifier.padding(start = 6.dp), fontSize = 11.sp, color = c.ink2)
+                        Text(stringResource(R.string.chat_ui_calls_today_count, todayCalls), fontSize = 17.sp, fontWeight = FontWeight.SemiBold, color = c.ink)
+                        Text(stringResource(R.string.chat_ui_calls_today_by_ai), Modifier.padding(start = 6.dp), fontSize = 11.sp, color = c.ink2)
                     }
                     else -> {
-                        Text("今天还没替你接电话", fontSize = 12.sp, color = c.ink2)
-                        Text("有电话进来时它在这儿记着", Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
+                        Text(stringResource(R.string.chat_ui_calls_none_today), fontSize = 12.sp, color = c.ink2)
+                        Text(stringResource(R.string.chat_ui_calls_none_today_hint), Modifier.padding(top = 2.dp), fontSize = 10.sp, color = c.ink3)
                     }
                 }
             }
@@ -951,8 +1128,8 @@ private fun EmptyState(
                     contentAlignment = Alignment.Center,
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(MikaIcons.Plus, "增减 App", Modifier.size(16.dp), tint = c.ink3)
-                        Text("增减", Modifier.padding(start = 4.dp), fontSize = 11.sp, color = c.ink2, maxLines = 1)
+                        Icon(MikaIcons.Plus, stringResource(R.string.chat_ui_add_remove_app_desc), Modifier.size(16.dp), tint = c.ink3)
+                        Text(stringResource(R.string.chat_ui_add_remove), Modifier.padding(start = 4.dp), fontSize = 11.sp, color = c.ink2, maxLines = 1)
                     }
                 }
                 if (picking) {
@@ -971,9 +1148,9 @@ private fun EmptyState(
                     androidx.compose.ui.window.Dialog(onDismissRequest = { picking = false }) {
                         androidx.compose.material3.Surface(shape = RoundedCornerShape(14.dp), color = c.surface) {
                             Column(Modifier.padding(12.dp)) {
-                                Text("增减首页 App", fontSize = 13.sp, color = c.ink)
+                                Text(stringResource(R.string.chat_ui_home_apps_title), fontSize = 13.sp, color = c.ink)
                                 Text(
-                                    "勾上就放在首页(前四个)，取消就移出首页。满四个多出来的用「换一批」翻页。",
+                                    stringResource(R.string.chat_ui_home_apps_hint),
                                     fontSize = 11.sp, color = c.ink3,
                                     modifier = Modifier.padding(top = 2.dp),
                                 )
@@ -1012,77 +1189,197 @@ private fun EmptyState(
                     }
                 }
         }
-        val editCtx = LocalContext.current
-        var editingTask by remember { mutableStateOf<com.wangzan101.mika.settings.RecommendedTask?>(null) }
-        var draft by remember { mutableStateOf("") }
-        if (tasks.isNotEmpty()) {
-            // 点得多的排前面;点一次记一次
-            val statsCtx = LocalContext.current
-            var statsTick by remember { mutableStateOf(0) }
-            val ordered = remember(tasks, statsTick) {
-                val map = tasks.associateBy { it.title }
-                com.wangzan101.mika.settings.ExampleStats.order(statsCtx, tasks.map { it.title })
-                    .mapNotNull { map[it] }
-            }
-            var examplePage by remember { mutableStateOf(0) }
-            val pageSize = 3
-            val pages = (tasks.size + pageSize - 1) / pageSize
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().padding(top = 14.dp, start = 8.dp, end = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
+        // 浏览器 + 拍照翻译：同一行分两格。拍照翻译走看图能力（照抄原文再逐行翻译），
+        // 和语音同传是两条链路：不占麦克风、不计音频时长。
+        Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Box(
+                Modifier.weight(1f)
+                    .background(c.fill, MikaShapes.Button)
+                    .clickable(role = Role.Button) {
+                        runCatching {
+                            searchCtx.startActivity(
+                                android.content.Intent(searchCtx, com.wangzan101.mika.ui.MainActivity::class.java)
+                                    .putExtra(com.wangzan101.mika.ui.MainActivity.EXTRA_OPEN_BROWSER, true)
+                                    .addFlags(
+                                        android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                            android.content.Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+                                    ),
+                            )
+                        }
+                    }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Text("试试这样说", Modifier.weight(1f), style = EmptyLead, color = c.ink2)
-                if (pages > 1) {
-                    Text("换一批", Modifier.clickable(role = Role.Button) { examplePage++ },
-                        style = ExampleText, color = c.accent)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MikaIcons.Globe, null, Modifier.size(18.dp), tint = c.ink3)
+                    Text(
+                        stringResource(R.string.chat_ui_browser),
+                        Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2, maxLines = 1,
+                    )
                 }
             }
-            val start = (examplePage * pageSize) % ordered.size
-            val shown = ordered.drop(start).plus(ordered.take(start)).take(pageSize)
-            MikaCard(Modifier.padding(top = 10.dp)) {
-                shown.forEachIndexed { i, task ->
-                    ExampleRow(MikaIcons.Message, task.title, first = i == 0, onLongClick = {
-                        editingTask = task
-                        draft = task.title
-                    }) {
-                        com.wangzan101.mika.settings.ExampleStats.hit(statsCtx, task.title)
-                        statsTick++
-                        onPick(task.prompt)
+            Box(
+                Modifier.weight(1f)
+                    .background(c.fill, MikaShapes.Button)
+                    .clickable(role = Role.Button) { onTranslatePhoto() }
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(MikaIcons.Photo, null, Modifier.size(18.dp), tint = c.ink3)
+                    Text(
+                        stringResource(R.string.home_photo_translate),
+                        Modifier.padding(start = 8.dp), style = MikaType.Body, color = c.ink2, maxLines = 1,
+                    )
+                }
+            }
+        }
+        // 语音同传 + 创造模式：同一行、等宽等高的两个入口
+        Row(
+            Modifier.fillMaxWidth().padding(top = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            MikaCard(
+                Modifier.weight(1f).height(64.dp).clickable(role = Role.Button) {
+                    runCatching {
+                        searchCtx.startActivity(
+                            android.content.Intent(searchCtx, LiveTranslateEntryActivity::class.java)
+                                .addFlags(
+                                    android.content.Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                                        android.content.Intent.FLAG_ACTIVITY_NEW_TASK,
+                                ),
+                        )
+                    }
+                },
+            ) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(MikaIcons.Mic, null, Modifier.size(18.dp), tint = c.ink3)
+                        Text(
+                            stringResource(R.string.home_interpret),
+                            Modifier.padding(start = 7.dp), style = MikaType.Body, color = c.ink2,
+                        )
+                    }
+                    Text(
+                        stringResource(R.string.home_interpret_sub),
+                        Modifier.padding(top = 3.dp), style = MikaType.Hint, color = c.ink3, maxLines = 1,
+                    )
+                }
+            }
+            MikaCard(
+                Modifier.weight(1f).height(64.dp).clickable(role = Role.Button) {
+                    onPick("用创造模式帮我创建一个可复用的 Workflow：")
+                },
+            ) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Text(
+                        stringResource(R.string.creator_mode_entry_title),
+                        style = MikaType.Body, color = c.ink,
+                    )
+                }
+            }
+        }
+        val homeSlots = pluginUi.filter { it.slot == "home.actions" }
+        if (homeSlots.isNotEmpty()) {
+            Text(
+                "插件",
+                Modifier.padding(top = 18.dp, start = 8.dp),
+                style = EmptyLead, color = c.ink2,
+            )
+            homeSlots.forEach { action ->
+                MikaCard(
+                    Modifier.fillMaxWidth().padding(top = 8.dp)
+                        .clickable(role = Role.Button) {
+                            if (action.isHost) onHostAction(action) else onPick(action.prompt)
+                        },
+                ) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                        Text(action.title, style = ExampleText, color = c.ink)
+                        if (action.subtitle.isNotBlank()) {
+                            Text(action.subtitle, Modifier.padding(top = 2.dp), style = MikaType.Hint, color = c.ink3)
+                        }
                     }
                 }
             }
         }
-        editingTask?.let { task ->
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { editingTask = null },
-                title = { Text("改这句话") },
-                text = {
-                    androidx.compose.material3.OutlinedTextField(
-                        value = draft,
-                        onValueChange = { draft = it },
-                        singleLine = false,
-                        label = { Text("填进输入框的那句话") },
-                    )
-                },
-                confirmButton = {
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            val text = draft.trim()
-                            if (text.isNotEmpty()) {
-                                val store = (editCtx.applicationContext as? MikaApp)?.recommendedTasks
-                                store?.update(task.id, text, text)
-                            }
-                            editingTask = null
-                        },
-                    ) { Text("保存") }
-                },
-                dismissButton = {
-                    androidx.compose.material3.TextButton(onClick = { editingTask = null }) { Text("取消") }
-                },
+        // 这一节是本机真实的定时任务:显示本机在跑的(最多三条),点一条去定时任务页改。
+        // 原来那套「示例话术 + 长按改句子」不再出现在首页。
+        val plansCtx = LocalContext.current
+        val homePlans = remember {
+            runCatching {
+                com.wangzan101.mika.task.TriggerRuntime.list(plansCtx.applicationContext)
+                    .filter { it.enabled }
+                    .sortedBy { it.nextAtMs }
+                    .take(3)
+            }.getOrDefault(emptyList())
+        }
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().padding(top = 18.dp, start = 8.dp, end = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(R.string.drawer_plans), Modifier.weight(1f), style = EmptyLead, color = c.ink2)
+            Text(
+                stringResource(R.string.plans_all),
+                Modifier.clickable(role = Role.Button) { onOpenPlans() },
+                style = ExampleText, color = c.accent,
             )
+        }
+        MikaCard(Modifier.padding(top = 10.dp)) {
+            if (homePlans.isEmpty()) {
+                // 还没有定时任务:给一行入口,别让这一块空着
+                ExampleRow(MikaIcons.Clock, stringResource(R.string.plans_home_empty), first = true) { onOpenPlans() }
+            } else {
+                homePlans.forEachIndexed { i, plan ->
+                    HomePlanRow(plan, first = i == 0) { onOpenPlans() }
+                }
+            }
         }
     }
 }
+/** 首页上的一条真实定时任务:标题 + 什么时候跑;点一下去定时任务页。 */
+@Composable
+private fun HomePlanRow(plan: com.wangzan101.mika.core.trigger.TriggerDefinition, first: Boolean, onClick: () -> Unit) {
+    val c = MikaTheme.colors
+    Row(
+        Modifier.fillMaxWidth()
+            .then(if (first) Modifier else Modifier.drawBehind {
+                val y = 0.25.dp.toPx()
+                drawLine(c.hair, Offset(52.dp.toPx(), y), Offset(size.width, y), strokeWidth = 0.5.dp.toPx())
+            })
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Icon(MikaIcons.Clock, null, Modifier.size(MikaSize.Icon), tint = c.ink2)
+        Column(Modifier.weight(1f)) {
+            Text(plan.reminderText ?: plan.goal, style = ExampleText, color = c.ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val when_ = homePlanWhen(plan) +
+                plan.criteria?.takeIf { it.isNotBlank() }?.let { " · " + tr(R.string.plans_criteria_mark) }.orEmpty()
+            Text(when_, fontSize = 12.sp, color = c.ink3, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** 「每天 08:00」「每 30 分钟」这样的短说明,末尾附下一次时间。 */
+private fun homePlanWhen(plan: com.wangzan101.mika.core.trigger.TriggerDefinition): String {
+    val repeat = when {
+        plan.calendarTime != null -> {
+            val days = if (plan.calendarDays.isEmpty()) tr(R.string.plans_every_day)
+            else plan.calendarDays.joinToString(tr(R.string.list_sep)) {
+                if (it in 1..7) java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, uiLocale()) else "?"
+            }
+            "$days ${plan.calendarClocks().joinToString(tr(R.string.list_sep))}"
+        }
+        plan.intervalMs != null -> trPlural(R.plurals.plans_every_minutes, (plan.intervalMs!! / 60_000).toInt())
+        else -> tr(R.string.plans_once)
+    }
+    val next = java.time.Instant.ofEpochMilli(plan.nextAtMs).atZone(java.time.ZoneId.systemDefault())
+    return tr(R.string.plans_next, repeat, next.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm")))
+}
+
 
 @Composable
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -1280,22 +1577,25 @@ private fun FinishedReply(text: String, conversationId: String?, key: String) {
     // 回答里带「附件:」那一行时(比如画图工具生成的图),把它画成可以点开的图片,而不是一行文字
     // 模型常把附件的写法改写成别的样子(只留 <code>draw_xxx.png</code>):这里认文件名补回附件行,
     // 让画好的图照样在对话里显示出来。
-    val withLines = remember(text) {
-        if (text.contains("附件:")) text
+    val clean = remember(text) { AttachmentMessage.cleanAnswer(text) }
+    val withLines = remember(clean) {
+        if (clean.contains("附件:")) clean
         else {
-            val names = Regex("""draw_[0-9]{6,}\.png""").findAll(text).map { it.value }.toList()
-            (listOf(text) + names.map { "附件:/workspace/inbox/" + it + "(1 MB)" }).joinToString("\n")
+            val names = Regex("""draw_[0-9]{6,}\.png""").findAll(clean).map { it.value }.toList()
+            (listOf(clean) + names.map { "附件:/workspace/inbox/" + it + "(1 MB)" }).joinToString("\n")
         }
     }
     val attached = remember(withLines) { AttachmentMessage.parse(withLines) }
-    val words = remember(attached, text) { if (attached.hasAttachments) attached.words else text }
+    val words = remember(attached, clean) { if (attached.hasAttachments) attached.words else clean }
     Box(Modifier.padding(bottom = 4.dp)) {
         Column(Modifier.fillMaxWidth()) {
             if (attached.hasAttachments) {
-                BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
                     val scope = rememberCoroutineScope()
                     val context = LocalContext.current
-                    SentAttachments(attached, conversationId, maxWidth * 0.8f) { item ->
+                    SentAttachments(attached, conversationId, maxWidth * 0.8f,
+                        windowWidth = LocalConfiguration.current.screenWidthDp.dp,
+                        align = Alignment.CenterHorizontally) { item ->
                         val id = conversationId ?: return@SentAttachments
                         scope.launch {
                             if (!AttachFiles.openSent(context, id, item.path)) {
@@ -1663,22 +1963,25 @@ private fun StatusCard(
                         }
                     }
                     // 回答里带「附件:」或者提到 draw_xxx.png 时,把图直接显示出来(画图工具生成的图)
-                    val withLines = remember(status.answer) {
-                        if (status.answer.contains("附件:")) status.answer
+                    val clean = remember(status.answer) { AttachmentMessage.cleanAnswer(status.answer) }
+                    val withLines = remember(clean) {
+                        if (clean.contains("附件:")) clean
                         else {
-                            val names = Regex("draw_[0-9]{6,}[.]png").findAll(status.answer).map { it.value }.toList()
-                            (listOf(status.answer) + names.map { "附件:/workspace/inbox/" + it + "(1 MB)" }).joinToString("\n")
+                            val names = Regex("draw_[0-9]{6,}[.]png").findAll(clean).map { it.value }.toList()
+                            (listOf(clean) + names.map { "附件:/workspace/inbox/" + it + "(1 MB)" }).joinToString("\n")
                         }
                     }
                     val attachedDone = remember(withLines) { AttachmentMessage.parse(withLines) }
-                    val words = remember(attachedDone, status.answer) {
-                        if (attachedDone.hasAttachments) attachedDone.words else status.answer
+                    val words = remember(attachedDone, clean) {
+                        if (attachedDone.hasAttachments) attachedDone.words else clean
                     }
                     if (attachedDone.hasAttachments) {
                         val ctxImg = LocalContext.current
                         val scopeImg = rememberCoroutineScope()
-                        BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.CenterStart) {
-                            SentAttachments(attachedDone, conversationId, maxWidth * 0.85f) { item ->
+                        BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = 8.dp), contentAlignment = Alignment.Center) {
+                            SentAttachments(attachedDone, conversationId, maxWidth * 0.85f,
+                                windowWidth = LocalConfiguration.current.screenWidthDp.dp,
+                                align = Alignment.CenterHorizontally) { item ->
                                 val id = conversationId ?: return@SentAttachments
                                 scopeImg.launch {
                                     if (!AttachFiles.openSent(ctxImg, id, item.path)) {
@@ -1840,6 +2143,15 @@ internal fun Composer(
     modifier: Modifier,
     text: String,
     onText: (String) -> Unit,
+    creatorMode: Boolean = false,
+    onCreatorMode: (() -> Unit)? = null,
+    presets: List<PresetOption> = emptyList(),
+    selectedPreset: String? = null,
+    onSelectPreset: (String?) -> Unit = {},
+    onOpenPresets: (() -> Unit)? = null,
+    /** P2：composer.chips 槽位，插件提交的快捷提示词。 */
+    pluginChips: List<PluginUiAction> = emptyList(),
+    onHostAction: (PluginUiAction) -> Unit = {},
     mode: ComposerMode,
     hasHistory: Boolean,
     onSend: () -> Unit,
@@ -1889,6 +2201,8 @@ internal fun Composer(
     onVoiceHolding: (Boolean) -> Unit = {},
     sendFromIme: Boolean = false,
     draftKey: String? = null,
+    /** 下面还有一条导航栏:导航栏那个 inset 由它处理,这里不再重复留。 */
+    navBarBelow: Boolean = false,
 ) {
     val c = MikaTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -1964,10 +2278,79 @@ internal fun Composer(
     Box(
         modifier.fillMaxWidth()
             .pageBackground(c.bg, fade)
-            .windowInsetsPadding(WindowInsets.navigationBars.union(WindowInsets.ime))
-            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 6.dp),
+            .windowInsetsPadding(if (navBarBelow) WindowInsets.ime else WindowInsets.navigationBars.union(WindowInsets.ime))
+            .padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp),
     ) {
         Column(Modifier.fillMaxWidth()) {
+            if (onOpenPresets != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        "预设",
+                        Modifier.padding(end = 6.dp),
+                        style = MikaType.Hint, color = c.ink3,
+                    )
+                    Row(
+                        Modifier.weight(1f).horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        presets.filter { it.enabled }.forEach { preset ->
+                            Text(
+                                preset.name,
+                                Modifier.clip(RoundedCornerShape(100.dp))
+                                    .background(if (selectedPreset == preset.id) c.accent.copy(alpha = 0.16f) else c.surface)
+                                    .clickable(role = Role.Button) { onSelectPreset(preset.id) }
+                                    .padding(horizontal = 9.dp, vertical = 4.dp),
+                                color = if (selectedPreset == preset.id) c.accent else c.ink3,
+                                fontSize = 12.sp,
+                            )
+                        }
+                    }
+                    Text(
+                        "管理",
+                        Modifier.clickable(role = Role.Button) { onOpenPresets() }
+                            .padding(horizontal = 6.dp, vertical = 4.dp),
+                        style = MikaType.Hint, color = c.accent,
+                    )
+                }
+            }
+            if (pluginChips.isNotEmpty()) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 4.dp)
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    pluginChips.forEach { chip ->
+                        Text(
+                            chip.title,
+                            Modifier.clickable(role = Role.Button) {
+                                if (chip.isHost) onHostAction(chip) else onText(chip.prompt)
+                            }
+                                .padding(horizontal = 8.dp, vertical = 4.dp),
+                            style = MikaType.Hint, color = c.accent,
+                        )
+                    }
+                }
+            }
+            if (onCreatorMode != null) {
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, bottom = 6.dp),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        stringResource(R.string.creator_mode_entry_title),
+                        Modifier.clip(RoundedCornerShape(100.dp))
+                            .background(if (creatorMode) c.accent.copy(alpha = 0.16f) else c.surface)
+                            .clickable(role = Role.Button, onClick = onCreatorMode)
+                            .padding(horizontal = 10.dp, vertical = 5.dp),
+                        color = if (creatorMode) c.accent else c.ink3,
+                        fontSize = 12.sp,
+                    )
+                }
+            }
             if (busy || (mode == ComposerMode.Answer && (showAttach || attachments.isNotEmpty()))) {
                 FollowUpModeBar(followUpMode, onFollowUpMode, followUpStatus)
             }
@@ -2029,7 +2412,7 @@ internal fun Composer(
                     ) {
                         Image(
                             painter = painterResource(R.drawable.ic_acs_call),
-                            contentDescription = "AI 接打电话",
+                            contentDescription = stringResource(R.string.chat_ui_ai_calls_desc),
                             modifier = Modifier.size(32.dp),
                         )
                     }

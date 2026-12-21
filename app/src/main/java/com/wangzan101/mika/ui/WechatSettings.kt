@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -17,11 +18,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import android.widget.Toast
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.R
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.CapabilityTag
@@ -35,6 +45,7 @@ import com.wangzan101.mika.ui.components.MikaDialog
 import com.wangzan101.mika.ui.components.MikaSwitch
 import com.wangzan101.mika.ui.components.PageScaffold
 import com.wangzan101.mika.ui.components.PillTone
+import com.wangzan101.mika.ui.components.RadioRow
 import com.wangzan101.mika.ui.components.RowValue
 import com.wangzan101.mika.ui.components.StateCard
 import com.wangzan101.mika.ui.components.StatusPill
@@ -44,6 +55,11 @@ import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
 import com.wangzan101.mika.wechat.WechatConnectionState
 import com.wangzan101.mika.wechat.WechatRuntime
+import com.wangzan101.mika.wechat.GreetingMode
+import com.wangzan101.mika.wechat.WeChatGreetingPresets
+import com.wangzan101.mika.wechat.WeChatCallMessages
+import com.wangzan101.mika.wechat.WeChatCallPrefs
+import com.wangzan101.mika.wechat.WeChatReplyPrefs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -154,6 +170,12 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
 
     DisposableEffect(Unit) { onDispose { loginJob?.cancel() } }
 
+    // 播报内容子页面:预设 + 自定义(只在 ACS-2 构建里有;状态放在函数顶部,页面内的行才能改它)
+    var greetingOpen by remember { mutableStateOf(false) }
+    if (BuildConfig.WECHAT_CALL && greetingOpen) {
+        WechatGreetingScreen(WeChatCallPrefs.forContext(LocalContext.current)) { greetingOpen = false }
+        return
+    }
     PageScaffold(stringResource(R.string.wechat_title), { cancelLogin(); onBack() }) {
         val status = when {
             loginContent != null -> Triple(
@@ -188,16 +210,45 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
             MikaCard(Modifier.padding(bottom = 12.dp).testTag("wechat-login")) {
                 Column(Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(stringResource(R.string.wechat_qr_title), style = MikaType.BodyStrong, color = MikaTheme.colors.ink)
+                    val qrCtx = LocalContext.current
+                    val qrSavedText = stringResource(R.string.wechat_qr_saved)
+                    val qrFailedText = stringResource(R.string.wechat_qr_save_failed)
+                    val qrCopiedText = stringResource(R.string.wechat_qr_copied)
+                    val clipboard = LocalClipboardManager.current
+                    // 长按二维码存到相册:同一台手机可用「微信 › 扫一扫 › 相册」扫它
                     QrCodeImage(
                         content, stringResource(R.string.wechat_qr_title),
-                        Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr"),
+                        Modifier.padding(vertical = 16.dp).size(240.dp).testTag("wechat-qr")
+                            .pointerInput(content) {
+                                detectTapGestures(onLongPress = {
+                                    val ok = QrExport.saveToGallery(qrCtx, content)
+                                    Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
+                                })
+                            },
                     )
                     Text(
                         stringResource(R.string.wechat_qr_help), style = MikaType.Caption,
                         color = MikaTheme.colors.ink2, textAlign = TextAlign.Center,
                     )
+                    Row(
+                        Modifier.fillMaxWidth().padding(top = 6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        MikaButton(
+                            stringResource(R.string.wechat_qr_save), {
+                                val ok = QrExport.saveToGallery(qrCtx, content)
+                                Toast.makeText(qrCtx, if (ok) qrSavedText else qrFailedText, Toast.LENGTH_LONG).show()
+                            }, Modifier.weight(1f), kind = ButtonKind.Text,
+                        )
+                        MikaButton(
+                            stringResource(R.string.wechat_qr_copy), {
+                                clipboard.setText(AnnotatedString(content))
+                                Toast.makeText(qrCtx, qrCopiedText, Toast.LENGTH_SHORT).show()
+                            }, Modifier.weight(1f), kind = ButtonKind.Text,
+                        )
+                    }
                     MikaButton(
-                        stringResource(R.string.cancel), ::cancelLogin, Modifier.fillMaxWidth().padding(top = 8.dp),
+                        stringResource(R.string.cancel), ::cancelLogin, Modifier.fillMaxWidth().padding(top = 4.dp),
                         kind = ButtonKind.Text,
                     )
                 }
@@ -262,6 +313,231 @@ fun WechatSettingsScreen(runtime: WechatRuntime, onBack: () -> Unit) {
         }
         actionError?.let { FooterNote(it, color = MikaTheme.colors.bad) }
 
+        // 来电代接只在 ACS-2(acs2 变体)有:关掉之后只弹「让 AI 接」的通知,由用户自己决定
+        if (BuildConfig.WECHAT_CALL) {
+            val callContext = LocalContext.current
+            val callPrefs = remember(callContext) { WeChatCallPrefs.forContext(callContext) }
+            var autoAnswer by remember { mutableStateOf(callPrefs.autoAnswer) }
+            var answerVideo by remember { mutableStateOf(callPrefs.answerVideo) }
+            var cameraOffOnVideo by remember { mutableStateOf(callPrefs.cameraOffOnVideo) }
+            var greetingMode by remember { mutableStateOf(callPrefs.greetingMode) }
+            var answerDelay by remember { mutableIntStateOf(callPrefs.answerDelaySeconds) }
+            var pickMode by remember { mutableStateOf(false) }
+            // 上次代接结果:失败也要说人话,不用去翻日志
+            val lastRaw = callPrefs.lastResult
+            val lastCallText = if (lastRaw.isBlank()) {
+                stringResource(R.string.wx_last_none)
+            } else {
+                val parts = lastRaw.split("|")
+                if (parts[0] == "ok") {
+                    stringResource(R.string.wx_last_ok)
+                } else {
+                    stringResource(R.string.wx_last_failed) + " · " +
+                        WeChatCallMessages.explain(callContext, parts.getOrElse(1) { "" })
+                }
+            }
+var pickDelay by remember { mutableStateOf(false) }
+var replyEnabled by remember { mutableStateOf(WeChatReplyPrefs.enabled(callContext)) }
+var replyWhitelist by remember { mutableStateOf(WeChatReplyPrefs.whitelist(callContext)) }
+var editingWhitelist by remember { mutableStateOf(false) }
+var whitelistDraft by remember { mutableStateOf("") }
+            GroupLabel(stringResource(R.string.wechat_call_title))
+            GroupCard {
+                ListRow(
+                    MikaIcons.Phone,
+                    stringResource(R.string.wechat_call_auto),
+                    stringResource(R.string.wechat_call_auto_sub),
+                    first = true,
+                ) {
+                    MikaSwitch(
+                        autoAnswer,
+                        { on ->
+                            autoAnswer = on
+                            callPrefs.autoAnswer = on
+                        },
+                        Modifier.testTag("wechat-call-auto"),
+                    )
+                }
+                ListRow(
+                    MikaIcons.Camera,
+                    stringResource(R.string.wechat_call_video),
+                    stringResource(R.string.wechat_call_video_sub2),
+                ) {
+                    MikaSwitch(
+                        answerVideo,
+                        { on ->
+                            answerVideo = on
+                            callPrefs.answerVideo = on
+                        },
+                        Modifier.testTag("wechat-call-video"),
+                    )
+                }
+                ListRow(
+                    MikaIcons.Camera,
+                    stringResource(R.string.wechat_call_camera_off),
+                    stringResource(R.string.wechat_call_camera_off_sub),
+                ) {
+                    MikaSwitch(
+                        cameraOffOnVideo,
+                        { on ->
+                            cameraOffOnVideo = on
+                            callPrefs.cameraOffOnVideo = on
+                        },
+                        Modifier.testTag("wechat-call-camera-off"),
+                    )
+                }
+                ListRow(
+                    MikaIcons.Info,
+                    stringResource(R.string.wx_last_title),
+                    lastCallText,
+                ) {}
+                ListRow(
+                    MikaIcons.Sound,
+                    stringResource(R.string.wechat_call_greeting_mode),
+                    onClick = { pickMode = true },
+                ) {
+                    RowValue(greetingModeLabel(greetingMode))
+                }
+                ListRow(
+                    MikaIcons.Clock,
+                    stringResource(R.string.wechat_call_delay),
+                    onClick = { pickDelay = true },
+                ) {
+                    RowValue(answerDelayLabel(answerDelay))
+                }
+                ListRow(
+                    MikaIcons.Message,
+                    stringResource(R.string.wechat_greeting_title),
+                    stringResource(R.string.wechat_greeting_row_sub),
+                    onClick = { greetingOpen = true },
+                ) {
+                    RowValue(
+                        WeChatGreetingPresets.match(callPrefs.greetingText)?.let { stringResource(it.titleRes) }
+                            ?: stringResource(R.string.wechat_greeting_custom_tag),
+                    )
+                }
+            }
+            if (pickMode) {
+                MikaDialog(
+                    onDismissRequest = { pickMode = false },
+                    title = { Text(stringResource(R.string.wechat_call_greeting_mode)) },
+                    text = {
+                        Column {
+                            RadioRow(
+                                stringResource(R.string.wechat_call_mode_soft),
+                                greetingMode == GreetingMode.SOFT,
+                                onClick = {
+                                    greetingMode = GreetingMode.SOFT
+                                    callPrefs.greetingMode = GreetingMode.SOFT
+                                    pickMode = false
+                                },
+                                subtitle = stringResource(R.string.wechat_call_mode_soft_sub),
+                                first = true,
+                            )
+                            RadioRow(
+                                stringResource(R.string.wechat_call_mode_loud),
+                                greetingMode == GreetingMode.LOUD,
+                                onClick = {
+                                    greetingMode = GreetingMode.LOUD
+                                    callPrefs.greetingMode = GreetingMode.LOUD
+                                    pickMode = false
+                                },
+                                subtitle = stringResource(R.string.wechat_call_mode_loud_sub),
+                            )
+                            RadioRow(
+                                stringResource(R.string.wechat_call_mode_silent),
+                                greetingMode == GreetingMode.SILENT,
+                                onClick = {
+                                    greetingMode = GreetingMode.SILENT
+                                    callPrefs.greetingMode = GreetingMode.SILENT
+                                    pickMode = false
+                                },
+                                subtitle = stringResource(R.string.wechat_call_mode_silent_sub),
+                            )
+                        }
+                    },
+                    confirmButton = { TextButton({ pickMode = false }) { Text(stringResource(R.string.cancel)) } },
+                )
+            }
+if (pickDelay) {
+                MikaDialog(
+                    onDismissRequest = { pickDelay = false },
+                    title = { Text(stringResource(R.string.wechat_call_delay)) },
+                    text = {
+                        Column {
+                            WeChatCallPrefs.DELAY_OPTIONS.forEachIndexed { i, seconds ->
+                                RadioRow(
+                                    answerDelayLabel(seconds),
+                                    answerDelay == seconds,
+                                    onClick = {
+                                        answerDelay = seconds
+                                        callPrefs.answerDelaySeconds = seconds
+                                        pickDelay = false
+                                    },
+                                    first = i == 0,
+)
+}
+}
+                    },
+                    confirmButton = { TextButton({ pickDelay = false }) { Text(stringResource(R.string.cancel)) } },
+                )
+            }
+GroupLabel(stringResource(R.string.wechat_reply_title))
+GroupCard {
+  ListRow(
+    MikaIcons.Message,
+    stringResource(R.string.wechat_reply_enabled),
+    stringResource(R.string.wechat_reply_enabled_sub),
+    first = true,
+  ) {
+    MikaSwitch(
+      replyEnabled,
+      { on ->
+        replyEnabled = on
+        WeChatReplyPrefs.setEnabled(callContext, on)
+      },
+      Modifier.testTag("wechat-reply-enabled"),
+    )
+  }
+  ListRow(
+    MikaIcons.Person,
+    stringResource(R.string.wechat_reply_whitelist),
+    if (replyWhitelist.isEmpty()) stringResource(R.string.wechat_reply_whitelist_empty)
+    else replyWhitelist.joinToString("、"),
+    onClick = {
+      whitelistDraft = replyWhitelist.joinToString("\n")
+      editingWhitelist = true
+    },
+  ) { RowValue(stringResource(R.string.wechat_reply_whitelist_title)) }
+}
+FooterNote(stringResource(R.string.wechat_reply_warning))
+if (editingWhitelist) {
+  MikaDialog(
+    onDismissRequest = { editingWhitelist = false },
+    title = { Text(stringResource(R.string.wechat_reply_whitelist_title)) },
+    text = {
+      OutlinedTextField(
+        value = whitelistDraft,
+        onValueChange = { whitelistDraft = it },
+        label = { Text(stringResource(R.string.wechat_reply_whitelist_hint)) },
+        minLines = 3,
+        modifier = Modifier.fillMaxWidth(),
+      )
+    },
+    confirmButton = {
+      TextButton({
+        val names = whitelistDraft.split(Regex("[,\\n、，]"))
+          .mapNotNull { WeChatReplyPrefs.normalize(it) }
+          .toSet()
+        WeChatReplyPrefs.setWhitelist(callContext, names)
+        replyWhitelist = names
+        editingWhitelist = false
+      }) { Text(stringResource(R.string.save)) }
+    },
+  )
+}
+        }
+
         GroupLabel(stringResource(R.string.wechat_capabilities))
         GroupCard {
             ListRow(null, stringResource(R.string.wechat_capability_text), first = true) {
@@ -324,3 +600,15 @@ private fun wechatStateCopy(state: WechatConnectionState, bound: Boolean): Tripl
     else Triple(
         stringResource(R.string.wechat_status_disconnected), stringResource(R.string.wechat_state_disconnected_detail), TileTone.Neutral)
 }
+
+@Composable
+private fun greetingModeLabel(mode: GreetingMode): String = when (mode) {
+    GreetingMode.SOFT -> stringResource(R.string.wechat_call_mode_soft)
+    GreetingMode.LOUD -> stringResource(R.string.wechat_call_mode_loud)
+    GreetingMode.SILENT -> stringResource(R.string.wechat_call_mode_silent)
+}
+
+@Composable
+private fun answerDelayLabel(seconds: Int): String =
+    if (seconds <= 0) stringResource(R.string.wechat_call_delay_now)
+    else stringResource(R.string.wechat_call_delay_seconds, seconds)

@@ -77,7 +77,7 @@ internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewMo
     val scope = rememberCoroutineScope()
     return produceState<MemoryViewModel?>(null, runtime) {
         value = withContext(Dispatchers.IO) {
-            val bundled = GuideCatalog.loadBundled()
+            val bundled = com.wangzan101.mika.skills.BuildSkills.catalog()
             MemoryViewModel(
                 runtime.store(), runtime.settings(), runtime.skills(), scope, runtime.file().brokenNotice,
                 wipe = { runtime.scope.launch(Dispatchers.IO) { runtime.wipeAll() } },

@@ -87,7 +87,13 @@ class VoiceOutput(context: Context) {
 
     companion object {
         /** 这台是荣耀机:系统默认(通常是荣耀/讯飞)先试,再显式荣耀,最后讯飞。 */
-        private val ENGINES = listOf(null, "com.hihonor.magicvoice", "com.iflytek.speechsuite")
+    private val ENGINES = listOf(
+        null,
+        "com.hihonor.magicvoice",
+        "com.huawei.hiai",
+        "com.huawei.hms.tts",
+        "com.iflytek.speechsuite",
+    )
 
         /** 启动预探测的结果;null = 系统默认引擎。 */
         @Volatile

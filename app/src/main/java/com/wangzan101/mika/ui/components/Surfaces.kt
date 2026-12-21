@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui.components
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.os.Build
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +161,7 @@ fun StateCard(
 // ---------- 悬浮玻璃 ----------
 
 /** 能做背景模糊(安卓 12 起有 RenderEffect);不能时玻璃退回不透明的卡片底。 */
-val GlassBlurSupported: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+val GlassBlurSupported: Boolean = AndroidCompat.supportsRenderEffect()
 
 /** 玻璃后面那层内容的画面:内容用 [glassSource] 画进来,[GlassBar] 取它模糊后垫在自己底下。 */
 @Stable

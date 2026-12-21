@@ -1,6 +1,9 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.AppLanguage
+import com.wangzan101.mika.i18n.tr
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -48,11 +51,13 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import androidx.compose.ui.platform.LocalContext
+import com.wangzan101.mika.settings.ChannelSettingsJump
 import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.cap.web.WebHandover
 import com.wangzan101.mika.cap.web.WebSites
 import com.wangzan101.mika.browser.UserBrowser
 import com.wangzan101.mika.BuildConfig
+import com.wangzan101.mika.calls.AutoCallSetup
 import com.wangzan101.mika.R
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.about.Diagnostics
@@ -67,6 +72,7 @@ import com.wangzan101.mika.chat.SharedDraftStore
 import com.wangzan101.mika.record.RunStore
 import com.wangzan101.mika.replay.FileRouteStore
 import com.wangzan101.mika.task.TaskService
+import com.wangzan101.mika.settings.LicenseStore
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.SystemStatusMonitor
@@ -83,6 +89,9 @@ import com.wangzan101.mika.ui.theme.systemBarsFor
 
 class MainActivity : ComponentActivity() {
     private lateinit var monitor: SystemStatusMonitor
+
+    /** 刚跳去系统通知设置:回来后要核对一次,给用户一个明确的「生效/没生效」。 */
+    private var awaitNotifFix = false
     private var requestedConversation by mutableStateOf<String?>(null)
     private var requestedCalls by mutableStateOf(false)
     private var requestedBrowser by mutableStateOf(false)
@@ -115,7 +124,10 @@ private var requestedModels by mutableStateOf(false)
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedBrowser = intent.getBooleanExtra(EXTRA_OPEN_BROWSER, false)
-        requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
+requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
+if (BuildConfig.AUTO_CALL_SETUP) {
+AutoCallSetup.requestPermissionsOnce(this)
+}
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
         takeTeach(intent)
         shareInCurrent = savedInstanceState?.getBoolean(STATE_SHARE_IN_CURRENT, false) ?: false
@@ -157,7 +169,19 @@ private var requestedModels by mutableStateOf(false)
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
+override fun onRequestPermissionsResult(
+requestCode: Int,
+permissions: Array<String>,
+grantResults: IntArray,
+) {
+super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+if (requestCode == AutoCallSetup.AUTO_PERMISSION_REQUEST && BuildConfig.AUTO_CALL_SETUP) {
+// 权限弹窗点完后重新执行零设置：这次才会真正启动 AcousticAnswerService。
+runCatching { AutoCallSetup.ensure(application as MikaApp) }
+}
+}
+
+override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
         val app = application as MikaApp
@@ -209,7 +233,7 @@ private var requestedModels by mutableStateOf(false)
                 requestedSharedDraft = SharedDraftRequest(SharedDraft("", text), ++shareSerial, inCurrentConversation)
             }
             type.startsWith("image/") -> {
-                val uri = if (Build.VERSION.SDK_INT >= 33) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+                val uri = if (AndroidCompat.supportsTypedParcelableExtras()) intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
                     else @Suppress("DEPRECATION") intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)
                 if (uri == null || (intent.clipData?.itemCount ?: 0) > 1) {
                     rejectShare()
@@ -249,9 +273,28 @@ private var requestedModels by mutableStateOf(false)
         (application as MikaApp).mcp.ensureRunning()
     }
 
-    override fun onResume() {
-        super.onResume()
-        monitor.refresh()
+override fun onResume() {
+super.onResume()
+if (BuildConfig.AUTO_CALL_SETUP) {
+// 不放在 Application/onCreate：ACS-8 的零设置只能在前台、且权限已授予后启动服务。
+runCatching { AutoCallSetup.ensure(application as MikaApp) }
+}
+monitor.refresh()
+        // 从系统通知设置回来:告诉用户改好没有,不用再回自检卡自己找
+        if (awaitNotifFix) {
+            awaitNotifFix = false
+            monitor.mainHandler().postDelayed({
+                val now = monitor.status.value
+                val ok = now.notificationsAllowed && !now.attentionLowered
+                android.widget.Toast.makeText(
+                    this,
+                    tr(
+                        if (ok) R.string.sweep_ui_notif_fix_ok else R.string.sweep_ui_notif_fix_failed,
+                    ),
+                    android.widget.Toast.LENGTH_LONG,
+                ).show()
+            }, 500)
+        }
         // 回到前台时按最新设置查一次自动归档(启动时也查过,这里照顾长期不退出的进程)
         (application as MikaApp).autoArchiveNow()
     }
@@ -280,14 +323,17 @@ private var requestedModels by mutableStateOf(false)
             Fix.OpenAccessibility -> open(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             Fix.OpenAppInfo -> open(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
             Fix.AllowNotifications -> {
-                val needsGrant = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                val needsGrant = AndroidCompat.requiresPostNotificationsPermission() &&
                     checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                // 记一笔:回来后要告诉用户到底改好没有,别让他自己再猜
+                awaitNotifFix = true
                 if (needsGrant) notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS) else openNotificationSettings()
             }
-            Fix.OpenAttentionChannel -> openChannelSettings(TaskService.CHANNEL_ATTENTION)
-            Fix.OpenResultChannel -> openChannelSettings(TaskService.CHANNEL_RESULT)
-            Fix.OpenProgressChannel -> openChannelSettings(TaskService.CHANNEL_PROGRESS)
-            Fix.OpenPairingChannel -> openChannelSettings(PairingNotifier.ensureChannel(this).id)
+            Fix.OpenAttentionChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_ATTENTION) }
+            Fix.OpenResultChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_RESULT) }
+Fix.OpenProgressChannel -> { awaitNotifFix = true; openChannelSettings(TaskService.CHANNEL_PROGRESS) }
+Fix.OpenReminderVoiceChannel -> { awaitNotifFix = true; openChannelSettings(com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID) }
+            Fix.OpenPairingChannel -> { awaitNotifFix = true; openChannelSettings(PairingNotifier.ensureChannel(this).id) }
             Fix.AddModel -> Unit // 设置页自己处理
             // 换页由 MikaRoot 处理
             Fix.OpenPhoneSetup, Fix.RepairPhoneHelper -> Unit
@@ -310,13 +356,27 @@ private var requestedModels by mutableStateOf(false)
     private fun openNotificationSettings() = open(appNotificationSettings())
 
     /** 直接打开某个通知频道的设置页;系统没有这个页面时退回应用通知总页。 */
+    /**
+     * 跳到某个通知类别。
+     *
+     * 国产 ROM 多数不认通道 id,只会打开「通知管理」的类别列表;所以先发深链,
+     * 再让 [ChannelSettingsJump] 用无障碍把同名类别行点开,真正落到那一类通知上。
+     */
     private fun openChannelSettings(channelId: String) {
-        val channelPage = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
-            .putExtra(Settings.EXTRA_APP_PACKAGE, packageName).putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
-        firstThatStarts(listOf(channelPage, appNotificationSettings())) { intent ->
-            if (intent.resolveActivity(packageManager) == null) false
-            else try { startActivity(intent); true } catch (e: ActivityNotFoundException) { false }
+        val page = lifecycleScope
+        page.launch {
+            val ok = ChannelSettingsJump.open(this@MainActivity, channelId, channelTitle(channelId))
+            if (!ok) Log.i(TAG, "channel jump stopped at list for $channelId")
         }
+    }
+
+    /** 通道 id 对应的类别名,和建通道时用的是同一份字符串。 */
+    private fun channelTitle(channelId: String): String = when (channelId) {
+        TaskService.CHANNEL_ATTENTION -> getString(R.string.channel_attention)
+        TaskService.CHANNEL_RESULT -> getString(R.string.channel_result)
+TaskService.CHANNEL_PROGRESS -> getString(R.string.channel_progress)
+com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID -> getString(R.string.reminder_voice_channel)
+        else -> "" // 配对通道的名字来自 PhoneSetupCopy,交给列表页即可
     }
 
     /** 依次试,第一个能打开的就用:各家设置页不一定都认同一个入口。 */
@@ -348,6 +408,8 @@ private var requestedModels by mutableStateOf(false)
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
+    /** 外部塞进来的一段提示词，直接填进输入框（语音同传三击整理文档用）。 */
+    const val EXTRA_PROMPT = "prompt"
         private const val STATE_SHARE_IN_CURRENT = "share_in_current"
         private const val STATE_SHARE_HANDLED = "share_handled"
         private const val TAG = "MikaMain"
@@ -392,10 +454,33 @@ private fun MikaRoot(
     onTeachOpened: () -> Unit,
 ) {
     val context = LocalContext.current
+    // ACS-6 加固:签名不符或挂着调试器时，整个界面不进入业务。
+    var hardenedBlock by remember { mutableStateOf(com.wangzan101.mika.settings.Integrity.hardenedBlock(context)) }
+    // 回到前台时再查一次:启动后才挂上调试器/注入框架也不能继续用。
+    LifecycleStartEffect(Unit) {
+        if (hardenedBlock == null) {
+            hardenedBlock = com.wangzan101.mika.settings.Integrity.hardenedBlock(context)
+        }
+        onStopOrDispose {}
+    }
+    val blockedMessage = hardenedBlock
+    if (blockedMessage != null) {
+        Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Text(
+                blockedMessage,
+                style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                color = MikaTheme.colors.ink,
+            )
+        }
+        return
+    }
     var focusedCallHistoryId by remember { mutableStateOf<String?>(null) }
     val personalStart = remember { FeatureFlags.get(context).personalStart() }
     // 开机页(个人助手)已下线:一律从对话首页起步
     val nav = rememberNavStack(Route.Chat)
+    var mineSheet by remember { mutableStateOf(false) }
+    var quitConfirm by remember { mutableStateOf(false) }
+    var adminFromMine by remember { mutableStateOf(false) }
     var filesFromDrawer by rememberSaveable { mutableStateOf(false) }
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
     // 从设置页「重新配对」进来时先回到配对一步
@@ -505,12 +590,12 @@ private fun MikaRoot(
     }
     // 第一次打开:欢迎 → 配置模型 → 手机操作;配过模型的跳过前两步,手机操作已就绪或看过引导的跳过最后一步
     val onboardingState = remember { OnboardingState(context) }
-    fun onboardingInputs() = Onboarding.Inputs(
-        hasMainModel = store.roles.value.main != null,
-        modelSetupDone = onboardingState.modelSetupDone(),
-        phoneNeeded = status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK &&
-            !FeatureFlags.get(context).degradedScreen(),
-        phoneGuideSeen = phoneSetup.guideSeen(),
+fun onboardingInputs() = Onboarding.Inputs(
+hasMainModel = if (BuildConfig.AUTO_CALL_SETUP) true else store.roles.value.main != null,
+modelSetupDone = if (BuildConfig.AUTO_CALL_SETUP) true else onboardingState.modelSetupDone(),
+phoneNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else status.builtinShell != BuiltinShellStatus.Running && status.sdkInt >= Prerequisites.MIN_SDK &&
+!FeatureFlags.get(context).degradedScreen(),
+phoneGuideSeen = if (BuildConfig.AUTO_CALL_SETUP) true else phoneSetup.guideSeen(),
     )
     fun goOnboarding(step: OnboardingStep?) {
         onboarding = step
@@ -523,11 +608,34 @@ private fun MikaRoot(
         }
     }
     LaunchedEffect(Unit) {
+        if (BuildConfig.ACS3_MODELS_SEED) {
+            // ACS-8 管理员版：首次启动直接带入 ACS-3 的全部模型参数，不用重新配置。
+            com.wangzan101.mika.settings.BuiltInAcs3Models.ensure(
+                store,
+                java.io.File(context.filesDir, "settings/builtin-acs3-models.seeded"),
+            )
+        }
+        if (!isAdminDevice(context)) {
+            val licenseStore = LicenseStore(context)
+            licenseStore.ensureAutoTrial()
+            if (licenseStore.trialCleanupNeeded()) {
+                // 3 天免费到期：原来的模型（含预置 AGNES）不能再用了，
+                // 清掉服务商/Key，并重新引导用户配置自己的模型。
+                store.providers.value.map { it.id }.forEach(store::removeProvider)
+                onboardingState.resetModelSetup()
+                licenseStore.markTrialCleaned()
+            }
+            if (licenseStore.trialLocked()) {
+                // 试用期进入时预置 AGNES 服务商；首次启动即可直接用，到期由上面的清理移除。
+                com.wangzan101.mika.settings.BuiltInAgnes.ensure(store)
+            }
+        }
         if (onboarding == null && requestedConversation == null && nav.current != Route.Personal) {
             Onboarding.start(onboardingInputs())?.let(::goOnboarding)
         }
     }
-    val phoneSetupNeeded by phoneSetup.needed.collectAsState()
+val rawPhoneSetupNeeded by phoneSetup.needed.collectAsState()
+val phoneSetupNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else rawPhoneSetupNeeded
     // 页面有自己的返回处理时(设置页里的子页、侧栏)由它们先接;这里只管退回上一页
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     val back: () -> Unit = { nav.back() }
@@ -604,6 +712,20 @@ private fun MikaRoot(
                             pipOperateEnabled = FeatureFlags.get(context).pipOperate(),
                             reduceMotion = MikaTheme.reduceMotion,
                             onOpenDrawer = openDrawer,
+                            onOpenPlans = { nav.push(Route.Plans) },
+                            bottomNav = {
+                                com.wangzan101.mika.ui.ChatBottomNav(
+                                    onNew = { app.chat.newConversation() },
+                                    // 直接落到「技能」子页,而不是停在「记忆」
+                                    // 直接落到「技能」子页:页面看到 openRequest 会自己切分段
+                                    onSkills = {
+                                        memoryRuntime.requestOpen(com.wangzan101.mika.memory.MemoryOpen(null))
+                                        nav.push(Route.Memory)
+                                    },
+                                    onMine = { mineSheet = true },
+                                )
+
+                            },
                             onOpenFiles = { filesFromDrawer = false; filesConversation = app.chat.ui.value.conversationId; nav.push(Route.Files) },
                             openSettings = { nav.push(Route.Settings) },
                             openRun = { runId = it; nav.push(Route.Run) },
@@ -624,6 +746,44 @@ private fun MikaRoot(
                                 nav.push(Route.Teach)
                             },
                         )
+                        if (mineSheet) {
+                            com.wangzan101.mika.ui.MineSheet(
+                                onSettings = { nav.push(Route.Settings) },
+                                // 普通用户版不展示 App 内生成激活码的入口；发码走管理员电脑上的脚本。
+                                // HARDENED(ACS-6) 连入口代码都不保留。
+                                // 管理员构建（ACS-2/ACS-3）在手机内发 ACS-6 非对称激活码；
+                                // ACS-6 没有私钥，也不显示这个入口。
+                                onAdmin = if (BuildConfig.ADMIN_CODE_GENERATOR && isAdminDevice(context)) ({ adminFromMine = true }) else null,
+                                onFiles = {
+                                    filesFromDrawer = false
+                                    filesConversation = app.chat.ui.value.conversationId
+                                    nav.push(Route.Files)
+                                },
+                                onAbout = { nav.push(Route.About) },
+                                onCalls = { nav.push(Route.Calls) },
+                                onPlans = { nav.push(Route.Plans) },
+                                onQuit = { quitConfirm = true },
+                                onDismiss = { mineSheet = false },
+                            )
+                        }
+                        if (quitConfirm) {
+                            androidx.compose.material3.AlertDialog(
+                                onDismissRequest = { quitConfirm = false },
+                                title = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_title)) },
+                                text = { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_confirm_body)) },
+                                confirmButton = {
+                                    androidx.compose.material3.TextButton({ quitConfirm = false; com.wangzan101.mika.quit.MikaQuit.quit(context) }) {
+                                        androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.quit_confirm_action))
+                                    }
+                                },
+                                dismissButton = {
+                                    androidx.compose.material3.TextButton({ quitConfirm = false }) { androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(com.wangzan101.mika.R.string.cancel)) }
+                                },
+                            )
+                        }
+                        if (BuildConfig.ADMIN_CODE_GENERATOR && adminFromMine) {
+                            com.wangzan101.mika.ui.AdminCodeDialog(isAdmin = isAdminDevice(context)) { adminFromMine = false }
+                        }
                     }
                     var installUpdate by remember { mutableStateOf<ReleaseInfo?>(null) }
                     readyRelease?.let { release ->
@@ -648,7 +808,7 @@ private fun MikaRoot(
         }
         Route.Settings -> {
             val autonomous by app.approvals.autonomous.collectAsState()
-            SettingsScreen(store, status, release, onFix, onBack = back, onOpenMemory = { nav.push(Route.Memory) },
+            SettingsScreen(store, status, release, onFix, onBack = back, onOpenPlans = { nav.push(Route.Plans) }, onOpenMemory = { nav.push(Route.Memory) },
                 onOpenModels = { nav.push(Route.Models) },
                 autonomous = autonomous, onAutonomous = app.approvalControl::setAutonomous,
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
@@ -664,7 +824,7 @@ private fun MikaRoot(
             issueUrl = remember {
                 MikaLinks.issueUrl(
                     MikaLinks.Device(
-                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT,
+                        Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, AndroidCompat.sdkInt,
                         BuildConfig.VERSION_NAME, BuildConfig.GIT_HASH,
                     ),
                 )
@@ -673,7 +833,6 @@ private fun MikaRoot(
             autoUpdate = autoUpdate,
             onAutoUpdate = app.automaticUpdates::setEnabled,
             onOpenUrl = { openInBrowser(context, it) },
-            onOpenLicense = { nav.push(Route.License) },
             onBack = back,
             diagnostics = {
                 Diagnostics.render(DiagnosticsCollector.collect(context, status))
@@ -709,7 +868,7 @@ private fun MikaRoot(
             LaunchedEffect(Unit) { reloadRoutes() }
             val vm by produceState<MemoryViewModel?>(null) {
                 value = withContext(Dispatchers.IO) {
-                    val bundled = GuideCatalog.loadBundled()
+                    val bundled = com.wangzan101.mika.skills.BuildSkills.catalog()
                     MemoryViewModel(
                         memoryRuntime.store(), memoryRuntime.settings(), memoryRuntime.skills(),
                         vmScope, memoryRuntime.file().brokenNotice,
@@ -785,5 +944,3 @@ private fun com.wangzan101.mika.core.self.SelfScreen.route(): Route = when (this
     com.wangzan101.mika.core.self.SelfScreen.Screens -> Route.Screens
     com.wangzan101.mika.core.self.SelfScreen.About -> Route.About
 }
-
-

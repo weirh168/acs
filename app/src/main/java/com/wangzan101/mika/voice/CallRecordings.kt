@@ -1,5 +1,7 @@
 package com.wangzan101.mika.voice
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.content.Context
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -37,7 +39,7 @@ object CallRecordings {
     fun query(context: Context): List<Item> {
         val items = mutableListOf<Item>()
         val cols = arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DISPLAY_NAME, MediaStore.Audio.Media.DATE_ADDED)
-        val where = if (android.os.Build.VERSION.SDK_INT >= 29) {
+        val where = if (AndroidCompat.supportsMediaStoreRelativePath()) {
             MediaStore.Audio.Media.RELATIVE_PATH + " LIKE ?"
         } else {
             MediaStore.Audio.Media.DATA + " LIKE ?"

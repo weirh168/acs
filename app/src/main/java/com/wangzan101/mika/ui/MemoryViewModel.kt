@@ -296,6 +296,7 @@ data class SkillsUi(val drafts: List<SkillRow> = emptyList(), val installed: Lis
                 recent = s.outcomes.takeLast(3).map(::outcomeLabel),
                 userCreated = s.createdByUser,
                 imported = s.imported,
+                workflow = s.markdown.contains("<!-- workflow-spec -->"),
             )
         }
 
@@ -324,4 +325,6 @@ data class SkillRow(
     val userCreated: Boolean = false,
     /** 从别人分享的全文导入的。 */
     val imported: Boolean = false,
+    /** 带 workflow-spec 的个人技能，列入 Workflow 库。 */
+    val workflow: Boolean = false,
 )
