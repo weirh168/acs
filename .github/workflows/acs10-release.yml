@@ -18,6 +18,27 @@ jobs:
           packages: platform-tools
       - name: Core tests
         run: ./gradlew :core:test --console=plain
+      - name: Restore ACS-6 signing
+        env:
+          ACS6_KEYSTORE_B64: ${{ secrets.ACS6_KEYSTORE_B64 }}
+          ACS6_STORE_FILE: ${{ secrets.ACS6_STORE_FILE }}
+          ACS6_STORE_PASSWORD: ${{ secrets.ACS6_STORE_PASSWORD }}
+          ACS6_KEY_ALIAS: ${{ secrets.ACS6_KEY_ALIAS }}
+          ACS6_KEY_PASSWORD: ${{ secrets.ACS6_KEY_PASSWORD }}
+          ACS6_EXPECTED_SIGNER_SHA256: ${{ secrets.ACS6_EXPECTED_SIGNER_SHA256 }}
+        run: |
+          python3 - <<'PY'
+          import base64, os, pathlib
+          pathlib.Path("acs6-release.jks").write_bytes(base64.b64decode(os.environ["ACS6_KEYSTORE_B64"]))
+          pathlib.Path("acs6.properties").write_text(
+              "storeFile=" + os.environ["ACS6_STORE_FILE"] + "\n" +
+              "storePassword=" + os.environ["ACS6_STORE_PASSWORD"] + "\n" +
+              "keyAlias=" + os.environ["ACS6_KEY_ALIAS"] + "\n" +
+              "keyPassword=" + os.environ["ACS6_KEY_PASSWORD"] + "\n" +
+              "expectedSignerSha256=" + os.environ["ACS6_EXPECTED_SIGNER_SHA256"] + "\n",
+              encoding="utf-8",
+          )
+          PY
       - name: Build release
         env:
           JAVA_TOOL_OPTIONS: "-Xss8m"

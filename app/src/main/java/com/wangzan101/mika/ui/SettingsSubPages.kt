@@ -949,7 +949,7 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
         if (audit.isNotEmpty()) {
             GroupCard {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text("启动恢复审计", fontSize = 14.sp)
+                    Text("运行审计", fontSize = 14.sp)
                     audit.forEach { line ->
                         Text(line, fontSize = 12.sp, color = MikaTheme.colors.ink3)
                     }

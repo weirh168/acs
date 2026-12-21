@@ -168,6 +168,7 @@ fun toolDispatcher(
   mobileOffline: Boolean = false,
   mobileLowPower: Boolean = false,
   mobileLowPowerNow: (() -> Boolean)? = null,
+  audit: ((String) -> Unit)? = null,
 ): ToolDispatcher {
     val screenshotStore = sandbox?.takeIf {
         it.status() !is com.wangzan101.mika.core.cap.sandbox.SandboxStatus.Unsupported &&
@@ -177,7 +178,7 @@ fun toolDispatcher(
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, pictureVision ?: vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
         screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices,
-        mobileOffline = mobileOffline, mobileLowPower = mobileLowPower, mobileLowPowerNow = mobileLowPowerNow)
+        mobileOffline = mobileOffline, mobileLowPower = mobileLowPower, mobileLowPowerNow = mobileLowPowerNow, audit = audit)
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE

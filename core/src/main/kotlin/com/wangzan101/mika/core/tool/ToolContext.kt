@@ -64,6 +64,8 @@ internal class ToolConfig(
     val mobileLowPower: Boolean = false,
     /** 任务中途可变的低电状态；提供时每次工具调用前重新检查。 */
     val mobileLowPowerNow: (() -> Boolean)? = null,
+    /** 运行审计：App 门禁、确认、低电等安全决策写入同一条本地审计轨迹。 */
+    val audit: ((String) -> Unit)? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */

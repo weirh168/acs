@@ -1090,6 +1090,7 @@ class TaskRun(
             mobileOffline = !MobileAwareness.isOnline(service),
             mobileLowPower = MobileAwareness.isLowPower(service),
             mobileLowPowerNow = { MobileAwareness.isLowPower(service) },
+            audit = { message -> RecoveryAudit.append(service, message) },
             douyinPublishLog = { com.wangzan101.mika.douyin.DouyinPublishLog.recent(service) },
             douyinVerifyPublish = { title -> com.wangzan101.mika.douyin.DouyinPublishVerify.verify(service, title) },
             douyinReadComments = { video, limit ->

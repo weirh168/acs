@@ -363,6 +363,7 @@ class ToolDispatcher internal constructor(
                     "share_file", "phone_share_text",
                 ) || tool.name.contains("publish")
             )) {
+            runCatching { ctx.config.audit?.invoke("low_power_paused: ${tool.name}") }
             return fail("low_power_paused", "手机低电，已暂停工具：${tool.name}。")
         }
         executed++

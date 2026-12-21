@@ -21,21 +21,25 @@ internal class AppProtocolGate(
     private val phone: PhoneCapability,
 ) : AgentTool by inner {
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        fun audit(message: String) = runCatching { ctx.config.audit?.invoke(message) }
         val pkg = when (inner.verb) {
             Verb.LaunchApp, Verb.ShareText -> a.str("package", max = 200)
             else -> runCatching { phone.screen.foregroundPackages() }.getOrNull()?.firstOrNull()
         }
         if (pkg != null && pkg in AppProtocolPolicy.PACKAGES) {
             if (inner.verb in BLOCKED) {
+                audit("app_blocked: ${inner.verb} @ $pkg")
                 return fail("app_action_not_allowed", "该工具会绕过 $pkg 的 App 协议，请使用协议允许的单步操作。")
             }
             val action = AppProtocolPolicy.actionOf(inner.verb, pkg)
                 ?: return fail("app_action_not_allowed", "$pkg 不支持 ${inner.verb} 对应的 App 动作。")
             if (!AppProtocolPolicy.allows(pkg, action)) {
+                audit("app_action_not_allowed: $action @ $pkg")
                 return fail("app_action_not_allowed", "该动作不在 $pkg 的 App 协议 allowlist 中。")
             }
             val lowPower = ctx.config.mobileLowPowerNow?.invoke() ?: ctx.config.mobileLowPower
             if (lowPower && AppProtocolPolicy.isSensitive(action)) {
+                audit("low_power_paused: app $action @ $pkg")
                 return fail("low_power_paused", "手机低电，已暂停敏感 App 动作：$action @ $pkg。")
             }
             if (AppProtocolPolicy.isSensitive(action)) {
@@ -45,6 +49,7 @@ internal class AppProtocolGate(
                     listOf("允许一次", "拒绝"),
                 )
                 if (answer != "允许一次") {
+                    audit("confirmation_denied: $action @ $pkg")
                     ctx.deniedSensitiveAction = "${inner.verb} @ $pkg"
                     return fail("confirmation_required", "用户未确认该 App 敏感动作，已拒绝。")
                 }
@@ -56,12 +61,14 @@ internal class AppProtocolGate(
                     val current = ctx.appConfirmation
                     if (current == null || current.nonce != token ||
                         !current.matches(pkg, action, argsJson, scope)) {
+                        audit("confirmation_invalid_or_expired: $action @ $pkg")
                         return fail("confirmation_invalid", "App 确认令牌已失效或与本次动作不匹配。")
                     }
                     val approved = Args(
                         inner.def,
                         JsonObject(a.o + ("confirmed" to JsonPrimitive(true))),
                     )
+                    audit("confirmation_allowed: $action @ $pkg")
                     inner.execute(approved, ctx)
                 } finally {
                     ctx.appConfirmation = null
