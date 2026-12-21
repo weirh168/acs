@@ -11,8 +11,10 @@ import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.prompt.Prompts
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
@@ -49,6 +51,7 @@ internal class PhoneAppAction(
             // Text actions need a focused field. For search, tap the visible search
             // entry first; for input, target can name the field to focus.
             val focusText = if (action == "search") target.ifBlank { "搜索" } else target
+            var focusFailure: ToolExecution? = null
             if (focusText.isNotBlank()) {
                 val tap = inner.firstOrNull { it.name == "phone_tap_ocr" }
                     ?: return fail("app_action_not_allowed", "底层工具不可用：phone_tap_ocr。")
@@ -56,7 +59,22 @@ internal class PhoneAppAction(
                     Args(tap.def, buildJsonObject { put("text", focusText) }),
                     ctx,
                 )
-                if (focus.content["ok"]?.jsonPrimitive?.booleanOrNull == false) return focus
+                if (focus.content["ok"]?.jsonPrimitive?.booleanOrNull == false) {
+                    focusFailure = focus
+                }
+            }
+            if (focusFailure != null || action == "input" && focusText.isBlank()) {
+                // OCR misses self-drawn / icon-only search entries and some fields.
+                // Fall back to the accessibility tree; only return the original
+                // OCR failure if no focusable node exists.
+                val fallback = focusFromAccessibility(ctx, action == "search")
+                if (fallback != null) {
+                    if (fallback.content["ok"]?.jsonPrimitive?.booleanOrNull == false) {
+                        return focusFailure ?: fallback
+                    }
+                } else if (focusFailure != null) {
+                    return focusFailure
+                }
             }
             val type = inner.firstOrNull { it.name == "phone_type_text" }
                 ?: return fail("app_action_not_allowed", "底层工具不可用：phone_type_text。")
@@ -77,5 +95,43 @@ internal class PhoneAppAction(
         val tool = inner.firstOrNull { it.name == toolName }
             ?: return fail("app_action_not_allowed", "底层工具不可用：$toolName。")
         return tool.execute(Args(tool.def, values), ctx)
+    }
+
+    private suspend fun focusFromAccessibility(ctx: ToolContext, search: Boolean): ToolExecution? {
+        val observe = inner.firstOrNull { it.name == "phone_observe" } ?: return null
+        val seen = observe.execute(Args(observe.def, JsonObject(emptyMap())), ctx)
+        val content = seen.content
+        val screen = (content["screen"] as? JsonObject) ?: content
+        val nodes = (screen["elements"] as? JsonArray)
+            ?.mapNotNull { it as? JsonObject }
+            .orEmpty()
+        fun text(e: JsonObject, key: String): String =
+            e[key]?.jsonPrimitive?.contentOrNull.orEmpty()
+        val editable = nodes.firstOrNull { e ->
+            val role = text(e, "role")
+            val name = text(e, "name")
+            role.contains("EditText", ignoreCase = true) ||
+                role.contains("TextField", ignoreCase = true) ||
+                name.contains("输入框") || name.contains("输入")
+        }
+        val searchEntry = if (search) nodes.firstOrNull { e ->
+            val name = text(e, "name")
+            name.contains("搜索") || name.contains("Search", ignoreCase = true)
+        } else null
+        val chosen = editable ?: searchEntry ?: return null
+        val ref = text(chosen, "ref")
+            .ifEmpty { text(chosen, "id") }
+            .ifEmpty { return null }
+        val snapshotId = (screen["snapshotId"]?.jsonPrimitive?.contentOrNull)
+            ?: (content["snapshotId"]?.jsonPrimitive?.contentOrNull)
+            ?: return null
+        val tap = inner.firstOrNull { it.name == "phone_tap" } ?: return null
+        return tap.execute(
+            Args(tap.def, buildJsonObject {
+                put("ref", ref)
+                put("snapshotId", snapshotId)
+            }),
+            ctx,
+        )
     }
 }
