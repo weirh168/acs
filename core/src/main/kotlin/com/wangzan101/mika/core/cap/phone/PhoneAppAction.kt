@@ -67,7 +67,7 @@ internal class PhoneAppAction(
                 // OCR misses self-drawn / icon-only search entries and some fields.
                 // Fall back to the accessibility tree; only return the original
                 // OCR failure if no focusable node exists.
-                val fallback = focusFromAccessibility(ctx, action == "search")
+                val fallback = focusFromAccessibility(ctx, action == "search", pkg)
                 if (fallback != null) {
                     if (fallback.content["ok"]?.jsonPrimitive?.booleanOrNull == false) {
                         return focusFailure ?: fallback
@@ -97,41 +97,60 @@ internal class PhoneAppAction(
         return tool.execute(Args(tool.def, values), ctx)
     }
 
-    private suspend fun focusFromAccessibility(ctx: ToolContext, search: Boolean): ToolExecution? {
+    private suspend fun focusFromAccessibility(ctx: ToolContext, search: Boolean, pkg: String): ToolExecution? {
         val observe = inner.firstOrNull { it.name == "phone_observe" } ?: return null
         val seen = observe.execute(Args(observe.def, JsonObject(emptyMap())), ctx)
         val content = seen.content
         val screen = (content["screen"] as? JsonObject) ?: content
-        val nodes = (screen["elements"] as? JsonArray)
-            ?.mapNotNull { it as? JsonObject }
-            .orEmpty()
+        fun flatten(nodes: JsonArray?): List<JsonObject> {
+            val out = ArrayList<JsonObject>()
+            nodes?.forEach { raw ->
+                val e = raw as? JsonObject ?: return@forEach
+                out += e
+                out += flatten(e["children"] as? JsonArray)
+            }
+            return out
+        }
+        val nodes = flatten(screen["elements"] as? JsonArray) +
+            flatten(screen["tree"] as? JsonArray).flatMap { window ->
+                flatten(window["nodes"] as? JsonArray)
+            }
         fun text(e: JsonObject, key: String): String =
-            e[key]?.jsonPrimitive?.contentOrNull.orEmpty()
+            e[key]?.jsonPrimitive?.contentOrNull
+                ?: e["description"]?.jsonPrimitive?.contentOrNull
+                ?: e["hintText"]?.jsonPrimitive?.contentOrNull
+                ?: e["text"]?.jsonPrimitive?.contentOrNull
+                ?: ""
         val editable = nodes.firstOrNull { e ->
             val role = text(e, "role")
             val name = text(e, "name")
-            role.contains("EditText", ignoreCase = true) ||
+            e["editable"]?.jsonPrimitive?.booleanOrNull == true ||
+                role.contains("EditText", ignoreCase = true) ||
                 role.contains("TextField", ignoreCase = true) ||
                 name.contains("输入框") || name.contains("输入")
         }
         val searchEntry = if (search) nodes.firstOrNull { e ->
             val name = text(e, "name")
-            name.contains("搜索") || name.contains("Search", ignoreCase = true)
+            name.contains("搜索") || name.contains("Search", ignoreCase = true) ||
+                e["description"]?.jsonPrimitive?.contentOrNull?.contains("搜索") == true
         } else null
         val chosen = editable ?: searchEntry ?: return null
-        val ref = text(chosen, "ref")
-            .ifEmpty { text(chosen, "id") }
-            .ifEmpty { return null }
         val snapshotId = (screen["snapshotId"]?.jsonPrimitive?.contentOrNull)
             ?: (content["snapshotId"]?.jsonPrimitive?.contentOrNull)
-            ?: return null
         val tap = inner.firstOrNull { it.name == "phone_tap" } ?: return null
-        return tap.execute(
-            Args(tap.def, buildJsonObject {
-                put("ref", ref)
-                put("snapshotId", snapshotId)
-            }),
-            ctx,
-        )
+        val ref = text(chosen, "ref").ifEmpty { text(chosen, "id") }
+        val args = if (ref.isNotEmpty() && snapshotId != null) {
+            buildJsonObject { put("ref", ref); put("snapshotId", snapshotId) }
+        } else {
+            val bounds = (chosen["bounds"] as? JsonArray)
+                ?.mapNotNull { it.jsonPrimitive.contentOrNull?.toIntOrNull() }
+                ?: return null
+            if (bounds.size < 4) return null
+            buildJsonObject {
+                put("x", (bounds[0] + bounds[2]) / 2)
+                put("y", (bounds[1] + bounds[3]) / 2)
+            }
+        }
+        return tap.execute(Args(tap.def, args), ctx)
     }
 }
