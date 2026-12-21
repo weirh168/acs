@@ -1,5 +1,8 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 import android.content.Context
 import android.content.SharedPreferences
 import android.os.Build
@@ -23,33 +26,44 @@ class CallSettings(
         val defaults = CallConfig()
         val previous = mutable.value
         require(config.defaultOutgoingSimId == null || CallPolicy.isRememberedSimId(config.defaultOutgoingSimId)) {
-            "保存的拨号 SIM 无效，请重新选择"
+            tr(R.string.calls_more_settings_sim_invalid)
         }
-        require(config.allowedIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { "最多可设置 100 个来电号码" }
+        require(config.allowedIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { tr(R.string.calls_more_settings_allowed_max, CallPolicy.MAX_ALLOWED_NUMBERS) }
         val numbers = config.allowedIncomingNumbers.map {
-            requireNotNull(CallPolicy.incomingNumber(it)) { "自动接听名单中包含无效号码" }
+            requireNotNull(CallPolicy.incomingNumber(it)) { tr(R.string.calls_more_settings_allowed_invalid) }
         }.distinctBy(CallPolicy::incomingMatchKey).toSet()
-        require(config.blockedIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { "最多可设置 100 个不接的号码" }
+        require(config.blockedIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { tr(R.string.calls_more_settings_blocked_max, CallPolicy.MAX_ALLOWED_NUMBERS) }
         val allowPrefixes = config.allowedPrefixes.mapNotNull(CallPolicy::normalisePrefix).toSet()
         val blockPrefixes = config.blockedPrefixes.mapNotNull(CallPolicy::normalisePrefix).toSet()
         require(config.allowedIncomingNumbers.none(CallPolicy::isIncompleteNumber) &&
             config.blockedIncomingNumbers.none(CallPolicy::isIncompleteNumber)) {
-            "有号码明显不完整（至少 5 位数字）"
+            tr(R.string.calls_more_settings_short_number)
         }
         val blocked = config.blockedIncomingNumbers.map {
-            requireNotNull(CallPolicy.incomingNumber(it)) { "不接名单中包含无效号码" }
+            requireNotNull(CallPolicy.incomingNumber(it)) { tr(R.string.calls_more_settings_blocked_invalid) }
         }.distinctBy(CallPolicy::incomingMatchKey).toSet()
-        require(config.bypassIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { "最多可设置 100 个本人接听号码" }
+        require(config.bypassIncomingNumbers.size <= CallPolicy.MAX_ALLOWED_NUMBERS) { tr(R.string.calls_more_settings_bypass_max, CallPolicy.MAX_ALLOWED_NUMBERS) }
         val bypass = config.bypassIncomingNumbers.map {
-            requireNotNull(CallPolicy.incomingNumber(it)) { "本人接听名单中包含无效号码" }
+            requireNotNull(CallPolicy.incomingNumber(it)) { tr(R.string.calls_more_settings_bypass_invalid) }
         }.distinctBy(CallPolicy::incomingMatchKey).toSet()
-        require(config.greeting.length <= CallPolicy.MAX_GREETING_CHARS) { "开场白过长" }
-        require(config.systemPrompt.length <= CallPolicy.MAX_PROMPT_CHARS) { "通话说明过长" }
-        require(Regex("[A-Za-z0-9_-]{1,100}").matches(config.activeVoiceProfileId)) { "实时语音配置无效" }
+        require(config.greeting.length <= CallPolicy.MAX_GREETING_CHARS) { tr(R.string.calls_more_settings_greeting_too_long) }
+        require(config.systemPrompt.length <= CallPolicy.MAX_PROMPT_CHARS) { tr(R.string.calls_more_settings_prompt_too_long) }
+        require(Regex("[A-Za-z0-9_-]{1,100}").matches(config.activeVoiceProfileId)) { tr(R.string.calls_more_settings_profile_invalid) }
         val speaker = config.speaker.trim().ifBlank { defaults.speaker }
         require(speaker.length <= CallPolicy.MAX_SPEAKER_CHARS && speaker.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it in "_-" }) {
-            "无效的火山音色编号"
+            tr(R.string.calls_more_settings_speaker_invalid)
         }
+        // 换音频通道要重新实测:同时清掉"用户确认过"的记录,否则 guard 会把结论补回来,
+        // 结果在从未测过的通道上自动接听(接了没声音)
+        if (config.audioMode != previous.audioMode) {
+            runCatching { prefs.edit().putBoolean("audio_confirmed", false).apply() }
+        }
+        // 用户重新打开开关(明确启用),就清掉"用户关过"的标记,自愈路径恢复正常工作
+        if (config.enabled && config.autoAnswer) {
+            runCatching { prefs.edit().putBoolean("user_disabled", false).apply() }
+        }
+        // 把"运行时算出来的凭据结论"落盘:read() 冷启动时先用它,避免 false 窗口让 guard 放弃授权
+        runCatching { prefs.edit().putBoolean("credentials_configured_v2", config.credentialsConfigured).apply() }
         val audioVerified = config.audioVerified && config.audioMode == previous.audioMode
         val next = config.copy(
             allowedIncomingNumbers = numbers,
@@ -79,7 +93,6 @@ class CallSettings(
             .putBoolean(BACKGROUND_AUTHORIZED, next.backgroundStandbyAuthorized)
             .putInt("auto_answer_delay_seconds", next.autoAnswerDelaySeconds)
             .putString("default_outgoing_sim_id", next.defaultOutgoingSimId)
-            .putBoolean("allow_all", next.allowAllIncoming)
             .putStringSet("allowlist", numbers)
             .putStringSet("bypass_incoming", bypass)
             .putBoolean("contacts_human", next.contactsHumanIncoming)
@@ -97,8 +110,8 @@ class CallSettings(
             .putInt("active_end_minute", next.activeEndMinute)
             .putString("fallback", next.fallback.name)
             .putBoolean("institution_transfer", next.institutionTransfer)
+            .putBoolean("answer_institution", next.answerInstitution)
             .putStringSet("auto_sim_ids", next.autoAnswerSimIds)
-            .putLong("observe_until_ms", next.observeUntilMs)
             .putLong("auto_answer_paused_until_ms", next.autoAnswerPausedUntilMs ?: 0L)
             .putInt("max_seconds", next.maxCallSeconds)
             .putString("audio_mode", next.audioMode.name)
@@ -111,7 +124,7 @@ class CallSettings(
         // 写失败就整份回退到上一版(设置本来就没生效),不要顺手把「自动接听」清零——
         // 那样用户刚打开的开关会在一次写盘失败后自己变成「已关闭」,看起来像功能坏了。
         mutable.value = if (committed) next else previous
-        check(committed) { "无法保存电话设置" }
+        check(committed) { tr(R.string.calls_more_settings_save_failed) }
         return next
     }
 
@@ -121,7 +134,9 @@ class CallSettings(
         val config = mutable.value
         if (!config.enabled || !config.autoAnswer || !config.credentialsConfigured) return false
         if (config.backgroundStandbyAuthorized) return true
-        if (!prefs.edit().putBoolean(BACKGROUND_AUTHORIZED, true).commit()) return false
+        // 记下"用户确实点过这一下":之后即使授权位被配置变更清掉,自愈路径也能据此恢复,
+        // 而不是每次重装/改配置都要用户再点一次
+        if (!prefs.edit().putBoolean(BACKGROUND_AUTHORIZED, true).putBoolean("standby_authorized_by_user", true).commit()) return false
         mutable.value = config.copy(backgroundStandbyAuthorized = true)
         return true
     }
@@ -133,11 +148,11 @@ class CallSettings(
         val modern = apiKey.trim()
         require(listOf(legacyId, legacyKey, modern).all { value ->
             value.length <= 1_024 && value.all { it.code in 33..126 }
-        }) { "火山凭据格式无效" }
+        }) { tr(R.string.calls_more_settings_credentials_format) }
         val clear = legacyId.isEmpty() && legacyKey.isEmpty() && modern.isEmpty()
         require(clear || (modern.isNotEmpty() && legacyId.isEmpty() && legacyKey.isEmpty()) ||
             (modern.isEmpty() && legacyId.isNotEmpty() && legacyKey.isNotEmpty())) {
-            "请仅填写 API Key，或同时填写旧版 App ID 和 Access Key"
+            tr(R.string.calls_more_settings_credentials_apikey_only)
         }
         val edit = prefs.edit()
         if (clear) {
@@ -145,7 +160,7 @@ class CallSettings(
         } else {
             val bytes = "${modern}\n${legacyId}\n${legacyKey}".toByteArray()
             try {
-                val encrypted = runCatching { cipher.encrypt(bytes) }.getOrElse { error("无法加密火山凭据") }
+                val encrypted = runCatching { cipher.encrypt(bytes) }.getOrElse { error(tr(R.string.calls_more_settings_credentials_encrypt_failed)) }
                 edit.putString(CREDENTIALS, Base64.encodeToString(encrypted, Base64.NO_WRAP))
             } finally {
                 bytes.fill(0)
@@ -158,7 +173,7 @@ class CallSettings(
                 backgroundStandbyAuthorized = !clear && mutable.value.backgroundStandbyAuthorized)
             credentialsRevision.value++
         }
-        check(committed) { "无法保存火山凭据" }
+        check(committed) { tr(R.string.calls_more_settings_credentials_save_failed) }
     }
 
     @Synchronized
@@ -176,17 +191,17 @@ class CallSettings(
 
     private fun read(): CallConfig = runCatching {
         val defaults = CallConfig()
-        val enabled = prefs.getBoolean("enabled", false)
+        // AI 电话与自动接听默认开:用户要求「装完、重启后都必须常开」(见 MikaApp 的常开保护)
+        val enabled = prefs.getBoolean("enabled", true)
         val verified = prefs.getString("audio_verified_build", null)?.let { it == Build.FINGERPRINT } == true
         CallConfig(
             enabled = enabled,
-            autoAnswer = enabled && prefs.getBoolean("auto_answer", false),
-            backgroundStandbyAuthorized = enabled && verified && prefs.getBoolean("auto_answer", false) &&
+            autoAnswer = enabled && prefs.getBoolean("auto_answer", true),
+            backgroundStandbyAuthorized = enabled && verified && prefs.getBoolean("auto_answer", true) &&
                 prefs.getBoolean(BACKGROUND_AUTHORIZED, false),
             autoAnswerDelaySeconds = prefs.getInt("auto_answer_delay_seconds", defaults.autoAnswerDelaySeconds)
                 .coerceIn(CallConfig.MIN_AUTO_ANSWER_DELAY_SECONDS, CallConfig.MAX_AUTO_ANSWER_DELAY_SECONDS),
             defaultOutgoingSimId = prefs.getString("default_outgoing_sim_id", null),
-            allowAllIncoming = prefs.getBoolean("allow_all", false),
             contactsHumanIncoming = prefs.getBoolean("contacts_human", false),
             preset = prefs.getString("preset", null)?.let { n -> CallPreset.entries.firstOrNull { it.name == n } }
                 ?: if (prefs.getBoolean("allow_all", false)) CallPreset.ALL else CallPreset.SMART,
@@ -205,8 +220,13 @@ class CallSettings(
             fallback = prefs.getString("fallback", null)?.let { n -> CallFallback.entries.firstOrNull { it.name == n } }
                 ?: CallFallback.WAIT_USER,
             institutionTransfer = prefs.getBoolean("institution_transfer", true),
+            // 老用户可能只有 institution_transfer 这个键（旧快捷修正会把它置 false）：
+            // 没有新键时按旧键推导，避免升级后机构号又被改回"自己接"
+            answerInstitution = prefs.getBoolean(
+                "answer_institution",
+                !prefs.getBoolean("institution_transfer", true),
+            ),
             autoAnswerSimIds = prefs.getStringSet("auto_sim_ids", emptySet()).orEmpty(),
-            observeUntilMs = 0L,
             blockedIncomingNumbers = prefs.getStringSet("blocklist", emptySet()).orEmpty()
                 .mapNotNull(CallPolicy::incomingNumber).distinctBy(CallPolicy::incomingMatchKey)
                 .take(CallPolicy.MAX_ALLOWED_NUMBERS).toSet(),
@@ -221,7 +241,10 @@ class CallSettings(
             maxCallSeconds = prefs.getInt("max_seconds", CallPolicy.DEFAULT_SECONDS).coerceIn(15, CallPolicy.MAX_SECONDS),
             audioMode = prefs.getString("audio_mode", null)?.let(CallAudioMode::valueOf) ?: defaults.audioMode,
             audioVerified = verified,
-            credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null,
+            // 凭据是否已配置:旧版 blob 之外,还要认"运行时算出来的结论"(见 save 里落盘的 credentials_configured_v2),
+            // 否则每次冷启动都有一段 false 窗口,guard 恰好在窗口里判成"没配置"而放弃授权
+            credentialsConfigured = runCatching { readLegacyCredentials() }.getOrNull() != null ||
+                prefs.getBoolean("credentials_configured_v2", false),
             summaryEnabled = prefs.getBoolean("summary_enabled", false),
             greeting = CallPolicy.migrateDefaultGreeting(prefs.getString("greeting", defaults.greeting).orEmpty())
                 .take(CallPolicy.MAX_GREETING_CHARS),
@@ -240,8 +263,5 @@ class CallSettings(
             CallSettings(context.getSharedPreferences("mika_call_settings", Context.MODE_PRIVATE))
     }
 }
-
-
-
 
 

@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.a11y
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.accessibilityservice.GestureDescription
@@ -86,6 +88,9 @@ open class ScreenAccessibility : AccessibilityService() {
     fun overlays(): OverlayHost = overlayHost ?: OverlayHost(this).also { overlayHost = it }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        // 人手录制:只旁听,不干预(被限流的 App 只能靠坐标和节奏复制)
+        runCatching { com.wangzan101.mika.macro.MacroRecorder.offer(event) }
+            runCatching { com.wangzan101.mika.macro.MacroReplayProbe.offer(event) }
         if (instance.value !== this) return
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED) windowChanges.tryEmit(Unit)
         // 微信代接只在 ACS-2 启用;检测失败不影响其他功能
@@ -96,9 +101,10 @@ open class ScreenAccessibility : AccessibilityService() {
                 if (event.packageName?.toString() == "com.tencent.mm") debug(this, "mm evt type=" + event.eventType + " cls=" + event.className)
             }
         }
-        if (com.wangzan101.mika.BuildConfig.WECHAT_CALL) {
-            runCatching { com.wangzan101.mika.wechat.WeChatCallWatcher.onEvent(this, event) }
-        }
+if (com.wangzan101.mika.BuildConfig.WECHAT_CALL) {
+runCatching { com.wangzan101.mika.wechat.WeChatCallWatcher.onEvent(this, event) }
+runCatching { com.wangzan101.mika.wechat.WeChatReplyWatcher.onEvent(this, event) }
+}
         if (event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED || event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) {
             windowGeneration.incrementAndGet()
         }
@@ -205,7 +211,7 @@ open class ScreenAccessibility : AccessibilityService() {
 
             override fun onFailure(errorCode: Int) {
                 // 屏上有防截屏窗口:安卓 14 起有专门的错误码;更早的系统截出来是黑的,由调用方看画面判断
-                val secure = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
+                val secure = AndroidCompat.supportsScreenshotSecureWindowError() && errorCode == ERROR_TAKE_SCREENSHOT_SECURE_WINDOW
                 if (cont.isActive) cont.resume(if (secure) MainShot.Secure else MainShot.Failed(errorCode))
             }
         })
@@ -227,7 +233,7 @@ open class ScreenAccessibility : AccessibilityService() {
      * 找不到(如没有窗口号的通知类事件)就丢弃。
      */
     private fun displayOf(event: AccessibilityEvent): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) return event.displayId
+        if (AndroidCompat.supportsAccessibilityEventDisplayId()) return event.displayId
         val windowId = event.windowId
         if (windowId == -1) return Display.INVALID_DISPLAY
         val all = windowsOnAllDisplays

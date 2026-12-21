@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -106,10 +108,22 @@ class BuiltinShellManager(
     /** 要起助手时替用户打开无线调试:只由 App 自己写系统设置(要起助手时没有别的连接可用)。 */
     val wirelessAutoOn: WirelessDebuggingAutoOn by lazy {
         WirelessDebuggingAutoOn(
-            wants = { consent().wants(RecoveryCapability.AutoWirelessDebugging) },
-            canWrite = { app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED },
+            wants = {
+                val wants = consent().wants(RecoveryCapability.AutoWirelessDebugging)
+                Log.i(AUTO_ON_TAG, "wants=$wants declined=${consent().declined.map { it.name }}")
+                wants
+            },
+            canWrite = {
+                val ok = app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
+                Log.i(AUTO_ON_TAG, "canWrite=$ok")
+                ok
+            },
             read = platform::wirelessDebugging,
-            write = { DeveloperSettings.turnOnWirelessDebugging(app.contentResolver) },
+            write = {
+                val ok = DeveloperSettings.turnOnWirelessDebugging(app.contentResolver)
+                Log.i(AUTO_ON_TAG, "write=$ok now=${platform.wirelessDebugging()}")
+                ok
+            },
         )
     }
 
@@ -148,9 +162,9 @@ class BuiltinShellManager(
 
     @Synchronized
     fun start() {
-        if (started || Build.VERSION.SDK_INT < MIN_SDK) return
+        if (started || AndroidCompat.sdkInt < MIN_SDK) return
         started = true
-        HandoffJournal.note("manager", "start sdk=${Build.VERSION.SDK_INT}")
+        HandoffJournal.note("manager", "start sdk=${AndroidCompat.sdkInt}")
         usbScript.start()
         root.refresh()
         val e = engine
@@ -234,7 +248,7 @@ class BuiltinShellManager(
             override fun save(port: Int) { prefs.edit().putInt("port", port).apply() }
         }
 
-        override fun paired() = Build.VERSION.SDK_INT >= MIN_SDK && prefs.getBoolean("paired", false)
+        override fun paired() = AndroidCompat.sdkInt >= MIN_SDK && prefs.getBoolean("paired", false)
 
         override fun setPaired(paired: Boolean) {
             prefs.edit().putBoolean("paired", paired).apply()
@@ -394,6 +408,7 @@ class BuiltinShellManager(
         private const val PREFS = "builtin_shell"
         /** 和配对其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完配对经过。 */
         private const val PAIRING_TAG = "MikaPairing"
+        private const val AUTO_ON_TAG = "MikaAutoOn"
         /** 安卓原版 adbd 把无线调试的连接端口写在这个系统属性里;读不到时靠缓存、mDNS、扫本机端口和用户填的端口。 */
         private const val TLS_PORT_PROPERTY = "service.adb.tls.port"
         private const val LOCALHOST = AdbConnectPort.LOCALHOST

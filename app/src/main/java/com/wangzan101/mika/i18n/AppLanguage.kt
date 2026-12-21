@@ -1,5 +1,7 @@
 package com.wangzan101.mika.i18n
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Activity
 import android.app.LocaleManager
 import android.content.Context
@@ -51,7 +53,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
         @Volatile
         private var cached: Pair<String, Resources>? = null
 
-        private val systemManaged get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+        private val systemManaged get() = AndroidCompat.supportsPerAppLanguage()
 
         fun current(context: Context): AppLanguage = fromTag(
             if (systemManaged) {

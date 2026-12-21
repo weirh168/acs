@@ -12,6 +12,17 @@ import com.wangzan101.mika.ui.viewer.ViewerKinds
  * 路径那几行不给用户看。
  */
 object AttachmentMessage {
+    /** 老黄历技能返回的正文已经足够；去掉模型可能补上的说明/图片提示行。 */
+    fun cleanAnswer(text: String): String {
+        if (!text.contains("附件:/workspace/")) return text
+        return text.lines().filterNot { line ->
+            val t = line.trim()
+            t == "自动生成的当日老黄历图片，直接在窗口上显示" ||
+                t.startsWith("已附上自动生成的当日老黄历图片") ||
+                t.startsWith("已附上当日老黄历图片")
+        }.joinToString("\n")
+    }
+
     /** 一个附件:工作区里的路径和写在消息里的大小(「2 KB」)。 */
     data class Item(val path: String, val size: String) {
         val name: String get() = path.substringAfterLast('/')

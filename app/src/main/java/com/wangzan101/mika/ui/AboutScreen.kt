@@ -1,5 +1,7 @@
 package com.wangzan101.mika.ui
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.sp
@@ -48,13 +50,11 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.about.CheckStatus
 import com.wangzan101.mika.about.MikaLinks
 import com.wangzan101.mika.about.ReleaseInfo
@@ -78,7 +78,7 @@ private enum class AboutSheet { Update, Changelog, Feedback, Diagnostics, Contac
 
 /**
  * 关于 ACS:顶上图标、名字、一句话介绍、版本(Beta 标记、构建编号);下面是检查更新与更新记录、
- * 反馈问题、开源仓库与使用说明;一段数据说明;最底下许可证与作者。
+ * 反馈问题、开源仓库与使用说明;一段数据说明;最底下作者与年份。
  * 外部链接都交给 [onOpenUrl](系统浏览器);手动检查的结果到了([UpdateState.manualRounds] 变了)才提示。
  * [diagnostics] 写出诊断信息(反馈面板里「复制诊断信息」点开预览时在后台线程调)。
  */
@@ -91,7 +91,6 @@ fun AboutScreen(
     issueUrl: String,
     onCheck: () -> Unit,
     onOpenUrl: (String) -> Unit,
-    onOpenLicense: () -> Unit,
     onBack: () -> Unit,
     diagnostics: () -> String = { "" },
     autoUpdate: Boolean = false,
@@ -146,7 +145,12 @@ fun AboutScreen(
                 )
                 MikaSwitch(autoUpdate, onAutoUpdate, Modifier.testTag("auto-update-switch"))
             }
-            ListRow(MikaIcons.Heart, "联系作者", "扫码加微信 · 破局有道", onClick = { sheet = AboutSheet.Contact }) { RowChevron() }
+            ListRow(
+                MikaIcons.Heart,
+                stringResource(R.string.chat_ui_contact_author),
+                stringResource(R.string.chat_ui_contact_author_sub),
+                onClick = { sheet = AboutSheet.Contact },
+            ) { RowChevron() }
         }
         GroupCard {
             ListRow(MikaIcons.Bug, AboutCopy.FEEDBACK, AboutCopy.FEEDBACK_SUB, first = true, onClick = { sheet = AboutSheet.Feedback }) { RowChevron() }
@@ -164,17 +168,10 @@ fun AboutScreen(
             Text(AboutCopy.DATA_NOTE, style = MikaType.Caption, color = c.ink2)
         }
 
-        // 页脚压成一行:许可证 · 作者 · 年份
+        // 页脚:作者 · 年份
         Text(
-            buildAnnotatedString {
-                withStyle(SpanStyle(color = c.accent)) { append(AboutCopy.LICENSE_LINK) }
-                append(" · ")
-                append(AboutCopy.AUTHOR)
-            },
-            Modifier.fillMaxWidth().padding(top = 16.dp)
-                .clip(RoundedCornerShape(6.dp)).clickable(onClick = onOpenLicense)
-                .padding(horizontal = 6.dp, vertical = 2.dp)
-                .testTag("about-license"),
+            AboutCopy.AUTHOR,
+            Modifier.fillMaxWidth().padding(top = 16.dp),
             style = MikaType.Hint, color = c.ink3, textAlign = TextAlign.Center,
         )
     }
@@ -339,9 +336,9 @@ private fun ContactAuthorSheet(onDismiss: () -> Unit) {
                 Modifier.padding(horizontal = 18.dp, vertical = 16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text("联系作者", fontSize = 15.sp, color = c.ink, fontWeight = FontWeight.Medium)
+                Text(stringResource(R.string.chat_ui_contact_author), fontSize = 15.sp, color = c.ink, fontWeight = FontWeight.Medium)
                 Text(
-                    "微信扫一扫，加「破局有道」",
+                    stringResource(R.string.chat_ui_wechat_scan_add),
                     fontSize = 12.sp, color = c.ink2,
                     modifier = Modifier.padding(top = 4.dp),
                 )
@@ -350,7 +347,7 @@ private fun ContactAuthorSheet(onDismiss: () -> Unit) {
                 // 长按二维码:存进相册并试着直接打开微信扫一扫
                 Image(
                     painter = androidx.compose.ui.res.painterResource(R.drawable.author_wechat_qr),
-                    contentDescription = "作者微信二维码，长按保存并打开微信扫一扫",
+                    contentDescription = stringResource(R.string.chat_ui_author_qr_desc),
                     // 新图是竖版（头像 + 二维码 + 底字），按原比例显示，不裁不拉伸
                     contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     modifier = Modifier.padding(top = 12.dp)
@@ -363,12 +360,12 @@ private fun ContactAuthorSheet(onDismiss: () -> Unit) {
                         ),
                 )
                 Text(
-                    if (saved) "已存到相册 · 正在打开微信扫一扫" else "长按二维码：存相册并打开微信扫一扫",
+                    if (saved) stringResource(R.string.chat_ui_qr_saved_opening) else stringResource(R.string.chat_ui_qr_long_press_hint),
                     fontSize = 11.sp, color = c.ink3,
                     modifier = Modifier.padding(top = 10.dp),
                 )
                 Text(
-                    "关闭",
+                    stringResource(R.string.chat_ui_close),
                     fontSize = 13.sp, color = c.accent,
                     modifier = Modifier
                         .padding(top = 12.dp)
@@ -391,7 +388,7 @@ private fun saveQrAndScan(context: android.content.Context): Boolean {
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "acs-author-qr.png")
             put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "image/png")
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
+            if (AndroidCompat.supportsMediaStoreRelativePath()) {
                 put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/ACS")
             }
         }
@@ -404,7 +401,7 @@ private fun saveQrAndScan(context: android.content.Context): Boolean {
         true
     }.getOrDefault(false)
     if (!ok) {
-        android.widget.Toast.makeText(context, "保存失败，可以直接截图", android.widget.Toast.LENGTH_SHORT).show()
+        android.widget.Toast.makeText(context, tr(R.string.chat_ui_qr_save_failed), android.widget.Toast.LENGTH_SHORT).show()
         return false
     }
     // 微信扫一扫(官方未公开,失败就提示手动打开)
@@ -413,7 +410,7 @@ private fun saveQrAndScan(context: android.content.Context): Boolean {
     val opened = runCatching { context.startActivity(wechat); true }.getOrDefault(false)
     android.widget.Toast.makeText(
         context,
-        if (opened) "已存相册，微信扫一扫里选「相册」" else "已存相册，请手动打开微信→扫一扫→相册",
+        if (opened) tr(R.string.chat_ui_qr_saved_album_hint) else tr(R.string.chat_ui_qr_saved_manual),
         android.widget.Toast.LENGTH_LONG,
     ).show()
     return true

@@ -71,6 +71,7 @@ import com.wangzan101.mika.task.ResourceScheduler
 import com.wangzan101.mika.task.RemoteTaskHub
 import com.wangzan101.mika.task.FileChildRunStore
 import com.wangzan101.mika.task.TriggerRuntime
+import com.wangzan101.mika.task.DefaultReminders
 
 /**
  * App 容器:进程里共用的服务都在这里建一份,经各自的 Owner 接口交给安卓入口(界面、服务、广播、provider),
@@ -326,7 +327,8 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             taskState.state,
             taskState.takeoverStage,
             object : TaskActions {
-                override fun start(goal: String, conversationId: String) = TaskService.start(app, goal, conversationId)
+                override fun start(goal: String, conversationId: String, presetId: String?) =
+                    TaskService.start(app, goal, conversationId, presetId = presetId)
                 override fun steer(conversationId: String, messageId: String, text: String) = TaskService.start(app, text, conversationId, messageId)
                 override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean) =
                     TaskService.enqueueFollowUp(app, conversationId, messageId, text, startIfIdle = startIfIdle)
@@ -442,16 +444,64 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             onTeachingBlocked = {
                 android.widget.Toast.makeText(app, tr(R.string.teach_blocked_task), android.widget.Toast.LENGTH_LONG).show()
             },
+            presets = { com.wangzan101.mika.task.PresetFiles.list(app) },
+            presetEnabledWriter = { id, enabled -> com.wangzan101.mika.task.PresetFiles.setEnabled(app, id, enabled) },
+            pluginUiProvider = { com.wangzan101.mika.task.PluginUiFiles.list(app) },
         )
     }
 
-    override fun onCreate() {
-        // 免提代接开着就随 App 起服务(只监听响铃,不占资源)
-        if (com.wangzan101.mika.calls.AcousticAnswer.enabled(this)) {
-            runCatching { com.wangzan101.mika.calls.AcousticAnswerService.start(this) }
+override fun onCreate() {
+// 免提代接开着就随 App 起服务(只监听响铃,不占资源)
+// ACS-8 零设置版额外延后到 super.onCreate 之后，避免 Application 初始化阶段起服务闪退。
+if (!BuildConfig.AUTO_CALL_SETUP && com.wangzan101.mika.calls.AcousticAnswer.enabled(this)) {
+runCatching { com.wangzan101.mika.calls.AcousticAnswerService.start(this) }
+}
+        // AI 接听开着就再把后台待命拉起来:装完 App、或系统把进程杀了之后,进程会重建,
+        // 但待命服务不会自己回来,来电就没人接(实测:重装后打进来的电话直接变成"未接")。
+        runCatching {
+            val app = this
+            kotlin.concurrent.thread(isDaemon = true, name = "call-standby-restore") {
+                runCatching {
+                    val runtime = app.calls
+                    // 设置是异步读盘的,刚起进程时可能还是默认值:最多等 20 秒,等到授权状态成立再拉服务
+                    var tries = 0
+                    while (tries < 25 && !runtime.hasAuthorizedIncomingStandby()) {
+                        Thread.sleep(800)
+                        tries++
+                    }
+                    // 常开保护:AI 电话 + 自动接听必须一直开着。
+                    // 每次进程起来都检查一次,被系统/升级改成关了就当场改回开(每次启动只做一次,不刷盘)。
+                    val prefs = app.getSharedPreferences("mika_call_settings", android.content.Context.MODE_PRIVATE)
+                    val alwaysOn = prefs.getBoolean("always_on_v1", false)
+                    val st0 = runtime.settings.state.value
+                    // 用户亲手关过就别改回开(否则关不掉)
+                    val userDisabled = prefs.getBoolean("user_disabled", false)
+                    if (!userDisabled && (!st0.enabled || !st0.autoAnswer)) {
+                        runCatching { runtime.settings.save(st0.copy(enabled = true, autoAnswer = true)) }
+                    }
+                    if (!alwaysOn) prefs.edit().putBoolean("always_on_v1", true).apply()
+                    val st = runtime.settings.state.value
+                    val authorized = runtime.hasAuthorizedIncomingStandby()
+                    val r = if (authorized) {
+                        kotlinx.coroutines.runBlocking { runtime.startBackgroundStandby() }
+                    } else {
+                        null
+                    }
+                    com.wangzan101.mika.task.ReminderLog.append(
+                        app,
+                        "call standby restore: waited=" + (tries * 800) + "ms authorized=" + authorized +
+                            " enabled=" + st.enabled + " autoAnswer=" + st.autoAnswer + " alwaysOn=" + alwaysOn +
+                            " bgAuth=" + st.backgroundStandbyAuthorized +
+                            " result=" + (r?.let { (if (it.ok) "ok " else "fail ") + it.message } ?: "-"),
+                    )
+                }
+            }
         }
 
-        super.onCreate()
+super.onCreate()
+        runCatching { com.wangzan101.mika.task.StartupRecovery.start(this) }
+// 语音同传：把引擎装给 agent（core 只认端口；没装就没有那组工具）
+        com.wangzan101.mika.voice.InterpretPortImpl.install(this)
         // 微信代接:启动时预合成开场白。实测来电时现合成要 10 秒以上,对方早挂了。
         if (BuildConfig.WECHAT_CALL) {
             runCatching { com.wangzan101.mika.wechat.WeChatGreeting.warm(this) }
@@ -588,15 +638,22 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         wechat.ensureRunning()
         if (flags.proactive()) proactive.start(paused = quit)
         // 先对一下设备时区;退出期间不排闹钟,重新打开时再补排
-        if (!quit) scope.launch(Dispatchers.IO) { runCatching { TriggerRuntime.syncTimeZone(this@MikaApp); TriggerRuntime.rearm(this@MikaApp) } }
+        if (!quit) scope.launch(Dispatchers.IO) {
+            runCatching {
+                DefaultReminders.ensure(this@MikaApp)
+                TriggerRuntime.syncTimeZone(this@MikaApp)
+                TriggerRuntime.rearm(this@MikaApp)
+            }
+        }
         // 进程被任何原因拉起（开机、无障碍绑定、系统回收后重建）就恢复 AI 接电话常驻；
         // 只有用户开过自动接听、且已授权后台待命才起，不擅自占前台
         if (!quit) scope.launch(Dispatchers.IO) {
             runCatching {
-                val prefs = getSharedPreferences("mika_call_settings", MODE_PRIVATE)
-                val on = prefs.getBoolean("enabled", false) && prefs.getBoolean("auto_answer", false) &&
-                    prefs.getBoolean("background_standby_authorized", false)
-                if (on) startForegroundService(com.wangzan101.mika.calls.CallStandbyService.bootIntent(this@MikaApp))
+                // 交给常开保护统一处理:开关摆回开、待命拉起来、并排好 15 分钟巡检
+                com.wangzan101.mika.calls.CallGuard.ensure(this@MikaApp)
+                com.wangzan101.mika.calls.CallGuard.scheduleWatchdog(this@MikaApp)
+                // 纯流量重启后助手起不来;连上 Wi-Fi 的那一刻就点火,不用等巡检
+                com.wangzan101.mika.calls.CallGuard.listenForNetwork(this@MikaApp)
             }
         }
         // 自动归档:太久没新消息的对话收进归档(设置里开着才跑);退出期间等下次打开再补
@@ -648,6 +705,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         if (FeatureFlags.get(this).proactive()) proactive.start(paused = false)
         scope.launch(Dispatchers.IO) {
             runCatching {
+                DefaultReminders.ensure(this@MikaApp)
                 TriggerRuntime.syncTimeZone(this@MikaApp)
                 TriggerRuntime.rearm(this@MikaApp)
             }.onFailure { Log.w("MikaTrigger", "could not restore schedules after quit", it) }

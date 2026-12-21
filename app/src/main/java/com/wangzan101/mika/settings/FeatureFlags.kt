@@ -8,6 +8,7 @@ import com.wangzan101.mika.capsule.CardDocking
 import com.wangzan101.mika.capsule.CapsuleIdleOpacity
 import com.wangzan101.mika.capsule.CapsuleMode
 import com.wangzan101.mika.capsule.DockSide
+import com.wangzan101.mika.BuildConfig
 import com.wangzan101.mika.core.agent.SpeedFlags
 import com.wangzan101.mika.core.cap.phone.OperatingPace
 import com.wangzan101.mika.chat.AutoArchive
@@ -22,6 +23,10 @@ import java.time.LocalTime
 
 /** 功能开关。提速开关存成 [SpeedFlags.describe] 的格式,评测跑器可用参数覆盖。 */
 class FeatureFlags(private val prefs: SharedPreferences) {
+    /** 默认关闭的开关在管理员全权限版里默认打开；用户仍可手动关闭。 */
+    private fun defaultOn(key: String, default: Boolean = false): Boolean =
+        prefs.getBoolean(key, default || BuildConfig.ADMIN_ALL_ACCESS)
+
     fun scheduledQuietHours(): ScheduledQuietHours {
         val parts = prefs.getString(SCHEDULED_QUIET_HOURS, null)?.split(',')
         if (parts?.size != 3) return ScheduledQuietHours.DEFAULT
@@ -206,7 +211,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      * 允许 Mika 改自己的设置(见 core 的 SelfConfig):模型与 Key、删数据不在允许之列。
      * 默认关;开着的时候任务里才有 settings_list、settings_set 这两件工具。
      */
-    fun selfConfig(): Boolean = prefs.getBoolean(SELF_CONFIG, false)
+    fun selfConfig(): Boolean = defaultOn(SELF_CONFIG)
 
     fun setSelfConfig(on: Boolean) {
         prefs.edit().putBoolean(SELF_CONFIG, on).commit()
@@ -216,7 +221,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      * 允许 Mika 操作自己的界面(见 core 的 SelfPort):打开 Mika 的页、把工作区文件用 App 内查看器打开、
      * 发通知、写剪贴板。默认关;模型改不了这个开关。
      */
-    fun selfOperate(): Boolean = prefs.getBoolean(SELF_OPERATE, false)
+    fun selfOperate(): Boolean = defaultOn(SELF_OPERATE)
 
     fun setSelfOperate(on: Boolean) {
         prefs.edit().putBoolean(SELF_OPERATE, on).commit()
@@ -230,13 +235,13 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      * 内置助手连不上时,允许降级用无障碍读用户主屏(只读:观察、截图、认字)。
      * 默认关:读的是用户自己的屏幕,要用户明确同意。
      */
-    fun degradedScreen(): Boolean = prefs.getBoolean(DEGRADED_SCREEN, false)
+    fun degradedScreen(): Boolean = defaultOn(DEGRADED_SCREEN)
 
     fun setDegradedScreen(on: Boolean) {
         prefs.edit().putBoolean(DEGRADED_SCREEN, on).commit()
     }
 
-    fun pipOperate(): Boolean = prefs.getBoolean(PIP_OPERATE, false)
+    fun pipOperate(): Boolean = defaultOn(PIP_OPERATE)
 
     fun setPipOperate(on: Boolean) {
         prefs.edit().putBoolean(PIP_OPERATE, on).commit()
@@ -246,7 +251,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
      * 允许外部脚本经广播(com.wangzan101.mika.SCHEDULE)建定时任务;默认关。
      * 开着时仍受限流(每分钟几条)并标记来源为「外部脚本」,出事能追溯。
      */
-    fun externalSchedule(): Boolean = prefs.getBoolean(EXTERNAL_SCHEDULE, false)
+    fun externalSchedule(): Boolean = defaultOn(EXTERNAL_SCHEDULE)
 
     fun setExternalSchedule(on: Boolean) {
         prefs.edit().putBoolean(EXTERNAL_SCHEDULE, on).commit()
@@ -260,7 +265,7 @@ class FeatureFlags(private val prefs: SharedPreferences) {
     }
 
     /** 主动能力(实验,见 [com.wangzan101.mika.proactive.ProactiveRuntime]):读所选 App 的通知;默认关。 */
-    fun proactive(): Boolean = prefs.getBoolean(PROACTIVE, false)
+    fun proactive(): Boolean = defaultOn(PROACTIVE)
 
     fun setProactive(on: Boolean) {
         prefs.edit().putBoolean(PROACTIVE, on).commit()
@@ -406,6 +411,8 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         private val SPEED_UPGRADES: List<Pair<String, (SpeedFlags) -> SpeedFlags>> = listOf(
             "speed_defaults_applied_v2" to { f -> f.copy(inlineScreen = true, batchSteps = true, adaptiveVision = true) },
             "speed_defaults_applied_v3" to { f -> f.copy(replay = true) },
+            // v4:做法页把步骤说成人话、成功计数开始起作用之后,再默认打开一次经验回放
+            "speed_defaults_applied_v4" to { f -> f.copy(replay = true) },
         )
         private const val PARALLEL_MAX = "parallel_max"
         private const val TASK_STEP_LIMIT = "task_step_limit"

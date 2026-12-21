@@ -74,6 +74,36 @@ internal class CallNotifications(private val context: Context) {
         }
     }
 
+    /**
+     * 「AI 声音没建起来」的当场提示。
+     *
+     * 用单独的**有声音**频道：正在通话时静音通知很容易被忽略，而这一条必须被看见
+     * ——对方已经接通，却听不到 AI 说话。超时自动消失，不占通知栏。
+     */
+    fun audioProblem(reason: String) {
+        runCatching {
+            val nm = manager ?: return
+            nm.createNotificationChannel(
+                NotificationChannel(PROBLEM_CHANNEL, context.getString(R.string.calls_problem_channel),
+                    NotificationManager.IMPORTANCE_HIGH).apply {
+                    enableVibration(true)
+                    setShowBadge(true)
+                },
+            )
+            val open = PendingIntent.getActivity(context, 3, Intent(context, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
+                .putExtra(MainActivity.EXTRA_OPEN_CALLS, true), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+            val text = if (reason.isBlank()) context.getString(R.string.calls_problem_audio_body)
+            else context.getString(R.string.calls_problem_audio_body_why, reason.take(80))
+            nm.notify(PROBLEM_ID, Notification.Builder(context, PROBLEM_CHANNEL)
+                .setContentTitle(context.getString(R.string.calls_problem_audio_title))
+                .setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
+                .setSmallIcon(android.R.drawable.sym_action_call)
+                .setAutoCancel(true).setTimeoutAfter(15_000L)
+                .setContentIntent(open).build())
+        }
+    }
+
     fun clear() { runCatching { manager?.cancel(ID) } }
 
     /** Separate, user-dismissable call-complete notice; never reuses the live-call notification ID. */
@@ -145,6 +175,10 @@ internal class CallNotifications(private val context: Context) {
         const val LOCKED_DIAL_SCHEME = "mika-locked-dial"
         const val CHANNEL = "mika_ai_calls"
         const val COMPLETED_CHANNEL = "mika_ai_call_completed"
+
+    /** 「AI 没声音」的独立频道：要有声音，否则正在通话时会被忽略。 */
+    private const val PROBLEM_CHANNEL = "acs_call_problem"
+    private const val PROBLEM_ID = 0x4D4B4150 // "MKAP"
         private const val ID = 90_117
         private fun completedId(callId: String) = 91_000 + (callId.hashCode() and 0x7fffffff) % 8_000
     }

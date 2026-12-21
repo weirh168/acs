@@ -21,7 +21,9 @@ object QuickRules {
         RegexOption.IGNORE_CASE,
     )
     private val NAV = Regex("""^(?:导航(?:去|到)|我要去|去)\s*(.+?)(?:怎么走|的路线|导航)?$""")
-    private val MEDIA = Regex("""^(播放音乐|播放|暂停音乐|暂停|继续播放|继续|下一首|上一首)$""")
+    // 不要收单字「继续」「播放」「暂停」：失败后用户说「继续」是让任务接着做，
+    // 曾被快路径当成「继续播放」发给系统，导致华为音乐自动响起来。
+    private val MEDIA = Regex("""^(播放音乐|暂停音乐|继续播放|下一首|上一首)$""")
     private val TORCH = Regex("""^(打开手电筒|开手电筒|关闭手电筒|关手电筒|手电筒)$""")
     private val VOLUME = Regex("""^(?:把)?(?:媒体)?音量\s*(?:调到|设为|设置为)?\s*(\d{1,3})\s*%?$""")
     private val VOLUME_ADJ = Regex("""^(?:把)?(?:媒体)?音量\s*(调大|调小|最大|最小|静音|恢复)$""")
@@ -58,8 +60,8 @@ object QuickRules {
         LINK.matchEntire(text)?.let { return Match("link", it.groupValues[1]) }
         MEDIA.matchEntire(text)?.let { m ->
             val key = when (m.groupValues[1]) {
-                "播放音乐", "播放", "继续播放", "继续" -> "play"
-                "暂停音乐", "暂停" -> "pause"
+                "播放音乐", "继续播放" -> "play"
+                "暂停音乐" -> "pause"
                 "下一首" -> "next"
                 else -> "prev"
             }

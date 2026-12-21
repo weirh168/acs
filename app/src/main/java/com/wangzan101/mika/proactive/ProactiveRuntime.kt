@@ -1,5 +1,7 @@
 package com.wangzan101.mika.proactive
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.KeyguardManager
 import android.app.NotificationManager
 import android.content.BroadcastReceiver
@@ -455,8 +457,12 @@ class ProactiveRuntime(
             addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        if (AndroidCompat.requiresExplicitReceiverExport()) {
+        if (AndroidCompat.requiresExplicitReceiverExport()) {
             app.registerReceiver(r, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            app.registerReceiver(r, filter)
+        }
         } else {
             app.registerReceiver(r, filter)
         }

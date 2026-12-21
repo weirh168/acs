@@ -17,6 +17,8 @@
  */
 package com.wangzan101.mika.cap.phone.shell
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.annotation.SuppressLint
 import android.app.Application
 import android.app.Instrumentation
@@ -62,7 +64,7 @@ internal class ShellContext private constructor(base: Context) : ContextWrapper(
             val thread = at.getDeclaredConstructor().apply { isAccessible = true }.newInstance()
             at.getDeclaredField("sCurrentActivityThread").apply { isAccessible = true }.set(null, thread)
             at.getDeclaredField("mSystemThread").apply { isAccessible = true }.setBoolean(thread, true)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) runCatching {
+            if (AndroidCompat.supportsActivityThreadConfigurationController()) runCatching {
                 val cc = Class.forName("android.app.ConfigurationController")
                 val internal = Class.forName("android.app.ActivityThreadInternal")
                 val controller = cc.getDeclaredConstructor(internal).apply { isAccessible = true }.newInstance(thread)

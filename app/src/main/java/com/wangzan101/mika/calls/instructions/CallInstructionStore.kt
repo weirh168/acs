@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls.instructions
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
 import android.content.Context
 import com.wangzan101.mika.settings.KeystoreKeyCipher
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,47 +55,47 @@ class CallInstructionStore internal constructor(
             failure.value = null
             true
         } catch (_: Exception) {
-            failure.value = "无法读取已保存的电话交代；已有数据未覆盖"
+            failure.value = tr(R.string.calls_more_instructions_load_failed)
             false
         }
     }
 
     @Synchronized fun save(draft: CallInstruction): CallInstruction {
-        check(load()) { "电话交代未读入，不能覆盖" }
+        check(load()) { tr(R.string.calls_more_instructions_not_loaded_overwrite) }
         val row = draft.copy(id = draft.id.ifBlank(newId), title = draft.title.trim(),
             situation = draft.situation.trim(), response = draft.response.trim())
         validate(row)
         val before = mutable.value
         val next = if (before.any { it.id == row.id }) before.map { if (it.id == row.id) row else it }
             else before + row
-        require(next.size <= MAX_RULES) { "最多保存 30 条电话交代" }
-        require(render(next, now()).length <= MAX_PROMPT_CHARS) { "生效交代过长，请精简或暂停部分条目" }
+        require(next.size <= MAX_RULES) { tr(R.string.calls_more_instructions_max, MAX_RULES) }
+        require(render(next, now()).length <= MAX_PROMPT_CHARS) { tr(R.string.calls_more_instructions_too_long) }
         persist(next)
         return row
     }
 
     @Synchronized fun remove(id: String) {
-        check(load()) { "电话交代未读入" }
+        check(load()) { tr(R.string.calls_more_instructions_not_loaded) }
         persist(mutable.value.filterNot { it.id == id })
     }
 
     @Synchronized fun setEnabled(id: String, enabled: Boolean) {
-        check(load()) { "电话交代未读入" }
+        check(load()) { tr(R.string.calls_more_instructions_not_loaded) }
         val row = mutable.value.singleOrNull { it.id == id } ?: return
         save(row.copy(enabled = enabled))
     }
 
     /** Called once before a new realtime session; edits never silently change a connected call. */
     @Synchronized fun promptSnapshot(): String {
-        check(load()) { "电话交代无法读取，未自动使用不完整的交代" }
+        check(load()) { tr(R.string.calls_more_instructions_unreadable) }
         return render(mutable.value, now())
     }
 
     private fun persist(next: List<CallInstruction>) {
         val saved = runCatching { backend.write(json.encodeToString(next)) }.getOrDefault(false)
         if (!saved) {
-            failure.value = "电话交代保存失败，原有交代保持不变"
-            error("电话交代保存失败")
+            failure.value = tr(R.string.calls_more_instructions_save_failed_keep)
+            error(tr(R.string.calls_more_instructions_save_failed))
         }
         mutable.value = next
         failure.value = null
@@ -101,14 +103,17 @@ class CallInstructionStore internal constructor(
 
     companion object {
         const val MAX_RULES = 30
+        const val MAX_TITLE_CHARS = 64
+        const val MAX_SITUATION_CHARS = 200
+        const val MAX_RESPONSE_CHARS = 800
         const val MAX_PROMPT_CHARS = 8_000
         private const val MAX_STORAGE_CHARS = 100_000
         private fun validate(row: CallInstruction) {
-            require(Regex("[A-Za-z0-9_-]{1,100}").matches(row.id)) { "交代编号无效" }
-            require(row.title.isNotBlank() && row.title.length <= 64) { "标题需为 1–64 字" }
-            require(row.situation.isNotBlank() && row.situation.length <= 200) { "适用场景需为 1–200 字" }
-            require(row.response.isNotBlank() && row.response.length <= 800) { "处理方式需为 1–800 字" }
-            require(row.expiresAtMs == null || row.expiresAtMs > 0) { "失效时间无效" }
+            require(Regex("[A-Za-z0-9_-]{1,100}").matches(row.id)) { tr(R.string.calls_more_instructions_id_invalid) }
+            require(row.title.isNotBlank() && row.title.length <= MAX_TITLE_CHARS) { tr(R.string.calls_more_instructions_title_range, MAX_TITLE_CHARS) }
+            require(row.situation.isNotBlank() && row.situation.length <= MAX_SITUATION_CHARS) { tr(R.string.calls_more_instructions_situation_range, MAX_SITUATION_CHARS) }
+            require(row.response.isNotBlank() && row.response.length <= MAX_RESPONSE_CHARS) { tr(R.string.calls_more_instructions_response_range, MAX_RESPONSE_CHARS) }
+            require(row.expiresAtMs == null || row.expiresAtMs > 0) { tr(R.string.calls_more_instructions_expiry_invalid) }
         }
 
         internal fun render(rows: List<CallInstruction>, atMs: Long): String {

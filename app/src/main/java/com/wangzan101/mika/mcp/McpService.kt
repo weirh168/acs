@@ -1,5 +1,7 @@
 package com.wangzan101.mika.mcp
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Notification
 import android.app.PendingIntent
 import android.app.Service
@@ -36,8 +38,8 @@ class McpService : Service() {
             .onFailure { Log.w("MikaMcp", "could not update computer access settings", it) }.isSuccess
         // startForegroundService 之后必须尽快进前台,哪怕马上就要退出;系统不让进前台时就此退出,不让进程崩
         val foreground = runCatching {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-                startForeground(NOTIFICATION_ID, notification(), ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            if (AndroidCompat.needsForegroundServiceType()) {
+                startForeground(NOTIFICATION_ID, notification(), AndroidCompat.foregroundServiceTypeSpecialUse())
             } else {
                 startForeground(NOTIFICATION_ID, notification())
             }

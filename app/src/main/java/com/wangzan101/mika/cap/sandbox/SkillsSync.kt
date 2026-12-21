@@ -26,7 +26,7 @@ import java.security.MessageDigest
 object SkillsSync {
     private val lock = Mutex()
     // 脚本清单之外还要带技能的 data/ 与 vendor/:脚本运行时按相对路径读它们
-    private val packaged by lazy { GuideCatalog.loadBundled().sandboxFiles() }
+    private val packaged by lazy { com.wangzan101.mika.skills.BuildSkills.sandboxFiles() }
 
     /** 只给真机测试用:临时加一个测试技能。正式代码不设它。 */
     @VisibleForTesting

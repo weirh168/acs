@@ -1,4 +1,4 @@
-package com.wangzan101.mika.cap
+package com.wangzan101.mika.cap.imagegen
 
 import android.content.ContentValues
 import android.content.Context

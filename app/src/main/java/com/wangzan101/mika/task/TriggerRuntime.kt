@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.tr
 import android.app.AlarmManager
 import android.app.Notification
@@ -8,6 +10,9 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -94,7 +99,9 @@ object TriggerRuntime {
             arm(context, null)
             return
         }
-        engine(context, store(context)).fire(System.currentTimeMillis())
+        val now = System.currentTimeMillis()
+        ReminderLog.append(context, "fire at=" + now)
+        engine(context, store(context)).fire(now)
     }
 
     /** 设备时区变化后,跟随旧设备时区的当地时间计划重算到新时区;显式钉了其他时区的不动。没有基线(首次使用)就只记下当前时区。 */
@@ -116,7 +123,19 @@ object TriggerRuntime {
 
     @Synchronized fun actionFailed(context: Context, key: String, reason: String) {
         val store = store(context)
-        if (store.windows().none { it.key == key }) return
+        val window = store.windows().firstOrNull { it.key == key } ?: return
+        // 任务失败也要有交代:这条计划本来就是提醒的话,改用提醒播报兜底,
+        // 而不是干脆标成「没成功」——用户要的是被叫醒,不是看日志。
+        val trigger = store.get(window.triggerId)
+        val reminder = trigger?.reminderText?.takeIf { it.isNotBlank() }
+        if (reminder != null) {
+            runCatching { ReminderVoice.speak(context, reminder) }
+            ReminderLog.append(context, "task failed, fell back to reminder: " + reason.take(80))
+            store.mark(key, TriggerWindowState.Delivered, "任务失败,已按提醒兜底")
+            store.retireDeliveredOneShots()
+            engine(context, store).rearm(System.currentTimeMillis())
+            return
+        }
         store.mark(key, TriggerWindowState.Failed, reason.take(160))
         engine(context, store).rearm(System.currentTimeMillis())
     }
@@ -155,8 +174,7 @@ object TriggerRuntime {
 
     @Synchronized fun list(context: Context): List<TriggerDefinition> = store(context).all()
 
-    fun canScheduleExactly(context: Context): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
-        context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    fun canScheduleExactly(context: Context): Boolean = AndroidCompat.canScheduleExactAlarms(context)
 
     @Synchronized fun snapshot(context: Context): TriggerSnapshot = store(context).let {
         TriggerSnapshot(it.all(), it.windows())
@@ -180,14 +198,51 @@ object TriggerRuntime {
         engine(context, store).rearm(System.currentTimeMillis())
     }
 
+    /**
+     * 跳过下一次:把这条计划的下一次时间推到它本该的下一次之后,并把原时段记为「已检查」。
+     *
+     * 用途:早上出门那条今天不想响,不必整个关掉再打开。一次性计划没有「下一次」,
+     * 跳过就等于停用它,由调用方决定要不要提示。
+     */
+    @Synchronized fun skipNext(context: Context, id: String): Long? {
+        val store = store(context)
+        val trigger = store.get(id) ?: return null
+        val after = trigger.nextAtMs
+        val next: Long? = when {
+            trigger.calendarTime != null -> runCatching {
+                com.wangzan101.mika.core.trigger.nextCalendarAt(
+                    trigger.calendarClocks(),
+                    trigger.calendarZone ?: java.time.ZoneId.systemDefault().id,
+                    trigger.calendarDays,
+                    after,
+                )
+            }.getOrNull()
+            else -> trigger.intervalMs?.let { after + it }
+        }
+        // 一次性计划:跳过等于停用,下次不会自己再来
+        if (next == null) {
+            store.upsert(trigger.copy(enabled = false))
+            engine(context, store).rearm(System.currentTimeMillis())
+            return -1L
+        }
+        store.windows()
+            .firstOrNull { it.triggerId == id && it.dueAtMs == after }
+            ?.let { store.mark(it.key, TriggerWindowState.Skipped) }
+        store.upsert(trigger.rescheduledTo(next))
+        engine(context, store).rearm(System.currentTimeMillis())
+        ReminderLog.append(context, "skip next: $id $after -> $next")
+        return next
+    }
+
     @Synchronized fun runNow(context: Context, id: String) {
         val store = store(context)
         val trigger = store.get(id) ?: error(tr(R.string.trigger_deleted))
         val window = store.claimNow(id, System.currentTimeMillis()) ?: error(tr(R.string.trigger_busy))
         try {
-            if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
-            else TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
-                trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal)
+            val live = freshThreadOf(context, store, trigger)
+            if (live.reminderText != null) deliverReminder(context, store, live, window.key)
+            else TaskService.startTrigger(context, live.goal, live.threadId, window.key,
+                live.conditionCheckGoal(ZoneId.systemDefault()), live.conditionGoal)
             store.mark(window.key, TriggerWindowState.Dispatched)
         } catch (e: Exception) {
             reportStartFailure(context, store, trigger, window.key, e)
@@ -195,6 +250,21 @@ object TriggerRuntime {
         } finally {
             engine(context, store).rearm(System.currentTimeMillis())
         }
+    }
+
+    /**
+     * 要跑这一趟用的对话 id。
+     *
+     * [TriggerDefinition.freshThread] 开着（默认）就新开一个对话并把计划的 threadId 挪过去——
+     * 这样「看对话」永远打开最近一次运行，而不是越攒越长的旧对话。提醒类不启动模型，直接原样返回。
+     */
+    private fun freshThreadOf(context: Context, store: FileTriggerStore, trigger: TriggerDefinition): TriggerDefinition {
+        if (!trigger.freshThread || trigger.reminderText != null) return trigger
+        val id = runCatching { ConversationStore.shared(context).newConversation() }.getOrNull()
+            ?: return trigger
+        val moved = trigger.copy(threadId = id)
+        store.edit(moved)
+        return moved
     }
 
     private fun store(context: Context): FileTriggerStore {
@@ -220,10 +290,11 @@ object TriggerRuntime {
 
     private fun engine(context: Context, store: FileTriggerStore) = TriggerEngine(store,
         { at -> arm(context, at) }, isIdle = { !((context.applicationContext as MikaApp).taskState.busy.value) }) { trigger, window ->
-            if (trigger.reminderText != null) deliverReminder(context, store, trigger, window.key)
-            else try { TaskService.startTrigger(context, trigger.goal, trigger.threadId, window.key,
-                    trigger.conditionCheckGoal(ZoneId.systemDefault()), trigger.conditionGoal) }
-                catch (e: Exception) { reportStartFailure(context, store, trigger, window.key, e); throw e }
+            val live = freshThreadOf(context, store, trigger)
+            if (live.reminderText != null) deliverReminder(context, store, live, window.key)
+            else try { TaskService.startTrigger(context, live.goal, live.threadId, window.key,
+                    live.conditionCheckGoal(ZoneId.systemDefault()), live.conditionGoal) }
+                catch (e: Exception) { reportStartFailure(context, store, live, window.key, e); throw e }
         }
 
     private fun deliverReminder(context: Context, store: FileTriggerStore, trigger: TriggerDefinition, key: String) {
@@ -233,7 +304,10 @@ object TriggerRuntime {
         if (conversations.turns(trigger.threadId).none { it.runId == runId }) {
             conversations.append(trigger.threadId, Turn(trigger.goal, text, "succeeded", runId = runId))
         }
-        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text)
+        val qr = if (trigger.id == DefaultReminders.AUTHOR_ID || text.contains("联系作者")) R.drawable.author_qr else null
+        notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_reminder), text, qr)
+        // 仅提醒也要念出来:默认用火山实时语音(和通话同一个音色),失败退回系统 TTS
+        if (ReminderVoice.enabled(context)) ReminderVoice.speak(context, text)
         store.mark(key, TriggerWindowState.Delivered)
         store.retireDeliveredOneShots()
     }
@@ -252,6 +326,13 @@ object TriggerRuntime {
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_not_started), message)
     }
 
+    /** windowKey 形如 "计划id:计划时间"，取 id 找计划，再解析它声明的判据。 */
+    fun criteriaFor(context: Context, windowKey: String): com.wangzan101.mika.core.macro.Criteria? {
+        val id = windowKey.substringBefore(':')
+        val plan = runCatching { store(context).get(id) }.getOrNull() ?: return null
+        return com.wangzan101.mika.core.macro.CriteriaDsl.parse(plan.criteria)
+    }
+
     private fun hasSavedResult(context: Context, key: String): Boolean =
         FileRunStateStore(File(context.filesDir, "runs-v3.json")).all().any {
             it.triggerWindowKey == key && it.reply != null
@@ -267,7 +348,14 @@ object TriggerRuntime {
         notifyLocal(context, trigger.threadId, key, tr(R.string.trigger_unconfirmed), message)
     }
 
-    private fun notifyLocal(context: Context, threadId: String, key: String, title: String, text: String) {
+    private fun notifyLocal(
+        context: Context,
+        threadId: String,
+        key: String,
+        title: String,
+        text: String,
+        imageRes: Int? = null,
+    ) {
         val notifications = context.getSystemService(NotificationManager::class.java)
         TaskService.ensureChannels(context)
         val open = PendingIntent.getActivity(context, key.hashCode(),
@@ -276,10 +364,54 @@ object TriggerRuntime {
                 .putExtra(MainActivity.EXTRA_OPEN_CONVERSATION, threadId),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         if (notifications.areNotificationsEnabled()) {
-            runCatching { notifications.notify(key.hashCode(), Notification.Builder(context, TaskService.CHANNEL_RESULT)
+            val qrIntent = PendingIntent.getActivity(
+                context,
+                key.hashCode() xor 0x5A5A,
+                Intent(context, AuthorQrActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
+            runCatching {
+                val builder = Notification.Builder(context, TaskService.CHANNEL_RESULT)
                 .setSmallIcon(R.drawable.ic_notification).setContentTitle(title)
-                .setContentText(text).setStyle(Notification.BigTextStyle().bigText(text))
-                .setContentIntent(open).setAutoCancel(true).applyScheduledQuietHours(context).build()) }
+                .setContentText(text).setContentIntent(open).setAutoCancel(true)
+                .applyScheduledQuietHours(context)
+                val bitmap = imageRes?.let {
+                    BitmapFactory.decodeResource(
+                        context.resources, it,
+                        BitmapFactory.Options().apply {
+                            inSampleSize = 2
+                            inPreferredConfig = Bitmap.Config.RGB_565
+                        },
+                    )?.let { decoded ->
+                        // 通知 Binder 有大小限制；这里只放一张小图，完整二维码由“查看二维码”打开。
+                        val width = 360
+                        Bitmap.createScaledBitmap(
+                            decoded, width,
+                            (decoded.height * width / decoded.width).coerceAtLeast(1),
+                            true,
+                        )
+                    }
+                }
+                if (bitmap != null) {
+                    builder.setStyle(
+                        Notification.BigPictureStyle()
+                            .bigPicture(bitmap)
+                            .setBigContentTitle(title)
+                            .setSummaryText(text),
+                    )
+                    builder.addAction(
+                        Notification.Action.Builder(
+                            Icon.createWithResource(context, R.drawable.ic_notification),
+                            "查看二维码",
+                            qrIntent,
+                        ).build(),
+                    )
+                } else {
+                    builder.setStyle(Notification.BigTextStyle().bigText(text))
+                }
+                notifications.notify(key.hashCode(), builder.build())
+            }
                 .onFailure { Log.w("MikaTrigger", "reminder notification failed", it) }
         }
     }

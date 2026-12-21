@@ -25,6 +25,7 @@ import com.wangzan101.mika.calls.CallTaskBrief
 import com.wangzan101.mika.calls.CallRecord
 import com.wangzan101.mika.calls.CallTranscriptLine
 import com.wangzan101.mika.calls.SummaryStatus
+import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.ui.components.*
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
@@ -171,7 +172,7 @@ internal fun CallHistorySection(
                             change(if (next) handled else unhandled) { onMark(record.id, next) }
                         },
                         onDelete = { pendingDelete = record.id },
-                        onRetrySummary = { change("摘要已更新", summaryFailure) { onRetrySummary(record.id) } },
+                        onRetrySummary = { change(tr(R.string.sweep_ui_call_summary_updated), summaryFailure) { onRetrySummary(record.id) } },
                         onReuse = if (record.number != null && record.task != null && onReuseTask != null) {
                             { onReuseTask(record.number, record.task) }
                         } else null,
@@ -253,7 +254,7 @@ private fun CallHistoryItem(
     Column(Modifier.fillMaxWidth().semantics { stateDescription = expansion }) {
         ListRow(MikaIcons.Clock, record.task?.goal ?: name,
             if (record.task != null) "$name · $direction · $start" else "$direction · $start",
-            first = first, detail = ruleHitOf(record.result)?.let { "自动接听 · $it" } ?: "$status · ${record.result}",
+            first = first, detail = ruleHitOf(record.result)?.let { tr(R.string.sweep_ui_call_auto_answered, it) } ?: "$status · ${record.result}",
             onClick = onExpand) { CallExpandIcon(expanded) }
         if (expanded) {
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 14.dp),

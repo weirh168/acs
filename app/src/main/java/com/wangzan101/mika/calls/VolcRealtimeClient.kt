@@ -138,6 +138,7 @@ class VolcRealtimeSession internal constructor(
     private var userText = StringBuilder()
     private var audioActive = false
     private var audioId: String? = null
+    private var latestResponseId: String? = null
     private var interruptedAudioId: String? = null
     private var waitForAudioStart = false
     private val ready = CompletableDeferred<Unit>()
@@ -306,6 +307,8 @@ class VolcRealtimeSession internal constructor(
             }
             VolcRealtimeProtocol.TEXT_DONE -> publish(VolcRealtimeEvent.AssistantTextEnded)
             VolcRealtimeProtocol.AUDIO_STARTED -> if (responseId == null || responseId != interruptedAudioId) {
+                // 记住最新一次的响应:更早响应残留的 delta 不该再播(打断后串音)
+                if (responseId != null) latestResponseId = responseId
                 waitForAudioStart = false
                 if (!audioActive || (responseId != null && responseId != audioId)) {
                     audioId = responseId
@@ -317,6 +320,8 @@ class VolcRealtimeSession internal constructor(
                 // 曾经把 waitForAudioStart 当门闸:一旦本地清空过播放,后续 delta 会被永久丢掉,
                 // 表现就是"AI 一被打断就再也不说话"。现在只在明确的旧响应上丢帧。
                 if (responseId != null && responseId == interruptedAudioId) return
+                // 已经换到新响应后,旧响应的残余帧直接丢
+                if (responseId != null && latestResponseId != null && responseId != latestResponseId) return
                 waitForAudioStart = false
                 val pcm = VolcRealtimeProtocol.pcm(frame) ?: run { invalidFrame(); return }
                 if (pcm.isEmpty()) return

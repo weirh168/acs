@@ -1895,3 +1895,1052 @@ AI 能把电话接起来,但之后**双方都没声**或者**AI 说完一句就�
 | 服务已连上，App 仍判定未运行 | 华为的 `AccessibilityManager` 不返回已启用的服务列表 | 状态判断以 `ScreenAccessibility.instance` 在线为准 |
 
 已验证：P40 Pro 上发「打开计算器，算 12×34」，降级模式接管主屏并完成任务。
+
+## 微信代接（acs2）第二轮：接听点自学习 + 判据收敛 + 开关（2026-12-01 19:30）
+
+### 改了什么
+
+| 位置 | 3.25 的做法 | 现在 |
+|---|---|---|
+| 来电判据 | 通知层和无障碍层各写一套正则；正文里出现「通话」就弹入口 | 收敛到 `WeChatCallRules`：消息汇总（`[N条]`）/ 消息 / 来电三分类，只有「通话中 · 邀请你通话 · 通话邀请 · 等待接听」这类**状态**字眼或 `CATEGORY_CALL`、全屏意图才算来电；聊天里提一句「语音通话」不再代接 |
+| 接听点 | 写死 `(0.79w, 0.83h)`，只在 HONOR 70 上验过 | `WeChatAnswerPlan`：截屏认出的绿钮 → 这台机器上次点成功的位置（相对坐标）→ 默认位置；成功一次就写进偏好，换分辨率按比例换算 |
+| 绿钮识别 | 下 40% 所有偏绿像素取质心，两块绿就把点拉到按钮之间 | `WeChatGreenFinder` 连通域：只认够大、接近方形、填充率高、不贴边的块，细长条和碎点不算 |
+| 会话流程 | 半自动（Service）和全自动（线程）各写一遍同样的接听流程，「正在跑」判据各管各的 | `WeChatCallSession` 单飞，两条入口共用；同一次来电不会两边同时接 |
+| 音量 | 播报前把媒体/通话音量顶到最大，之后不还原 | 播完还原（只还原改过的那两条流） |
+| 日志 | 每条微信事件都 append；失败时 dump 整棵 UI 树，没有上限 | `WeChatCallLog`：普通日志 256 KB、UI 树 1 MB 封顶，超了只留后一半 |
+| 设置 | 是否自动代接是编译期常量，用户改不了 | 设置 › 微信 ›「来电代接 › 自动接听微信来电」（仅 `WECHAT_CALL` 构建）；关掉后只弹「让 AI 接」入口 |
+
+### 新增文件
+
+- `wechat/WeChatCallRules.kt`、`WeChatGreenFinder.kt`、`WeChatAnswerPlan.kt`、`WeChatCallPrefs.kt`、`WeChatCallLog.kt`、`WeChatCallSession.kt`
+- 单测：`app/src/test/java/com/wangzan101/mika/wechat/` 下四个测试类，共 28 条
+
+### 验证到哪一步
+
+- `:app:testAcs2UnitTest` 上本轮新增的 4 个测试类全绿；`:app:assembleAcs2` 成功，产物 `app-acs2-unsigned.apk`。
+- 仓库存量失败（与本轮无关，在 tag `v3.25-acs2` 的干净树上同样失败，已复现）：`ToolLabelsTest`、`ModelsCopyTest`、`StatusCopyTest`、`WechatImageChannelTest`、`WechatImageFilesTest`，以及 `StringResourcesTest` 的 3 条——其中 `values-zh/strings_status.xml` 的 `heads_up_body` 少写了一个 `%3$s`。
+- **未做**：真机代接联调。构建机上没有 `acs-release.jks` / `keystore.properties`，只能出 unsigned 包，无法覆盖安装手机上已装的 3.25-acs2（签名 `fffa9ac9`）。拿到 keystore 后用 `assembleAcs2` 出正式包，`adb install -r` 覆盖，再打一通真实微信来电验证「接听 → 播报 → 记录档位」。
+- 换机型首次使用：第一次靠截屏认绿钮，成功即记住该机位置；截屏被防录保护挡住的机型回落到默认相对位置。
+
+## 微信代接（acs2）第三轮：设置页可选播报方式与代接延迟（2026-12-01 20:20）
+
+### 新增设置（设置 › 微信 › 来电代接）
+
+| 项 | 取值 | 默认 |
+|---|---|---|
+| 播报方式 | 轻音（走听筒 + −10 dB 软件增益）/ 响亮（扬声器 + 最大音量）/ 静音（不播报） | 轻音 |
+| 多久后由 AI 代接 | 立即 / 2 秒 / 5 秒 / 10 秒 | 立即 |
+
+- 轻音档**不改系统音量**，只对播报 PCM 做软件增益（`PcmGain`，0.32 ≈ −10 dB），所以不会出现 3.25 那种「代接后媒体音量被顶到最大」。
+- 延迟结束前会重新检查：通话页还在吗（`WeChatAnswerer.callPagePresent`）、AudioManager 是否已进入通话态（`WeChatAnswerGate`）。用户自己接了或对方已挂断就安静退出，**不弹失败通知**（码 `WX_SKIPPED`）。
+- 静音档只接起、不发声，结果通知写「静音代接：对方只听到接通」。
+
+### 文案
+10 条新文案 × 11 个语言目录（en / zh / zh-Hant / ja / ko / ar / fa / es / pt / ru / in），每份 `strings_wechat.xml` 现在是 69 条。
+
+### 验证
+- 新增 `WeChatAnswerGateTest` 4 条、`WeChatCallPrefsTest` 增 3 条（默认立即、四档可存、越界回落）、`PcmGainTest` 6 条。
+- `:app:testAcs2UnitTest` 上本轮 6 个测试类全绿；`assembleAcs2` 成功。
+- `StringResourcesTest` 的 3 条失败是仓库既有问题（与 tag 基线一致）：
+  - `placeholdersMatch`：`values-zh` 的 `heads_up_body` 少写 %3$s；
+  - `traditionalMatchesSimplified` / `otherLanguagesMatchEnglish`：繁体与 8 个外语目录缺 16~17 个较新的键（`role_grounding*`、`routes_*`、`chat_app_subtitle`、`drawer_phone_preparing`、`selfcheck_perms_title`、`settings_phone_ops_degraded*`）。
+  - 本轮新增的 10 个键在 11 个目录里都齐全、占位符一致。
+---
+
+## 本轮（3.26 正式化 · 配对流程与微接实机验收）
+
+日期 2026-12-01 晚。全部在荣耀 70（FNE-AN00 / Android 14）上实测，分支 `feat/wechat-call-tuning`，tip `7bee801`。
+
+### 1. 配对流程：从「手填一次」到「自己读码」
+
+实测结论先说：**无障碍开着时 ACS 本来就能自动配对**；真正会退化成手填的是两种情况，已修：
+
+- **只等无障碍事件**：配对弹窗若在打开这一步之前就开着，或机型只发一次事件（荣耀就是这样），事件过去后永远读不到。`PairingCodeReader` 改为**每 400ms 轮询**窗口（无障碍没开时 1s 一次），弹窗开着就一直能读到。
+- **同窗口两个端口就判歧义**：荣耀把配对弹窗和它下面那页读进同一棵树，那页有连接端口（如 `:42889`），弹窗里是配对端口（如 `:38185`）。`PairingScreen.read` 现在有「配对码 / pairing code」标题时**按标题定位**：标题下第一个六位数是码，码下第一个 `IP:端口` 是配对端口（再退到标题与码之间、标题之上）；无标题时才用原来的严格规则。
+- 设置进程里读不到码时，才去别的进程找**带配对标题**的窗口（有些机型把弹窗挂在系统界面）。
+- 提交：`4cfa1d1`(`fix(pairing): read the code by label and poll the window`)。
+
+### 2. 配对这步的文案与诊断
+
+- 配对第 5 步底部加一行：第一次要手填一次码（此时 ACS 还没有权限读屏），之后无障碍开着就自动完成。
+- 新增「配对诊断」入口，弹窗只显示**有没有**：无障碍（本次配对期间是否见过服务，而非瞬时值）、系统设置窗口数、是否读到码/端口、是否找到配对窗口、当前状态。**永不显示配对码本身**。
+- 12 条新文案 × 11 个语言目录（`strings_phone.xml` 各 184 条）。
+- 提交：`f569579`(`feat(pairing): first-time note and a pairing diagnostics sheet`)。
+
+### 3. 微信代接实机验收（关键）
+
+实机五通电话暴露并修掉了三个问题，顺序如下：
+
+| 现象 | 原因 | 修法 | 提交 |
+|---|---|---|---|
+| 来电被跳过 `skip: mode=0 page=false`，等 900ms 只查一次通话页 | 微信通话页常常还没渲染 | `waitCallPage()` 轮询最多 3.5s，期间进通话态就停 | `635c656` |
+| 修完仍 `skip … page=false` | **这台手机的微信通话页根本不暴露「接听」节点**（旧版一直靠盲点 `x=853,y=1992` 接）；拿「认出页面」当前置条件等于把路堵死 | 门控只看音频模式：`mode∈{2,3}` 才不抢，页面只记日志 | `e9d0cd7` |
+| 轻音档本地很响：`routed=false`、`speaker=true` | 微信接通后几秒内会按自己的状态改路由，arm 一次被改回 | 播放期间守护线程持续抢占听筒 | `5c7f19c` |
+| 音量被还原成 0 | 微信响铃期间把媒体流压到 0，快照读到 0 又照着还原 | 快照 0 不还原；记到最大值时还原成 4/5 | `5c7f19c` / `7bee801` |
+| 对方「能听到但小、断续」 | 增益减半 + 无条件压音量 + 80ms 抢占造成抖动 | 增益回 0.30；**只在播报轨落到扬声器时才压音量**；守护间隔 250ms | `7bee801` |
+
+**最终定稿（轻音）**：听筒路由（`probe usage=16 route=1`）+ 软件增益 0.30 + 仅在扬声器时压媒体音量到 2/5 + 播完还原。
+
+验收通过的日志（`wechat-call.log`）：
+
+```
+session start title=… detail=语音通话中
+answer try mode=0 page=false
+vision blob x=856 y=1984 n=1703 fill=0.709
+tap src=VISION x=856 y=1984
+live mode=3 → answered src=VISION
+arm mode=SOFT routed=true am=3 music=6/15 devs=[1, 2]
+probe usage=16 route=1
+track mode=SOFT gain=0.3 usage=16 route=1
+greeting done … speaker=false commDev=1
+媒体音量回到 12（未被顶高、未被静音）
+```
+
+### 4. 装包后必须做的三件事（否则「来电没反应」）
+
+`install -r` 之后系统会把授权重置，实测踩过：微信来电完全不触发（`wechat-detect.log` 无新行）：
+
+```bat
+adb shell cmd notification allow_listener com.wangzan101.mika.mod.a3/com.wangzan101.mika.proactive.NoticeListenerService
+adb shell settings put secure enabled_accessibility_services com.wangzan101.mika.mod.a3/com.wangzan101.mika.a11y.MikaAccessibilityService
+adb shell settings put secure accessibility_enabled 1
+```
+
+- `pm enable` 会被荣耀安全策略拒绝（`Shell cannot change component state`），`cmd notification allow_listener` 有效。
+- 判断是否生效：`dumpsys notification | grep "Live notification listeners"` 里要出现该组件。
+- 「手机操作」的无线调试配对是另一套，装包不影响，但要 `重新配对` 才能重连虚拟屏。
+### 5. 轻音终版实机验收（通过）
+
+```
+session start title=微信来电 detail=窗口检测
+answer try mode=0 page=true → node found, click
+live mode=3 → answered
+arm mode=SOFT routed=true am=3 music=5/15      ← 播报时音量压到 1/3
+track mode=SOFT gain=0.45 usage=1 route=2      ← 媒体用法,扬声器
+greeting done … bytes=411888 spoken=DONE
+媒体音量回到 12                                 ← 还原正确(不静音、不顶满)
+```
+
+用户验收：**对方能听清；本地音量可接受**。
+
+### 6. 「轻音」文案已按实际行为改写
+
+旧文案「走听筒 + 降音量，本地基本听不到」是做不到的承诺（听筒传不到对方），已改为
+**「扬声器压低音量：本地会听到，但对方也能听清」**，11 个语言目录同步（`wechat_call_mode_soft_sub`）。
+---
+
+## 开发辅助工具：`tools/adb-ime`（2026-12-02）
+
+**问题**：自动化要给 ACS 自己的弹窗填中文时无路可走——
+
+- `adb shell input text` 对非 ASCII 直接抛 NPE（`InputShellCommand.sendText`，系统实现只走 KeyCharacterMap）；
+- 拼音又被绕过（`input text` 不经过输入法组合）；
+- ACS 的无障碍服务**看不到自己的界面**，让手机上的 agent 代填也不行；
+- 应用为非 debuggable，`run-as` 也写不进 `triggers-v3.json`。
+
+**办法**：一个 60 行的极简输入法，没有键盘界面，只接收广播把 UTF-8 文本 `commitText` 进当前输入框。
+
+```bat
+adb shell ime set --user 0 com.wangzan101.adbime/.AdbIme
+adb shell am broadcast -a ADB_INPUT_TEXT --es msg '用语音朗读通知主人吃药了！'
+adb shell ime set --user 0 com.baidu.input_hihonor/com.baidu.input_honor.ImeService   :: 用完切回
+```
+
+- `--user 0` 不能省：这台荣耀有工作资料/分身用户，省掉会报 `Unknown input method`。
+- 独立 Gradle 工程，**不在根 settings 里 include**，不影响 ACS 打包；用同一个 wrapper 在 `tools/adb-ime` 下构建。
+
+**顺带修掉的四个输入坑**（产品侧，均已推送）：
+
+| 提交 | 内容 |
+|---|---|
+| `2c1f04d` | 首次执行时间接受一位数月/日/小时（`2026-12-2 9:03`） |
+| `1661b44` | 全角数字与符号归一（`０８：００`、`９：15，21：00`） |
+| — | 「当地时刻」同样接受 `9:00`，存盘统一补零 |
+
+**实机结论**：ACS 的定时任务里，`执行任务` 才是让 ACS 真的做事/开口的模式，`仅提醒` 只是到点发一条通知；用户在弹窗里写「用语音朗读…」时必须选 **执行任务**，否则不会念。
+
+**本轮建的定时任务**（荣耀 70，ACS-3）：每天 08:00「用语音朗读通知主人吃药了！」、每天 22:00「提醒我给妈妈打电话」、周一 09:00「总结上周的群聊」。
+## 仅提醒的语音播报（2026-12-02）
+
+`仅提醒` 原来只发通知，现在到点会念一遍：**先通知 → 火山实时语音（通话同一个音色）→ 失败退系统 TTS**。
+
+- `ReminderVoice`：偏好（默认开）+ 入口；`ReminderVoiceService`：前台服务，连实时语音、`sendGreeting(文字)`、`AudioTrack` 播放返回的 PCM，播完关闭；失败退系统 TTS。
+- 系统 TTS **必须点名引擎**：这台荣耀 `tts_default_synth` 是 null，直接 `TextToSpeech()` 初始化必失败。实测可用引擎 `com.hihonor.voiceengine`（另有 `com.hihonor.aipluginengine` 备用）。
+- 定时任务页顶部加了「用语音念出提醒」开关（11 语言）。
+
+### 实机验证（2026-12-02 11:2x）
+
+这台 ROM 把 logcat 对 shell 关了（`logcat -g` 显示 `0 B readable`），所以加了探针写到
+`Android/data/com.wangzan101.mika.mod.a3/files/voice-probe.txt`：
+
+```
+test: sentFromUid=-1
+service begin
+realtime spoken=false          ← 火山凭证尚未配置
+spoken=false
+tts engine=com.hihonor.voiceengine
+tts start
+tts done                      ← 真的念完了
+```
+
+测试入口（清单里要求发送方持有 `android.permission.DUMP`，只有 shell/root 能发）：
+
+```bat
+adb shell am broadcast -a com.wangzan101.mika.action.TEST_REMINDER_VOICE -f 0x00000020 --es text '吃药提醒'
+adb shell cat /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/voice-probe.txt
+```
+
+注意两点：**必须带 `-f 0x00000020`**（带上 stopped 包，否则前台退出的 App 收不到）；用 `-n` 指组件发不到，
+要用 action。`sentFromUid` 在这台机返回 -1，不能当权限判断用。
+
+### 待办
+
+火山实时语音要求 `通话设置 › 设置 › AI 声音` 里填 AppID+AccessToken（或 API Key）；没填时一律走系统语音。
+
+## 微信任务链路实机验收（2026-12-02 16:2x–16:40）
+
+### 结论
+
+微信 → ACS → 微信 已完整跑通，两个环节都留了证据：
+
+| 环节 | 证据 |
+|---|---|
+| 收任务 | 微信里回「收到，任务已登记。」 |
+| 手机执行 | ACS 对话显示「做了 3 步 · 28 秒 · 12.6 万 Token」「来源 · 天气 · 1 张截图」 |
+| 结果回微信 | 微信里收到成段的文字答案 |
+
+### 正确窗口：`微信ClawBot` 私聊
+
+这台机上 ACS 的微信通道是 **微信ClawBot（AI）** 这个私聊，不是文件传输助手，也不是好友/群。
+
+两次实测：
+
+```
+16:28  查一下明天天气
+       → 收到，任务已登记。
+       → 明天（12月3日，周四）江南区天气：多云 / 最高 27° / 最低 19° / 空气质量 优
+16:37  现在几点
+       → 收到，任务已登记。
+       → 现在北京时间 16:38（12 月 2 日，周三）。
+```
+
+ACS 侧同一会话（16:37 那条）：
+
+```
+现在几点
+1.77 万 Token
+现在北京时间 16:37（12 月 2 日，周三）。
+→ 做完了
+```
+
+两侧差 1 分钟属正常：ACS 先算答案（16:37），发到微信时已 16:38。
+
+天气那条更能说明「真的在手机上做事」：
+
+```
+做了 3 步 · 28 秒 · 12.6 万 Token
+来源 · 天气 · 1 张截图
+```
+
+即 ACS 打开天气 App → 截图 → 读数据 → 回微信，而不是凭记忆答。
+
+### 错误窗口：文件传输助手（会被忽略）
+
+第一次测试把「现在几点」发在**文件传输助手**，微信里只留在那一侧，ACS 完全没有反应：
+ACS 的最近对话里找不到这条，说明消息根本没进桥接，不是执行失败。
+
+代码侧的规则在 `WechatStore.accepts()`：
+
+```kotlin
+peer.peerId == current.ownerId   // 只认绑定账号自己的那一路私聊
+```
+
+所以「消息范围 · 仅本人私聊」指的是 Bot 私聊，不是任意聊天窗口。
+
+### 复现步骤（下次排查照这个走）
+
+1. 确认 `设置 › 微信` 顶部是 **已连接**，`接收微信任务` 为开；
+2. 打开**主微信**里的 `微信ClawBot` 私聊（不是分身、不是文件传输助手）；
+3. 发一句简单任务，例如「现在几点」；
+4. 微信应立刻回「收到，任务已登记。」；
+5. 在 ACS 抽屉里能看到 `进行中`，结束后聊天里出现答案与「做了 N 步 · N 秒」；
+6. 最终微信收到文字结果。
+
+### 两个坑（都踩过）
+
+- **手机上有两个微信**：主微信（`u0`）与分身（`u128`）。ACS 绑的是主微信，`am start` 打开微信时会弹「使用以下方式打开」让选实例；
+  选到分身就看不到那条聊天，会误判「没回」。
+- **不能用 adb 往微信输入框打字**：`input tap` 只能让微信在「按住说话 ↔ 语音」之间切换，`mInputShown` 始终 `false`，
+  键盘不弹，`input text` 也就进不去。验证时这一步必须人工在手机上打字。
+
+## 微信视频代接：为什么放弃，以及为什么微信发不了自动消息（2026-12-02 17:0x–20:1x）
+
+### 结论先说
+
+| 能力 | 结论 |
+|---|---|
+| 微信**语音**来电代接（对方听到 AI 开场白） | ✅ 可用，用户已实机确认 |
+| 微信**视频**来电代接（AI 说话） | ❌ 放弃。视频通话里对方听不到 AI |
+| 微信**视频**来电自动挂断 | ✅ 可用（点响铃页的「拒绝」） |
+| 挂断后**自动发文字**给来电人 | ❌ 做不到，微信不配合无障碍，AI 视觉操作会打错地方 |
+
+最终形态：视频来电 → **自动挂断** → 「在忙，请留言」**进剪贴板 + 弹通知**，用户两步粘贴发送。
+
+### 一、视频代接为什么不行
+
+视频接通后微信把通话放在**扬声器**上，并启用强回声消除；我们把 AI 声音放出来，
+会被它当成自己的回声从上行里扣掉，对方听到一片安静。日志里能直接看到：
+
+```
+track mode=SOFT gain=0.8 usage=1 route=2      ← 播报走扬声器
+greeting done ... speaker=true commDev=2      ← 通话也在扬声器
+```
+
+试过的组合都不行：
+
+| 尝试 | 通话音频 | 播报 | 结果 |
+|---|---|---|---|
+| 1 | 扬声器 | 扬声器 | 对方听不到（被 AEC 消掉） |
+| 2 | 扬声器 | 听筒 | 对方听不到 |
+| 3 | 听筒（强制关扬声器） | 扬声器 | 微信会把扬声器又打开，仍听不到 |
+
+语音通话之所以能用，是因为它**不走扬声器**（`speaker=false commDev=1`），AEC 弱得多，
+扬声器漏音能被麦克风收进去。视频通话没有这个条件，且微信不开放上行音频注入，
+所以这条声学耦合路线在视频场景不成立。
+
+### 二、挂断能做，发消息做不了
+
+**挂断**：响铃页的无障碍树里能看到 `拒绝 / 接听`（`wechat-window.log` 里是
+`cls=FrameLayout text=破局者1 邀请你语音通话 隐藏 拒绝 接听`），所以点「拒绝」可行：
+
+```
+decline click=true text=拒绝
+```
+
+**发消息**：微信主界面（`com.tencent.mm`）对无障碍**完全不透明**。实测 `uiautomator dump`：
+
+```
+包: com.tencent.mm
+节点数: 1   文本数: 0
+```
+
+整棵树只有一个节点、零段文本——聊天列表、搜索框、输入框、发送键**全都读不到**。
+所以「读节点 → ACTION_SET_TEXT → 点发送」这条路不存在，只能退到剪贴板。
+
+**让 AI 用视觉去发也不行**：试过用 `TaskService.start` 派任务（"在微信里给联系人「破局2」
+发一条消息"）。任务确实跑起来了（最近对话里出现「微信发消息 20:01」），但微信的搜索框和
+聊天输入框在截图里长得几乎一样，AI 把「在忙，请留言」**打进了搜索框**：
+
+- 证据：当时代码把文字填进去后，微信停在 `FTSMainUI`（搜索页），输入区就是那句留言。
+
+结论：在微信里做视觉操作发消息，成功率不可接受，且发错人代价高，**不再做自动发**。
+
+### 三、踩过的坑（下次别重复）
+
+1. **微信视频页控件是自绘的**：接通后全屏视频、控件条自动隐藏，按固定坐标点会点到画面上
+   （等于单击切换控件显隐），摄像头根本没被点到。要点摄像头必须先点屏幕中间唤出控件条。
+2. **白墙背景不能按颜色找按钮**：按白圆钮找按钮时，白墙会连成一片（实测 `run=0.55` 把整面墙
+   当成按钮）。
+3. **视频页有几帧是压暗的响铃页**：`circle-before=0.0` 说明那一帧还没画完，此时点等于乱点；
+   要先等底部绿色接听键消失再操作。
+4. **视频判定别依赖通知文字**：有时只拿到 `detail=窗口检测`，视频标记会丢；用「摄像头圆钮亮不亮」
+   或会话层的 title/detail 双保险。
+5. **视频通话默认开扬声器**：`isSpeakerphoneOn=false` 会被微信重新打开，要回读确认。
+
+### 四、当前实现位置
+
+- `WeChatCallSession.kt`：会话层判视频（`video || WeChatAnswerer.videoInviteNow()`），
+  `answerVideo=false` 时调 `WeChatVideoDecline.handle(app, prefs.videoReplyText, title)`。
+- `WeChatVideoDecline.kt`：点「拒绝」→ 等通话态退出 → 文字进剪贴板 + `WeChatCallNotifier`
+  发通知「视频来电已挂断 · 在忙，请留言（已复制，可直接粘贴）」。
+- `WeChatCallPrefs.kt`：`answerVideo` 默认 **false**（视频不代接）；`videoReplyText` 默认「在忙，请留言」。
+- 设置页：`设置 › 微信 › 来电代接` 里两个开关——「视频通话也代接」（默认关）、「代接时关闭摄像头」。
+
+### 五、怎么复查
+
+```bat
+adb shell tail -20 /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/wechat-call.log
+```
+
+视频来电应当出现：
+
+```
+session start title=破局2 detail=视频通话中
+decline click=true text=拒绝
+reply fallback=no input field clipboard=在忙，请留言
+video declined=true reply=clipboard
+```
+
+语音来电应当出现（且对方能听到 AI）：
+
+```
+answered src=VISION
+track mode=SOFT gain=0.45 usage=1 route=2
+greeting done ... speaker=false commDev=1
+```
+
+## 失败态解释化：不再弹「WX_ANSWER_UNCONFIRMED」这种码（2026-12-02 22:0x）
+
+### 为什么做
+
+这几轮排障最深的体会:大厂产品的失败态是**有解释的**,我们的失败态大多是「没反应」。
+代接失败的通知原文是:
+
+```
+AI 没能自动接听
+原因：WX_ANSWER_UNCONFIRMED，请手动接听
+```
+
+用户看不懂码,也不知道下一步点什么,等于什么都没发生。
+
+### 改了什么
+
+1. **新增 `WeChatCallMessages.kt`**:把每个结果码翻译成「发生了什么 + 下一步做什么」。
+2. **`WeChatCallService` 改用它**:失败不再拼码,成功也把「播报结果 + 记录档位」写成整句。
+3. **记住上次结果**:`WeChatCallPrefs.lastResult` 存 `ok|failed|<code>|<时间戳>`,
+   设置页 `设置 › 微信 › 来电代接` 底部新增 **「上次代接」** 一行直接显示,不用翻日志。
+4. **11 语言文案**:`wx_msg_*` / `wx_last_*` 共 21 个 key × 11 个语言目录。
+
+### 每个码现在说的人话
+
+| 结果码 | 用户看到 | 下一步 |
+|---|---|---|
+| `WX_A11Y_TREE_EMPTY` | 无障碍服务没连上 | 到「设置 › 无障碍」重新打开 ACS |
+| `WX_ANSWER_UNCONFIRMED` | 点了接听却没进入通话，微信界面可能改版 | 先手动接一次，下次沿用上次成功的接听位置 |
+| `WX_VIDEO_DECLINED` | 视频通话不代接：已挂断，「在忙，请留言」已复制 | 直接粘贴发送 |
+| `WX_VIDEO_SKIPPED` | 视频来电按设置没有代接（没有挂断） | 由你决定 |
+| `WX_SESSION_ERROR` | 代接过程出错（<异常名>） | 稍后重试 |
+| `WX_SKIPPED` | 你已自己接听，ACS 没有插手 | — |
+| 其它 | 代接失败（<码>） | 到「设置 › 微信」检查绑定与权限 |
+
+播报这一步也分三种:已向对方播报（轻音）／静音代接（对方只听到接通）／播报失败（去
+「通话设置 › AI 声音」测一次连接）。记录档位 A/B/C 也各有一句说明。
+
+### 顺带说明的两件事
+
+- **微信暂停操作**(2026-12-02 22:2x):反复自动打开微信、搜索联系人、模拟打字触发了微信限流,
+  所以先停手。要彻底不碰微信,在 `设置 › 微信` 关掉「接收微信任务」,再到 `来电代接` 关掉
+  「自动接听微信来电」;**不要解绑**——解绑后要重新扫码。
+- 本版**不含任何新的微信自动化**:之前「让 AI 去微信发消息」的路径已经删除(它会把文字打进
+  微信搜索框),现在只保留「挂断 + 剪贴板 + 通知」。
+
+### 怎么验证
+
+```bat
+# 设置页看上次结果
+adb shell settings get secure enabled_accessibility_services
+```
+
+1. 打开 `ACS › 设置 › 微信`,滑到 `来电代接` 底部,应看到「上次代接」一行;
+2. 触发一次代接失败(例如临时关掉无障碍),通知里应是整句人话而不是 `WX_` 码;
+3. 回到设置页,「上次代接」应显示「上次未成功 · 无障碍服务没连上…」。
+
+## 2026-12-04 决策:微信语音代接暂时保留、不优化
+
+**现象**:用另一个微信号打本机微信的语音通话,微信端正常响铃(能看到
+`u128 com.tencent.mm/.plugin.voip.ui.VideoActivity`),但 ACS 毫无反应:
+`wechat-detect.log` / `wechat-window.log` 没有新行,a11y-debug.log 里也没有任何
+微信事件。
+
+**原因**:这台手机上有两份微信——机主空间(`/data/user/0/com.tencent.mm`)和
+分身(`/data/user/128/com.tencent.mm`),用户实际在用的是**分身**那一份。ACS 装在
+机主空间,而无障碍服务严格按 Android 用户隔离:用户 0 的服务看不到用户 128 的窗口和
+点击事件,所以「微信来电」这个事件根本到不了 ACS。12/2 那几条成功代接记录,是微信还在
+机主空间时留下的。
+
+**决策**(用户 2026-12-04 决定):微信正在严管期,暂不优化微信代接;功能原样保留。
+
+- 开关保持:设置 › 微信 › `自动接听微信来电` 维持开启(对机主空间的微信仍然有效)
+- 不为分身单独优化;不迁微信回主空间
+- 因此当前对分身微信的实际效果是:**只读通知,不接听、不操作**——严管期反而是风险最低的状态
+
+**以后要做的时候,两条可选路线**:
+
+1. 微信迁回机主空间(推荐,顺带解决聊天记录导入):分身微信备份到电脑 → 主空间微信
+   登录同一账号 → 从电脑恢复。迁完代接立刻可用。
+2. 若必须长期用分身:`WeChatCallWatcher` 整条链路都依赖用户 0 的无障碍,得改成走
+   内置助手(shell)那条路——通知监听是跨空间生效的(`notif title=… text=语音通话中`
+   就是跨空间收到的),`input tap` 也是系统级注入、对分身窗口有效,再加助手的音频通路。
+   工作量约半天到一天,而且没有现成代码可复用。
+
+**下次验证的入口**:
+
+```bat
+adb shell tail -5 /sdcard/Android/data/com.wangzan101.mika.mod.a3/files/wechat-detect.log
+```
+
+有任何新行 = 检测链路看到微信了;没有新行 = 仍旧看不到(分身问题未解)。
+## 2026-12-04 抖音:投稿 API 已被官方下线
+
+- 官方 `douyin-open-cli` 1.0.8 的 `video upload` / `video publish` 调用返回
+  `error_code=28001056: 该能力API已下线，不再支持调用`(带 logid,服务端拒绝)。
+- 升级到 1.0.10 后这两条命令**被直接删除**,`video` 组只剩 get/list/parse/text;
+  同时 `search`、`user profile`、`comment create/reply` 也没了 —— 1.0.10 是一次大面积砍能力。
+- 因此:`/video/publish` 桥接口保留但会返回 `{retired:true}`,ACS 会如实告诉用户"API 发不了"。
+- 已回退安装 1.0.8(读能力更全):`install.ps1 -Force` 装的是最新版,1.0.8 需要从
+  `https://lf-aihub.douyinpic.com/obj/developer/douyin-open-cli/douyin-open-cli-1.0.8-windows-amd64.zip` 取。
+- 想在抖音上"自动发作品",现在只剩 App 内自动化(手动录制 → 回放)。这是平台行为,不是我们的 bug。
+## 2026-12-04 抖音:不用电脑的自动发布(已跑通)
+
+API 投稿下线后,改走抖音官方的分享入口 + 无障碍操作,全程在手机上:
+
+1. `DouyinSharePublish`:把视频用 ACTION_SEND(FileProvider content://)交给抖音
+   → 抖音自己的 `share.OpenPlatformShareRealActivity` 打开编辑页(视频已带上);
+2. `DouyinAppPublish`:等「下一步」并点 → 等发布页 → 用无障碍 ACTION_SET_TEXT 填标题
+   → 点「发作品」→ 等界面离开发布页作为提交成功信号。
+
+稳定性做法:先退出抖音避免残留页面;每步按**文字**找控件(不用盲坐标);找不到就重试一次分享;
+文本输入优先无障碍 SET_TEXT(能输中文);测试入口见 MacroTestReceiver 的 `apppublish`。
+
+实测(真号,2026-12-04 23:11):
+  step1 share → step2 下一步 → step3 发布页 → step4 setText ok=true
+  → step5 tap 发作品 → step6 left=true,共 17 秒;
+  抖音「我」页显示该作品,详情页标「建筑守望者 · 1分钟前 · 测试视频」,可见性公开。
+## 2026-12-04 抖音:App 内"只导航不删除"的尝试与结论
+
+目标:让 ACS 只把页面摆好(我 → 作品),删除由人来点。
+
+实测结论:在这台机器的抖音版本上,**外部驱动底部导航不可靠**:
+- adb `input tap` 点底部「我」被视频页吞掉(一直留在信息流);
+- 改成无障碍 `taps()` 后仍然不稳:有时落了空,有时把 App 顶到启动器/抽屉;
+- 根因:抖音底部导航是自绘视图,无障碍树里**不暴露文字节点**;而 `displayMetrics`
+  去掉系统栏(2196)、无障碍根节点可能只是个小窗(986),比例定位算出的 y 全都不对。
+  用 `WindowManager.currentWindowMetrics` 能拿到 1080x2400,`taps` 也点得中,
+  但整个流程依赖"当前前台就是抖音 + 没有系统弹层",实测多次跑偏。
+
+因此:**删除作品不做自动化**,留给人手动点(打开作品 → ⋯ → 删除作品 → 确认)。
+`DouyinDeleteWork`(带"描述必须含关键词才删"的保护)保留在代码里但**未挂任何工具**,避免误触发;
+`MacroTestReceiver` 里的 `openworks`/`delwork`/`tapx` 只是 shell 调试入口。
+---
+
+## 抖音:一键全流程(2026-12-05 真机验证完毕)
+
+一条命令把日常动作跑完:`pipeline --es video <id> --es max <关注数> --es text <文案> --es limit <条数>`
+
+四步全部真机验证:
+
+| 步骤 | 验证证据 |
+|---|---|
+| 采集 | 采 12/20 条,质量闸报"有料 1/12(8%) —— 这条评论没料,换一条" |
+| 关注候选 | 仙桃 已关注(xiantao83632D)、太阳东升 已关注(hgl1234561ingD) |
+| 点赞 | 真机点中红心(第二次跑时如实报"这条已经赞过了") |
+| 评论 | 画面确认:「建筑守望者 我:原来斗拱是一层层叠出来的,长见识了 刚刚」,评论数 1849 → 1850,只发了一条 |
+
+设计要点:
+
+- **任一步失败不阻断后续**。采集质量差(5%)仍继续挖候选;点赞失败(已赞过)不影响评论。
+  半途而废比全盘放弃更糟。
+- 搜索用 deeplink:`snssdk1128://search?keyword=xxx`,绕掉"点放大镜 → 打字 → 点建议行"四步
+  —— 实测搜索框旁的「搜索」按钮点了不出结果,必须点建议行,而建议行图标会被 OCR 认成 Q。
+- 结果页 tab 会合并成一行「综合用户视频商品直播音乐」,要按 tab 序号算横向位置,否则点到「视频」。
+- 关注按钮不是资料卡上的「2813 关注」,是红色长条「关注/＋关注」(不带数字);点错会跳进对方的关注列表。
+- 身份靠**抖音号**核对,不靠昵称(昵称会被 OCR 认花:「甄洁」→「立甄洁」),并且只取字母数字、
+  允许前缀包含(OCR 会在末尾多吃一个字符:CHAROTTE11 → CHAROTTE110)。
+- 选结果行优先**精确同名**,没有才退回"包含"(否则会关注到「甄洁有🍓」而不是「甄洁」)。
+
+做不到的(已反复验证):
+
+- 别人的视频列表:主页作品格无障碍读不到,也拿不到视频 id → 点赞/评论仍需**给链接**;
+- 盲点游走采评论:点进去的视频评论区打不开(节点、比例位、输入框三种都试过);
+- 删作品/删评论:无障碍拿不到勾选框,删除留人工。
+---
+
+## 小红书可行性核查(2026-12-05,真机 com.xingin.xhs 9.57.0)
+
+用抖音那套方法逐项验证,结论:**小红书更适合自动化,几乎每一步都能靠无障碍节点完成**,
+不需要抖音那些补丁(OCR 认字、像素判红心、tab 位置换算、抖音号容错)。
+
+### 能用节点直接读到的(真机证据)
+
+| 位置 | 读到的内容 |
+|---|---|
+| 首页 | 底部导航 首页/市集/发布/消息/我(desc+text 都有);顶部 tab 关注/发现/城市 + 搜索 |
+| 笔记详情 | 作者 `Tipo`、`关注` 按钮、`共 78 条评论`、**每条评论的用户名/正文/「4小时前 湖北 回复」分开成节点** |
+| 笔记详情底部 | `点赞 611` / `收藏 171` / `评论 78` / `评论框` / `说点什么...` |
+| 主页 | `小红书号：95015979787`、`IP: 日本`、`227关注`、`316粉丝`、`2.1万获赞与收藏`、简介、`发私信`、`关注` |
+| 主页笔记卡片 | **content-desc 里直接带标题、作者、点赞数**:`笔记,🔥鲜为人知！…,来自Tipo,611赞` |
+| 搜索结果 | tab `综合/最新/用户/商品/全部`;用户行:`古建筑大师兄` + `粉丝 9.7万` + `小红书号：969856304` + `关注` |
+
+### 与抖音的关键差异
+
+| 环节 | 抖音 | 小红书 |
+|---|---|---|
+| 点赞状态 | 读不到,要截图判红色像素 | **`点赞 5` → 点后 `已点赞6`,直接可读** |
+| 关注按钮 | 资料卡上有「2813关注」干扰,要按几何认 | `关注` 单独一个 text 节点,旁边独立的 desc |
+| 身份核对 | 昵称 OCR 会认花,只能靠抖音号 | 主页直接给 `小红书号：xxx`,搜索结果行也给 |
+| 搜索结果用户行 | 无障碍树几乎是空的,全靠 OCR | 名字/粉丝数/小红书号/关注 全是节点 |
+| 评论 | 只能读节点,点击被行吃掉 | 用户名和正文分开,用户名可点 |
+| 首页导航 | 底部导航节点不暴露 | 底部导航 desc+text 都有 |
+
+### 这次实测的动作
+
+- 点开笔记 → 详情页:读到底部 `点赞 5 / 收藏 3 / 评论 1`
+- 点「点赞」→ desc 变 `已点赞6`;**再点一次已还原成 `点赞5`**(没留痕迹)
+- 点「评论框」→ 出现输入框 `有话要说，快来评论` 和 `发送` 按钮(没真的发,避免公开发布)
+- deeplink:`xhsdiscover://search/result?keyword=<词>` 直达 `GlobalSearchActivity` 搜索结果页
+  (`xhsdiscover://search?keyword=` 只回首页,不生效)
+
+### 还缺的信息(下次要验)
+
+1. **笔记数读不到**:主页只有 关注/粉丝/获赞与收藏,没有"共 N 篇笔记"。
+   → 新作品追踪改成**比对最新笔记标题**(卡片 desc 里就有标题和点赞数),这比数数更准。
+2. 用户主页的 deeplink 未知(只有小红书号,没有 user_id)→ 仍走"搜索→用户 tab→点行"。
+3. 评论滚动采集没跑长列表(只看了首屏 6 条的结构)。
+4. 无痕/风控:小红书对点赞/关注/评论频率更敏感,节奏要比抖音更保守。
+
+### 判断
+
+**值得做,而且能比抖音做得更稳。** 抖音那套里最费劲的三件事(OCR 认字、像素判状态、坐标换算)
+在小红书上都可以直接省掉;剩下的工作量主要是页面导航 + 节奏控制。
+## 小红书实现进度(2026-12-05 夜)
+
+代码:`Xhs.kt`(底座)/`XhsFlow.kt`(主页·采评论·关注·点赞·评论)/`XhsPipeline.kt`(一键)。
+入口:`xhs --es action profile|collect|follow|like|comment|pipeline --es name <作者> --es text <文案> --ei limit <条数>`
+
+### 真机已验通(3/5)
+
+| 动作 | 结果 |
+|---|---|
+| 打开某人主页 | `古建筑大师兄 号=969856304 笔记卡=4 总数=16`;首条标题与 3959 赞都读到 |
+| 采评论 | 评论 189 条那条笔记,`采 12 条,有料 10/12(83%)`;样例:六月「今天下午刚去了 善化寺 ,震撼」 |
+| 关注 | `已关注「古建筑大师兄」`;XML 复核按钮变「已关注」 |
+
+### 待验(手机掉线中断)
+
+- 点赞:图文笔记有 `点赞 611`→`已点赞6` 节点;但**视频笔记底部那排是自绘的,只有收藏和评论有 desc,点赞没有**,
+  已加兜底(按 0.56W/0.925H 点心脏 + 红色像素占比判断),尚未真机跑过。
+- 评论:输入框 `有话要说,快来评论` 和 `发送` 按钮都已确认存在,尚未真发。
+
+### 踩到并修掉的坑
+
+1. **`a11y.taps()` 在小红书上会卡住不回调**(抖音是偶发,这里必现)→ 全部改成节点 ACTION_CLICK(往可点祖先找)。
+2. 主页笔记卡片是懒加载:进主页后要**等最多 9 秒**才出现,否则读到 0 条。
+3. 卡片 desc 前缀有**两种**:`笔记,…`(图文)和 `视频,…`(视频笔记),只认前者会漏掉整个视频类账号。
+4. 主页还能读到 `N条原创内容`(作品总数),比抖音只能数作品更好用。
+5. 评论区默认收起,必须**先点「评论 N」**才读得到。
+6. gradle 的 `lintVitalAcs3` 会偶发报 "MainActivity must extend android.app.Activity" 误判,
+   构建时用 `-x lintVitalAcs3` 绕开(不影响产物)。
+### 小红书 5/5 真机验证完毕(2026-12-05 23:10)
+
+| 动作 | 真机证据 |
+|---|---|
+| 主页 | `古建筑大师兄 号=969856304 笔记卡=4 总数=16` |
+| 采评论 | `采 20 条,有料 12/20(60%)`;另一条笔记 `6/6(100%)` |
+| 关注 | `已关注「古建筑大师兄」`(XML 复核按钮变已关注) |
+| 点赞 | `heart=(479,2220) box=327 fav=632 pixel 0.00 → 0.28` 成功;再跑一次正确跳过(`已经是红心了,没重复点`) |
+| 评论 | `评论成功:「这段航拍太震撼了,长知识」`;笔记评论数 189 → **190** |
+| 每日日报 | `日报已写:xhs-daily-2026-12-05.md`,内容含主页/笔记/点赞/采集四段 |
+
+三个关键修正:
+
+1. **点赞位置不能用固定比例**。视频笔记底部那排是自绘的、点赞没有节点;
+   用「输入框右边缘 + 收藏左边缘」的中点推算(实测 box=327 / fav=632 → heart=479),
+   再用红色像素占比判断状态。固定 0.56W 会点到别的地方(同一个人的两条笔记位置差 100+ 像素)。
+2. **已经是红心绝不能再点**:小红书第二次点是取消赞,实测把已经赞过的又取消了。
+   所以先量像素,`> 0.05` 直接返回「没重复点」。
+3. **评论框有三种形态**:收起时「说点什么…」、输入面板里「有话要说,快来评论」、或 EditText 本身;
+   依次尝试,否则在评论面板打开时会误报「没找到评论框」。
+### 评论按「内容」生成(取代固定文案轮换)
+
+固定文案(哪怕两三条轮换)读起来像机器人,还会和内容对不上 —— 有人发佛塔、有人发城墙,同一句就露馅。
+现在改成:打开笔记后先抓 **标题 + 正文 + 两条已有评论(只为对齐语气)**,
+交给应用里已配好的模型写一句**具体到这条内容**的评论。
+
+真机实测:
+```
+xhs comment-writer: 生成评论:看这辽金时期的斗拱结构,感觉老祖宗的审美真是绝了。(模型 agnes-3.0-flash)
+【评论】评论成功:「看这辽金时期的斗拱结构,感觉老祖宗的审美真是绝了。」
+```
+
+约束(写死,防止跑偏):
+- 8~30 字、一口气、不分行;
+- 必须具体到内容(画面/信息/做法),不许放之四海而皆准;
+- 禁词:求关注/互赞/互关/私信/加我/链接/课程/带货/学习了/太美了;
+- 不许抄已有评论;只有表情也判不合格;
+- **模型不可用/30 秒超时/输出不合规 → 今天就不发评论**,绝不硬发。
+
+实现:`XhsCommentWriter` 走 `ProviderStore.get(ctx).modelFor(ModelRole.Main) + ChatModel.complete`,
+零额外依赖(用的是应用里已经配好的模型)。
+### 抖音也换成内容生成:现状(2026-12-06 00:15)
+
+统一成 `CommentWriter`(抖音/小红书共用),按内容生成。
+但**抖音这条路目前不可靠**,如实记录:
+
+1. **文案来源太脏**:抖音视频页无障碍基本是空的,只能整屏 OCR。
+   实测同一条《飞檐斗拱》视频连续三次 OCR 出来的"正文"分别是:
+   `疑似使用了 AI 生成技术 / 飞橋斗拱,一砖一瓦皆是东方风`、
+   `可进入"设置">"隐私">"其他隐私设置"关闭应用自动跳转提醒`(系统弹窗)、
+   `慶)。除花板凹族饰,多房的刻,`(纯噪声)。
+   已经加了 `looksLikeCaption`(中文占比 ≥60%、排除平台提示语与行首图标)
+   和"干净中文 <12 字就不生成"的闸门,但**源数据本身不稳定**。
+2. **模型偶发超时**:同一模型(agnes-3.0-flash)在小红书上 3~5 秒返回,
+   在抖音这条链路里连续两次 60 秒无响应(已补异常日志)。
+
+因此:
+- **小红书** = 按内容生成(真机验证,发出过「看这辽金时期的斗拱结构…」);
+- **抖音** = 继续用配置里的固定文案(每天 20:00 那条),
+  内容生成只作为"没配文案"时的兜底,且文案太脏/模型失败就**今天不发**。
+### 抖音文案抓取修好了(2026-12-06 09:41 真机)
+
+昨天「按最长行」猜文案会抓到平台提示语。今天看清了视频页的真实布局:
+
+```
+@国翠儿 · 09月14日            ← 锚点
+飞檐斗拱,一砖一瓦皆是东方风骨。…   ← 正文在锚点正下方、左侧一栏
+疑似使用了 AI 生成技术,请谨慎甄别 >   ← 提示语在正文下面
+相关搜索·一巡
+```
+
+改成**按位置取**(用 OCR 返回的行坐标,不再靠长度猜):
+找到 `@` 那行的 y → 取它下方 ~140 个单位(≈330px)、左侧 x<700 的所有行 → 按 y 拼起来 → 过滤提示语/UI。
+
+真机结果:
+```
+douyin video-text: author=国翠儿,09月14日 anchorY=699 caption=飞檐斗拱,一砖一瓦皆是东方风
+```
+抓到的是真文案。
+
+顺带确认一件以前没敢下结论的事:**抖音视频页永远在播放,`uiautomator dump` 永远拿不到 idle 状态**
+(`ERROR: could not get idle state` 连续三次),所以只能用无障碍/OCR,这也是它比小红书难做的根本原因。
+
+### 新发现的拦路虎:模型额度用完
+
+```
+douyin comment-writer: 模型没在 60 秒内返回或报错(QuotaExceeded: 额度已用完),放弃
+```
+
+这也解释了昨天夜里那两次 60 秒超时 —— 不是网络,是**额度**。
+现在两个平台的"按内容评论"都会在额度耗尽时**自动跳过**(宁可不发),不会退化成套模板。
+
+### 单元测试 + 一个真 bug
+
+新增 `CommentWriterTest`(7 个用例)覆盖评论闸门。第一次跑就抓到一个 bug:
+`[笑哭R][笑哭R][笑哭R]` 这种"表情代码 + 字母"因为含字母而通过了长度检查。
+改成先剥掉 `[...]` 表情代码和 emoji,再要求**至少 4 个中文**,现在全绿。
+### 额度恢复后复测(2026-12-06 10:01)
+
+充值后模型恢复正常(3~5 秒返回)。抖音按内容生成的**最终真机结果**:
+
+```
+douyin video-text: author=国翠儿09月14日 anchorY=704 caption=飞檐斗拱,一砖一瓦皆是东方风
+douyin comment-writer: 生成评论:飞檐斗拱的线条感真绝,一砖一瓦把东方风骨刻得明明白白,隔着屏幕都感觉到那份沉稳。
+```
+
+复测中还抓到一个必须堵的口子:**没有 `@` 锚点时不能生成**。
+有一次 OCR 全乱(anchorY=-1),模型拿着噪声写出「你这字体编码乱码吧,看着脑仁疼」——
+虽然好笑,但这是绝不能发出去的内容。现在:
+- `videoText` 找不到 `@` 锚点直接返回 null(以前会"猜一段最像正文的");
+- 流水线见到 null 就跳过评论,并写明「文案不可靠(有锚点=false),今天不发」。
+
+另外把**抖音每日任务的固定文案清空**了(`text=""`),所以从今晚 20:00 起,
+抖音也是按视频内容生成评论;生成不出来就不发,不会退回去用老话术。
+### 抖音号容错:已验证(2026-12-06 10:05)
+
+```
+douyin track: 太阳东升 作品 398 (上次 398) id=hgl1234561ingD
+```
+
+之前这一行是 `抖音号不一致(hgl1234561ingD vs hgl123456|ing),当成没打开` —— OCR 把 `1` 读成 `|` 又少了一个字符。
+长号允许 2 字符误差后正常识别。
+
+### 同时发现:搜索这条路只稳一半
+
+同一轮 4 个账号:甄洁 ✅、太阳东升 ✅、国翠儿 ❌、仙桃 ❌(都是"没能打开主页")。
+搜索 → 用户 tab → 找行 这条链路约 50% 会失败(OCR 读到的行数忽多忽少,tab 有时切错)。
+
+所以加了捷径:关注名单里的人本来就在「我 → 关注列表」里,直接点进去读作品数。
+**但今晚这轮没跑起来** —— `关注列表可用=false`,即 `openList()` 打不开
+(它现在按固定比例点「关注」数字 (0.405, 0.292),布局一变就点空)。
+代码已加但生效与否取决于 openList 修好;失败时自动退回搜索老路,不影响正确性。
+### 追踪链路修到 4/4(2026-12-06 10:25 真机)
+
+之前一轮 4 个账号只成功 2 个,甚至 0 个。三个原因、三个修法:
+
+1. **页面可能停在别人主页/视频详情**,那里没有底部导航,`找『我』命中 0`,后面全崩。
+   → 新增 `DouyinNav.goHome()`:回首页原语(找底部导航 → 按返回最多 3 次 → 兜底拉起主界面),
+     关注列表和搜索两条路都先回首页。
+2. **「关注」数字按固定比例点**(0.405, 0.292),主页一改版就点空。
+   → 改成 OCR 找统计行(「2604.2万获赞438关注174.7万粉丝」),
+     按「关注」在这行里的字符位置折算横坐标。实测 `统计行[获赞 互关 关注 粉丝] 点(407,726)`,一点就进。
+3. **主页判据里的正则写错了**:`Regex("作品\\\\s*\\\\d")` 是四重反斜杠,
+   在 Kotlin 里变成"匹配字面 \s",**这条判据从来没生效过**。
+   → 修正为 `Regex("作品\\s*\\d")`;另外判据加「获赞/荻赞」(只有主页有),
+     粉丝判据容忍 OCR 把「174.7万粉丝」读成「174.7万丝」。
+
+修后真机结果:
+```
+douyin openList: 统计行[获赞 互关 关注 粉丝] 点(407,726)
+douyin track: 太阳东升 走关注列表进入 ok id=hgl1234561ingD
+douyin track: 太阳东升 作品 398 (上次 398) id=hgl1234561ingD
+关注名单追踪:查了 4 个,没有新作品
+· 国翠儿:没有新作品(96)
+· 甄洁:没有新作品(129)
+· 太阳东升:没有新作品(398)
+· 仙桃:没有新作品(1326)
+```
+
+4/4 全部读到,而且 3 个是走关注列表进去的(比搜索快且稳)。
+### 「关注」这一步改成关注列表核对(2026-12-06 10:53)
+
+前提说清:**关注列表里都是已关注的人**,所以"关注"这个动作只能靠搜索找到陌生人;
+能走关注列表的是**验证**。改法:
+
+1. 开跑前先读关注列表:已经在里面的人直接跳过(省时间、少一次失败机会)。
+2. 关完后回关注列表核对:搜索说"已关注"不算数,**列表里有才算**;
+   列表里没有的,结果里标 `[关注列表未确认]` 并按"没关注"算。
+3. 读到的列表要**连续 3 次人数相同**才算稳定。
+
+改的过程中又踩到三个坑:
+
+- `openList()` 的成功判据是"读到任意整行 desc",在**自己主页**上就把「私密作品」当成一个人读出来了
+  → 改成必须出现「我的关注」标题。
+- `readPeople` 用 `contains("作品")` 过滤界面行,把「太阳东升,3个作品未看」「甄洁,8个作品未看」全误杀,
+  9 个人只读出 1 个 → 改成**精确匹配**界面词。
+- 列表懒加载:只等两次读数相同会读到半截(9 人只拿 5 人)→ 改成连续 3 次相同。
+
+修后真机:
+```
+douyin following: rounds=4 people=9      ← 之前是 1
+关注 9 人:仙桃 / 太阳东升 / 甄洁 / 布可星球博物世界 / 国翠儿 / 拾一🌱 / 小糯糯 / 小志 …
+
+douyin follow-candidates: 关注列表当前 5 人:仙桃,太阳东升,甄洁,布可星球博物世界,国翠儿
+douyin follow-candidates: 甄洁 已在关注列表,跳过
+```
+## ACS:技能模型(只读展示,2026-12-06)
+
+**问题**:ACS 的模型选择只有全局一层(我的 → 设置 → AI 引擎,按用途选),
+技能没有独立模型层级;而电脑上的 `xin-liuhe-jineng` 支持「按角色选模型 + 继承 + 可关掉」。
+手机上完全看不到那个技能到底用了什么模型。
+
+**做法(只读展示,不动 ACS 调用行为)**:
+1. 电脑:`llm.py export` 把 roles 表导出成 `skill-models.json`(含 configured/resolved/status);
+2. `adb push` 到 `files/skill-models.json`;
+3. ACS:`我的 → 设置 → AI 引擎` 最下面多一块「技能模型」,原样显示。
+
+真机证据(2026-12-06 11:32):
+```
+技能模型
+  新澳六合 23 码（电脑版）
+  xin-liuhe-jineng · 导出 2026-12-06 11:29
+  主模型 · 写叙述　配置 deepseek      → deepseek / deepseek-chat
+  轻量模型 · 短问答　配置 same_as_main → deepseek / deepseek-chat
+  看图模型 · 本技能不用　配置 off      → 不用
+```
+缺文件时(把 json 移走验证过)显示:「还没有技能模型表 / 在电脑上运行：llm.py export,然后把
+skill-models.json 推到这台手机的 …/files/ 下」——不报错、不影响其它设置。
+
+实现:`ui/SkillModelsSection.kt`(新增,读 json + 渲染),在 `ui/ModelSetupScreen.kt`
+的非上手分支里插在 ProvidersSection 之后。
+注意:Compose 的 a11y 文本坐标和实际渲染位置偏移约 600px,真机点按要用截图坐标,
+不能用 uiautomator dump 的 y。
+### 技能模型表「为空」的修复(2026-12-06 11:40)
+
+现象:电脑侧文件已经推到手机,ACS 里仍显示「还没有技能模型表」,必须杀进程才刷新。
+
+根因:`remember(context)` 把首次读到的空快照缓存住了 —— 文件是**后补**进来的,
+页面重组合也不会重读。
+
+三处修改:
+1. **回到前台自动重读**:`DisposableEffect` + `ON_RESUME` 触发 `tick++`,`LaunchedEffect(tick)` 重读;
+   页面上另加「刷新 / 重新读取」按钮(空状态也有)。
+2. **多路径查找**(按优先):外部 `files/skill-models.json` → 内部 `filesDir/skill-models.json` → `files/sandbox/skills/skill-models.json`。
+3. **空状态可诊断**:列出每条候选路径的存在与否 + 大小 + 修改时间,并给出 `llm.py export` 的提示。
+
+真机验证:把 json 移走 → 点「重新读取」→ 立刻变空状态并列出 3 条 ✗ 路径;放回 → 再点 → 表格恢复,全程没重启 App。
+
+配套优化(电脑侧):`llm.py export --push` 导完直接 adb push 到手机
+(默认读 `QMX_ADB` / `QMX_ADB_SERIAL`,可 `--serial` 指定),成功后提示去 ACS 点「刷新」。
+### 出号口径统一到电脑版(2026-12-06)
+
+**问题**:手机 ACS 的 mark-six-m23 与电脑 xin-liuhe-jineng 同一期出不同的号。
+- 电脑 `M23-HOT-120-20261128`:窗口 120 期,**等权计数**,热度降序、同热度取号码小者,只用目标期之前的数据。
+- 手机 `M23-DATA-v1`:窗口 120 期,**加权**(近 30 期 ×1.0 / 31–60 ×0.5 / 61–120 ×0.25),同分**按遗漏久优先**,还带"冷尾回避"输出。
+- 实测 2026340 期:两者只重合 19/23(PC 独有 05 19 23 29;ACS 独有 15 31 33 45)。
+- 另有一处自相矛盾:SKILL.md 说"热榜是票、冻结只作对照",而 `pick` 默认吐的是冻结 23 码。
+
+**改法(口径统一到电脑版)**:
+1. `m23data.py score()`:改为等权计数;`cmd_combo` 排序改为 `(-freq, 号码小者)`;删掉冷尾回避。
+2. `combo` 增加 `--period`:按目标期截断,严格的"只用之前的数据"(消除前视)。
+3. `m23.py pick`:默认走热榜(`--rule hot`),`--rule frozen` 保留做对照;输出带 basis + 同生肖分布。
+4. `settle`/`bill` 改用 `picks.jsonl` 里**该期最后一条**出码记录(不是冻结集合),
+   没有记录才退回冻结并明确标注。
+5. SKILL.md 规则号、出码步骤、21:06 流程全部改成热榜口径。
+6. 新增 `scripts/selftest.py`:9 项口径检查 + 5 个期号与电脑版逐期对齐(夹具取自 PC),共 19 项。
+
+**真机验证**:三/五个期号逐期一致(same=True),冻结集合、金额(230/240/-230/-9.39)、46.94%、
+8=猪 10=鸡 全部通过;19 通过 / 0 失败。
+
+**坑**:在仓库里跑技能脚本会生成 `scripts/__pycache__/*.pyc`,`:core:knowledgeIndex` 会因此失败
+("编译时间戳找不到源")——跑完要删 `__pycache__`(已在 .gitignore 里)。
+### 生肖三层 + 纪律检查补齐(2026-12-06)
+
+手机版原来只有出号/结算/统计,缺电脑版的生肖三层和 guard-check。新增 `scripts/m23zodiac.py`
+(与电脑版同口径,**照抄** b21_zodiac_pick.s4_score 的公式,不重新发明):
+
+| 命令 | 作用 | 与电脑版对照 |
+|---|---|---|
+| `map` | 12 肖归属表 | 马 5 码、8=猪、10=鸡、合计 49 ✅ |
+| `audit [--codes]` | 配额审计(buy/bought/missed/coverage_pct) | 同一组 23 码,12 肖买码数与号码逐个一致 ✅ |
+| `s4 [--period]` | S4 压力分 top3 | 12 个肖分数逐一到 1e-4(兔 .7355 虎 .4723 鸡 .4533 …) ✅ |
+| `cover --top3` | top3 覆盖体检(covered/gaps/advice) | covered 与 gaps 一致 ✅ |
+| `guard --request` | 五类红线:加仓/补投/改号/预测/单肖 | 同一句话触发类型完全一致 ✅ |
+
+字段名也按电脑版对齐(`by_zodiac`/`buy`/`bought`、`covered`/`gaps`/`advice`),免得两边提示词各写一套。
+
+**自检扩到 35 项**:`scripts/selftest.py --dir <含 draws.json 的目录>`
+- A 段 9 项:冻结集合、金额 230/240/−230/−9.39、46.94%、8=猪 10=鸡
+- B 段 10 项:5 个期号与电脑版逐期对齐
+- C 段 16 项:生肖表 4 项 + S4 2 项 + 审计 2 项 + 覆盖 2 项 + 纪律 6 项
+结果:**35 通过 / 0 失败**。
+
+**遗留**:纪律词表里没有"换成/换掉/另选",所以「换成另外几个号」这类说法会被放过
+(电脑版同样放过)。要扩词表得两边一起改,单独改一边会造成行为不一致——已写进 SKILL.md 提醒。
+
+## ACS-8 零设置 AI 接听构建（2026-12-17）
+
+需求：手机只有流量、没有 Wi‑Fi/电脑时，安装 ACS-8 后不再逐项点设置，直接能自动接听。
+
+已做：
+
+- `AUTO_CALL_SETUP` 构建字段只在 ACS-8 打开（ACS-9/10 继承）。
+- 首次启动 `AutoCallSetup.ensure()` 自动打开 AI 电话开关、自动接听、音频确认、
+  后台待命授权，并写入 `audio_confirmed` / `standby_authorized_by_user`。
+- 跳过模型/手机操作上手页；手机操作不再作为 ACS-8 的前置步骤。
+- `AcousticAnswer` 增加不依赖内置 shell 的本地 AI 音频路径：
+  麦克风采扬声器外放的对方声音，`AudioTrack` 播 AI 的声音，`CallPcmBridge`
+  接火山实时语音。没有 shell 时使用；有 shell 且主链路 `autoAnswerReady` 时
+  主动让给系统通话音频链路。
+- **后续验证（2026-12-17）**：本地免提路径只能让手机本机听到 AI，普通 App 无法把
+  音频写进蜂窝通话上行，对方听不到。因此 ACS-8 不再自动启用 `AcousticAnswer`，
+  自动接听只走 shell 助手的主链路；没有助手时不静音自动接。
+- 修复 helper 自动重连：USB 启动脚本不再额外拉一个使用旧口令的外部 supervisor，
+  只保留助手自身用新口令的守夜。实测在关闭 Wi-Fi、手机流量下，杀掉 helper 后
+  数秒内重新拉起并重新交接，App 的 `CallStandbyService` 保持运行。
+- 一次性 USB 启动流程：`tools/setup-acs8-usb.bat`（调用同名 `.ps1`）自动安装/更新、
+  授权限、清理旧 helper、打开 App、执行 `usb-start.sh` 并校验 helper 与
+  `CallStandbyService`。已验证 HONOR 70 上执行成功。
+- 首次打开只弹一次 Android 运行时权限申请（电话/通话记录/录音/通知）。
+  这是系统权限，普通 APK 不能替用户点“允许”。
+
+**限制**：
+
+- 本地免提路径音质低于系统通话音频，依赖回声消除；未在 HONOR 70 真机上验证。
+- Android 不能静默授予 `ANSWER_PHONE_CALLS`、`RECORD_AUDIO`、`POST_NOTIFICATIONS`；
+  用户必须点一次允许。
+- 荣耀/厂商后台管控可能杀掉前台服务；仍需要系统允许后台运行/自启动，无法用普通 APK 强制。
+- 没有内置 shell 时，ACS 的高级手机操作能力仍不可用；本改法只解决 AI 自动接听。
+- APK 版本沿用 3.26-acs8，包名 `com.wangzan101.mika.mod.a8`，签名与 ACS-6 一致。
+
+产物：`C:\Users\Administrator\Desktop\ACS-8-3.26-arm64-auto.apk`
+
+## ACS-8 自媒体运营技能（aitoearn，2026-12-18）
+
+需求：把 DSH 插件 `dsh-plugin-aitoearn` 的能力优化后植入 ACS-8，生成一个随包的自媒体运营技能。
+
+做法：
+
+- 新增内置技能 `core/src/main/resources/skills/aitoearn/`：`SKILL.md` 按 ACS 五段式写法压缩入口与路由；详细 MCP 工作流、发布纪律、图片/视频生成规则放进 `references/`。
+- 把插件的 OAuth + MCP 客户端移植成沙箱脚本 `scripts/aitoearn.mjs`（Node，随包 `scripts/manifest.json` 标记 `apk:nodejs` + `net`），依赖模块放在 `vendor/`（`oauth.mjs`、`mcp.mjs`）。
+- 针对 ACS 做了优化：`login` 与 `login poll` 拆开，避免脚本调用等待用户授权；设备码流程优先，没有设备码时用授权码 + PKCE 手工回填回调 URL（`login complete`）；令牌保存在沙箱 HOME 的 `~/.aitoearn/oauth.json`（0600），所有命令与错误都不打印令牌；`status` / `tools` / `tools --name` / `call` 都输出 JSON，工具结果保留原文交付 URL。
+- 支持中国版 `cn`（aitoearn.cn）与海外版 `ai`（aitoearn.ai），两站授权隔离；工具按当前连接动态发现，保留异步任务、矩阵发布、DramaBox、任务广场与推广、内容安全与「我的频道」「积分」等口径。
+- 同步事项：`BundledKnowledgeTest` 技能计数 23→17（此前删除七个随包技能后测试未更新），`BundledScriptsSmokeTest` 与新增 `AitoEarnScriptTest` 覆盖新脚本；README 生成段用 `./gradlew updateReadme` 重新生成。
+
+（原插件安装目录只读备份不动；ACS-8/ACS-6/ACS-9/ACS-10 共享 core 资源，因此该技能会随这些构建一起打包。）
+
+## ACS-8管理员版（2026-12-18）
+
+需求：重新生成 ACS-8 管理员版本，全部权限放开，把 ACS-3 中全部技能与管理员权限写入，作为管理员特权使用。
+
+- 新增 `acs8admin` 构建：包名 `.a8admin`、应用名「ACS-8管理员版」，继承 ACS-8 的自动接听、签名、R8 与内置 Key。
+- 管理员特权：`ADMIN_BYPASS=true`、`ADMIN_CODE_GENERATOR=true`、内嵌 `ADMIN_LICENSE_KEY` 私钥；关闭 `HARDENED`，清空 `EXPECTED_SIGNER_SHA256`，导出调试/测试入口。
+- 新增 `ADMIN_ALL_ACCESS=true`（仅管理员版）：FeatureFlags 的 `selfConfig`/`selfOperate`/`degradedScreen`/`pipOperate`/`externalSchedule`/`proactive` 默认开启，`ApprovalStore` 默认自主执行。
+- 恢复 7 个 ACS-3 技能到 core 资源，共 24 个技能（含 aitoearn）。新增 `BuildSkills` 按 `BUILTIN_SKILLS_PRUNED` 过滤：普通 ACS-6/8/9/10 仍只展示 17 个，ACS-3 与管理员版展示全部 24 个；`SkillsSync` 的沙箱文件与技能界面/模型目录统一走它。
+- 修复恢复后的 mark-six-m23 技能文档里对不存在脚本的引用；知识索引、脚本清单测试、提示词/循环快照同步更新。
+
+## ACS-8管理员版预置 ACS-3 模型（2026-12-18 11:50）
+
+- 新增 `ACS3_MODELS_SEED=true`（仅 acs8admin）与 `ACS3_AGNES_API_KEY`（读取本机不版本的 `acs3.properties`，缺省回退 `agnes.properties`）。
+- 新增 `BuiltInAcs3Models.ensure`：首次启动（无服务商且无主模型、标记文件不存在）写入 ACS-3 的 AGNES 服务商（8 个模型）与 5 个用途：主/看图 `agnes-3.0-flash`、轻量 `agnes-2.5-flash`、生图 `agnes-image-2.5-flash`、生视频 `agnes-video-2.5-flash`；主/看图模型 `vision=true`、上下文 64K、工具调用可用。标记文件 `files/settings/builtin-acs3-models.seeded` 防回填。
+- 语音转文字沿用构建内置 `STREAMING_VOICE_API_KEY`（豆包流式识别自动配置）。
+- 产物：`C:\Users\Administrator\Desktop\ACS-8管理员版-3.26-arm64.apk`（97,483,905 字节，SHA-256 `3457949a3b64f661b0ae6bffd970076ffca91f4dd314b3a3f259878e178c9302`）。仅管理员自用，不可分发给普通用户。
+## 自媒体技能全面重写（self-media，2026-12-18 12:20）
+
+需求：对 dsh-plugin-aitoearn 技能全面逆向重写，用 ACS 配置的模型适配，用自己的自媒体账号运营，只借鉴好功能，不用它的管理账号。
+
+- 删除 `core/src/main/resources/skills/aitoearn/`（含 OAuth/MCP 脚本 `scripts/aitoearn.mjs`、`vendor/oauth.mjs`、`vendor/mcp.mjs` 与测试 `AitoEarnScriptTest.kt`），不再依赖 AiToEarn 管理账号、OAuth 授权、MCP、积分、任务广场、DramaBox。
+- 新增内置技能 `core/src/main/resources/skills/self-media/`（display 自媒体运营）：
+  - 文案/标题/话题/脚本/平台化改写直接用 ACS 主模型；配图/封面用 `acs_draw`，短视频用 `acs_video`（走 ACS「设置 → AI 引擎」配置的生图/生视频模型）。
+  - 发布操作用户自己本机已登录的账号：抖音优先用原生 `douyin_phone_videos` / `douyin_publish_via_app` / `douyin_copy_hints` / `douyin_platform_rules`；其他平台用 `phone_*` 或 `web_*` 工具按 App/网页当前界面操作。
+  - 借鉴原插件好功能：多平台差异化改写、发布前确认清单、发布后核实与发布记录、矩阵错峰、AI 内容标识、不编造数据、未成年人保护、不盲重试。
+  - 首次使用由用户提供平台与昵称，记到 `/workspace/自媒体账号.md`；不保存密码/验证码，不索要凭据。
+  - 参考文档：`references/workflow.md`、`references/platforms.md`、`references/media.md`、`references/accounts.md`。
+- 同步更新 README 生成段、知识索引（仍 24 个技能）、脚本清单测试（去掉 aitoearn 脚本）、提示词/循环快照。
+- 重新打包管理员版 APK：97,467,615 字节，SHA-256 `a24cda62b8a604e45a76ea1081b2b2f17373a29c3b04d31091cc5d98490a5ee7`。
+## ACS-8管理员版闪退修复（2026-12-18 12:50）
+
+现象：对话框输入内容点发送后 App 闪退。
+真机 logcat 根因：`java.lang.VerifyError: Verifier rejected class com.wangzan101.mika.task.v3`（映射回 `TaskRun -> com.wangzan101.mika.task.v3`，方法 `execute(List, Continuation)`），ART 校验拒绝 R8 8.7.3 优化后的字节码，发送触发 `TaskService` 启动任务时崩溃。
+修复：仅对 `acs8admin` 覆盖 `isMinifyEnabled = false`、`isShrinkResources = false`，避开 R8 对该大型协程状态机的错误优化；功能与配置不变。重新构建并通过无线调试安装到手机，实测发送 hello 正常收到回复、进程不退出、logcat 无 FATAL/VerifyError。APK 体积约 133 MB。
+## 自动执行与音乐自动播放修复（2026-12-18 13:56）
+
+用户反馈：自动执行没能保证到位；失败后手机音乐自动响起。
+
+排查（真机 + 外部日志）：
+1. 音乐：`latency.log` 出现 `fastpath.media`、`fastpath.done`，对应 `service.log` 的 `begin goal=继续`。`QuickRules.MEDIA` 把单字「继续」当成「继续播放」，发 `KEYCODE_MEDIA_PLAY` 给系统，华为音乐于是自动响起。失败后用户用「继续」重试时必现。
+2. 执行不到位：`audit.log` 显示 AGNES 模型反复把 `run_bundled_script.args` 写成字符串（`"['write', ...]"`）导致 `args: must be an array of strings`，并频繁使用旧/同义工具名（`file_read`/`file_write`/`shell_command`/`run_shell`/`glob_files`）和错误参数名（`skill`/`files`/`limit`/`turns`/`write_params`）；另外 Qwen 风格的 `<tool_call><function=...><parameter=...>` 没有被 `LeakedToolMarkup` 还原，只能反复退回重试。
+
+修复：
+- `QuickRules.MEDIA` 只保留明确媒体词（`播放音乐`/`暂停音乐`/`继续播放`/`下一首`/`上一首`），去掉单字「继续」「播放」「暂停」；`QuickRulesTest` 加断言。
+- `Args.strList` 支持字符串化的 JSON/Python 数组、逗号分隔和单字符串，同时保留数量/非空/长度校验；新增 `ArgsListTest`。
+- `LeakedToolMarkup` 增加 `<tool_call><function=名字><parameter=参数>值</parameter></function></tool_call>` XML 解析并还原成工具调用；更新 `LeakedToolMarkupTest`。
+- `ToolDispatcher` 归一化常见同义工具名与参数别名（`file_read`→`read_file`、`file_write`→`write_file`、`shell_command`/`run_shell`→`run_command`、`glob_files`→`search_files`、`skill`→`name`、`files`→`file_path`、`turns`/`limit`→`turn`、`scriptSource`→`source`、丢弃 `write_params`、补全 `scripts/` 前缀），不改变工具语义。
+- 核心与 app 单测通过；手机上安装验证：新会话执行 `write_file` 创建 `/workspace/hello.txt` 成功（audit.log ok=1），app 无崩溃。
+- 重新打包并无线安装管理员版：`132,962,084` 字节，SHA-256 `68c3f404c790cfbcab8d12dc4dd0eb5d8b7b391b6edc2392a219d899ecdb32d4`。
+## 继续任务瘦身工具修复（2026-12-18 14:12）
+
+真机复查发现「继续/纯继续」仍只办成一部分，根因：
+- `TaskRun` 把 `goal.trim().length <= 16` 的 UI 短指令统一设为 `slimTools=true`，只发手机操作类工具。于是「继续」「纯继续」这类接续指令看不到 `read_file`、`run_bundled_script`、`write_file` 等沙箱/技能工具，模型只能在正文里说「我接下来会…」。
+- `AgentLoop` 只对 `looksDoable`（打开/设置/发送/创建…）的短指令追问「只读不做事」；「继续」不在其中，所以文字空转也会被当最终回答收下。
+修复：
+- `TaskRun` 短指令判断增加 `needsFullTools`：包含继续/接着/docx/word/excel/ppt/pdf/文件/文档/表格/技能/脚本/生成/写/读/总结/整理/翻译/计算/查/搜时，不走瘦身工具表。
+- `AgentLoop` 增加 `looksContinuation`：接续任务在尚未真正动手（`!didAction`）却只回文字时退回一次，要求立即调用工具继续；仍无动作才按原回答结束。
+- 已通过 core agent 测试与 app 编译；最终 APK 132,965,020 字节，SHA-256 `a9ea958e64ba3dd2672b4b091f86f32468773e10e4cb9a951fa713f90e0a44b9`。安装切到手机时无线设备 192.168.1.2 暂时离线，待重新连接后安装。
+## 自媒体运营技能功能核查（2026-12-18 17:25）
+
+核查结论: 内容创作/配图/抖音手机端发布链路可用; 多个平台仍靠 UI 自动化, 完善度不等。
+
+已发现并修复:
+- `douyin_copy_hints` 类已存在但从未挂进工具表 -> 挂上, 并在手机端无电脑桥时用 `DouyinLocalHints` 直接读抖音发布页推荐话题。
+- `douyin_phone_videos` 原来只在有电脑桥时提供 -> 手机端用 `DouyinClient.phoneVideos()` 本地扫描直接提供; 不需要 `douyin-token.txt`。
+- `DouyinCapability` 在无电脑桥时补 `PHONE_ONLY_NOTE`, 避免提示词让模型调用不存在的 `douyin_status/profile/works/comments`。
+- 技能文档修正: 抖音手机端工具、电脑桥依赖、`publish=false` 预填→确认→`publish=true`、评论/互动关注名单与确认纪律、`douyin_comments_read/ledger` 复盘、无自带脚本说明、视频 403 改用即梦回退; 技能 apps 增加 wechat。
+- `knownToolNames()` 补入抖音工具名, 文档工具名检查通过; `ToolNamesInTextTest` / `PromptLayoutTest` / `ToolRiskTest` 通过。
+- 清理 `core/src/main/resources/skills/fuyuntang-bazi/.../__pycache__` 运行缓存(会阻塞 knowledgeIndex 资源校验)。
+
+仍需注意: 小红书/快手/视频号/B站/公众号/知乎/微博/头条/百家号没有专用发布工具, 依赖手机/网页 UI 自动化+平台知识, 复杂发布/风控场景需实测; 仅抖音有专用发布、核对、评论采集工具。电脑桥未配置时 `douyin_status/profile/works/comments` 不可用。`acs_video` 未验证, 若 AGNES 403/未放行需按提示改用即梦。
+
+最终 APK: 132,976,456 字节, SHA-256 `3b5c7599746ba0f9081f611cb04b583953c3572cc5a3b36ca9a511d82965f1f0`; 真机安装 `lastUpdateTime=2026-12-18 17:25:21`, 进程正常运行。
+## 五平台专用发布工具（2026-12-18 18:04）
+
+新增 core `SocialCapability` + `SocialPort`，app 侧 `SocialPublisher` / `SocialRuntime` / `SocialPublishLog`：
+
+- 每平台 3 个专用工具：`xiaohongshu_publish` / `kuaishou_publish` / `shipinhao_publish` / `bilibili_publish` / `gongzhonghao_publish`，各自 `_verify_publish(title)` 和 `_publish_log`；另加 `social_phone_media` 列手机图片/视频。
+- `publish=false` 为默认值：只打开发布页并尝试预填，不点发布；用户确认后才 `publish=true`。发布默认用标题/正文/媒体路径。
+- 小红书/快手：系统分享到 App 发布页（XHS RouterPageActivity / 快手 UriRouterActivity），无障碍填标题正文并可选提交。
+- B站：启动 B站→我的→投稿/创作中心/上传页，尽量填字；手机端相册选媒体仍可能需人工完成。
+- 视频号：启动微信→发现→视频号，按「发表视频/发表/发布/创作」文字锚点进入；媒体选择/登录需人工时如实报告。
+- 公众号：复制标题正文到剪贴板并打开 Mika 内置浏览器 `https://mp.weixin.qq.com/`，需要用户登录后在图文编辑器粘贴，未伪装成已自动发布。
+- 新增台账 `files/social-publish.jsonl`，每平台 `_publish_log` 单独筛选。
+- `knownToolNames()` 纳入 `SOCIAL_TOOL_NAMES`；skills/self-media 文档已改到新工具和默认安全流程。
+- 修复无关但阻塞构建的 `laohuangli/SKILL.md` 中 `huangli_cn` 反引号误判为命令的问题。
+- 测试：`ToolNamesInTextTest` / `PromptLayoutTest` / `ToolRiskTest` 通过；`app:compileAcs8adminKotlin` 通过。
+- 最终 APK 133,141,571 字节，SHA-256 `ccef59dd145c01da6810d43b257c93b14087d22f0af70384b4dde067570ac788`；真机安装 `lastUpdateTime=2026-12-18 18:04:28`。
+
+已知边界：B站/视频号/公众号的完整自动提交尚未真机实测，且公众号只做到打开后台+剪贴板；小红书/快手依赖平台分享入口，登录/验证码/风控时需人工。后续需在真实账号上逐平台验证并按页面改版调整锚点。
+## 自媒体工具继续优化（2026-12-18 18:16）
+
+- B站/视频号发布: 进入 App 发布入口后,新增系统相册/文件选择器按文件名自动搜索并选中媒体的尝试;选择器不匹配时明确停在选择器并提示人工,不再把选择器里的输入框当标题乱填。
+- 视频号: 点击「发表视频/发表/发布/创作」后继续尝试「相册/从相册选择/上传视频/选择视频」。
+- 核对: 进「我/我的」后再尝试点「作品/笔记/稿件/视频/我的作品/已发布」,提高找到作品列表的概率。
+- 公众号仍为打开后台+剪贴板半自动流程(需登录/网页编辑器操作)。
+- 最终 APK 133,145,579 字节, SHA-256 `714617eb523327e5b9638d5ef4a996bebc3219093c7d532871bb90d2c1f1d5e9`; 真机安装 lastUpdateTime=2026-12-18 18:16:56。

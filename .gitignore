@@ -25,6 +25,19 @@ __pycache__/
 # 发布签名材料,不进版本库
 keystore.properties
 *.jks
+translate.properties
+voice.properties
+agnes.properties
+acs3.properties
+acs6.properties
+license-signing-private.pem
 
 # 本地仓库备份,不进版本库
 *.bundle
+
+# 本地构建日志与 Agent 临时缓存
+build-*.log
+.graphflow-cache/
+
+
+graphflow-out/

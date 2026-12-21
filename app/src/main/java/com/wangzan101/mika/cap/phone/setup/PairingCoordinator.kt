@@ -9,6 +9,7 @@ import android.util.Log
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.PhoneServices
 import com.wangzan101.mika.core.shell.BuiltinShellControl
+import com.wangzan101.mika.core.shell.BuiltinShellStatus
 import com.wangzan101.mika.core.shell.PairingCode
 import com.wangzan101.mika.ui.PhoneSetupCopy
 import kotlinx.coroutines.CoroutineScope
@@ -33,6 +34,18 @@ import kotlinx.coroutines.withTimeoutOrNull
  * 读不到就弹带输入框的通知、把码交给内置助手 [control]、显示结果。
  * 跟着进程走,不跟界面(用户在系统设置里看配对码时 Mika 的界面已经不在前台):由 [com.wangzan101.mika.cap.phone.PhoneServices] 建一份。
  */
+/**
+ * 配对这一步「此刻看到了什么」的快照,给「配对诊断」用:只记有没有读到,不记配对码本身。
+ */
+data class PairingEye(
+    val accessibility: Boolean,
+    val windows: Int,
+    val code: Boolean,
+    val port: Int?,
+    val portFound: Boolean,
+    val status: BuiltinShellStatus,
+)
+
 class PairingCoordinator(context: Context, private val control: BuiltinShellControl) {
     private val app = context.applicationContext
     /** 配对、重试、解除配对这类动作也放这里跑:界面关了也要做完。 */
@@ -50,6 +63,22 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
      * (配对失效时是「配对失效了」,填错码后重填时是又响一次的输入框)。跟着状态更新通知也不在这时结束,见 [PairingNotice.follow]。
      */
     @Volatile private var submitted = false
+    private val _eye = MutableStateFlow<PairingEye?>(null)
+    /** 读码协程最近一次看到的:几扇窗口、有没有码、有没有端口。只在配对期间有值。 */
+    val eye: StateFlow<PairingEye?> = _eye
+
+    /**
+     * 读码协程每看一眼就报一次;只记有没有,不记码。[accessibility] 是「这次配对期间见过无障碍服务没有」,
+     * 不是瞬时值:服务在装包、系统调休眠时会短暂断开,拿瞬时值会一会儿有一会儿没有,看着像坏了。
+     */
+    internal fun reportEye(windows: Int, code: Boolean, port: Int?, portFound: Boolean, status: BuiltinShellStatus, accessibility: Boolean) {
+        _eye.value = PairingEye(accessibility, windows, code, port, portFound, status)
+    }
+
+    /** 还没见过服务:也记一句,诊断里才看得出「它根本没在看的理由」。 */
+    internal fun reportNoAccessibility(status: BuiltinShellStatus, accessibility: Boolean) {
+        _eye.value = _eye.value?.let { it.copy(status = status) } ?: PairingEye(accessibility, 0, false, null, false, status)
+    }
 
     fun startRepair() { _repairing.value = true }
 
@@ -134,6 +163,7 @@ class PairingCoordinator(context: Context, private val control: BuiltinShellCont
         _repairing.value = false
         control.stopDiscovery()
         cancelNotice()
+        _eye.value = null
     }
 
     /**

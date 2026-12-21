@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.setup
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
@@ -151,7 +153,7 @@ class BuiltinShellRecovery(
                 override fun onReceive(context: Context, intent: Intent) { trySend(read()) }
             }
             val filter = IntentFilter(Intent.ACTION_USER_UNLOCKED)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+            if (AndroidCompat.requiresExplicitReceiverExport()) app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
             else app.registerReceiver(receiver, filter)
             trySend(read()) // 注册前后之间的变化
             awaitClose { runCatching { app.unregisterReceiver(receiver) } }
@@ -194,7 +196,7 @@ class BuiltinShellRecovery(
         // 用 root 启动时看门狗经 su 起助手,也不去动无线调试
         if (!control.paired || control.rootStart) return null
         val holds = app.checkSelfPermission(PermissionCommands.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED
-        when (BootRestore.gate(Build.VERSION.SDK_INT, settings.consent.value, holds)) {
+        when (BootRestore.gate(AndroidCompat.sdkInt, settings.consent.value, holds)) {
             BootRestore.Gate.Skip -> return null
             BootRestore.Gate.PermissionMissing -> return RestoreOutcome.PermissionMissing.also(settings::recordRestore)
             BootRestore.Gate.Act -> Unit

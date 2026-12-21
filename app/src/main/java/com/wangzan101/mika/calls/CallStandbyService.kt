@@ -1,5 +1,7 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -56,8 +58,8 @@ class CallStandbyService : Service() {
         val notificationAllowed = notificationsAvailable(this, create = true)
         if (!promoted) promoted = runCatching {
             val notification = notification(Notice(getString(R.string.calls_standby_checking), null))
-            if (Build.VERSION.SDK_INT >= 34) {
-                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            if (AndroidCompat.needsForegroundServiceType()) {
+                startForeground(NOTIFICATION_ID, notification, AndroidCompat.foregroundServiceTypeSpecialUse())
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
@@ -117,6 +119,9 @@ class CallStandbyService : Service() {
      * 只要这台手机已经用「无线调试」配过对,就算开机恢复没赶上(开机广播被系统压掉、
      * Wi-Fi 还没连上),这里也会自己把助手拉起来,不用用户插线、也不用点按钮。
      */
+    /** 上次尝试重连内置助手的时间（毫秒），配合 CallStability 的冷却判定。 */
+    private var lastHelperRetryAt = 0L
+
     private fun startHelperSelfHeal() {
         if (healJob != null) return
         val phone = runCatching { PhoneServices.of(applicationContext) }.getOrNull() ?: return
@@ -124,20 +129,76 @@ class CallStandbyService : Service() {
             while (true) {
                 delay(HEAL_INTERVAL_MS)
                 val control = runCatching { phone.shellControl }.getOrNull() ?: continue
-                if (control.status.value == BuiltinShellStatus.Running) continue
-                if (!control.paired) continue
+                val running = control.status.value == BuiltinShellStatus.Running
+                val action = CallStability.helperAction(
+                    CallStability.HelperState(
+                        paired = control.paired,
+                        running = running,
+                        lastRetryAtMs = lastHelperRetryAt,
+                    ),
+                    System.currentTimeMillis(),
+                )
+                if (action != CallStability.HelperAction.RETRY) continue
+                lastHelperRetryAt = System.currentTimeMillis()
+                CallDebugLog.note(applicationContext, "heal", "helper retry status=${control.status.value}")
                 runCatching { control.retry() }
+                    .onFailure { CallDebugLog.note(applicationContext, "heal", "helper retry failed ${it.message}") }
             }
         }
     }
 
     override fun onDestroy() {
+        // 待命服务一没就立刻补（不等 30 秒/15 分钟）。
+        // 但**不能和用户对着干**：用户亲手关掉（user_disabled）或把自动接听关掉时，绝不重启。
+        runCatching { healStandbyAfterDeath("onDestroy") }
         healJob?.cancel()
         scope.cancel()
         runtime?.onStandbyStopped(this)
         runtime = null
         stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
+    }
+
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        // 用户上滑清后台：系统也会走 onDestroy，但某些 ROM 只给这条 → 同样立刻补
+        runCatching { healStandbyAfterDeath("onTaskRemoved") }
+        super.onTaskRemoved(rootIntent)
+    }
+
+    /**
+     * 待命服务消失后的立刻自愈。
+     *
+     * 规则（都在真机上踩过）：
+     * - 用户关掉的（user_disabled）或自动接听关掉的 → 不重启，否则"我明明关了它还在跑"
+     * - 没授权后台待命 → 不重启（重启也会被系统挡，白费）
+     * - 10 秒内已经重启过一次 → 不重启，改用 30 秒急救巡检（防止服务反复死 → 重启风暴）
+     */
+    private fun healStandbyAfterDeath(reason: String) {
+        val app = applicationContext as? com.wangzan101.mika.MikaApp ?: return
+        val calls = app.calls
+        val prefs = app.getSharedPreferences(CallGuard.PREFS, android.content.Context.MODE_PRIVATE)
+        val cfg = calls.settings.state.value
+        val now = System.currentTimeMillis()
+        val action = CallStability.standbyAction(
+            authorized = calls.hasAuthorizedIncomingStandby(),
+            userDisabled = prefs.getBoolean("user_disabled", false),
+            enabled = cfg.enabled,
+            autoAnswer = cfg.autoAnswer,
+            sinceLastRestartMs = now - prefs.getLong("standby_restart_at", 0L),
+        )
+        when (action) {
+            CallStability.StandbyAction.NONE -> return
+            CallStability.StandbyAction.THROTTLE -> {
+                CallDebugLog.note(app, "heal", "standby $reason → throttle, schedule soon")
+                CallGuard.scheduleSoon(app, delayMs = 30_000L)
+            }
+            CallStability.StandbyAction.RESTART -> {
+                prefs.edit().putLong("standby_restart_at", now).apply()
+                CallDebugLog.note(app, "heal", "standby $reason → immediate restart")
+                runCatching { app.startForegroundService(bootIntent(app)) }
+                    .onFailure { CallDebugLog.note(app, "heal", "standby restart failed ${it.message}") }
+            }
+        }
     }
 
     private data class Notice(val summary: String, val requestId: String?)
@@ -156,7 +217,7 @@ class CallStandbyService : Service() {
             .setOnlyAlertOnce(true)
             .setOngoing(true)
             .apply {
-                if (Build.VERSION.SDK_INT >= 31) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
+                if (AndroidCompat.supportsForegroundServiceBehavior()) setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE)
                 notice.requestId?.let { id ->
                     val cancel = PendingIntent.getBroadcast(this@CallStandbyService, 0,
                         Intent(this@CallStandbyService, CallNotificationAction::class.java)
@@ -197,8 +258,15 @@ class CallStandbyService : Service() {
 }
 
 internal object CallStandbyPolicy {
+    /**
+     * 常驻待命算不算"用户真的开了"。
+     *
+     * 必须和 [com.wangzan101.mika.calls.CallRuntime] 里挡自动接听的那几道门同口径
+     * (autoAnswerBlocker:音频已实测 → 有可接的号码来源 → 其余前置),
+     * 否则会出现"待机显示在跑、来电却每一通都被挡"的空转,用户只会以为功能坏了。
+     */
     fun optedIn(config: CallConfig, userUnlocked: Boolean): Boolean =
-        userUnlocked && config.enabled && config.autoAnswer && config.credentialsConfigured
+        userUnlocked && CallReadiness.configReady(config)
 
     fun interactiveForeground(visible: Boolean, interactive: Boolean, keyguardShowing: Boolean): Boolean =
         visible && interactive && !keyguardShowing

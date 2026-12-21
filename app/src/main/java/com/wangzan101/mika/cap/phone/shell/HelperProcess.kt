@@ -84,6 +84,11 @@ object HelperProcess {
         private val restorePolicy = HelperRestorePolicy()
         /** 每次 Mika 死去加一:等的这一会儿里 Mika 回来又死了,前一次的等待作废。 */
         private var deaths = 0
+        /** 本进程留下的守夜进程(见 [armWatcher]);只用来在换口令时把旧的换掉。 */
+        private var watcher: java.lang.Process? = null
+        /** 守夜进程是否还活着:Android 的 Process 没有 pid(),进程未退出时 exitValue() 会抛异常。 */
+        private fun watcherAlive(): Boolean = watcher?.let { runCatching { it.exitValue() }.isFailure } ?: false
+        private var watcherCheckQueued = false
 
         init {
             service.onRestoreWish = { flags ->
@@ -168,6 +173,7 @@ object HelperProcess {
                     worker.post { onAppDied(appBinder) }
                 }
                 Log.i(TAG, "handed off to $packageName")
+                armWatcher()
                 return Outcome.Accepted
             } catch (t: Throwable) {
                 Log.w(TAG, "handoff failed", t)
@@ -179,6 +185,41 @@ object HelperProcess {
                     ).invoke(am, authority, token, userId)
                 }
             }
+        }
+
+        /**
+         * 助手自己留一个守夜进程(见 [HelperHandoff.watchScript]):口令只经环境变量交给它,不进命令行。
+         * 每次交接成功都会换一枚口令,所以旧的守夜要换掉,否则它拿着作废的口令拉不起来。
+         * 不依赖 Wi-Fi/无线调试/USB/电脑:只有手机流量(甚至飞行模式)时助手被杀也能几秒内拉回来。
+         */
+        private fun armWatcher() {
+            val n = nonce ?: return
+            val apk = System.getProperty("java.class.path") ?: return
+            runCatching { watcher?.destroy() }
+            val script = HelperHandoff.watchScript(apk, packageName, appUid, certPin, Process.myPid())
+            watcher = runCatching {
+                ProcessBuilder("/system/bin/sh", "-c", script)
+                    .redirectErrorStream(true)
+                    .redirectOutput(File("/dev/null"))
+                    .apply { environment()["n"] = n }
+                    .start()
+            }.onFailure { Log.w(TAG, "cannot arm the local helper watcher", it) }.getOrNull()
+            if (watcher != null) Log.i(TAG, "local helper watcher armed")
+            queueWatcherCheck()
+        }
+
+        /** 守夜进程也可能被系统清掉:每分钟查一次,没了就用当前口令重新起一个。 */
+        private fun queueWatcherCheck() {
+            if (watcherCheckQueued) return
+            watcherCheckQueued = true
+            worker.postDelayed({
+                watcherCheckQueued = false
+                if (!watcherAlive()) {
+                    Log.w(TAG, "local helper watcher is gone; re-arming")
+                    armWatcher()
+                }
+                queueWatcherCheck()
+            }, WATCHER_CHECK_MS)
         }
 
         /** Mika 进程没了:它建的屏、静音、剪贴板改动跟着撤掉(和服务结束时一样),助手本身留着。 */
@@ -329,6 +370,8 @@ object HelperProcess {
         companion object {
             private const val PER_USER_RANGE = 100_000
             private val RETRY_DELAYS_MS = longArrayOf(0, 1_000, 3_000, 10_000)
+            /** 守夜进程还活着的自检间隔。 */
+            private const val WATCHER_CHECK_MS = 60_000L
         }
     }
 }

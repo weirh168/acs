@@ -1,5 +1,10 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.compat.AndroidCompat
+
+
+import com.wangzan101.mika.i18n.tr
+
 import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
@@ -11,6 +16,9 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.AudioManager
 import android.media.AudioRecord
+import android.media.AudioTrack
+import android.media.AudioAttributes
+import android.media.AudioFormat
 import android.media.MediaRecorder
 import android.os.Build
 import android.os.IBinder
@@ -57,15 +65,19 @@ class AcousticAnswerService : Service() {
     private var tts: TextToSpeech? = null
     private var record: AudioRecord? = null
     private var recordJob: Job? = null
-    private var answerJob: Job? = null
-    private var greetingJob: Job? = null
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+private var answerJob: Job? = null
+private var greetingJob: Job? = null
+private var localBridgeJob: Job? = null
+private var localRecord: AudioRecord? = null
+private var localTrack: AudioTrack? = null
+private var listening = false
+private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var pendingFile: File? = null
     private var lastState = TelephonyManager.CALL_STATE_IDLE
     // 1.47:免提代接也落通话记录(这条路径没有 InCallService,CallRuntime 写不到)。
     private var callNumber: String? = null
     private var answeredAtMs = 0L
-    private var greetingState = "开场白未播放"
+    private var greetingState = tr(R.string.calls_more_acoustic_greeting_pending)
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -74,22 +86,28 @@ class AcousticAnswerService : Service() {
         runCatching { File(filesDir, "acoustic.log").appendText("onCreate\n") }
         // 普通 App 拿不到 phoneCall 类型的前台服务,用 specialUse 即可(只监听响铃)
         prefetchGreeting()
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(NOTIFY_ID, notification("AI 免提代接已开启"),
-                android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (AndroidCompat.needsForegroundServiceType()) {
+            startForeground(NOTIFY_ID, notification(tr(R.string.calls_more_acoustic_running)),
+                AndroidCompat.foregroundServiceTypeSpecialUse())
         } else {
-            startForeground(NOTIFY_ID, notification("AI 免提代接已开启"))
+            startForeground(NOTIFY_ID, notification(tr(R.string.calls_more_acoustic_running)))
         }
         log("service created")
         tts = TextToSpeech(this) { }
         listen()
     }
 
-    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+// 首次启动时权限弹窗可能还没点。权限授予后 AutoCallSetup 会再次 startService，
+// 这里补注册电话监听；没有权限时直接返回，不能抛 SecurityException 让 App 闪退。
+if (!listening) listen()
+return START_STICKY
+}
 
-    override fun onDestroy() {
-        runCatching { unregisterReceiver(phoneReceiver) }
-        stopRecording()
+override fun onDestroy() {
+runCatching { unregisterReceiver(phoneReceiver) }
+stopLocalRealtimeBridge()
+stopRecording()
         @Suppress("DEPRECATION")
         listener?.let { telephony?.listen(it, PhoneStateListener.LISTEN_NONE) }
         tts?.shutdown()
@@ -117,30 +135,38 @@ class AcousticAnswerService : Service() {
         }
     }
 
-    private fun listen() {
-        runCatching {
-            registerReceiver(phoneReceiver, android.content.IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED))
-            log("receiver registered")
-        }.onFailure { log("receiver failed: " + it) }
-        val tm = getSystemService(TelephonyManager::class.java) ?: return
-        telephony = tm
-        if (Build.VERSION.SDK_INT >= 31) {
-            val callback = object : android.telephony.TelephonyCallback(),
-                android.telephony.TelephonyCallback.CallStateListener {
-                override fun onCallStateChanged(state: Int) = handleState(state)
-            }
-            tm.registerTelephonyCallback(mainExecutor, callback)
-        } else {
-            @Suppress("DEPRECATION")
-            val pl = object : PhoneStateListener() {
-                @Deprecated("Deprecated in Java")
-                override fun onCallStateChanged(state: Int, phoneNumber: String?) = handleState(state)
-            }
-            listener = pl
-            @Suppress("DEPRECATION")
-            tm.listen(pl, PhoneStateListener.LISTEN_CALL_STATE)
-        }
-    }
+private fun listen() {
+if (listening) return
+if (checkSelfPermission(Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+log("READ_PHONE_STATE not granted yet; wait for permission")
+return
+}
+runCatching {
+registerReceiver(phoneReceiver, android.content.IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED))
+log("receiver registered")
+}.onFailure { log("receiver failed: " + it) }
+val tm = getSystemService(TelephonyManager::class.java) ?: return
+telephony = tm
+if (AndroidCompat.supportsTelephonyCallback()) {
+val callback = object : android.telephony.TelephonyCallback(),
+android.telephony.TelephonyCallback.CallStateListener {
+override fun onCallStateChanged(state: Int) = handleState(state)
+}
+runCatching { tm.registerTelephonyCallback(mainExecutor, callback) }
+.onFailure { log("telephony callback failed: " + it) }
+} else {
+@Suppress("DEPRECATION")
+val pl = object : PhoneStateListener() {
+@Deprecated("Deprecated in Java")
+override fun onCallStateChanged(state: Int, phoneNumber: String?) = handleState(state)
+}
+listener = pl
+@Suppress("DEPRECATION")
+runCatching { tm.listen(pl, PhoneStateListener.LISTEN_CALL_STATE) }
+.onFailure { log("phone listener failed: " + it) }
+}
+listening = true
+}
 
     private var bridgeOwner: android.os.Binder? = null
     private var bridgeJob: Job? = null
@@ -150,7 +176,7 @@ class AcousticAnswerService : Service() {
      * 把实时语音接上这通电话。成功时它会一直跑到挂断(返回 false 之前的判断只看「有没有立刻报错」)。
      * 这条路用助手开双向通话音频,所以对方能听到 AI、AI 也能听到对方。
      */
-    private fun startRealtimeBridge(): Boolean {
+private fun startRealtimeBridge(): Boolean {
         val app = applicationContext as? com.wangzan101.mika.MikaApp ?: return false
         if (!app.calls.settings.state.value.enabled) return false
         val owner = android.os.Binder()
@@ -163,7 +189,7 @@ class AcousticAnswerService : Service() {
             try {
                 error = app.calls.startAcousticBridge(owner)
             } catch (e: Exception) {
-                error = "桥梁异常: " + (e.message ?: e.javaClass.simpleName)
+                error = tr(R.string.calls_more_acoustic_bridge_error, e.message ?: e.javaClass.simpleName)
             }
             val elapsed = android.os.SystemClock.elapsedRealtime() - began
             if (error != null) {
@@ -178,10 +204,140 @@ class AcousticAnswerService : Service() {
         val ok = runCatching { !latch.await(2500, java.util.concurrent.TimeUnit.MILLISECONDS) }.getOrDefault(false)
         started = ok && lastBridgeError == null
         log("realtime bridge started=" + started + (lastBridgeError?.let { " err=" + it } ?: ""))
-        return started
-    }
+return started
+}
 
-    private fun stopRealtimeBridge() {
+private fun primaryReady(): Boolean = runCatching {
+val app = applicationContext as MikaApp
+app.phone.hub.shell.value != null && app.calls.state.value.autoAnswerReady
+}.getOrDefault(false)
+
+/**
+* 不依赖内置助手的本地免提 AI 通话：麦克风采扬声器里的对方声音，
+* AudioTrack 播放 AI 声音。只要求普通运行时权限，适合手机流量/无 Wi-Fi 环境。
+* 音质和回声表现不如系统通话音频，失败时调用方会退回开场白 + 通话后转写。
+*/
+private suspend fun startLocalRealtimeBridge(): Boolean {
+if (primaryReady()) return false
+val app = applicationContext as? MikaApp ?: return false
+val config = app.calls.settings.state.value
+val profile = app.calls.voiceProfiles.get(config.activeVoiceProfileId) ?: run {
+log("local bridge: no voice profile")
+return false
+}
+val credentials = app.calls.voiceProfiles.credentials(profile.id) ?: run {
+log("local bridge: no voice credentials")
+return false
+}
+val session = runCatching {
+VolcRealtimeProvider().connect(profile, credentials, config.systemPrompt)
+}.getOrElse {
+log("local bridge connect failed: " + (it.message ?: it.javaClass.simpleName))
+return false
+}
+val audioManager = getSystemService(AudioManager::class.java)
+runCatching {
+audioManager?.mode = AudioManager.MODE_IN_COMMUNICATION
+audioManager?.isSpeakerphoneOn = true
+val voiceMax = audioManager?.getStreamMaxVolume(AudioManager.STREAM_VOICE_CALL) ?: 0
+audioManager?.setStreamVolume(AudioManager.STREAM_VOICE_CALL, voiceMax, 0)
+val musicMax = audioManager?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) ?: 0
+audioManager?.setStreamVolume(AudioManager.STREAM_MUSIC, musicMax, 0)
+}
+val minRec = AudioRecord.getMinBufferSize(16000, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
+val rec = runCatching {
+AudioRecord(
+MediaRecorder.AudioSource.MIC, 16000, AudioFormat.CHANNEL_IN_MONO,
+AudioFormat.ENCODING_PCM_16BIT, maxOf(minRec, 32000),
+)
+}.getOrElse {
+runCatching { session.close() }
+log("local bridge AudioRecord failed: " + (it.message ?: it.javaClass.simpleName))
+return false
+}
+val minTrack = AudioTrack.getMinBufferSize(24000, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+val track = runCatching {
+AudioTrack.Builder()
+.setAudioAttributes(
+AudioAttributes.Builder()
+.setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
+.setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+.build(),
+)
+.setAudioFormat(
+AudioFormat.Builder()
+.setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+.setSampleRate(24000)
+.setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+.build(),
+)
+.setTransferMode(AudioTrack.MODE_STREAM)
+.setBufferSizeInBytes(maxOf(minTrack, 9600))
+.build()
+}.getOrElse {
+runCatching { rec.release() }
+runCatching { session.close() }
+log("local bridge AudioTrack failed: " + (it.message ?: it.javaClass.simpleName))
+return false
+}
+if (rec.state != AudioRecord.STATE_INITIALIZED || track.state != AudioTrack.STATE_INITIALIZED) {
+runCatching { rec.release() }
+runCatching { track.release() }
+runCatching { session.close() }
+log("local bridge audio not initialized")
+return false
+}
+runCatching {
+rec.startRecording()
+track.play()
+}.onFailure {
+runCatching { rec.release() }
+runCatching { track.release() }
+runCatching { session.close() }
+log("local bridge audio start failed: " + (it.message ?: it.javaClass.simpleName))
+return false
+}
+localRecord = rec
+localTrack = track
+val capture = AudioRecordPcmStream(rec)
+val playback = AudioTrackPcmStream(track)
+localBridgeJob = scope.launch {
+try {
+CallPcmBridge(capture, playback) { true }.run(
+session,
+config.greeting,
+null,
+{ _, _ -> },
+{ role, text -> if (role == "assistant") lastText = text },
+)
+} catch (e: Exception) {
+log("local bridge failed: " + (e.message ?: e.javaClass.simpleName))
+} finally {
+runCatching { session.close() }
+runCatching { capture.close() }
+runCatching { playback.close() }
+}
+}
+log("local realtime bridge started")
+return true
+}
+
+private fun stopLocalRealtimeBridge() {
+localBridgeJob?.cancel()
+localBridgeJob = null
+localRecord?.let {
+runCatching { it.stop() }
+runCatching { it.release() }
+}
+localRecord = null
+localTrack?.let {
+runCatching { it.stop() }
+runCatching { it.release() }
+}
+localTrack = null
+}
+
+private fun stopRealtimeBridge() {
         val owner = bridgeOwner ?: return
         bridgeOwner = null
         runCatching {
@@ -196,10 +352,15 @@ class AcousticAnswerService : Service() {
         log("call state -> " + state + " (last " + lastState + ")")
         when {
             state == TelephonyManager.CALL_STATE_RINGING && lastState != TelephonyManager.CALL_STATE_RINGING -> {
-                answerJob = scope.launch {
-                    delay(AcousticAnswer.answerDelayMs(this@AcousticAnswerService).toLong())
-                    answer()
-                }
+answerJob = scope.launch {
+delay(AcousticAnswer.answerDelayMs(this@AcousticAnswerService).toLong())
+if (primaryReady()) {
+// 已有内置 shell 助手时交给主 AI 接听链路，避免和 CallRuntime 抢接同一通电话。
+log("helper connected; primary call runtime will answer")
+return@launch
+}
+answer()
+}
             }
             state == TelephonyManager.CALL_STATE_OFFHOOK -> {
                 answerJob?.cancel()
@@ -213,20 +374,29 @@ class AcousticAnswerService : Service() {
                 } else {
                     speaker(true)
                     answeredAtMs = System.currentTimeMillis()
-                    greetingState = "开场白未播放"
+                    greetingState = tr(R.string.calls_more_acoustic_greeting_pending)
                     // 1.45:开场白要按实时速率往管道里写满整段(约 11 秒),挪到工作线程做;
                     // 顺序不变:免提 → 开场白 → 录音,录音在开场白写完后立刻开始。
-                    greetingJob?.cancel()
-                    greetingJob = scope.launch {
-                        speakGreeting()
-                        if (lastState == TelephonyManager.CALL_STATE_OFFHOOK) startRecording()
-                    }
+greetingJob?.cancel()
+greetingJob = scope.launch {
+if (primaryReady()) {
+log("helper connected; skip acoustic bridge")
+return@launch
+}
+if (startLocalRealtimeBridge()) {
+greetingState = tr(R.string.calls_more_acoustic_local_ai)
+return@launch
+}
+speakGreeting()
+if (lastState == TelephonyManager.CALL_STATE_OFFHOOK) startRecording()
+}
                 }
             }
-            state == TelephonyManager.CALL_STATE_IDLE && lastState != TelephonyManager.CALL_STATE_IDLE -> {
-                greetingJob?.cancel()
-                greetingJob = null
-                stopRealtimeBridge()
+state == TelephonyManager.CALL_STATE_IDLE && lastState != TelephonyManager.CALL_STATE_IDLE -> {
+greetingJob?.cancel()
+greetingJob = null
+stopLocalRealtimeBridge()
+stopRealtimeBridge()
                 stopRecording()
                 speaker(false)
                 if (answeredAtMs > 0) {
@@ -235,13 +405,13 @@ class AcousticAnswerService : Service() {
                     runCatching {
                         val id = (applicationContext as MikaApp).calls.recordAcousticAnswer(
                             callNumber?.takeIf { it.isNotBlank() } ?: recentCallerNumber(), started, System.currentTimeMillis(),
-                            "AI 免提代接（" + greetingState + "）", heard,
+                            tr(R.string.calls_more_acoustic_notification, greetingState), heard,
                         )
                         log("history appended id=" + id)
                     }.onFailure { log("history write failed: " + it) }
                     answeredAtMs = 0L
                 }
-                lastTranscript()?.let { notify("AI 代接完成", it) }
+                lastTranscript()?.let { notify(tr(R.string.calls_more_acoustic_done), it) }
             }
         }
         lastState = state
@@ -390,7 +560,7 @@ class AcousticAnswerService : Service() {
      * 直接 new TextToSpeech 会初始化失败,所以先按已知引擎名显式指定,再退回默认引擎。
      */
     private fun speakWithSystemTts(): Boolean {
-        for (engine in listOf("com.iflytek.speechsuite", "com.hihonor.magicvoice", null)) {
+        for (engine in listOf("com.iflytek.speechsuite", "com.hihonor.magicvoice", "com.huawei.hiai", "com.huawei.hms.tts", null)) {
             if (tryTts(engine)) return true
         }
         log("no usable TTS engine")
@@ -440,8 +610,8 @@ class AcousticAnswerService : Service() {
      * 才退回「硅基流动 /audio/speech」那条路。
      */
     private fun speakGreeting() {
-        if (speakThroughHelper()) { greetingState = "开场白已写进上行"; return }
-        greetingState = "开场白只在本机外放（对方听不到）"
+        if (speakThroughHelper()) { greetingState = tr(R.string.calls_more_acoustic_greeting_in_uplink); return }
+        greetingState = tr(R.string.calls_more_acoustic_greeting_local_only)
         if (speakWithSystemTts()) return
         if (playBundledGreeting()) return
         scope.launch {
@@ -538,13 +708,13 @@ class AcousticAnswerService : Service() {
 
     private fun answer() {
         if (checkSelfPermission(Manifest.permission.ANSWER_PHONE_CALLS) != PackageManager.PERMISSION_GRANTED) {
-            notify("AI 未能接起", "缺少「接听电话」权限,请在系统设置里允许")
+            notify(tr(R.string.calls_more_acoustic_answer_failed_title), tr(R.string.calls_more_acoustic_need_phone_permission))
             return
         }
         val telecom = getSystemService(TelecomManager::class.java)
         val result = runCatching { telecom?.acceptRingingCall() }
         log("acceptRingingCall -> " + result.toString())
-        result.onFailure { notify("AI 未能接起", it.message ?: "接听失败") }
+        result.onFailure { notify(tr(R.string.calls_more_acoustic_answer_failed_title), it.message ?: tr(R.string.calls_more_acoustic_answer_failed)) }
     }
 
     private fun speaker(on: Boolean) {
@@ -624,7 +794,7 @@ class AcousticAnswerService : Service() {
             if (!text.isNullOrBlank()) {
                 lastText = text
                 File(file.parentFile, file.nameWithoutExtension + ".txt").writeText(text)
-                notify("AI 代接:对方说了什么", text.take(120))
+                notify(tr(R.string.calls_more_acoustic_transcript_title), text.take(120))
             }
         }
     }
@@ -651,7 +821,7 @@ class AcousticAnswerService : Service() {
     private fun notification(text: String): Notification {
         val manager = getSystemService(NotificationManager::class.java)
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL, "AI 免提代接", NotificationManager.IMPORTANCE_LOW),
+            NotificationChannel(CHANNEL, tr(R.string.ch_acoustic_answer), NotificationManager.IMPORTANCE_LOW),
         )
         return Notification.Builder(this, CHANNEL)
             .setContentTitle(getString(R.string.app_name))
@@ -708,7 +878,7 @@ object AcousticAnswer {
         context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getInt(DELAY, 3) * 1000
 
     fun greeting(context: Context): String =
-        "您好,我是小乐电话助手。机主现在不方便接听,请直接说出您的姓名和事情,我会转告。"
+        tr(R.string.calls_more_acoustic_greeting_text)
 
     /** 能不能用:需要负责接听和读状态的权限。 */
     fun available(context: Context): Boolean =

@@ -1,6 +1,18 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.R
+import com.wangzan101.mika.i18n.tr
+
 enum class CallAudioMode { DIRECT, REDIRECT }
+
+/**
+ * 另一半的音频通道走法。
+ *
+ * 真机上遇到过：Direct 建通道时「上行被路由到意外设备类型」，这一次就没有声音；
+ * 同一套配置下一次又好了。所以失败时换另一条路再试一次（Direct ↔ Redirect），
+ * 而不是让这通电话变成"AI 接了但听不见"。
+ */
+fun CallAudioMode.other(): CallAudioMode = if (this == CallAudioMode.DIRECT) CallAudioMode.REDIRECT else CallAudioMode.DIRECT
 enum class CallPhase { IDLE, DIALING, RINGING, CONNECTING, ACTIVE, HOLDING, DISCONNECTING, UNKNOWN }
 enum class CallDirection { INCOMING, OUTGOING }
 enum class CallAutoAnswerStage { OFF, BLOCKED, PAUSED, STANDBY, COUNTDOWN, PREPARING, ANSWERING, BUSY }
@@ -30,7 +42,6 @@ data class CallSim(val id: String, val label: String, val isDefault: Boolean)
 data class CallConfig(
     val enabled: Boolean = false,
     val autoAnswer: Boolean = false,
-    val allowAllIncoming: Boolean = false,
     val allowedIncomingNumbers: Set<String> = emptySet(),
     val maxCallSeconds: Int = 120,
     val audioMode: CallAudioMode = CallAudioMode.DIRECT,
@@ -66,14 +77,18 @@ data class CallConfig(
     /** 只在一天里的这段时间自动接;两个都是 -1 表示全天。跨零点用 start > end 表示。 */
     val activeStartMinute: Int = -1,
     val activeEndMinute: Int = -1,
-    /** 观察期到期时间:在此之前 AI 只记录不接听。0 表示不在观察期。 */
-    val observeUntilMs: Long = 0L,
-    /** 新开自动接听时给的观察天数。 */
-    val observeDays: Int = 3,
     /** 只在选中的 SIM 上自动接;空集合表示所有 SIM 都接。 */
     val autoAnswerSimIds: Set<String> = emptySet(),
     /** 机构号(400/955xx/100xx)直接转给本人,不交给 AI。 */
     val institutionTransfer: Boolean = true,
+    /**
+     * 机构号也交给 AI（400/800/95xxx/100xx/123xx 开头那类）。
+     *
+     * 默认关：这类是银行/运营商/客服，多数人希望自己接。开启后就走正常的号码规则，
+     * 和陌生号码一样由 AI 先接。与 [institutionTransfer] 互为反面，
+     * 保留旧字段只为兼容已存的设置。
+     */
+    val answerInstitution: Boolean = false,
     /** AI 接不起来时(连不上实时语音、被系统打断):等你接,还是直接挂断。 */
     val fallback: CallFallback = CallFallback.WAIT_USER,
     val autoAnswerPausedUntilMs: Long? = null,
@@ -87,7 +102,7 @@ data class CallConfig(
 
     val model: String get() = "1.2.6.1"
     override fun toString(): String =
-        "CallConfig(enabled=$enabled, autoAnswer=$autoAnswer, allowAllIncoming=$allowAllIncoming, " +
+        "CallConfig(enabled=$enabled, autoAnswer=$autoAnswer, " +
             "allowlistSize=${allowedIncomingNumbers.size}, maxCallSeconds=$maxCallSeconds, " +
             "audioMode=$audioMode, audioVerified=$audioVerified, credentialsConfigured=$credentialsConfigured)"
 }
@@ -121,7 +136,9 @@ internal object CallPolicy {
     fun outgoingNumber(value: String): String? = normalized(value)?.takeIf(dialNumber::matches)
 
     fun incomingNumber(value: String?): String? =
-        value?.let(::normalized)?.takeIf(incomingNumber::matches)
+        // 服务码/USSD(*#06#、*#*#4636#*#*)不是来电号码:按人的习惯,这类串一律不当成"可接的号"。
+        // 号码里允许空白、连字符、括号、点与开头的 +,出现 * 或 # 就说明它不是一个人打进来的。
+        value?.takeIf { raw -> raw.none { it == '*' || it == '#' } }?.let(::normalized)?.takeIf(incomingNumber::matches)
 
     // Country-code equivalence requires a complete mainland mobile or area-code landline.
     // Never match suffixes, or treat a bare subscriber number as a complete landline.
@@ -200,17 +217,8 @@ internal object CallPolicy {
             answerHidden = config.answerHidden || hidden,
             answerInternational = config.answerInternational || (international && !hidden),
             answerStrangers = config.answerStrangers || (!hidden && !inContacts && !international),
-            institutionTransfer = if (isInstitutionNumber(number)) false else config.institutionTransfer,
+            answerInstitution = if (isInstitutionNumber(number)) true else config.answerInstitution,
         )
-    }
-
-    /** 观察期已取消:开关一开就按规则接听,不再先只记录几天。 */
-    fun observing(config: CallConfig, nowMs: Long = System.currentTimeMillis()): Boolean = false
-
-    /** 观察期还剩几天(向上取整),没过期返回 0。 */
-    fun observeDaysLeft(config: CallConfig, nowMs: Long = System.currentTimeMillis()): Int {
-        val left = config.observeUntilMs - nowMs
-        return if (left <= 0L) 0 else ((left + 86_399_999L) / 86_400_000L).toInt()
     }
 
     fun isBypassed(config: CallConfig, number: String?): Boolean =
@@ -224,18 +232,18 @@ internal object CallPolicy {
         val key = number?.let(::incomingMatchKey)
         if (key != null && config.blockedIncomingNumbers.any { incomingMatchKey(it) == key }) return null
         if (matchesPrefix(number, config.blockedPrefixes)) return null
-        if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return "白名单号码"
-        if (matchesPrefix(number, config.allowedPrefixes)) return "必接号段"
+        if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return tr(R.string.calls_more_rule_whitelist)
+        if (matchesPrefix(number, config.allowedPrefixes)) return tr(R.string.calls_more_rule_prefix)
         return when (config.preset) {
-            CallPreset.ALL -> "全部交给 AI"
+            CallPreset.ALL -> tr(R.string.calls_preset_all)
             CallPreset.LIST -> null
             CallPreset.SMART -> when {
-                facts.hidden -> if (config.answerHidden) "隐藏号码" else null
-                facts.inContacts -> if (config.answerContacts) "通讯录联系人" else null
-                facts.spam -> if (config.answerSpam) "骚扰标记号码" else null
-                facts.repeated -> if (config.answerRepeat) "重复来电" else null
-                facts.international -> if (config.answerInternational) "国际号码" else null
-                else -> if (config.answerStrangers) "陌生号码" else null
+                facts.hidden -> if (config.answerHidden) tr(R.string.calls_caller_hidden) else null
+                facts.inContacts -> if (config.answerContacts) tr(R.string.calls_source_contacts) else null
+                facts.spam -> if (config.answerSpam) tr(R.string.calls_source_spam) else null
+                facts.repeated -> if (config.answerRepeat) tr(R.string.calls_source_repeat) else null
+                facts.international -> if (config.answerInternational) tr(R.string.calls_caller_international) else null
+                else -> if (config.answerStrangers) tr(R.string.calls_caller_stranger) else null
             }
         }
     }
@@ -265,7 +273,10 @@ internal object CallPolicy {
         // 不在自动接听的时段里,一律不接(交给系统响铃)
         if (!inActiveWindow(config, nowMs)) return false
 
-        // 只接了部分 SIM:不是这些 SIM 上的来电不接
+        // 只接了部分 SIM:已知是哪张卡、且不在名单里 → 不接(fail-closed)。
+        // 但"拿不到 SIM 标识"不能当成"不接":这台机器上 accountHandle 经常为 null,
+        // 那样"只接 SIM2"会退化成"一通都不接"(实际发生过:自动接听全天静默)。
+        // 取不到时按"无法判定"处理——放行并在界面上说明,而不是让用户以为 AI 坏了。
         if (config.autoAnswerSimIds.isNotEmpty() && simKey != null && simKey !in config.autoAnswerSimIds) return false
         // 黑名单最优先:名单里说不接就,或者号码落在不接的号段里,都不接
         if (key != null && config.blockedIncomingNumbers.any { incomingMatchKey(it) == key }) return false
@@ -273,8 +284,13 @@ internal object CallPolicy {
         // 白名单其次:说了必须 AI 接,就接(哪怕来源开关关着);号段同理
         if (key != null && config.allowedIncomingNumbers.any { incomingMatchKey(it) == key }) return true
         if (matchesPrefix(number, config.allowedPrefixes)) return true
-        // 机构号默认转给本人(白名单显式要求 AI 接的已经在上面返回了)
-        if (config.institutionTransfer && isInstitutionNumber(number)) return false
+        // 通讯录里的人由你自己接(显式白名单在上面的已经先返回了)
+        if (config.contactsHumanIncoming && f.inContacts) return false
+        // 机构号默认转给本人
+        // 机构号：新开关打开、或旧设置里已经关掉「转本人」，就交给 AI。
+        // 两个来源都认：老版本用快捷修正把 institutionTransfer 置过 false 的用户不该被改回"自己接"。
+        val institutionToOwner = !config.answerInstitution && config.institutionTransfer
+        if (institutionToOwner && isInstitutionNumber(number)) return false
         return when (config.preset) {
             CallPreset.ALL -> true
             // 只接名单:白名单之外一律不接(隐藏号码没有号码可比,也按不接)
@@ -299,7 +315,7 @@ internal object CallPolicy {
         CallPreset.LIST -> config.allowedIncomingNumbers.isNotEmpty()
         CallPreset.SMART -> config.allowedIncomingNumbers.isNotEmpty() || config.answerContacts ||
             config.answerStrangers || config.answerHidden || config.answerSpam || config.answerRepeat ||
-            config.answerInternational
+            config.answerInternational || config.answerInstitution
     }
 
     fun canStartAutoAnswer(
@@ -425,7 +441,6 @@ internal object CallPolicy {
         append("\n收尾：自行判断本通要说的事是否已经说清，结合上下文和对方的回应，不必等对方说‘再见’。如果内容已经办清而且没有未解的问题，可自然简短收尾，例如最后说‘那就先这样’；这轮不要再问问题。如果对方明确要求挂断或告别，只答‘好的，再见’。单纯停顿、普通道谢但事项还没聊完、或对方还在问事时继续听，不提前收尾。")
     }
 }
-
 
 
 

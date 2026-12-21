@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
@@ -53,6 +55,7 @@ import com.wangzan101.mika.core.memory.UserUtterances
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.skills.SkillDrafter
+import com.wangzan101.mika.core.skills.WorkflowLinks
 import com.wangzan101.mika.chat.ConversationStore
 import com.wangzan101.mika.memory.MemoryRuntime
 import com.wangzan101.mika.settings.MemorySwitches
@@ -186,6 +189,8 @@ class TaskRun(
     internal var mcpExternalId: String? = null
     internal var channelPeer: ChannelPeer? = null
     internal var channelMessageId: String? = null
+    /** 本次任务选中的 Creator Runtime 预设；null 表示默认工具集。 */
+    @Volatile internal var presetId: String? = null
     /** 主循环已经给出结局的时间；与结果实际发出之间的耗时用于定位渠道回传延迟。 */
     @Volatile internal var resultReadyAtMs = 0L
         private set
@@ -714,7 +719,7 @@ class TaskRun(
             /** 接上手机:连内置助手、等无障碍、备好(到第一次 launch_app 才建的)虚拟屏;缺一样就报 phone_unavailable。 */
             suspend fun connectPhone(): AndroidScreen {
                 // 版本要求只属于手机操作;旧系统仍可聊天、使用网页和沙箱,也不应被引导去配对不支持的助手。
-                if (Build.VERSION.SDK_INT < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
+                if (AndroidCompat.sdkInt < Prerequisites.MIN_SDK) throw PhoneUnavailable(TaskService.TOO_OLD)
                 val conn = connection ?: phoneServices.sharedShell.acquire().also { connection = it }
                 val shell = withTimeoutOrNull(SHELL_WAIT_MS) { conn.shell.filterNotNull().first() }
                     ?: run {
@@ -813,7 +818,10 @@ class TaskRun(
                 }) acquire@{
                     // 用户同意时:助手不在(没配对、或刚掉线)就直接用只读的主屏端口,别每次等连接超时
                     fun degradedOrNull(): com.wangzan101.mika.cap.phone.a11y.MainScreenPort? {
-                        if (!FeatureFlags.get(service).degradedScreen()) return null
+                        // 没 Wi-Fi 时内置助手连不上(无线调试走本机 adbd),这时自动退回主屏操作,
+                        // 不然用户在外面只有流量就什么也做不了。
+                        val allowed = FeatureFlags.get(service).degradedScreen() || !WifiProbe.available(service)
+                        if (!allowed) return null
                         val a11yNow = ScreenAccessibility.instance.value ?: return null
                         return com.wangzan101.mika.cap.phone.a11y.MainScreenPort(a11yNow, metrics.widthPixels, metrics.heightPixels)
                     }
@@ -906,7 +914,7 @@ class TaskRun(
             // 改名前沉淀的个人技能:里面的旧工具名载入时换成现在的
             val catalog = GuideCatalog.withPersonal(skills, memoryRuntime.skills(), legacyNames()::rewrite)
                 // 被关掉的内置技能不进索引、不可检索、不可读
-                .withoutSkills(FeatureFlags.get(service).builtinSkillsOff())
+                .withoutSkills(FeatureFlags.get(service).builtinSkillsOff() + com.wangzan101.mika.skills.BuildSkills.hidden)
             // 内置浏览器:每个任务自己的后台网页显示、标签池和脚本引擎,第一次打开网址时才建(只用手机的任务不建);
             // 系统里没有 WebView 时不提供网页工具
             val webInstalled = runCatching { WebViewCompat.getCurrentWebViewPackage(service) != null }.getOrDefault(false)
@@ -965,12 +973,48 @@ class TaskRun(
             val voiceTask = provenance.origin == RunOrigin.Ui &&
                 (com.wangzan101.mika.core.agent.LatencyTrace.isRecentVoice() || goal.startsWith("[语音]"))
             val voiceTurns = if (voiceTask && priorTurns.size > 3) priorTurns.takeLast(3) else priorTurns
-            // 短指令(语音或打字)共用同一套瘦身工具列表:两套前缀来回切换会互刷缓存
-            val slim = goal.replace("[语音]", "").trim().length <= 16 && provenance.origin == RunOrigin.Ui
+            // 短指令(语音或打字)共用同一套瘦身工具列表:两套前缀来回切换会互刷缓存。
+            // 但「继续」「纯继续」这类接续任务、以及要处理文档/技能/脚本/搜索的短任务不能瘦身，
+            // 否则 read_file/写入/脚本工具都不在提示词里，模型只能空口说「我接下来会…」。
+            val shortTask = goal.replace("[语音]", "").trim()
+            val needsFullTools = Regex("继续|接着|docx|word|excel|ppt|pdf|文件|文档|表格|技能|脚本|生成|写|读|总结|整理|翻译|计算|查|搜").containsMatchIn(shortTask)
+            val slim = shortTask.length <= 16 && provenance.origin == RunOrigin.Ui && !needsFullTools
+            val preset = presetId?.let { id -> PresetFiles.find(service, id) }
+            val presetPrompt = preset?.let { p ->
+                buildString {
+                    if (p.systemPrompt.isNotBlank()) append(p.systemPrompt).append("\n")
+                    PluginHostFiles.forPlugins(service, p.linkedPlugins).forEach { host ->
+                        if (host.prompts.isNotEmpty()) {
+                            append("Host Protocol 插件 ").append(host.id).append(" 的声明式提示：\n")
+                            host.prompts.forEach { append("- ").append(it).append("\n") }
+                        }
+                    }
+                    val workflowLinks = WorkflowLinks.summary(memoryRuntime.skills(), p.linkedWorkflows)
+                    if (workflowLinks.isNotBlank()) append("关联 Workflow：\n").append(workflowLinks).append("\n")
+                    val pluginLinks = PresetFiles.pluginSummary(service, conversationId, p.linkedPlugins)
+                    if (pluginLinks.isNotBlank()) append("关联插件：\n").append(pluginLinks).append("\n")
+                }
+            }.orEmpty().trim()
             val runSpec = RunSpec(RunId(key), goal, conversationId,
                 voiceTurns,
                 provenance, if (conditionCheck) setOf("web", "sandbox") else null, readOnly = conditionCheck,
-                stepBudget = stepLimit, tokenBudget = tokenBudget, slimTools = slim)
+                stepBudget = stepLimit, tokenBudget = tokenBudget, slimTools = slim,
+                allowedTools = preset?.let { p ->
+                    val base = p.allowedTools.toMutableSet()
+                    if (p.composeHost) {
+                        base += PluginToolFiles.list(service)
+                            .filter { it.pluginId in p.linkedPlugins }
+                            .map { it.name }
+                    }
+                    base
+                },
+                pluginTools = PluginToolFiles.list(service),
+                beforeTool = { name, args ->
+                    PluginEvents.dispatch(service, sandbox, conversationId, "tool_before", name, args)
+                },
+                afterTool = { name, args ->
+                    PluginEvents.dispatch(service, sandbox, conversationId, "tool_after", name, args)
+                })
             // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批、影响评测可复现
             if (!conditionCheck) {
                 // 连上的当场归 resources:收尾(含取消、失败、连到一半被停)关作用域时一起关,stdio server 的进程和沙箱租约跟着放掉
@@ -990,7 +1034,8 @@ class TaskRun(
             }
             // 对话里有通知提醒(第三方文字)时和电脑交来的任务一样:不管「自主模式」开没开,付款照样先问
             val runApproval = approvalControl.start(alwaysAsk = provenance.origin == RunOrigin.Mcp || noticeTainted).also { approval = it }
-            val childRunner = if (provenance.origin == RunOrigin.Ui && web != null) ChildAgentRunner(
+            // MCP 任务同样允许只读子代理，Workflow Skill 的独立复核需要它；子代理仍只得到只读能力。
+            val childRunner = if ((provenance.origin == RunOrigin.Ui || provenance.origin == RunOrigin.Mcp) && web != null) ChildAgentRunner(
                 create = { childSpec ->
                     val childTools = toolDispatcher(accessedPhone, model.capabilities.vision,
                         web = web, webPacing = { PagePacing.human() }, webPlacePace = { PlacePace.of(catalog.sitePace(it)) },
@@ -1013,12 +1058,16 @@ class TaskRun(
             val selfPort = if (provenance.origin == RunOrigin.Ui && !conditionCheck) {
                 (service.application as? MikaApp)?.let { app -> com.wangzan101.mika.self.AndroidSelfPort(app, conversationId, key) }
             } else null
+            android.util.Log.i(
+                "MobileAwareness",
+                "lowPower=${MobileAwareness.isLowPower(service)} offline=${!MobileAwareness.isOnline(service)}",
+            )
             val tools = toolDispatcher(accessedPhone, model.capabilities.vision, catalog, recordFrames = true,
                 vision = vision?.let { VisionService(it, BitmapImageOps, if (grounding !== vision) grounding else null) },
                 pictureVision = (picture ?: vision)?.let { VisionService(it, BitmapImageOps) },
                 // 生图:acs_draw 的落地实现(取配置、调 API、存相册)
-                imageGen = { prompt -> com.wangzan101.mika.cap.ImageDraw.draw(service.application as MikaApp, conversationId, prompt) },
-                videoGen = { prompt -> com.wangzan101.mika.cap.VideoDraw.make(service.application as MikaApp, conversationId, prompt) },
+                imageGen = { prompt -> com.wangzan101.mika.cap.imagegen.ImageDraw.draw(service.application as MikaApp, conversationId, prompt) },
+                videoGen = { prompt -> com.wangzan101.mika.cap.imagegen.VideoDraw.make(service.application as MikaApp, conversationId, prompt) },
                 phoneCalls = (service.application as MikaApp).callPort.takeIf {
                     !conditionCheck && (service.application as MikaApp).calls.settings.state.value.enabled
                 },
@@ -1031,6 +1080,52 @@ class TaskRun(
                 deepLinks = speed.deepLinks, memory = memory, profile = if (memory != null) memoryRuntime.profile() else null,
                 taskMemory = taskMemory,
                 utterances = utterances, conversationId = conversationId,
+                // 手动录制的宏:用户自己录一条,这里让模型能「照录制跑」
+                macros = com.wangzan101.mika.macro.MacroRuntime.port(service),
+            douyin = com.wangzan101.mika.douyin.DouyinRuntime.port(service),
+            douyinShare = { path, title, publish -> com.wangzan101.mika.douyin.DouyinAppPublish.run(service, path, title, publish) },
+            douyinPhoneVideos = { com.wangzan101.mika.douyin.DouyinClient(service).phoneVideos() },
+            douyinCopyHints = { path -> com.wangzan101.mika.douyin.DouyinLocalHints.hints(service, path) },
+            social = com.wangzan101.mika.social.SocialRuntime.port(service),
+            mobileOffline = !MobileAwareness.isOnline(service),
+            mobileLowPower = MobileAwareness.isLowPower(service),
+            mobileLowPowerNow = { MobileAwareness.isLowPower(service) },
+            douyinPublishLog = { com.wangzan101.mika.douyin.DouyinPublishLog.recent(service) },
+            douyinVerifyPublish = { title -> com.wangzan101.mika.douyin.DouyinPublishVerify.verify(service, title) },
+            douyinReadComments = { video, limit ->
+                val r = com.wangzan101.mika.douyin.DouyinComments.run(service, video, limit)
+                buildString {
+                    append(if (r.ok) "采到 " else "没采到 ")
+                    append(r.collected).append(" 条")
+                    if (r.total > 0) append("(评论区共 ").append(r.total).append(" 条)")
+                    r.quality?.let { q ->
+                        if (q.low) append("；⚠️ 有效评论只有 ").append(q.meaningful).append("/").append(q.total)
+                        else append("；有效评论 ").append(q.meaningful).append("/").append(q.total)
+                    }
+                    if (r.ok) {
+                        append(";台账已存。前几条示例:" + "\n")
+                        r.sample.forEach { c -> append("- ").append(c.user).append(": ").append(c.text).append("\n") }
+                    }
+                    r.notes.forEach { n -> append("\n").append(n) }
+                }
+            },
+            douyinCommentsLedger = { video, limit -> com.wangzan101.mika.douyin.DouyinComments.ledger(service, video, limit) },
+            douyinWatch = { action, name ->
+                when (action) {
+                    "add" -> { com.wangzan101.mika.douyin.DouyinWatch.add(service, name); com.wangzan101.mika.douyin.DouyinWatch.describe(service) }
+                    "remove" -> { com.wangzan101.mika.douyin.DouyinWatch.remove(service, name); com.wangzan101.mika.douyin.DouyinWatch.describe(service) }
+                    else -> com.wangzan101.mika.douyin.DouyinWatch.describe(service)
+                }
+            },
+            douyinLike = { video ->
+                val r = com.wangzan101.mika.douyin.DouyinEngage.like(service, video)
+                (if (r.ok) "✅ " else "⚠️ ") + r.summary
+            },
+            douyinComment = { video, text, send ->
+                val r = com.wangzan101.mika.douyin.DouyinEngage.comment(service, video, text, dryRun = !send)
+                (if (r.ok) "✅ " else "⚠️ ") + r.summary +
+                    (if (r.details.isEmpty()) "" else "\n" + r.details.joinToString("\n"))
+            },
                 web = web,
                 // 同一个网站一页一页看:换页前补足停留,不连着秒开
                 webPacing = { PagePacing.human() },
@@ -1095,7 +1190,8 @@ class TaskRun(
             }
             val agent = AgentLoop(
                 model, tools,
-                SystemPrompt.identity() + imageHint,
+                SystemPrompt.identity() + imageHint + MobileAwareness.guidance(service) +
+                    if (presetPrompt.isNotBlank()) "\n\n" + presetPrompt else "",
                 // 助手断开、被挪走只在这一步用的是手机时才查
                 gate = { w ->
                     if (phoneScreen.acquired && dispatcher?.surface != WEB) phone?.screen?.let { awaitUserPick(it, taskGate, w) }
@@ -1111,7 +1207,14 @@ class TaskRun(
                         challengedSites = withContext(Dispatchers.IO) { registry.challengedSites() },
                     )
                 },
-                maxSteps = env.evalHooks.maxSteps ?: runSpec.stepBudget ?: AgentLoop.UNLIMITED_STEPS,
+                maxSteps = run {
+                    val base = env.evalHooks.maxSteps ?: runSpec.stepBudget
+                    val mobileCap = MobileAwareness.maxStepsFor(service)
+                    when {
+                        base == null -> if (mobileCap == Int.MAX_VALUE) AgentLoop.UNLIMITED_STEPS else mobileCap
+                        else -> minOf(base, mobileCap)
+                    }
+                },
                 reviewFinalAnswer = false,
                 inputTimeoutMs = TaskService.INPUT_TIMEOUT_MS,
                 // 询问 / 自主:询问时只有花钱的一步先问(有确认关卡和 request_confirmation);自主时连付款也不问。
@@ -1258,14 +1361,23 @@ class TaskRun(
             if (!conditionCheck && provenance.origin == RunOrigin.Ui) {
                 QuickActions.tryRun(service, runSpec.goal)?.let { quick ->
                     com.wangzan101.mika.core.agent.LatencyTrace.mark("fastpath.done")
-                    return TaskState.Succeeded(quick.answer, verified = true, note = "快速路径:" + quick.action)
+                    // verified 由探针决定：没判据/没证据就是 false，不许自己填成功
+                    val note = buildString {
+                        append("快速路径:")
+                        append(quick.action)
+                        if (!quick.verified) append("（未核实）")
+                        quick.note?.let { append("；").append(it) }
+                    }
+                    return TaskState.Succeeded(quick.answer, verified = quick.verified, note = note)
                 }
             }
+            PluginEvents.dispatch(service, sandbox, conversationId, "task_start")
             val end = withContext(tally) { agent.run(runSpec, inbox) }
             if (voiceTask) com.wangzan101.mika.voice.VoiceNarrator.end((end as? TaskState.Succeeded)?.answer)
             resultReadyAtMs = SystemClock.elapsedRealtime()
             return end.also { usedGroups = agent.usedGroups.toList() }.let(::localizeTaskFailure).let(::withRetestHint)
         } finally {
+            runCatching { PluginEvents.dispatch(service, sandbox, conversationId, "task_end") }
             if (resultReadyAtMs == 0L) resultReadyAtMs = SystemClock.elapsedRealtime()
             handoffUnconsumed()
             side.cancel()

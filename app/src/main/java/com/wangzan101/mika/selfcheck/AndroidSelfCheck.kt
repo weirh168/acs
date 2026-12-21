@@ -1,5 +1,7 @@
 package com.wangzan101.mika.selfcheck
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.ActivityManager
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -92,7 +94,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val devPageMissing = DeveloperSettings.developerOptionsPageMissing(app.packageManager)
         val wirelessMissing = DeveloperSettings.wirelessDebuggingMissing(app.contentResolver)
         DeviceFacts(
-            Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, Build.VERSION.SDK_INT, Build.SUPPORTED_ABIS.toList(),
+            Build.MANUFACTURER, Build.MODEL, Build.VERSION.RELEASE, AndroidCompat.sdkInt, Build.SUPPORTED_ABIS.toList(),
             mem.totalMem, m.widthPixels, m.heightPixels,
             wirelessDebugging = !wirelessMissing,
             appVersion = BuildConfig.VERSION_NAME, appBuild = BuildConfig.GIT_HASH,
@@ -178,7 +180,7 @@ class AndroidSelfCheck(context: Context, private val status: () -> SystemStatus)
         val own = flags?.let { it and ownFocusFlag() != 0 }
         val detail = "created ${d.width}x${d.height}, own focus " + when (own) { true -> "yes"; false -> "no"; null -> "unknown" }
         return when {
-            Build.VERSION.SDK_INT < DeviceFacts.OWN_FOCUS_SDK -> CheckOutcome.partial("$detail (own focus needs Android 14)", Advice.FocusShared)
+            AndroidCompat.sdkInt < DeviceFacts.OWN_FOCUS_SDK -> CheckOutcome.partial("$detail (own focus needs Android 14)", Advice.FocusShared)
             own == false -> CheckOutcome.partial(detail, Advice.FocusShared)
             else -> CheckOutcome.pass(detail)
         }

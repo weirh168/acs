@@ -1,5 +1,7 @@
 package com.wangzan101.mika.device
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.KeyguardManager
 import android.content.Context
 import android.graphics.Rect
@@ -51,7 +53,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
      * 只认大面积目标,「取消」「紧急呼叫」等小文字链接被排除;没有符合条件的就不点。
      */
     override suspend fun revealCredentialFallback(): Boolean = withContext(Dispatchers.IO) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@withContext false
+        if (!AndroidCompat.supportsWindowTargetedInput()) return@withContext false
         if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return@withContext false
         val service = ScreenAccessibility.instance.value ?: return@withContext false
         for (window in service.windowsOn(Display.DEFAULT_DISPLAY)) {
@@ -120,7 +122,7 @@ internal class AndroidDeviceAccessPort(context: Context, private val helper: () 
     private fun credentialFields(): List<CredentialTarget> = scanCredentialFields().targets
 
     private fun scanCredentialFields(): CredentialScan {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        if (!AndroidCompat.supportsWindowTargetedInput()) {
             return CredentialScan(emptyList(), listOf("api_below_33"))
         }
         if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) {

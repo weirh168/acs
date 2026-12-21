@@ -1,5 +1,7 @@
 package com.wangzan101.mika.cap.phone.shell
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
@@ -47,7 +49,7 @@ internal class ShellCallAudio(private val context: Context) {
             .filterNot(::granted)
         val direct = canMute && directMissing.isEmpty() && rx && tx
         val redirectDetail = runCatching {
-            check(Build.VERSION.SDK_INT >= 33) { "PSTN redirection requires Android 13+." }
+            check(AndroidCompat.supportsPstnCallAudioRedirection()) { "PSTN redirection requires Android 13+." }
             check(granted("CALL_AUDIO_INTERCEPTION")) { "Missing CALL_AUDIO_INTERCEPTION." }
             RedirectApi() // Resolve the hidden methods without instantiating a builder or stream.
             val available = AudioManager::class.java.getMethod("isPstnCallAudioInterceptable")
@@ -64,7 +66,7 @@ internal class ShellCallAudio(private val context: Context) {
             putBoolean("telephonyRx", rx)
             putBoolean("telephonyTx", tx)
             putInt("uid", Process.myUid())
-            putInt("sdk", Build.VERSION.SDK_INT)
+            putInt("sdk", AndroidCompat.sdkInt)
             putString("reason", when {
                 ready -> ""
                 !canMute -> "Missing MODIFY_AUDIO_SETTINGS."
@@ -473,7 +475,7 @@ internal class ShellCallAudio(private val context: Context) {
         }
 
         private fun primePlayback() {
-            val initialFrames = if (Build.VERSION.SDK_INT >= 31) {
+            val initialFrames = if (AndroidCompat.supportsAudioTrackStartThreshold()) {
                 track.setStartThresholdInFrames(minOf(PLAY_RATE / 50, track.bufferSizeInFrames).coerceAtLeast(1))
             } else track.bufferSizeInFrames
             val silence = ByteArray(initialFrames.coerceIn(1, PLAY_RATE / 4) * 2)
@@ -738,7 +740,7 @@ internal class ShellCallAudio(private val context: Context) {
         context.checkSelfPermission("android.permission.$name") == PackageManager.PERMISSION_GRANTED
 
     private fun recordBuilder() = AudioRecord.Builder().apply {
-        if (Build.VERSION.SDK_INT >= 31) setContext(context)
+        if (AndroidCompat.supportsAudioRecordBuilderContext()) setContext(context)
         setAudioFormat(format(CAPTURE_RATE, AudioFormat.CHANNEL_IN_MONO))
         val minimum = AudioRecord.getMinBufferSize(CAPTURE_RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         check(minimum > 0) { "16 kHz downlink PCM format is unavailable." }
@@ -746,7 +748,7 @@ internal class ShellCallAudio(private val context: Context) {
     }
 
     private fun trackBuilder(attributes: AudioAttributes) = AudioTrack.Builder().apply {
-        if (Build.VERSION.SDK_INT >= 34) setContext(context)
+        if (AndroidCompat.supportsAudioTrackBuilderContext()) setContext(context)
         setAudioAttributes(attributes)
         setAudioFormat(format(PLAY_RATE, AudioFormat.CHANNEL_OUT_MONO))
         setTransferMode(AudioTrack.MODE_STREAM)

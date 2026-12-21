@@ -1,5 +1,7 @@
 package com.wangzan101.mika.task
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.i18n.trPlural
 import android.app.ActivityManager
@@ -129,7 +131,7 @@ class TaskService : Service() {
     private fun limit(): ParallelLimit {
         if (!parallel) return ParallelLimit(1, null)
         val lowRam = getSystemService(ActivityManager::class.java).isLowRamDevice
-        return ParallelCapability.detect(Build.VERSION.SDK_INT, lowRam, FeatureFlags.get(this).parallelMax(), taskState.secondDisplayFailed)
+        return ParallelCapability.detect(AndroidCompat.sdkInt, lowRam, FeatureFlags.get(this).parallelMax(), taskState.secondDisplayFailed)
             .also { taskState._parallelLimit.value = it }
     }
 
@@ -254,7 +256,7 @@ class TaskService : Service() {
         val run = if (intent?.hasExtra(EXTRA_RUN) == true) intent.getStringExtra(EXTRA_RUN)?.let(center::byKey) else taskState.shownRun
         when (intent?.action) {
             ACTION_START -> begin(intent.getStringExtra(EXTRA_GOAL).orEmpty(), intent.getStringExtra(EXTRA_CONVERSATION),
-                messageId = intent.getStringExtra(EXTRA_MESSAGE_ID))
+                messageId = intent.getStringExtra(EXTRA_MESSAGE_ID), presetId = intent.getStringExtra(EXTRA_PRESET))
             ACTION_ENQUEUE_FOLLOWUP -> {
                 val thread = intent.getStringExtra(EXTRA_CONVERSATION)
                 val text = intent.getStringExtra(EXTRA_GOAL).orEmpty()
@@ -326,7 +328,8 @@ class TaskService : Service() {
     private fun begin(newGoal: String, requestedConversation: String?,
         provenance: RunProvenance = RunProvenance(), triggerKey: String? = null,
         triggerActionGoal: String? = null, triggerThreadId: String? = null, mcpExternalId: String? = null, messageId: String? = null,
-        channelPeer: ChannelPeer? = null, channelMessageId: String? = null, triggerCondition: String? = null) {
+        channelPeer: ChannelPeer? = null, channelMessageId: String? = null, triggerCondition: String? = null,
+        presetId: String? = null) {
         trace("begin goal=" + newGoal.take(40) + " conv=" + (requestedConversation ?: "-"))
         if (teachingBlocks()) {
             trace("blocked: teaching")
@@ -360,7 +363,8 @@ class TaskService : Service() {
         }
         trace("startNew")
         startNew(newGoal, requestedConversation, provenance, triggerKey, triggerActionGoal, triggerThreadId, mcpExternalId,
-            triggerCondition = triggerCondition, channelPeer = channelPeer, channelMessageId = channelMessageId)
+            triggerCondition = triggerCondition, channelPeer = channelPeer, channelMessageId = channelMessageId,
+            presetId = presetId)
     }
 
     /**
@@ -371,7 +375,7 @@ class TaskService : Service() {
         provenance: RunProvenance = RunProvenance(), triggerKey: String? = null,
         triggerActionGoal: String? = null, triggerThreadId: String? = null, mcpExternalId: String? = null,
         followUp: QueuedFollowUp? = null, triggerCondition: String? = null,
-        channelPeer: ChannelPeer? = null, channelMessageId: String? = null) {
+        channelPeer: ChannelPeer? = null, channelMessageId: String? = null, presetId: String? = null) {
         if (teachingBlocks()) {
             if (followUp != null) center.followUps.add(followUp)
             else if (provenance.origin == RunOrigin.Ui) {
@@ -384,6 +388,16 @@ class TaskService : Service() {
         // 对话页先等服务空下来再交过来,但查完到交到之间别处(定时、电脑)可能先开始了一个,这里同样排上
         val store = ConversationStore.shared(this)
         val conversationId = requestedConversation ?: store.newConversation()
+        // 零 Token 触发:整句就是「照录制跑 X」时直接回放,不建任务、不调模型
+        com.wangzan101.mika.macro.MacroCommand.parse(newGoal)?.let { name ->
+            val macros = com.wangzan101.mika.macro.MacroStore.of(this).find(name)
+            if (provenance.origin != RunOrigin.Child && followUp == null && triggerKey == null &&
+                mcpExternalId == null && channelPeer == null && macros.isNotEmpty()
+            ) {
+                runMacroDirect(conversationId, newGoal, macros.first().name)
+                return
+            }
+        }
         // 定时和电脑交来的任务不丢:这个对话还有任务时排在它后面
         val queueHere = provenance.origin == RunOrigin.Trigger || provenance.origin == RunOrigin.Mcp || provenance.origin == RunOrigin.Channel
         when (val r = center.tryStart(conversationId, newGoal, queueInConversation = queueHere,
@@ -392,6 +406,7 @@ class TaskService : Service() {
             StartResult.DuplicateFollowUp -> keepForeground()
             StartResult.AlreadyRunningInConversation -> keepForeground()
             is StartResult.Queued -> {
+                r.run.presetId = presetId
                 nameConversation(store, conversationId, newGoal, provenance)
                 r.run.provenance = provenance
                 r.run.triggerWindowKey = triggerKey
@@ -416,6 +431,7 @@ class TaskService : Service() {
                 keepForeground()
             }
             is StartResult.Started -> {
+                r.run.presetId = presetId
                 nameConversation(store, conversationId, newGoal, provenance)
                 taskState._busy.value = true
                 taskState._conversationId.value = conversationId
@@ -535,8 +551,26 @@ class TaskService : Service() {
                     // 定时任务的结果当场按结局记(和以前一样),判下来没办成再改记;不靠服务一直在
                     if (delivered) run.triggerWindowKey?.let { key ->
                         runCatching {
-                            if (end is TaskState.Succeeded) TriggerRuntime.delivered(app, key)
-                            else TriggerRuntime.actionFailed(app, key, describe(end).second)
+                            if (end is TaskState.Succeeded) {
+                                // 计划声明了判据 → 去系统里读真实状态，不听模型自述
+                                val criteria = TriggerRuntime.criteriaFor(app, key)
+                                val report = criteria?.let {
+                                    com.wangzan101.mika.macro.CriteriaProbe.check(app, it)
+                                }
+                                when (report?.verdict) {
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Done ->
+                                        TriggerRuntime.delivered(app, key)
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.NotDone,
+                                    com.wangzan101.mika.core.macro.CriteriaJudge.Verdict.Unknown -> {
+                                        // 有判据但没过 = 不算办成；如实记账，别把失败记成成功
+                                        Log.i(TAG, "criteria not met for $key: ${report.detail}")
+                                        TriggerRuntime.actionFailed(app, key, report.detail)
+                                    }
+                                    null -> TriggerRuntime.delivered(app, key) // 没声明判据，保持老行为
+                                }
+                            } else {
+                                TriggerRuntime.actionFailed(app, key, describe(end).second)
+                            }
                         }.onFailure { Log.w(TAG, "could not record trigger result", it) }
                     }
                 }) {
@@ -716,6 +750,62 @@ class TaskService : Service() {
     }
 
     /**
+     * 「照录制跑 X」的直接执行:拉起录制的 App、原样回放、把结果写成这一轮的回答。
+     *
+     * 完全不经过模型——被限流的 App 要的就是一模一样的手势,模型插一脚只会多花钱、多出错。
+     */
+    private fun runMacroDirect(conversationId: String, goal: String, macroName: String) {
+        taskState._busy.value = true
+        taskState._conversationId.value = conversationId
+        android.widget.Toast.makeText(this, "照录制跑「$macroName」…", android.widget.Toast.LENGTH_SHORT).show()
+        // 回放要能把目标 App 拉到前台:后台 Service 直接 startActivity 会被系统拦(Android 12+),
+        // 进前台服务态才不会。回放结束就撤掉。
+        runCatching { startInForeground(null, preparingNotification()) }
+        scope.launch {
+            val port = com.wangzan101.mika.macro.MacroRuntime.port(this@TaskService)
+            val result = port?.run(macroName)
+            val answer = when {
+                result == null -> "找不到录制「$macroName」。"
+                result.ok -> buildString {
+                    append("已照录制「$macroName」跑完,")
+                    append(result.total)
+                    append(" 步全部成功。")
+                    if (result.blindSteps.isNotEmpty()) {
+                        append("\n其中第 ")
+                        append(result.blindSteps.joinToString("、"))
+                        append(" 步是按坐标点的,没有可核对的控件——如果位置变了,结果可能不对。")
+                    }
+                }
+                else -> buildString {
+                    append("停下来问你:")
+                    append(result.failure ?: "回放失败了")
+                    if (result.seen.isNullOrBlank().not()) append("。")
+                    append("要我按录制时的坐标硬点,还是你手动看一眼?")
+                }
+            }
+            val store = ConversationStore.shared(this@TaskService)
+            // 起个名字并回到那段对话:不走任务就没有别的地方会做这两件事
+            runCatching { nameConversation(store, conversationId, goal, RunProvenance()) }
+            val status = if (result?.ok == true) "succeeded" else "failed"
+            com.wangzan101.mika.task.ReminderLog.append(
+                this@TaskService,
+                "macro direct: " + macroName + " ok=" + (result?.ok == true) +
+                    " steps=" + (result?.done ?: 0) + "/" + (result?.total ?: 0) +
+                    (result?.failure?.let { " why=" + it } ?: ""),
+            )
+            runCatching {
+                store.append(
+                    conversationId,
+                    com.wangzan101.mika.core.agent.Turn(goal, answer, status),
+                )
+            }.onFailure { Log.w(TAG, "could not save macro turn", it) }
+            taskState._busy.value = false
+            runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+            android.widget.Toast.makeText(this@TaskService, answer.lineSequence().first(), android.widget.Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /**
      * 按此刻的状态重画通知。多个协程都会调用,串行并在锁内取最新状态:
      * 否则拿着旧状态的一方可能在新状态撤掉通知之后又把它发出来。
      */
@@ -740,8 +830,8 @@ class TaskService : Service() {
     /** 用 [run] 的进度通知编号进前台;还没有任务对象时用第一个槽位的。 */
     private fun startInForeground(run: TaskRun?, n: Notification) {
         val nid = run?.let { id(ID_PROGRESS, it) } ?: ID_PROGRESS
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
-            startForeground(nid, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+        if (AndroidCompat.needsForegroundServiceType()) {
+            startForeground(nid, n, AndroidCompat.foregroundServiceTypeSpecialUse())
         } else {
             startForeground(nid, n)
         }
@@ -1024,6 +1114,7 @@ class TaskService : Service() {
         const val ACTION_DECLINE = "com.wangzan101.mika.task.DECLINE"
         private const val EXTRA_GOAL = "goal"
         private const val EXTRA_MESSAGE_ID = "message_id"
+        private const val EXTRA_PRESET = "preset_id"
         private const val EXTRA_SOURCE = "source"
         private const val EXTRA_CONVERSATION = "conversation"
         private const val EXTRA_TRIGGER_KEY = "trigger_key"
@@ -1074,12 +1165,13 @@ class TaskService : Service() {
 
         /** 开始一个任务;别的对话的任务在跑而不能同时跑时排在它后面。[conversationId] 为空表示新开一个对话(编号见 [conversationId])。 */
         /** [messageId] 给了时这是任务进行中插的话,界面按它跟这句话的去向。 */
-        fun start(context: Context, goal: String, conversationId: String? = null, messageId: String? = null) {
+        fun start(context: Context, goal: String, conversationId: String? = null, messageId: String? = null, presetId: String? = null) {
             if (FeatureFlags.get(context).quitRequested()) return
             context.startForegroundService(
                 Intent(context, TaskService::class.java).setAction(ACTION_START).putExtra(EXTRA_GOAL, goal)
                     .apply { if (conversationId != null) putExtra(EXTRA_CONVERSATION, conversationId) }
-                    .apply { if (messageId != null) putExtra(EXTRA_MESSAGE_ID, messageId) },
+                    .apply { if (messageId != null) putExtra(EXTRA_MESSAGE_ID, messageId) }
+                    .apply { if (presetId != null) putExtra(EXTRA_PRESET, presetId) },
             )
         }
 

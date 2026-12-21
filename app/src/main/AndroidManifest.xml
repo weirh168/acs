@@ -17,7 +17,8 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- 沙箱联网时读当前网络的 DNS 服务器 -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.ACCESS_NOTIFICATION_POLICY" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -45,6 +46,7 @@
          不给也能用系统照片选择器、文件选择器;拍照走系统相机,不要相机权限 -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission
@@ -80,6 +82,11 @@
 
     <!-- list_apps 列出可启动的 App;解析系统权限框所在的包,用于判断「被切走」 -->
     <queries>
+        <!-- 短信演练在荣耀/华为/HarmonyOS 上找当前默认短信 App -->
+        <package android:name="com.hihonor.mms" />
+        <package android:name="com.huawei.mms" />
+        <package android:name="com.huawei.android.mms" />
+        <package android:name="com.android.mms" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -171,6 +178,23 @@
 </activity>
 
         <activity
+            android:name=".ui.LiveTranslateEntryActivity"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.ACS"
+            android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".ui.LiveTranslateBoardActivity"
+        android:exported="false"
+        android:excludeFromRecents="true"
+        android:launchMode="singleTop"
+        android:theme="@style/Theme.ACS"
+        android:windowSoftInputMode="adjustResize" />
+    <activity
+        android:name=".task.AuthorQrActivity"
+        android:exported="false"
+        android:theme="@style/Theme.ACS" />
+        <activity
             android:name=".self.SelfNotificationActivity"
             android:excludeFromRecents="true"
             android:exported="false"
@@ -222,6 +246,57 @@
             android:launchMode="singleInstance"
             android:taskAffinity=""
             android:windowSoftInputMode="stateHidden" />
+
+        <!-- 仅提醒的语音播报:闹钟广播唤起,前台服务里连实时语音或退回系统 TTS -->
+        <!-- AI 接电话的常开保护:开机、解锁、重装、15 分钟巡检各补一次 -->
+        <receiver
+            android:name=".calls.CallGuardReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_PRESENT" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
+        <!-- 只给 shell/系统用的测试入口(见 ReminderVoiceTestReceiver):验证提醒播报用 -->
+          <!-- 「没确认就再提醒一次」的闹钟入口;只由本应用自己发 -->
+          <!-- 手动录制/回放的测试入口:只给 shell(DUMP 权限) -->
+<receiver
+android:name=".macro.MacroTestReceiver"
+android:exported="${acsTestHooksExported}"
+android:permission="android.permission.DUMP">
+              <intent-filter>
+                  <action android:name="com.wangzan101.mika.action.MACRO_TEST" />
+              </intent-filter>
+          </receiver>
+
+          <receiver
+              android:name=".task.ReminderFollowUpReceiver"
+              android:exported="false">
+              <intent-filter>
+                  <action android:name="com.wangzan101.mika.action.REMINDER_FOLLOW_UP" />
+              </intent-filter>
+          </receiver>
+
+<receiver
+android:name=".task.ReminderVoiceTestReceiver"
+android:exported="${acsTestHooksExported}"
+android:permission="android.permission.DUMP">
+            <intent-filter>
+                <action android:name="com.wangzan101.mika.action.TEST_REMINDER_VOICE" />
+                <action android:name="com.wangzan101.mika.action.FORCE_NO_WIFI" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".task.ReminderVoiceService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="reminder voice playback" />
+        </service>
 
         <!-- Android Quick Settings binds this service; ordinary apps cannot toggle the capsule through it. -->
         <service android:name=".capsule.CapsuleTileService"
@@ -341,7 +416,16 @@
         <!-- 网页上传:把暂存的上传文件以只读 content:// 地址交给内置浏览器的文件选择框,不对外导出。
              FileProvider 要求 grantUriPermissions=true,否则进程启动时就抛异常;
              这里从不把地址授权给别的 App,读取方只有本进程里的 WebView。 -->
-        <provider
+                <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.douyinfiles"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/douyin_paths" />
+        </provider>
+<provider
             android:name=".web.WebFilesProvider"
             android:authorities="${applicationId}.webfiles"
             android:exported="false"
@@ -399,10 +483,11 @@
             </intent-filter>
         </receiver>
         <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
+        <receiver android:name=".douyin.DouyinDailyReceiver" android:exported="false" />
     <!-- 1.54:电脑/自动化触发一次任务;只接受 shell/root 发来的广播 -->
     <receiver
         android:name=".task.TaskTriggerReceiver"
-        android:exported="true">
+        android:exported="${acsHooksExported}">
         <intent-filter>
             <action android:name="com.wangzan101.mika.TASK" />
         </intent-filter>
@@ -420,7 +505,7 @@
     
         <service
             android:name=".calls.AcousticAnswerService"
-            android:exported="true"
+            android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
@@ -429,7 +514,7 @@
             <!-- ACS-2 专用:adb 广播写入模型配置(界面卡片不接受注入点击时用) -->
         <receiver
             android:name=".setup.SetupBridgeReceiver"
-            android:exported="true">
+            android:exported="${acsHooksExported}">
             <intent-filter>
                 <action android:name="com.wangzan101.mika.CONFIGURE_MAIN" />
                 <action android:name="com.wangzan101.mika.CONFIGURE_VOICE" />
@@ -444,4 +529,3 @@
     </application>
 
 </manifest>
-

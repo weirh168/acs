@@ -1,5 +1,7 @@
 package com.wangzan101.mika.settings
 
+import com.wangzan101.mika.compat.AndroidCompat
+
 import android.app.AppOpsManager
 import android.app.NotificationManager
 import com.wangzan101.mika.task.TaskService
@@ -52,6 +54,9 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
     val status: StateFlow<SystemStatus> = _status.asStateFlow()
 
     private var scope: CoroutineScope? = null
+
+    /** 主线程 Handler:调用方需要「等一下再看最新状态」时用。 */
+    fun mainHandler(): Handler = main
     private val a11ySetting = object : ContentObserver(main) {
         override fun onChange(selfChange: Boolean) = refresh()
     }
@@ -85,7 +90,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
     }
 
     private fun read() = SystemStatus(
-        sdkInt = Build.VERSION.SDK_INT,
+        sdkInt = AndroidCompat.sdkInt,
         builtinShell = shell.status.value,
         accessibility = accessibilityState(),
         userLocked = userLocked(),
@@ -105,7 +110,25 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         restrictedSettings = restrictedSettings(),
         helperRestart = shell.restart,
         rootStart = shell.rootStart,
+        wifiAvailable = wifiAvailable(),
+        silentMode = silentMode(),
+        reminderBypassDnd = reminderBypassDnd(),
     )
+
+    /** 静音/震动:这两种模式下提醒的音量再大也可能被系统按住。 */
+    private fun silentMode(): Boolean = runCatching {
+        val am = app.getSystemService(android.media.AudioManager::class.java)
+        am.ringerMode != android.media.AudioManager.RINGER_MODE_NORMAL
+    }.getOrDefault(false)
+
+    /** 提醒通道能不能穿透勿扰(需要用户在系统里给「允许打扰」)。 */
+    private fun reminderBypassDnd(): Boolean = runCatching {
+        val nm = app.getSystemService(NotificationManager::class.java)
+        nm.getNotificationChannel(com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID)?.canBypassDnd() == true
+    }.getOrDefault(false)
+
+    /** 现在有没有 Wi-Fi。没有时内置助手连不上,手机操作改走无障碍直读主屏。 */
+    private fun wifiAvailable(): Boolean = com.wangzan101.mika.task.WifiProbe.available(app)
 
     private fun channelImportance(id: String): Int? =
         app.getSystemService(NotificationManager::class.java).getNotificationChannel(id)?.importance
@@ -119,7 +142,7 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
      * 读不到(系统没有这项或不让读)时当作可能会拦,只是多给一个入口。
      */
     private fun restrictedSettings(): Boolean {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return false
+        if (!AndroidCompat.supportsRestrictedSettingsCheck()) return false
         val mode = runCatching {
             app.getSystemService(AppOpsManager::class.java).unsafeCheckOpNoThrow(OP_RESTRICTED_SETTINGS, Process.myUid(), app.packageName)
         }.getOrNull()

@@ -247,7 +247,7 @@ class TeachRuntime(
         val store = ProviderStore.get(app)
         val model = store.modelFor(ModelRole.Light) ?: store.modelFor(ModelRole.Main)
         val skills = (app.applicationContext as MikaApp).memory.skills()
-        val bundled = GuideCatalog.loadBundled()
+        val bundled = com.wangzan101.mika.skills.BuildSkills.catalog()
         val taken = { name: String ->
             skills.get(name) != null || skills.pending().any { it.name == name } || bundled.items.any { it.name == name }
         }

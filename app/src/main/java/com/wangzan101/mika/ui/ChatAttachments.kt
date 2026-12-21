@@ -33,6 +33,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -367,26 +368,43 @@ internal fun PendingTray(items: List<PendingAttachment>, onRemove: (String) -> U
  * 点照片或卡片交给 [onOpen](在 App 里的查看页打开)。最宽 [maxWidth]。
  */
 @Composable
-internal fun SentAttachments(parsed: AttachmentMessage.Parsed, conversationId: String?, maxWidth: Dp, onOpen: (AttachmentMessage.Item) -> Unit) {
-    Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (parsed.photos.isNotEmpty()) SentPhotos(parsed.photos, conversationId, maxWidth, onOpen)
+internal fun SentAttachments(
+    parsed: AttachmentMessage.Parsed, conversationId: String?, maxWidth: Dp,
+    windowWidth: Dp = maxWidth, align: Alignment.Horizontal = Alignment.End,
+    onOpen: (AttachmentMessage.Item) -> Unit,
+) {
+    Column(horizontalAlignment = align, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        if (parsed.photos.isNotEmpty()) SentPhotos(parsed.photos, conversationId, maxWidth, windowWidth, onOpen)
         for (f in parsed.files) SentFileCard(f, maxWidth) { onOpen(f) }
     }
 }
 
 @Composable
-private fun SentPhotos(photos: List<AttachmentMessage.Item>, conversationId: String?, maxWidth: Dp, onOpen: (AttachmentMessage.Item) -> Unit) {
+private fun SentPhotos(
+    photos: List<AttachmentMessage.Item>, conversationId: String?, maxWidth: Dp,
+    windowWidth: Dp, onOpen: (AttachmentMessage.Item) -> Unit,
+) {
     val c = MikaTheme.colors
     val cols = PhotoGrid.columns(photos.size)
     if (cols == 1) {
         val p = photos.single()
-        val thumb = conversationId?.let { rememberAttachImage(AttachImage.Sent(it, p.path), SINGLE_PX) }
-        val ratio = thumb?.let { (it.width.toFloat() / it.height.coerceAtLeast(1)).coerceIn(0.56f, 1.8f) } ?: 0.75f
+        val almanac = p.name.startsWith("laohuangli-") || p.name.startsWith("老黄历-")
+        val thumb = conversationId?.let {
+            rememberAttachImage(AttachImage.Sent(it, p.path), if (almanac) 900 else SINGLE_PX)
+        }
+        val ratio = if (almanac) 1f / 1.5f
+        else thumb?.let { (it.width.toFloat() / it.height.coerceAtLeast(1)).coerceIn(0.56f, 1.8f) } ?: 0.75f
+        val boxWidth = if (almanac) windowWidth else minOf(SingleWidth, maxWidth)
         Box(
-            Modifier.testTag("sent-photo").width(minOf(SingleWidth, maxWidth)).aspectRatio(ratio).clip(GridPhotoShape).background(c.fill)
+            Modifier.testTag("sent-photo")
+                .then(if (almanac) Modifier.requiredWidth(boxWidth) else Modifier.width(boxWidth))
+                .aspectRatio(ratio).clip(GridPhotoShape).background(c.fill)
                 .clickable(role = Role.Image, onClickLabel = stringResource(R.string.attach_view_large)) { onOpen(p) },
         ) {
-            thumb?.let { Image(it, p.name, Modifier.matchParentSize(), contentScale = ContentScale.Crop) }
+            thumb?.let {
+                Image(it, p.name, Modifier.matchParentSize(),
+                    contentScale = if (almanac) ContentScale.FillBounds else ContentScale.Crop)
+            }
         }
         return
     }

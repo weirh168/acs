@@ -147,6 +147,8 @@ private fun CallVoiceProfileDialog(
     // 语音转文字里已经存过的豆包(火山)凭据:同一套账号,新建实时语音时可以直接沿用,不用再抄一遍密钥
     val context = androidx.compose.ui.platform.LocalContext.current
     val reused = remember { runCatching { com.wangzan101.mika.voice.SpeechSettings.get(context).doubaoCredentials() }.getOrNull() }
+    val builtInKey = CallVoiceProfileStore.builtInKey()
+    val builtIn = builtInKey.isNotBlank()
     val id = profile?.id.orEmpty()
     val configured = profile?.credentialsConfigured == true
     val valid = name.isNotBlank() && endpoint.startsWith("wss://") && model.isNotBlank() &&
@@ -166,7 +168,7 @@ private fun CallVoiceProfileDialog(
                 OutlinedTextField(speaker, { speaker = it.take(CallPolicy.MAX_SPEAKER_CHARS) }, Modifier.fillMaxWidth(),
                     label = { Text(stringResource(R.string.calls_speaker)) }, singleLine = true, enabled = !externalBusy,
                     supportingText = { Text(stringResource(R.string.calls_speaker_edit_note)) })
-                if (reused != null && profile == null) {
+                if (!builtIn && reused != null && profile == null) {
                     TextButton(
                         onClick = {
                             if (reused.apiKey.isNotBlank()) {
@@ -183,29 +185,38 @@ private fun CallVoiceProfileDialog(
                     ) { Text(stringResource(R.string.calls_voice_reuse_speech_creds)) }
                 }
                 HorizontalDivider()
-                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                    Checkbox(legacy, { legacy = it }, enabled = !externalBusy)
-                    Text(stringResource(R.string.calls_legacy_credentials), style = MaterialTheme.typography.bodySmall)
+                if (builtIn) {
+                    Text(
+                        stringResource(R.string.calls_voice_builtin_key),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MikaTheme.colors.ink3,
+                    )
+                } else {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(legacy, { legacy = it }, enabled = !externalBusy)
+                        Text(stringResource(R.string.calls_legacy_credentials), style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (legacy) OutlinedTextField(appId, { appId = it }, Modifier.fillMaxWidth(), label = { Text("App ID") },
+                        singleLine = true, enabled = !externalBusy)
+                    OutlinedTextField(
+                        if (legacy) accessKey else apiKey,
+                        { if (legacy) accessKey = it else apiKey = it },
+                        Modifier.fillMaxWidth().testTag("call-voice-credential"),
+                        label = { Text(if (legacy) "Access Key" else "API Key") },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        singleLine = true,
+                        enabled = !externalBusy,
+                        supportingText = { Text(stringResource(if (configured) R.string.calls_voice_credentials_keep else R.string.calls_credentials_note)) },
+                    )
                 }
-                if (legacy) OutlinedTextField(appId, { appId = it }, Modifier.fillMaxWidth(), label = { Text("App ID") },
-                    singleLine = true, enabled = !externalBusy)
-                OutlinedTextField(
-                    if (legacy) accessKey else apiKey,
-                    { if (legacy) accessKey = it else apiKey = it },
-                    Modifier.fillMaxWidth().testTag("call-voice-credential"),
-                    label = { Text(if (legacy) "Access Key" else "API Key") },
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                    singleLine = true,
-                    enabled = !externalBusy,
-                    supportingText = { Text(stringResource(if (configured) R.string.calls_voice_credentials_keep else R.string.calls_credentials_note)) },
-                )
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     val credentials = when {
+                        builtIn -> VolcRealtimeCredentials(apiKey = builtInKey)
                         legacy && appId.isNotBlank() && accessKey.isNotBlank() -> VolcRealtimeCredentials(appId = appId, accessKey = accessKey)
                         !legacy && apiKey.isNotBlank() -> VolcRealtimeCredentials(apiKey = apiKey)
                         else -> null

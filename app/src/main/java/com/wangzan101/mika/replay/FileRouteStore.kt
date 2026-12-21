@@ -30,14 +30,14 @@ class FileRouteStore(
 
     private val lock = Any()
 
-    override fun all(): List<Route> = synchronized(lock) { load().map { it.second } }
+    override fun all(): List<Route> = synchronized(lock) { load().map { RouteTidy.tidy(it.second) } }
 
-    override fun put(r: Route) = synchronized(lock) { putLocked(r, load()) }
+    override fun put(r: Route) = synchronized(lock) { putLocked(RouteTidy.tidy(r), load()) }
 
     override fun putReplacing(r: Route) = synchronized(lock) {
         val existing = load()
         val old = existing.filter { it.second.template == r.template }
-        putLocked(replacing(r, old.map { it.second }), existing)
+        putLocked(RouteTidy.tidy(replacing(r, old.map { it.second })), existing)
         old.filter { it.second.id != r.id }.forEach { it.first.delete() }
         pruneEmptyDirs()
     }

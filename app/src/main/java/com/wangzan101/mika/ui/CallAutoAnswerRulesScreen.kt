@@ -77,6 +77,8 @@ data class CallRulesDraft(
     val answerSpam: Boolean,
     val answerRepeat: Boolean,
     val answerInternational: Boolean,
+    /** 机构号（400/800/95xxx/100xx/123xx）也交给 AI。 */
+    val answerInstitution: Boolean,
     val allowed: Set<String>,
     val blocked: Set<String>,
     val allowPrefixes: Set<String>,
@@ -91,11 +93,11 @@ data class CallRulesDraft(
 internal object CallPresetDefaults {
     fun sources(preset: CallPreset): List<Boolean> = when (preset) {
         // 智能接听:通讯录你接,陌生号码和重复来电交给 AI,隐藏/国际/骚扰不接
-        CallPreset.SMART -> listOf(false, true, false, false, true, false)
+        CallPreset.SMART -> listOf(false, true, false, false, true, false, false)
         // 全部交给 AI:六个来源全接
-        CallPreset.ALL -> listOf(true, true, true, true, true, true)
+        CallPreset.ALL -> listOf(true, true, true, true, true, true, true)
         // 只接名单:来源开关此时不起作用,保持关掉,避免看起来像是开着
-        CallPreset.LIST -> listOf(false, false, false, false, false, false)
+        CallPreset.LIST -> listOf(false, false, false, false, false, false, false)
     }
 
     fun matches(preset: CallPreset, flags: List<Boolean>): Boolean = sources(preset) == flags
@@ -122,6 +124,7 @@ fun CallAutoAnswerRulesDialog(
     var spam by rememberSaveable { mutableStateOf(config.answerSpam) }
     var repeat by rememberSaveable { mutableStateOf(config.answerRepeat) }
     var international by rememberSaveable { mutableStateOf(config.answerInternational) }
+    var institution by rememberSaveable { mutableStateOf(config.answerInstitution) }
     var allowed by rememberSaveable { mutableStateOf(config.allowedIncomingNumbers) }
     var blocked by rememberSaveable { mutableStateOf(config.blockedIncomingNumbers) }
     var allowPrefixes by rememberSaveable { mutableStateOf(config.allowedPrefixes) }
@@ -139,7 +142,7 @@ fun CallAutoAnswerRulesDialog(
     val importedText = stringResource(R.string.calls_rules_imported)
     val scope = rememberCoroutineScope()
 
-    val flags = listOf(contacts, strangers, hidden, spam, repeat, international)
+    val flags = listOf(contacts, strangers, hidden, spam, repeat, international, institution)
     val startMinute = CallTimeText.parse(startText)
     val endMinute = CallTimeText.parse(endText)
     val windowValid = !windowed || (startMinute != null && endMinute != null)
@@ -150,7 +153,7 @@ fun CallAutoAnswerRulesDialog(
         (windowed && (startMinute != config.activeStartMinute || endMinute != config.activeEndMinute)) ||
         fallback != config.fallback || delay != config.autoAnswerDelaySeconds
     val draft = CallRulesDraft(
-        preset, contacts, strangers, hidden, spam, repeat, international, allowed, blocked,
+        preset, contacts, strangers, hidden, spam, repeat, international, institution, allowed, blocked,
         allowPrefixes, blockPrefixes,
         if (windowed) startMinute ?: -1 else -1,
         if (windowed) endMinute ?: -1 else -1,
@@ -161,6 +164,7 @@ fun CallAutoAnswerRulesDialog(
         preset = next
         val s = CallPresetDefaults.sources(next)
         contacts = s[0]; strangers = s[1]; hidden = s[2]; spam = s[3]; repeat = s[4]; international = s[5]
+        institution = s[6]
     }
 
     Dialog(onDismissRequest = { if (!busy) onDismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -192,6 +196,10 @@ fun CallAutoAnswerRulesDialog(
                         SourceRow(stringResource(R.string.calls_source_repeat), repeat,
                             subtitle = stringResource(R.string.calls_source_repeat_note)) { repeat = it }
                         SourceRow(stringResource(R.string.calls_source_international), international) { international = it }
+                    SourceRow(
+                        stringResource(R.string.calls_source_institution), institution,
+                        subtitle = stringResource(R.string.calls_source_institution_note),
+                    ) { institution = it }
                     }
                     Spacer(Modifier.size(14.dp))
                     GroupCard {
