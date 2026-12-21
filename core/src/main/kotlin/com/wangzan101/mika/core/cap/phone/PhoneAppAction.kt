@@ -12,6 +12,8 @@ import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.prompt.Prompts
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.booleanOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 /**
@@ -43,12 +45,32 @@ internal class PhoneAppAction(
         val action = a.str("action", max = 40) ?: return fail("app_action_invalid", "action is required")
         val target = a.str("target", max = 200) ?: ""
         val text = a.str("text", max = 1000) ?: ""
+        if (action == "search" || action == "input") {
+            // Text actions need a focused field. For search, tap the visible search
+            // entry first; for input, target can name the field to focus.
+            val focusText = if (action == "search") target.ifBlank { "搜索" } else target
+            if (focusText.isNotBlank()) {
+                val tap = inner.firstOrNull { it.name == "phone_tap_ocr" }
+                    ?: return fail("app_action_not_allowed", "底层工具不可用：phone_tap_ocr。")
+                val focus = tap.execute(
+                    Args(tap.def, buildJsonObject { put("text", focusText) }),
+                    ctx,
+                )
+                if (focus.content["ok"]?.jsonPrimitive?.booleanOrNull == false) return focus
+            }
+            val type = inner.firstOrNull { it.name == "phone_type_text" }
+                ?: return fail("app_action_not_allowed", "底层工具不可用：phone_type_text。")
+            val values = buildJsonObject {
+                put("text", text)
+                if (action == "search") put("pressEnter", true)
+            }
+            return type.execute(Args(type.def, values), ctx)
+        }
         val (toolName, values) = when (action) {
             "open" -> "phone_launch_app" to buildJsonObject { put("package", pkg) }
             "read" -> "phone_observe" to JsonObject(emptyMap())
             "scroll" -> "phone_scroll" to buildJsonObject { put("direction", target.ifBlank { "down" }) }
             "send" -> "phone_share_text" to buildJsonObject { put("package", pkg); put("text", text) }
-            "search", "input" -> "phone_type_text" to buildJsonObject { put("text", text) }
             "play", "pay" -> "phone_tap_ocr" to buildJsonObject { put("text", target) }
             else -> return fail("app_action_not_allowed", "不支持的 App 语义动作：$action。")
         }
