@@ -45,7 +45,7 @@ class FileLibrarySelectTest {
     private var shareOutcome: LibraryShareOutcome? = null
 
     private val actions = object : TaskActions {
-        override fun start(goal: String, conversationId: String) {}
+        override fun start(goal: String, conversationId: String, presetId: String?) {}
         override fun cancel() {}
         override fun resume() {}
         override fun takeOver() {}
