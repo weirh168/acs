@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 下部ナビと「マイ」シート -->
+    <string name="sweep_ui_nav_new_chat">新しい会話</string>
+    <string name="sweep_ui_nav_skills">スキル</string>
+    <string name="sweep_ui_nav_mine">マイ</string>
+    <string name="sweep_ui_mine_settings">設定</string>
+    <string name="sweep_ui_mine_call_settings">通話設定</string>
+    <string name="sweep_ui_mine_scheduled">スケジュール</string>
+    <string name="sweep_ui_mine_admin">管理者</string>
+    <string name="sweep_ui_mine_files">ファイル</string>
+    <string name="sweep_ui_mine_about">ACS について</string>
+    <string name="sweep_ui_mine_quit">ACS を完全に終了</string>
+
+    <!-- 設定画面のセルフチェック -->
+    <string name="sweep_ui_selfcheck_title">セルフチェック</string>
+    <string name="sweep_ui_selfcheck_all_good">準備完了。今日のリマインダーは動きます</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d 件の対応が必要 — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">ユーザー補助は接続済み</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">ユーザー補助が未接続です。代理応答もスマホ操作も動きません</string>
+    <string name="sweep_ui_selfcheck_notify_ok">通知は表示できます</string>
+    <string name="sweep_ui_selfcheck_notify_bad">通知バナーが出ません。「対応が必要」系のリマインダーが埋もれます</string>
+    <string name="sweep_ui_selfcheck_plans_ok">リマインダー %1$d 件を予約済み</string>
+    <string name="sweep_ui_selfcheck_plans_bad">スケジュールがまだありません。明日の朝、誰も起こしてくれません</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Wi-Fi なし。スマホ操作はホーム画面で行います</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Wi-Fi がなく、ユーザー補助も未接続です。この状態ではスマホ操作は使えません</string>
+    <string name="sweep_ui_selfcheck_silent_bad">マナーモード/バイブです。リマインダーが鳴らないことがあります。「リマインダー読み上げ」を割り込み許可にしてください</string>
+    <string name="sweep_ui_selfcheck_model_ok">メインモデル：%1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">メインモデルがありません</string>
+    <string name="sweep_ui_selfcheck_model_bad">メインモデルが未設定です。AI と会話もタスク実行もできません</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">WeChat の代理応答はオン</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">WeChat の代理応答は一時停止中。着信は通知されるだけです</string>
+
+    <!-- 設定の検索と行の説明 -->
+    <string name="sweep_ui_settings_search_hint">設定を検索</string>
+    <string name="sweep_ui_settings_search_empty">「%1$s」に一致する設定はありません</string>
+    <string name="sweep_ui_settings_group_handy">日常で便利</string>
+    <string name="sweep_ui_settings_grounding_title">画面のグラウンディング</string>
+    <string name="sweep_ui_settings_grounding_sub">一致 %1$d / 試行 %2$d（画像のみ %3$d）</string>
+    <string name="sweep_ui_settings_recommend_sub">ホーム画面のレコメンドカードはオフにできます</string>
+
+    <!-- スキルモデルのセクション -->
+    <string name="sweep_ui_skill_models_title">スキルのモデル</string>
+    <string name="sweep_ui_skill_models_loading">読み込み中…</string>
+    <string name="sweep_ui_skill_models_unreadable">スキルモデル表を読めません</string>
+    <string name="sweep_ui_skill_models_empty">スキルモデル表はまだありません</string>
+    <string name="sweep_ui_skill_models_reload">再読み込み</string>
+    <string name="sweep_ui_skill_models_refresh">更新</string>
+    <string name="sweep_ui_skill_models_exists">（%1$s B、%2$s）</string>
+    <string name="sweep_ui_skill_models_missing">（なし）</string>
+    <string name="sweep_ui_skill_models_howto">パソコンで llm.py export を実行して生成し、adb push で上のいずれかのパスに置いてから「再読み込み」をタップしてください。</string>
+    <string name="sweep_ui_skill_models_export">" · 出力 %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · 設定 %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">未使用</string>
+    <string name="sweep_ui_skill_models_source">取得元 %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">読み取り専用：スキルが使うモデルはパソコン側の model_config.json で決まり、ここにはその設定を解釈した結果が出ます。ACS 自身の会話は、上の「用途」で選んだモデルを使います。</string>
+    <string name="sweep_ui_skill_role_main">メインモデル · 文章を書く</string>
+    <string name="sweep_ui_skill_role_light">軽量モデル · 短い質疑応答</string>
+    <string name="sweep_ui_skill_role_vision">画像モデル · このスキルでは未使用</string>
+
+    <!-- 通話履歴 -->
+    <string name="sweep_ui_call_summary_updated">要約を更新しました</string>
+    <string name="sweep_ui_call_auto_answered">自動応答 · %1$s</string>
+
+    <!-- システムの通知設定から戻ったとき -->
+    <string name="sweep_ui_notif_fix_ok">通知が有効になりました。セルフチェックの項目が緑になります</string>
+    <string name="sweep_ui_notif_fix_failed">まだ有効になりません。チャンネルがシステムにロックされている可能性があります。もう一度入って「バナー通知」をオンにしてください。</string>
+
+    <!-- 手動記録のチップとトースト -->
+    <string name="sweep_ui_macro_recording_steps">● 記録中 · %1$d ステップ</string>
+    <string name="sweep_ui_macro_save">保存</string>
+    <string name="sweep_ui_macro_discard">破棄</string>
+    <string name="sweep_ui_macro_discarded_toast">この記録を破棄しました（%1$d ステップ）。保存はしていません</string>
+    <string name="sweep_ui_macro_default_name">記録 %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">「%1$s」を保存しました · %2$d ステップ\n設定 › 手動記録 で名前の変更や再生ができます</string>
+    <string name="sweep_ui_macro_save_failed_toast">保存に失敗しました。この記録はファイルに書き込まれていません</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">ユーザー補助が切断されたため、この記録は記録されていません。復帰してから操作してください</string>
+
+    <!-- WeChat 着信通知 -->
+    <string name="sweep_ui_wechat_call_notif_title">WeChat 着信</string>
+    <string name="sweep_ui_wechat_call_notif_action">AI に応答させる</string>
+
+    <!-- 権限不足の通知 -->
+    <string name="sweep_ui_perm_notification_access">通知へのアクセス</string>
+    <string name="sweep_ui_perm_accessibility">ユーザー補助</string>
+    <string name="sweep_ui_perm_missing_body">不足：%1$s。これがないと AI 応答が着信を受け取れません。ここをタップして復元してください。</string>
+    <string name="sweep_ui_perm_restore_action">復元する</string>
+
+    <!-- Douyin 認証の期限切れ通知 -->
+    <string name="sweep_ui_douyin_expiry_title">Douyin の認証が %1$d 分後に切れます</string>
+    <string name="sweep_ui_douyin_expiry_body">ここをタップして再スキャン。1 回読めば延長できます</string>
+    <string name="sweep_ui_douyin_expired_title">Douyin の認証が切れました</string>
+    <string name="sweep_ui_douyin_expired_body">自動認証に失敗しました。ここをタップしてスキャンしてください（QR コードは準備済みです）</string>
+
+    <!-- モデル画面の用途 -->
+    <string name="sweep_ui_role_picture">画像読み取りモデル</string>
+    <string name="sweep_ui_role_picture_what">写真やスキルの挿絵を開くときに使う</string>
+    <string name="sweep_ui_role_picture_hint">写真やスキル内の画像を読むのに使います。「画像モデルと同じ」を選ぶと別扱いになりません。画面の読み取りは常に画像モデルを使います。</string>
+    <string name="sweep_ui_role_image">画像生成モデル</string>
+    <string name="sweep_ui_role_image_what">絵や挿絵を作るときに使う</string>
+    <string name="sweep_ui_role_image_hint">ACS が絵を描くときに使います。「使用しない」を選ぶと描きません。</string>
+    <string name="sweep_ui_role_video">動画生成モデル</string>
+    <string name="sweep_ui_role_video_what">動画を作るときに使う</string>
+    <string name="sweep_ui_role_video_hint">ACS が動画を作るときに使います。「使用しない」を選ぶと作りません。</string>
+    <string name="sweep_ui_role_same_as_vision">画像モデルと同じ</string>
+    <string name="sweep_ui_off_no_image">画像なし</string>
+    <string name="sweep_ui_off_no_video">動画なし</string>
+    <string name="sweep_ui_off_no_picture">画像読み取りなし</string>
+    <string name="sweep_ui_grounding_same_vision">画像モデルと同じものを使う</string>
+    <string name="sweep_ui_picture_same_vision">画像の読み取りは画像モデルと同じものを使う</string>
+    <string name="sweep_ui_member_only_pick_role">自分のモデルを選べるのは会員だけです。現在のプランでは AGNES のみ使えます</string>
+</resources>

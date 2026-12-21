@@ -172,4 +172,16 @@
     <string name="phone_root_note">ACS menemukan su di ponsel ini. Pembantu yang dimulai dengan root tetap berjalan sebagai pengguna terbatas yang sama, dengan izin yang sama seperti melalui debug nirkabel.</string>
     <string name="phone_root_entry_on">Pembantu mulai otomatis; perintah root aktif</string>
     <string name="phone_root_entry_off">Pembantu mulai otomatis; perintah root nonaktif</string>
+    <string name="phone_pair_first_time">Pemasangan pertama perlu kode diketik sekali: ACS belum punya izin membaca layar. Setelah itu pemasangan otomatis selama aksesibilitas aktif.</string>
+    <string name="phone_eye">Diagnosa pemasangan</string>
+    <string name="phone_eye_title">Diagnosa pemasangan</string>
+    <string name="phone_eye_a11y">Aksesibilitas</string>
+    <string name="phone_eye_windows">Jendela Pengaturan</string>
+    <string name="phone_eye_code">Kode terdeteksi</string>
+    <string name="phone_eye_port">Port terdeteksi</string>
+    <string name="phone_eye_port_found">Jendela pemasangan terdeteksi</string>
+    <string name="phone_eye_status">Status saat ini</string>
+    <string name="phone_eye_none">Belum dicek</string>
+    <string name="phone_eye_yes">Ya</string>
+    <string name="phone_eye_no">Tidak</string>
 </resources>

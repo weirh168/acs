@@ -69,6 +69,8 @@
     <string name="skills_view_full">View full text</string>
     <string name="skills_app_drafts">App knowledge updates</string>
     <string name="skills_mine">My skills</string>
+    <string name="skills_workflows">Workflow library</string>
+    <string name="creator_mode_entry_title">Creator mode</string>
     <string name="skills_empty">No learned skills yet</string>
     <string name="skills_suspended">Paused</string>
     <string name="skills_trial">On trial, no task done with it yet</string>

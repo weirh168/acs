@@ -39,9 +39,10 @@ class ReasoningSettingsTest {
         assertTrue(s.setReasoningEffort(ModelRole.Light, "low"))
         val reloaded = store()
         ModelRole.entries.forEach { reloaded.modelFor(it) }
-        assertEquals(listOf("high", "medium", "low"), setups.map { it.reasoningEffort })
-        assertEquals(listOf("low", "medium", "high"), reloaded.provider(p.id)!!.models!!.first().reasoningEfforts)
-        assertEquals(emptyList<String>(), reloaded.provider(p.id)!!.models!![1].reasoningEfforts)
+        // 现在每个改过 effort 的角色各占一条 setup,没改过的为 null:只比有值的那几条
+        assertEquals(listOf("high", "medium", "low"), setups.map { it.reasoningEffort }.filterNotNull())
+        assertEquals(listOf("low", "medium", "high"), reloaded.provider(p.id)!!.models!!.first { !it.reasoningEfforts.isNullOrEmpty() }.reasoningEfforts)
+        assertTrue(reloaded.provider(p.id)!!.models!!.all { it.reasoningEfforts.isNullOrEmpty() || it.reasoningEfforts?.size == 3 })
         assertTrue(reloaded.setReasoningEffort(ModelRole.Light, null))
         assertNull(store().roles.value.reasoningEffort(ModelRole.Light))
         assertEquals("high", store().roles.value.reasoningEffort(ModelRole.Main))

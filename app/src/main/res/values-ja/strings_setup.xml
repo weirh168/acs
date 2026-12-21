@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome_title">こんにちは、ACS です</string>
-    <string name="welcome_lead">スマホの中のあなた専用アシスタントです。\nやってほしいことを伝えてください。バックグラウンドで片付けます。</string>
+    <string name="welcome_lead">あなた専用のカスタムエージェント。自動で用事を片付けます。\nやってほしいことを伝えてください。バックグラウンドで片付けます。</string>
     <string name="welcome_note">はじめる前に: モデルを設定して、スマホの操作をオンにします。約 3 分かかります。</string>
     <string name="welcome_start">はじめる</string>
     <string name="welcome_apps">アプリを使う</string>

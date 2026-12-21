@@ -2,4 +2,6 @@
 <!-- 走网络代理时 ACS 自己下的更新安装包:只有应用专属外部目录里的 Download/updates/ -->
 <paths>
     <external-files-path name="updates" path="Download/updates/" />
+    <!-- 诊断包:日志 zip 从这里分享出去 -->
+    <external-files-path name="diagnostics" path="Download/diagnostics/" />
 </paths>

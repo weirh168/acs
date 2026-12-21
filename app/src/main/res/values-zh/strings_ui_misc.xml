@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 设置 > 高级:网络探测结论卡 -->
+    <string name="ui_misc_probe_models">模型服务</string>
+    <string name="ui_misc_probe_web_search">网页搜索</string>
+    <string name="ui_misc_probe_update">下载更新</string>
+    <string name="ui_misc_probe_search_off">未启用</string>
+    <string name="ui_misc_probe_search_incomplete">没填完整</string>
+    <string name="ui_misc_net_state_unknown">网络</string>
+    <string name="ui_misc_net_state_ok">网络正常</string>
+    <string name="ui_misc_net_state_bad">网络有点问题</string>
+    <string name="ui_misc_net_hint_idle">点右边测一下，看模型、搜索、下载通不通</string>
+    <string name="ui_misc_net_probing">测着…</string>
+    <string name="ui_misc_net_probe">测一下</string>
+    <string name="ui_misc_net_repeat_fail">5 分钟内连着两次不通，代理可能有问题</string>
+    <string name="ui_misc_net_turn_off_proxy">先关掉代理</string>
+    <string name="ui_misc_net_open_search_settings">去改搜索设置</string>
+    <string name="ui_misc_net_proxy_suspect">看起来是代理的问题，要不要先关掉再试？</string>
+    <string name="ui_misc_net_proxy_retry">关掉代理再测一次</string>
+    <string name="ui_misc_net_search_broken">网页搜索没通，可能是服务或额度的问题</string>
+
+    <!-- 会员弹窗 -->
+    <string name="ui_misc_license_needed">需要激活才能使用</string>
+    <string name="ui_misc_license_title">会员</string>
+    <string name="ui_misc_license_needed_body">3 天试用已结束，原试用模型已停用。把下面的设备码发给作者，拿到月度激活码后填入即可继续使用。</string>
+    <string name="ui_misc_license_state_none">未激活</string>
+    <string name="ui_misc_license_state_expired">已过期</string>
+    <string name="ui_misc_license_state_trial">试用中</string>
+    <string name="ui_misc_license_state_monthly">已开通 10 元版</string>
+    <string name="ui_misc_license_state_pro">已开通 30 元订阅</string>
+    <string name="ui_misc_license_remaining_days">剩余 %1$d 天 · %2$s</string>
+    <string name="ui_misc_license_model_any">可自选模型</string>
+    <string name="ui_misc_license_model_agnes_only">仅 AGNES 模型</string>
+    <string name="ui_misc_license_model_locked">模型设置已锁定</string>
+    <string name="ui_misc_license_device_code">本机设备码</string>
+    <string name="ui_misc_license_send_to_author">（发给作者换激活码）</string>
+    <string name="ui_misc_license_code_label">激活码</string>
+    <string name="ui_misc_license_code_hint">例如 P20261218VWZ47A3F21-BB326843</string>
+    <string name="ui_misc_license_ok">激活成功</string>
+    <string name="ui_misc_license_bad_format">激活码格式不对</string>
+    <string name="ui_misc_license_bad_signature">激活码无效</string>
+    <string name="ui_misc_license_wrong_device">这枚码属于另一台设备</string>
+    <string name="ui_misc_license_code_expired">这枚码已过期</string>
+    <string name="ui_misc_license_activate">激活</string>
+    <string name="ui_misc_license_plans">3 天免费试用（模型设置锁定）· 10 元/月 · 30 元/月（到期后需自带模型）</string>
+    <string name="ui_misc_trial_lock_title">试用期模型设置已锁定</string>
+    <string name="ui_misc_trial_lock_body">3 天免费试用期内不能增删服务商、修改 Key/地址或切换模型。试用结束后需激活月度码，并重新配置自己的模型；原试用模型不能再用。</string>
+    <string name="harden_debugger">检测到调试器，ACS-6 不能继续运行。</string>
+    <string name="harden_root">检测到设备已 root，ACS-6 不能继续运行。</string>
+    <string name="harden_hook">检测到注入/调试框架，ACS-6 不能继续运行。</string>
+    <string name="harden_environment">检测到模拟器或测试构建环境，ACS-6 不能继续运行。</string>
+    <string name="harden_signature">安装包签名校验失败，请安装官方 ACS-6 安装包。</string>
+    <string name="ui_misc_common_close">关闭</string>
+
+    <!-- 管理员生成激活码弹窗 -->
+    <string name="ui_misc_admin_title">管理员 · 生成激活码</string>
+    <string name="ui_misc_admin_password_prompt">输入管理员口令</string>
+    <string name="ui_misc_admin_password_wrong">口令不对</string>
+    <string name="ui_misc_admin_enter">进入</string>
+    <string name="ui_misc_admin_device_prompt">会员发来的设备码（他会员页里的 6 位）</string>
+    <string name="ui_misc_admin_device_hint">例如 BE1CF3</string>
+    <string name="ui_misc_admin_plan_trial">试用</string>
+    <string name="ui_misc_admin_plan_monthly">10元/月</string>
+    <string name="ui_misc_admin_plan_pro">30元/月</string>
+    <string name="ui_misc_admin_days">天数</string>
+    <string name="ui_misc_admin_invalid_input">设备码要 6 位，天数要大于 0</string>
+    <string name="ui_misc_admin_generate">生成</string>
+    <string name="ui_misc_admin_use_pc">请用电脑上的发码工具（tools/make-license.py）生成这枚激活码。</string>
+    <string name="ui_misc_admin_copy">复制</string>
+    <string name="ui_misc_admin_copied">已复制</string>
+
+    <!-- 模型页:信任定位模型 -->
+    <string name="ui_misc_grounding_trust_dialog_title">开启「信任这个定位模型」？</string>
+    <string name="ui_misc_grounding_trust_dialog_text">这台手机上已经框对了 %1$d / %2$d 次。开着会跳过红框复看，快一倍；关着每次都复核，慢但更保守。</string>
+    <string name="ui_misc_grounding_trust_accept">开启信任</string>
+    <string name="ui_misc_grounding_trust_later">以后再说</string>
+    <string name="ui_misc_grounding_trust_group">信任</string>
+    <string name="ui_misc_grounding_trust_title">信任这个定位模型</string>
+    <string name="ui_misc_grounding_trust_note">开着：框到就用，不再多花一次视觉请求复核（快一倍）；关着：每次都要红框复看确认。</string>
+    <string name="ui_misc_grounding_stats">本机累计：命中 %1$d / 尝试 %2$d（%3$d%%），纯看图 %4$d</string>
+
+    <!-- 设置 · 高级:行内副标题、调试分组与能力标签 -->
+    <string name="ui_misc_proxy_row_sub">填了就走代理，不填就直连</string>
+    <string name="ui_misc_proxy_off">关掉</string>
+    <string name="ui_misc_sandbox_row_sub">已就绪，不用管</string>
+    <string name="ui_misc_mcp_row_sub">0 个也能正常用</string>
+    <string name="ui_misc_group_debug">调试</string>
+    <string name="ui_misc_computer_row_sub">只有排查问题才要用</string>
+    <string name="ui_misc_douyin_row_sub">官方 CLI · 看资料/作品/评论，授权过期在这里重新扫码</string>
+    <string name="ui_misc_abilities_screen_ok">能看屏幕</string>
+    <string name="ui_misc_abilities_screen_bad">屏幕操作没通</string>
+    <string name="ui_misc_abilities_calls_ok">能接电话</string>
+    <string name="ui_misc_abilities_calls_off">接电话已关</string>
+    <string name="ui_misc_abilities_wechat">连着微信</string>
+    <string name="ui_misc_status_ai_ready">AI 现在能用</string>
+    <string name="ui_misc_douyin_title">抖音</string>
+</resources>

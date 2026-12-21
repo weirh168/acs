@@ -253,7 +253,7 @@
     <string name="calls_voice_language">听得懂</string>
     <string name="calls_voice_language_value">普通话</string>
     <string name="calls_voice_quality_value">标准 · 更自然</string>
-    <string name="calls_data_retention">保留 30 天</string>
+    <string name="calls_data_retention">只保留最近 50 条</string>
     <string name="calls_data_summary">AI 总结</string>
     <string name="calls_data_summary_on">只发文字，不发录音</string>
     <string name="calls_data_summary_off">已关闭</string>
@@ -273,6 +273,14 @@
     <string name="trace_confirm_body">会保存请求正文，可能包含通话内容等隐私信息。日志只留在本机，可随时关闭并清空。</string>
     <string name="trace_confirm_ok">知道了，打开</string>
     <string name="calls_pick_use">填入号码</string>
+    <string name="calls_guard_title">AI 电话暂时接不了</string>
+    <string name="calls_guard_body">内置助手或后台待命没起来。打开 ACS 的「AI 接打电话」页，按提示连一次电脑或打开无线调试；助手一回来会自动恢复。</string>
+    <string name="calls_rearm_title">自动接听暂时用不了</string>
+    <string name="calls_source_institution">机构号（银行/客服）</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx 开头。默认关：这类一般想自己接。</string>
+    <string name="calls_exact_alarm_title">精确急救闹钟没授权</string>
+    <string name="calls_exact_alarm_body">内置助手掉线时，系统可能把 30 秒的自动恢复拖后一点（约半分钟）。自动接听不受影响；允许精确闹钟后它会准时补回来。</string>
+    <string name="calls_exact_alarm_grant">去允许精确闹钟</string>
 </resources>
 
 

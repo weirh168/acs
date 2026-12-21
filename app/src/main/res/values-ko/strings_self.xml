@@ -20,4 +20,5 @@
     <string name="self_consent_deny">열지 않기</string>
     <string name="self_browser_notice">탭하여 %1$s을(를) 브라우저에서 열기</string>
     <string name="self_browser_failed">해당 페이지를 열 수 없습니다</string>
+    <string name="selfcheck_perms_title">AI 통화 권한이 초기화되었습니다</string>
 </resources>

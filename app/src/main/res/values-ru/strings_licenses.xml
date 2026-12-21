@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="licenses_gpl_source_offer">PRoot (GPL-2.0-or-later) и talloc (LGPL-3.0-or-later) поставляются вместе с пакетом ACS как отдельные программы; ACS с ними не компонуется. Их полный исходный код, патчи, которые применяет ACS, и сценарии сборки публикуются с каждым выпуском на странице релизов ACS под именем файла mika-&lt;version&gt;-gpl-sources.tar.gz; в каталоге tools/sandbox/ репозитория также есть адреса исходников, контрольные суммы, патчи и сценарии сборки, так что вы можете пересобрать их сами.</string>
+    <string name="licenses_runtime_note">Система, с помощью которой ACS запускает Python, Node и другие программы, поставляется внутри пакета ACS и происходит из Alpine Linux 3.22; входящие в неё пакеты и их лицензии перечислены ниже по одному. Исходный код пакетов GPL, LGPL и MPL среди них (рецепты сборки Alpine и исходники вышестоящих проектов) также находится в mika-&lt;version&gt;-gpl-sources.tar.gz.</string>
+    <string name="licenses_package_note">Версия %1$s. %2$s</string>
+    <string name="licenses_license_per_package">Лицензия каждого пакета</string>
+    <string name="licenses_name_kotlin_stdlib">Стандартная библиотека Kotlin</string>
+    <string name="licenses_name_androidx">AndroidX (включая Jetpack Compose)</string>
+    <string name="licenses_name_listenablefuture">Guava ListenableFuture (подключается библиотеками AndroidX)</string>
+    <string name="licenses_name_calls">Реализация функции звонков (calls/)</string>
+    <string name="licenses_note_acs">Сам ACS, включая загрузчик среды выполнения, команду mika и скрипты навыков внутри неё. Полный текст лицензии приведён в начале этой страницы.</string>
+    <string name="licenses_note_proot">Среда, с помощью которой ACS запускает Python, Node и другие программы; версия 5.4.0 с одним патчем (PRoot завершает все дочерние процессы при выходе). %1$s</string>
+    <string name="licenses_note_talloc">Версия 2.4.3, без изменений, статически скомпонована с программой PRoot. Пересобрать её можно с исходниками и сценариями из tools/sandbox/.</string>
+    <string name="licenses_note_commons_compress">Распаковывает встроенную среду выполнения при первом запуске. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Зависимость Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Зависимость Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Зависимость Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 и другие, а также JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
+    <string name="licenses_note_kotlinx_coroutines">Версия 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
+    <string name="licenses_note_kotlinx_serialization">Версия 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
+    <string name="licenses_note_opentelemetry">Определения сообщений OTLP для подробных Trace. https://opentelemetry.io/</string>
+    <string name="licenses_note_protobuf">Кодирование Protobuf для подробных Trace. https://protobuf.dev/</string>
+    <string name="licenses_note_okhttp">Версия 4.12.0, используется для доступа к интерфейсам моделей. https://square.github.io/okhttp/</string>
+    <string name="licenses_note_okio">Версия 3.6.0, зависимость OkHttp. https://github.com/square/okio/</string>
+    <string name="licenses_note_androidx">Compose 1.7.6, Material3 1.3.1, Activity 1.9.3, Lifecycle 2.8.3, Core 1.13.1, WebKit 1.12.1 и другие библиотеки интерфейса и системы. https://developer.android.com/jetpack/androidx</string>
+    <string name="licenses_note_listenablefuture">listenablefuture 1.0. https://github.com/google/guava</string>
+    <string name="licenses_note_scrcpy">Способ получения системного контекста от имени shell повторяет scrcpy; в соответствующих исходных файлах в заголовке сохранена ссылка на первоисточник.</string>
+    <string name="licenses_note_calls">Функция звонков (набор, ответ, завершение, ответ ИИ, ручной перехват, аудиомост PCM и клиент голоса в реальном времени) включена по лицензии Apache-2.0; голос в реальном времени идёт через интерфейс WebSocket от Volcengine.</string>
+    <string name="licenses_note_xz_java">Версия 1.10, распаковывает встроенную среду выполнения при первом запуске. https://tukaani.org/xz/java.html</string>
+    <string name="licenses_note_zxing">Версия 3.5.3, создаёт на устройстве QR-код привязки WeChat. https://github.com/zxing/zxing</string>
+    <string name="licenses_note_commonmark">Версия 0.30.1 (с расширениями таблиц и зачёркивания); разбирает Markdown в ответах в структуру для показа. Copyright (c) 2015, Atlassian Pty Ltd. https://github.com/commonmark/commonmark-java</string>
+    <string name="licenses_note_xterm">Версия 5.5.0 (и @xterm/addon-fit 0.10.0); эмулятор терминала на странице терминала пользователя. https://github.com/xtermjs/xterm.js</string>
+</resources>

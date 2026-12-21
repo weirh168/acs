@@ -1,9 +1,13 @@
 package com.wangzan101.mika.calls.instructions
 
+import com.wangzan101.mika.i18n.ChineseTexts
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 
 class CallInstructionStoreTest {
+    /** 文案来自资源，断言写的是中文，所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
     private class Backend : CallInstructionBackend {
         var value: String? = null
         var writable = true

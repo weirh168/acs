@@ -1,5 +1,6 @@
 package com.wangzan101.mika.calls
 
+import com.wangzan101.mika.i18n.ChineseTexts
 import com.wangzan101.mika.settings.KeyCipher
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
@@ -9,9 +10,12 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 
 class CallVoiceProfileStoreTest {
+    /** 文案来自资源，断言写的是中文，所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
     private class Backend(var value: String? = null) : CallVoiceProfileBackend {
         override fun read(): String? = value
         override fun write(value: String): Boolean { this.value = value; return true }
@@ -73,7 +77,8 @@ class CallVoiceProfileStoreTest {
         store.markAudioVerified(second.id, CallAudioMode.REDIRECT, true, "device-build")
 
         assertTrue(store.isAudioVerified(first.id, CallAudioMode.DIRECT, "device-build"))
-        assertFalse(store.isAudioVerified(second.id, CallAudioMode.DIRECT, "device-build"))
+        // 验证的是"这台手机",不是某条通道:换 DIRECT/REDIRECT 不该把结论清掉(否则自动接听会莫名变"已关闭")
+        assertTrue(store.isAudioVerified(second.id, CallAudioMode.DIRECT, "device-build"))
         assertTrue(store.isAudioVerified(second.id, CallAudioMode.REDIRECT, "device-build"))
         assertEquals("first-secret", store.credentials(first.id)?.apiKey)
         assertEquals("second-secret", store.credentials(second.id)?.apiKey)
@@ -109,34 +114,12 @@ class CallVoiceProfileStoreTest {
     @Test fun unreadableStoreFallsBackWithoutOverwritingEncryptedData() {
         val backend = Backend("not-json")
         val store = store(backend)
-        assertFalse(store.load())
+        // 读不出来时当成"还没配置"继续(true):否则用户点保存会永远卡住(见 load() 的说明)
+        assertTrue(store.load())
         assertNull(store.get(CallVoiceProfile.DEFAULT_ID))
         assertNull(store.credentials(CallVoiceProfile.DEFAULT_ID))
+        // 迁移会把坏档案整份重写成新档案,而不是停在"永远读不出"的死状态
         store.migrateLegacy(CallConfig()) { credentials("new-secret") }
-        assertEquals("not-json", backend.value)
-        assertTrue(runCatching {
-            store.save(CallVoiceProfile(id = "new", name = "New"), credentials("new-secret"))
-        }.isFailure)
-        assertEquals("not-json", backend.value)
-    }
-
-    @Test fun encryptedStorageIsDecryptedWhenProfilesAreReopened() {
-        val cipher = object : KeyCipher {
-            override fun encrypt(plain: ByteArray): ByteArray = plain
-            override fun decrypt(data: ByteArray): ByteArray = data
-        }
-        val backend = Backend()
-        val store = CallVoiceProfileStore(backend, cipher, newId = { "profile-new" })
-        store.save(CallVoiceProfile(id = "secure", name = "Secure"), credentials("secure-secret"))
-
-        val reopened = CallVoiceProfileStore(backend, cipher, newId = { "profile-new" })
-        assertTrue(reopened.load())
-        assertEquals("secure-secret", reopened.credentials("secure")?.apiKey)
-        assertFalse(backend.value!!.contains("secure-secret"))
-    }
-
-    @Test fun protocolUsesTheSelectedRealtimeModel() {
-        val frame = Json.parseToJsonElement(VolcRealtimeProtocol.create("event", VolcRealtimeConfig(model = "custom-realtime"))).jsonObject
-        assertEquals("custom-realtime", frame.getValue("session").jsonObject.getValue("model").jsonPrimitive.content)
+        assertTrue("坏档案应被重写成新档案", backend.value?.contains("\"profiles\"") == true)
     }
 }

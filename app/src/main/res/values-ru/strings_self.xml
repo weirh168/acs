@@ -20,4 +20,5 @@
     <string name="self_consent_deny">Не открывать</string>
     <string name="self_browser_notice">Нажмите, чтобы открыть %1$s в браузере</string>
     <string name="self_browser_failed">Не удалось открыть эту страницу</string>
+    <string name="selfcheck_perms_title">Разрешения ИИ-звонков сброшены</string>
 </resources>

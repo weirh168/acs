@@ -143,4 +143,12 @@
     <string name="calls_notification_connecting_audio">A ligar o áudio da chamada</string>
     <string name="calls_notification_connected_waiting">IA ligada. A aguardar que a outra pessoa fale. Pode assumir a chamada a qualquer momento.</string>
     <string name="calls_notification_connected">IA ligada. Pode falar pessoalmente a qualquer momento.</string>
+    <string name="calls_guard_title">As chamadas de IA não podem ser atendidas agora</string>
+    <string name="calls_guard_body">O assistente integrado ou o modo de espera em segundo plano não está ativo. Abra ACS › Chamadas de IA › atender e siga a dica (conecte o computador uma vez ou ative a depuração sem fio). Recupera sozinho quando o assistente volta.</string>
+    <string name="calls_rearm_title">O atendimento automático não está disponível agora</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
+    <string name="calls_exact_alarm_title">Exact recovery alarm is not allowed</string>
+    <string name="calls_exact_alarm_body">If the helper drops, Android may delay the 30-second recovery by a little (about half a minute). Automatic answering still works; allow exact alarms so the recovery runs on time.</string>
+    <string name="calls_exact_alarm_grant">Allow exact alarms</string>
 </resources>

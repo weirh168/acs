@@ -253,7 +253,7 @@
     <string name="calls_voice_language">Language</string>
     <string name="calls_voice_language_value">Mandarin</string>
     <string name="calls_voice_quality_value">Standard · natural</string>
-    <string name="calls_data_retention">Kept 30 days</string>
+    <string name="calls_data_retention">Keeps the latest 50 calls only</string>
     <string name="calls_data_summary">AI summary</string>
     <string name="calls_data_summary_on">Text only, no recording</string>
     <string name="calls_data_summary_off">Off</string>
@@ -273,6 +273,14 @@
     <string name="trace_confirm_body">Request bodies are stored and may contain private content such as call text. Logs stay on this device and can be cleared at any time.</string>
     <string name="trace_confirm_ok">Turn on</string>
     <string name="calls_pick_use">Fill number</string>
+    <string name="calls_guard_title">AI calls cannot be answered right now</string>
+    <string name="calls_guard_body">The built-in helper or background standby is not up. Open ACS › AI calls › answer, and follow the hint (connect the computer once or turn on wireless debugging). It recovers by itself once the helper is back.</string>
+    <string name="calls_rearm_title">Auto-answer is unavailable for now</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
+    <string name="calls_exact_alarm_title">Exact recovery alarm is not allowed</string>
+    <string name="calls_exact_alarm_body">If the helper drops, Android may delay the 30-second recovery by a little (about half a minute). Automatic answering still works; allow exact alarms so the recovery runs on time.</string>
+    <string name="calls_exact_alarm_grant">Allow exact alarms</string>
 </resources>
 
 

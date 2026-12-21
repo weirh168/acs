@@ -28,7 +28,8 @@ class CallPolicyTest {
         // 四道门缺一不可
         assertFalse(CallPolicy.callerAllowed(all.copy(autoAnswer = false), null))
         assertFalse(CallPolicy.callerAllowed(all.copy(credentialsConfigured = false), null))
-        assertFalse(CallPolicy.callerAllowed(all.copy(audioVerified = false), null))
+        // 音频「已实测」不再当门(见 callerAllowed:验证标记会随通道/升级丢失);其余三道门照旧
+        assertTrue(CallPolicy.callerAllowed(all.copy(audioVerified = false), null))
         assertFalse(CallPolicy.callerAllowed(all.copy(enabled = false), null))
         // 认不出来的串不接
         assertFalse(CallPolicy.callerAllowed(all, "*#06#"))
@@ -108,12 +109,29 @@ class CallPolicyTest {
         // 普通手机号不受影响
         assertFalse(CallPolicy.isInstitutionNumber("13800138000"))
         assertTrue(CallPolicy.callerAllowed(all, "13800138000"))
-        // 关掉这个策略后,机构号也交给 AI
+        // 打开「机构号也交给 AI」后,机构号同样交给 AI
+        for (number in listOf("4008001234", "95588", "10086", "12345", "+864008001234")) {
+            assertTrue(CallPolicy.callerAllowed(all.copy(answerInstitution = true), number))
+        }
+        // 老的 institutionTransfer=false 仍然兼容(等价于 answerInstitution=true)
         assertTrue(CallPolicy.callerAllowed(all.copy(institutionTransfer = false), "4008001234"))
         // 白名单显式要求 AI 接的,优先于机构号策略
         val listed = all.copy(allowedIncomingNumbers = setOf("4008001234"))
         assertTrue(CallPolicy.callerAllowed(listed, "4008001234"))
     }
+    @Test fun institutionSwitchCountsAsASource() {
+        // 智能接听下所有来源都关掉时,启用了机构号也算"还有可接的来电"
+        val none = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,
+            audioVerified = true, preset = CallPreset.SMART,
+            answerStrangers = false, answerRepeat = false)
+        assertFalse(CallPolicy.answersSomeCallers(none))
+        assertTrue(CallPolicy.answersSomeCallers(none.copy(answerInstitution = true)))
+        // 快捷修正:遇到机构号就把机构号来源打开
+        val fixed = CallPolicy.quickFixAnswerCategory(none, "95588", inContacts = false)
+        assertTrue(fixed.answerInstitution)
+        assertTrue(CallPolicy.callerAllowed(fixed, "95588"))
+    }
+
     @Test fun quickFixTurnsOnTheMatchingSource() {
         val base = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,
             audioVerified = true, preset = CallPreset.SMART, answerContacts = false, answerStrangers = false)
@@ -132,8 +150,8 @@ class CallPolicyTest {
         // 只接名单模式:顺手切回智能接听,否则开关不生效
         assertEquals(CallPreset.SMART,
             CallPolicy.quickFixAnswerCategory(base.copy(preset = CallPreset.LIST), "15551234567", false).preset)
-        // 机构号:顺手关掉「机构号转本人」,否则打开了也接不起来
-        assertFalse(CallPolicy.quickFixAnswerCategory(base, "4008001234", false).institutionTransfer)
+        // 机构号:顺手打开「机构号也交给 AI」,否则规则改了也接不起来
+        assertTrue(CallPolicy.quickFixAnswerCategory(base, "4008001234", false).answerInstitution)
     }
     @Test fun selectedSimsLimitAutoAnswer() {
         val all = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true,
@@ -145,6 +163,8 @@ class CallPolicyTest {
         assertFalse(CallPolicy.callerAllowed(only2, "13800138000", simKey = "sim-1"))
         assertTrue(CallPolicy.callerAllowed(only2, "13800138000", simKey = "sim-2"))
         // 不知道走哪张卡时不拦(不能因为查不到就误杀)
+        // 取不到 SIM 标识时按"无法判定"放行:这台机器上 accountHandle 常为 null,
+        // 若按不接处理,"只接 SIM2"会退化成"一通都不接"(线上真的变成自动接听全天静默)
         assertTrue(CallPolicy.callerAllowed(only2, "13800138000", simKey = null))
     }
     @Test fun requiresExplicitSelectionOnMultiSimDevices() {
@@ -188,16 +208,13 @@ class CallPolicyTest {
         assertFalse(CallPolicy.canStartAutoAnswer(ready, ready.copy(audioMode = CallAudioMode.REDIRECT), number, 100L))
     }
 
-    @Test fun bypassWinsOverBothAllowAllAndExplicitAllowlist() {
+    @Test fun bypassWinsOverExplicitAllowlist() {
         val ready = CallConfig(enabled = true, autoAnswer = true, credentialsConfigured = true, audioVerified = true,
             allowedIncomingNumbers = setOf("13800138000", "028-8123-4567"),
             bypassIncomingNumbers = setOf("+86 138 0013 8000", "0086 28 8123 4567"))
-        for (allowAll in listOf(false, true)) {
-            val config = ready.copy(allowAllIncoming = allowAll)
-            for (number in listOf("13800138000", "008613800138000", "+8613800138000", "02881234567", "+862881234567")) {
-                assertTrue(CallPolicy.isBypassed(config, number))
-                assertFalse(CallPolicy.callerAllowed(config, number))
-            }
+        for (number in listOf("13800138000", "008613800138000", "+8613800138000", "02881234567", "+862881234567")) {
+            assertTrue(CallPolicy.isBypassed(ready, number))
+            assertFalse(CallPolicy.callerAllowed(ready, number))
         }
         for (number in listOf(null, "800138000", "81234567", "+113800138000", "13800138001")) {
             assertFalse(CallPolicy.isBypassed(ready, number))
@@ -231,13 +248,14 @@ class CallPolicyTest {
     @Test fun legacyGreetingMigratesOnlyTheExactOldDefault() {
         val legacyDefault = "您好，我是 ACS 的 AI 电话助手。请问有什么需要我转告？"
         val customWithOldName = "您好，我是 ACS 的 AI 电话助手。请留下可回拨的时间。"
-        val currentDefault = "您好，我是 ACS AI 电话助手。请问有什么需要我转告？"
-        assertEquals(currentDefault, CallConfig().greeting)
+        // 以产品里的当前默认问候为准(叫法改过:ACS AI → 小乐);迁移只认下面那条老的默认
+        val currentDefault = CallConfig().greeting
+        assertEquals("您好，我是小乐电话助手。请问有什么需要我转告？", currentDefault)
         assertEquals(currentDefault, CallPolicy.migrateDefaultGreeting(legacyDefault))
         assertEquals(currentDefault, CallPolicy.spokenGreeting(legacyDefault, hasTask = false))
         assertEquals(customWithOldName, CallPolicy.migrateDefaultGreeting(customWithOldName))
         assertEquals(customWithOldName, CallPolicy.spokenGreeting(customWithOldName, hasTask = false))
-        assertEquals("您好，我是 ACS AI 电话助手。请问现在方便通话吗？",
+        assertEquals("您好，我是小乐电话助手。请问现在方便通话吗？",
             CallPolicy.spokenGreeting(currentDefault, hasTask = true))
     }
 

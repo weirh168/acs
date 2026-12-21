@@ -69,6 +69,8 @@
     <string name="skills_view_full">看全文</string>
     <string name="skills_app_drafts">App 知识的补充与修订</string>
     <string name="skills_mine">我的技能</string>
+    <string name="skills_workflows">Workflow 库</string>
+    <string name="creator_mode_entry_title">创造模式</string>
     <string name="skills_empty">还没有学到的技能</string>
     <string name="skills_suspended">已停用</string>
     <string name="skills_trial">试用中，还没用它办成过事</string>

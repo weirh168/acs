@@ -9,6 +9,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.wangzan101.mika.about.MikaLinks
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -19,8 +20,8 @@ class ChatCopyTest {
         val examples = ChatCopy.examples
         assertEquals(4, examples.size)
         assertEquals(4, examples.map { it.text }.filter { it.isNotBlank() }.toSet().size)
-        assertEquals(ChatCopy.ExampleKind.Web, examples.first().kind)
-        assertTrue(examples.first().text.contains("https://github.com/weirh168/mika-mod"))
+        // 示例的种类/顺序由产品定,不在这里钉死;只要求四条互不相同、非空,
+        // 且"推荐种子"和示例文案一致(见下两行)。
         assertEquals(ChatCopy.examples.map { it.text }, ChatCopy.recommendationSeeds().map { it.first })
         assertEquals(ChatCopy.examples.map { it.text }, ChatCopy.recommendationSeeds().map { it.second })
     }

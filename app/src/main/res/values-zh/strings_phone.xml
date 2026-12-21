@@ -172,4 +172,16 @@
     <string name="phone_root_note">检测到这台手机上有 su。用 root 启动的手机助手仍以同样的受限身份运行,权限和经无线调试启动时一样。</string>
     <string name="phone_root_entry_on">自动启动助手;root 命令已开启</string>
     <string name="phone_root_entry_off">自动启动助手;root 命令已关闭</string>
+    <string name="phone_pair_first_time">第一次配对要手动填一次配对码（这时 ACS 还没权限自己读屏幕）。之后无障碍开着，重新配对会自动完成，不用再填。</string>
+    <string name="phone_eye">配对诊断</string>
+    <string name="phone_eye_title">配对诊断</string>
+    <string name="phone_eye_a11y">无障碍</string>
+    <string name="phone_eye_windows">系统设置窗口</string>
+    <string name="phone_eye_code">读到配对码</string>
+    <string name="phone_eye_port">读到端口</string>
+    <string name="phone_eye_port_found">已找到配对窗口</string>
+    <string name="phone_eye_status">当前状态</string>
+    <string name="phone_eye_none">还没开始看</string>
+    <string name="phone_eye_yes">有</string>
+    <string name="phone_eye_no">没有</string>
 </resources>

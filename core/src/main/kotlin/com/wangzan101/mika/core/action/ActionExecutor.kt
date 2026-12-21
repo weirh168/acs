@@ -41,6 +41,9 @@ import com.wangzan101.mika.core.run.waitOrSteer
 import com.wangzan101.mika.core.tool.failCode
 import com.wangzan101.mika.core.capability.Paced
 
+/** 写/对外动作按 opId 去重的窗口(纳秒):这段时间内同参数的重复调用直接复用上次结果。 */
+private const val DEDUPE_WINDOW_NANOS = 120_000_000_000L
+
 /**
  * 所有改变外部世界的动作唯一的执行入口:[ToolDispatcher.execute] 要一张 [ActionPass],只有这里有。
  * 每个来源都按同一顺序:操作守卫 → 锁屏/被拿走的关卡(写操作)→ 不可逆判定与同意核对(按过关卡之后此刻的屏幕)→
@@ -60,6 +63,8 @@ class ActionExecutor(
     autonomous: Boolean = false,
     /** 同一网站、App 里连着做对外动作(发送、提交)时两次之间的间隔(见 [OutwardPacing]);默认不等。 */
     private val pacing: OutwardPacing = OutwardPacing.Off,
+    /** 去重窗口用的单调钟(纳秒):墙钟被校时拨回去时窗口会跟着变长变短,这里不跟墙钟。 */
+    private val monotonicNanos: () -> Long = System::nanoTime,
 ) {
     // P4:同一任务里重复的写/对外调用按 opId 复用结果,避免"限流后换单重试"造成重复动作
     private val opCache = HashMap<String, Pair<ToolExecution, Long>>()
@@ -120,8 +125,9 @@ class ActionExecutor(
         var call = given
         var args = givenArgs
         var note: JsonObject? = null
-        tools.interfaces.checkAppAccess(tools.declared(call.name))
-        when (val d = tools.interfaces.described(tools.declared(call.name), args)) {
+        val declared = tools.declared(call.name)
+        tools.interfaces.checkAppAccess(declared)
+        when (val d = tools.interfaces.described(declared, args)) {
             is Described.Failed -> return ran(Step(call, args, origin, emptyList(), writing = false, offScreen, verb, null, followUp, reads, preset = d.result))
             is Described.Resolved -> { args = d.args; call = call.copy(argsJson = d.args.toString()); note = d.note }
             null -> Unit
@@ -159,7 +165,11 @@ class ActionExecutor(
         }
         // 用户已经在确认卡片上批过(或本任务已授权/自主执行):直接视作 confirmed,
         // 不再让 RiskyActions 为同一个动作二次询问。
-        if (decision.cardApproved && (args["confirmed"] as? JsonPrimitive)?.booleanOrNull != true) {
+        // 只给**声明了** confirmed 的工具补(点是其中最典型的,见 Tap/CompositeTools);
+        // 别的工具的参数校验会把多出来的字段当未知参数整条拒掉——
+        // 自主执行时每个调用都会中,表现成"任务一开始就 invalid_arguments"。
+        val takesConfirmed = declared?.def?.allowed?.contains("confirmed") == true
+        if (decision.cardApproved && takesConfirmed && (args["confirmed"] as? JsonPrimitive)?.booleanOrNull != true) {
             args = JsonObject(args + ("confirmed" to JsonPrimitive(true)))
             call = call.copy(argsJson = args.toString())
         }
@@ -243,7 +253,10 @@ class ActionExecutor(
         // ref/box,由 RiskyActions 的确认卡片负责,不在这里拦。
         val outbound = listOf("send", "share", "post", "mail", "comment", "publish", "pay", "submit", "order", "call")
             .any { call.name.contains(it) }
-        if (bridgeRisk == com.wangzan101.mika.core.tool.Risk.External && outbound) {
+        // MCP 工具(名字是 server__tool)的参数属于对端服务器:身份键(ref/号码/包名)是手机侧的概念,
+        // 对端多半不声明这些字段,套上去会让这类"发出去"的工具永远调不通。它的入参由对端自己校验。
+        val externalServer = call.name.contains("__")
+        if (bridgeRisk == com.wangzan101.mika.core.tool.Risk.External && outbound && !externalServer) {
             if (!hasTargetIdentity(s.args)) {
                 val content = JsonObject(
                     mapOf(
@@ -275,7 +288,7 @@ class ActionExecutor(
         val opId = if (needIdempotent) opIdOf(call) else null
         if (opId != null) {
             val hit = opCache[opId]
-            if (hit != null && System.currentTimeMillis() - hit.second < 120_000L) {
+            if (hit != null && monotonicNanos() - hit.second < DEDUPE_WINDOW_NANOS) {
                 val cached = hit.first
                 runCatching {
                     AuditLog.recordAction(n, call.name, call.argsJson, bridgeRisk!!.name, true,
@@ -297,7 +310,7 @@ class ActionExecutor(
         if (okNow) {
             rateAttempts.remove(call.name)
             runCatching { PacingBudget.onSuccess(pkgOf(raw.content)) }
-            if (opId != null) opCache[opId] = raw to System.currentTimeMillis()
+            if (opId != null) opCache[opId] = raw to monotonicNanos()
         } else {
             val rateKind = RateErrors.classify(raw.content.toString())
             runCatching { PacingBudget.onError(pkgOf(raw.content), rateKind) }

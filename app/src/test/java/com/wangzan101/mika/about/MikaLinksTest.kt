@@ -38,7 +38,8 @@ class MikaLinksTest {
     @Test
     fun issueUrlIsEncoded() {
         val url = MikaLinks.issueUrl(device)
-        assertTrue(url.startsWith("https://github.com/weirh168/mika-mod/issues/new?title=&body="))
+        // 仓库地址以 MikaLinks.REPO 为准(改过仓库名,别再写死旧地址)
+        assertTrue(url.startsWith("${MikaLinks.REPO}/issues/new?title=&body="))
         val query = url.substringAfter('?')
         assertFalse("no raw spaces or newlines", query.any { it == ' ' || it == '\n' || it == '+' })
         assertFalse("no raw non-ASCII", query.any { it.code > 127 })

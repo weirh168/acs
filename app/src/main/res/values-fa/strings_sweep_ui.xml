@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- نوار پایین و برگه «من» -->
+    <string name="sweep_ui_nav_new_chat">گفت‌وگوی جدید</string>
+    <string name="sweep_ui_nav_skills">مهارت‌ها</string>
+    <string name="sweep_ui_nav_mine">من</string>
+    <string name="sweep_ui_mine_settings">تنظیمات</string>
+    <string name="sweep_ui_mine_call_settings">تنظیمات تماس</string>
+    <string name="sweep_ui_mine_scheduled">کارهای زمان‌بندی‌شده</string>
+    <string name="sweep_ui_mine_admin">مدیر</string>
+    <string name="sweep_ui_mine_files">فایل‌ها</string>
+    <string name="sweep_ui_mine_about">درباره ACS</string>
+    <string name="sweep_ui_mine_quit">خروج کامل از ACS</string>
+
+    <!-- کارت خودآزمایی در تنظیمات -->
+    <string name="sweep_ui_selfcheck_title">خودآزمایی</string>
+    <string name="sweep_ui_selfcheck_all_good">همه‌چیز آماده است — یادآورها امروز کار می‌کنند</string>
+    <string name="sweep_ui_selfcheck_need_fix">%1$d مورد نیاز به رسیدگی دارد — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">دسترس‌پذیری متصل است</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">دسترس‌پذیری متصل نیست: نه پاسخ‌دهی به‌جای شما کار می‌کند نه کنترل گوشی</string>
+    <string name="sweep_ui_selfcheck_notify_ok">اعلان‌ها می‌توانند ظاهر شوند</string>
+    <string name="sweep_ui_selfcheck_notify_bad">اعلان‌های بنری نمایش داده نمی‌شوند: یادآورهایی مثل «به شما نیاز دارد» گم می‌شوند</string>
+    <string name="sweep_ui_selfcheck_plans_ok">%1$d یادآور زمان‌بندی شده است</string>
+    <string name="sweep_ui_selfcheck_plans_bad">هنوز کاری زمان‌بندی نشده است: فردا صبح کسی بیدارتان نمی‌کند</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Wi-Fi نیست: کنترل گوشی از صفحه اصلی استفاده می‌کند</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Wi-Fi نیست و دسترس‌پذیری خاموش است: کنترل گوشی در دسترس نیست</string>
+    <string name="sweep_ui_selfcheck_silent_bad">گوشی روی حالت بی‌صدا یا لرزش است: یادآورها ممکن است صدا ندهند. برای پخش یادآور اجازهٔ مزاحمت بدهید</string>
+    <string name="sweep_ui_selfcheck_model_ok">مدل اصلی: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">مدل اصلی وجود ندارد</string>
+    <string name="sweep_ui_selfcheck_model_bad">هنوز مدل اصلی تنظیم نشده است: هوش مصنوعی نه گفت‌وگو می‌کند نه کار اجرا می‌کند</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">پاسخ به تماس WeChat روشن است</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">پاسخ به تماس WeChat موقتاً متوقف است: تماس‌ها فقط اطلاع می‌دهند</string>
+
+    <!-- جست‌وجوی تنظیمات و زیرنویس ردیف‌ها -->
+    <string name="sweep_ui_settings_search_hint">جست‌وجوی تنظیمات</string>
+    <string name="sweep_ui_settings_search_empty">هیچ تنظیمی با «%1$s» نمی‌خواند</string>
+    <string name="sweep_ui_settings_group_handy">راحت در استفادهٔ روزمره</string>
+    <string name="sweep_ui_settings_grounding_title">مکان‌یابی روی صفحه</string>
+    <string name="sweep_ui_settings_grounding_sub">برخورد %1$d / تلاش %2$d (فقط تصویری %3$d)</string>
+    <string name="sweep_ui_settings_recommend_sub">کارت‌های پیشنهادی صفحهٔ اصلی؛ می‌توانید خاموششان کنید</string>
+
+    <!-- بخش مدل‌های مهارت -->
+    <string name="sweep_ui_skill_models_title">مدل‌های مهارت</string>
+    <string name="sweep_ui_skill_models_loading">در حال خواندن…</string>
+    <string name="sweep_ui_skill_models_unreadable">جدول مدل‌های مهارت خوانده نمی‌شود</string>
+    <string name="sweep_ui_skill_models_empty">هنوز جدول مدل‌های مهارت وجود ندارد</string>
+    <string name="sweep_ui_skill_models_reload">خواندن دوباره</string>
+    <string name="sweep_ui_skill_models_refresh">تازه‌سازی</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s بایت، %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(موجود نیست)</string>
+    <string name="sweep_ui_skill_models_howto">روی رایانه llm.py export را اجرا کنید، فایل را با adb push در یکی از مسیرهای بالا بگذارید و «خواندن دوباره» را بزنید.</string>
+    <string name="sweep_ui_skill_models_export">" · خروجی %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · تنظیم %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">استفاده نمی‌شود</string>
+    <string name="sweep_ui_skill_models_source">منبع %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">فقط‌خواندنی: اینکه هر مهارت از کدام مدل استفاده می‌کند را model_config.json روی رایانه تعیین می‌کند و اینجا نتیجهٔ خوانده‌شدن آن فایل نمایش داده می‌شود. گفت‌وگوهای خود ACS همچنان از مدل انتخاب‌شده در «کاربرد» بالا استفاده می‌کنند.</string>
+    <string name="sweep_ui_skill_role_main">مدل اصلی · نوشتن متن</string>
+    <string name="sweep_ui_skill_role_light">مدل سبک · پرسش و پاسخ کوتاه</string>
+    <string name="sweep_ui_skill_role_vision">مدل تصویر · این مهارت از آن استفاده نمی‌کند</string>
+
+    <!-- سابقهٔ تماس -->
+    <string name="sweep_ui_call_summary_updated">خلاصه به‌روز شد</string>
+    <string name="sweep_ui_call_auto_answered">پاسخ خودکار · %1$s</string>
+
+    <!-- بازگشت از تنظیمات اعلان سیستم -->
+    <string name="sweep_ui_notif_fix_ok">اعلان‌ها حالا کار می‌کنند؛ آن مورد در خودآزمایی سبز می‌شود</string>
+    <string name="sweep_ui_notif_fix_failed">هنوز کار نمی‌کند: ممکن است کانال همچنان توسط سیستم قفل باشد. دوباره وارد شوید و «اعلان بنری» را روشن کنید.</string>
+
+    <!-- نوار و پیام‌های ضبط دستی -->
+    <string name="sweep_ui_macro_recording_steps">● در حال ضبط · %1$d گام</string>
+    <string name="sweep_ui_macro_save">ذخیره</string>
+    <string name="sweep_ui_macro_discard">دورانداختن</string>
+    <string name="sweep_ui_macro_discarded_toast">این ضبط دور انداخته شد (%1$d گام) و ذخیره نشد</string>
+    <string name="sweep_ui_macro_default_name">ضبط %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">«%1$s» ذخیره شد · %2$d گام\nدر تنظیمات › ضبط دستی می‌توانید نامش را عوض کنید یا دوباره اجرا کنید</string>
+    <string name="sweep_ui_macro_save_failed_toast">ذخیره نشد؛ این ضبط در هیچ فایلی نوشته نشد</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">دسترس‌پذیری قطع شد، بنابراین این ضبط چیزی ثبت نکرد. بعد از برگشتنش دوباره امتحان کنید</string>
+
+    <!-- اعلان تماس ورودی WeChat -->
+    <string name="sweep_ui_wechat_call_notif_title">تماس WeChat</string>
+    <string name="sweep_ui_wechat_call_notif_action">بگذار هوش مصنوعی پاسخ دهد</string>
+
+    <!-- اعلان دسترسی‌های ناقص -->
+    <string name="sweep_ui_perm_notification_access">دسترسی به اعلان‌ها</string>
+    <string name="sweep_ui_perm_accessibility">دسترس‌پذیری</string>
+    <string name="sweep_ui_perm_missing_body">ناقص: %1$s. بدون آن پاسخ‌دهی هوش مصنوعی تماسی دریافت نمی‌کند؛ برای بازیابی اینجا را بزنید.</string>
+    <string name="sweep_ui_perm_restore_action">بازیابی</string>
+
+    <!-- اعلان انقضای مجوز Douyin -->
+    <string name="sweep_ui_douyin_expiry_title">مجوز Douyin تا %1$d دقیقهٔ دیگر منقضی می‌شود</string>
+    <string name="sweep_ui_douyin_expiry_body">برای اسکن دوباره اینجا را بزنید؛ یک اسکن تمدیدش می‌کند</string>
+    <string name="sweep_ui_douyin_expired_title">مجوز Douyin منقضی شد</string>
+    <string name="sweep_ui_douyin_expired_body">مجوز خودکار موفق نشد. برای اسکن اینجا را بزنید (کد QR آماده است)</string>
+
+    <!-- کاربردها در صفحهٔ مدل‌ها -->
+    <string name="sweep_ui_role_picture">خوانندهٔ تصویر</string>
+    <string name="sweep_ui_role_picture_what">برای عکس‌ها و تصویرهای مهارت‌ها</string>
+    <string name="sweep_ui_role_picture_hint">عکس‌ها و تصویرهای داخل مهارت‌ها را می‌خواند؛ اگر «مثل مدل تصویر» را بزنید جدا در نظر گرفته نمی‌شود. خواندن صفحه همیشه از مدل تصویر استفاده می‌کند.</string>
+    <string name="sweep_ui_role_image">تولیدکنندهٔ تصویر</string>
+    <string name="sweep_ui_role_image_what">برای نقاشی و تصویرسازی</string>
+    <string name="sweep_ui_role_image_hint">وقتی ACS تصویری می‌کشد استفاده می‌شود؛ اگر «خاموش» را بزنید نقاشی نمی‌کشد.</string>
+    <string name="sweep_ui_role_video">تولیدکنندهٔ ویدیو</string>
+    <string name="sweep_ui_role_video_what">برای ساختن ویدیو</string>
+    <string name="sweep_ui_role_video_hint">وقتی ACS ویدیو می‌سازد استفاده می‌شود؛ اگر «خاموش» را بزنید نمی‌سازد.</string>
+    <string name="sweep_ui_role_same_as_vision">مثل مدل تصویر</string>
+    <string name="sweep_ui_off_no_image">بدون تصویر</string>
+    <string name="sweep_ui_off_no_video">بدون ویدیو</string>
+    <string name="sweep_ui_off_no_picture">بدون خواندن تصویر</string>
+    <string name="sweep_ui_grounding_same_vision">با مدل تصویر مشترک است</string>
+    <string name="sweep_ui_picture_same_vision">خواندن تصویر با مدل تصویر مشترک است</string>
+    <string name="sweep_ui_member_only_pick_role">فقط اعضا می‌توانند مدل خودشان را انتخاب کنند؛ این سطح فقط AGNES را می‌تواند استفاده کند</string>
+</resources>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="welcome_title">Oi, eu sou o ACS</string>
-    <string name="welcome_lead">Seu assistente pessoal no celular.\nDiga o que fazer e eu resolvo em segundo plano.</string>
+    <string name="welcome_lead">Seu agente personalizado, resolvendo tudo automaticamente.\nDiga o que fazer e eu resolvo em segundo plano.</string>
     <string name="welcome_note">Antes de começar: configure um modelo e ative o controle do celular. Leva cerca de 3 minutos.</string>
     <string name="welcome_start">Começar</string>
     <string name="welcome_apps">Usar apps</string>

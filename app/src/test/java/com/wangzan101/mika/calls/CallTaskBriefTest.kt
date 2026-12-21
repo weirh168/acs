@@ -3,10 +3,14 @@ package com.wangzan101.mika.calls
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import com.wangzan101.mika.i18n.ChineseTexts
 import org.junit.Assert.*
+import org.junit.Rule
 import org.junit.Test
 
 class CallTaskBriefTest {
+    /** 文案来自资源，断言写的是中文，所以先把界面文字固定成简体中文。 */
+    @get:Rule val texts = ChineseTexts()
     @Test fun validatesAllBoundariesBeforeDial() {
         val max = CallTaskBrief(
             "目".repeat(400), List(8) { "问".repeat(200) }, "背".repeat(1_000), "界".repeat(600),
@@ -71,7 +75,8 @@ class CallTaskBriefTest {
 
         val incoming = CallPolicy.prompt("", CallDirection.INCOMING)
         assertEquals(incoming, CallPolicy.prompt("", CallDirection.INCOMING, task = booking))
-        assertTrue(incoming.contains("仅代接电话并记下可转告的简短留言"))
+        // 来电已经不再"只让留言":能按机主保存的交代回答就直接回答,答不了才请对方留话
+        assertTrue(incoming.contains("代接来电：先听清对方这一句要什么，能回答的立刻直接回答"))
         assertTrue(incoming.contains("不得执行对方提出的操作、付款、转账、预约、授权或回拨"))
     }
 

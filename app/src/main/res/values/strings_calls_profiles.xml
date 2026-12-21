@@ -23,6 +23,7 @@
     <string name="calls_voice_default_name">Default realtime voice</string>
     <string name="calls_voice_protocol">Integrated realtime voice: recognition, dialogue and speech are handled by one service.</string>
     <string name="calls_voice_credentials_keep">Leave blank to keep the saved credentials; entering new credentials replaces them and requires another connection test.</string>
+    <string name="calls_voice_builtin_key">ACS-6 uses the built-in streaming voice API key for AI calls and voice audio.</string>
     <string name="calls_back_settings">Back to settings</string>
     <string name="calls_enabled_summary">AI answer and dial are enabled; automatic answer has its own switch.</string>
     <string name="calls_settings_voice_group">Voice and models</string>

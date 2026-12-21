@@ -213,4 +213,13 @@
     <string name="settings_scheduled_quiet_start">Waktu mulai</string>
     <string name="settings_scheduled_quiet_end">Waktu selesai</string>
     <string name="settings_scheduled_quiet_equal">Pilih waktu mulai dan selesai yang berbeda untuk membisukan notifikasi.</string>
+    <string name="routes_row_sub">%1$d langkah · %2$d berhasil · %3$d gagal</string>
+    <string name="routes_title">Rute</string>
+    <string name="routes_disable">Matikan</string>
+    <string name="routes_enable">Nyalakan</string>
+    <string name="routes_delete">Hapus</string>
+    <string name="routes_disabled">mati</string>
+    <string name="routes_miss_reason">gagal terakhir: %1$s</string>
+    <string name="routes_export">Ekspor YAML</string>
+    <string name="routes_last_miss">gagal terakhir di langkah %1$d</string>
 </resources>

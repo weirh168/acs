@@ -20,4 +20,5 @@
     <string name="self_consent_deny">Jangan buka</string>
     <string name="self_browser_notice">Ketuk untuk membuka %1$s di browser</string>
     <string name="self_browser_failed">Tidak dapat membuka halaman itu</string>
+    <string name="selfcheck_perms_title">Izin panggilan AI direset</string>
 </resources>

@@ -36,6 +36,9 @@
     <string name="plans_clock">현지 시간(쉼표로 구분)</string>
     <string name="plans_zone">시간대 ID</string>
     <string name="plans_condition_optional">조건(선택 사항)</string>
+    <string name="plans_criteria_optional">Done when (optional)</string>
+    <string name="plans_criteria_hint">e.g. alarm:07:30 · file:/sdcard/a.md · screen:Published · msg:chat:content</string>
+    <string name="plans_error_criteria">Unrecognised criteria. Use alarm:HH:mm, file:path[:bytes], screen:text or msg:chat:content</string>
     <string name="plans_notify_change">조건이 바뀔 때</string>
     <string name="plans_notify_each">매번</string>
     <string name="plans_cooldown_minutes">실행 사이 최소 간격(분, 선택 사항)</string>
@@ -79,4 +82,10 @@
     <string name="trigger_busy">이 작업이 아직 실행 중이에요</string>
     <string name="plans_run_history">실행 기록</string>
     <string name="plans_copy">새 일정으로 복제</string>
+    <string name="plans_fresh_thread">실행할 때마다 새 채팅(더 빠름)</string>
+    <string name="plans_criteria_mark">criteria set</string>
+    <string name="plans_criteria_pick_file">Pick a file…</string>
+    <string name="plans_criteria_pick_title">Pick a file to fingerprint</string>
+    <string name="plans_criteria_pick_empty">No text files in Download or Documents yet</string>
+    <string name="plans_criteria_pick_cancel">Cancel</string>
 </resources>

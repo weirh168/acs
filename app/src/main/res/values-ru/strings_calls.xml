@@ -143,4 +143,12 @@
     <string name="calls_notification_connecting_audio">Подключение звука звонка</string>
     <string name="calls_notification_connected_waiting">ИИ подключён. Ожидание речи собеседника. Вы можете перехватить звонок в любой момент.</string>
     <string name="calls_notification_connected">ИИ подключён. Вы можете перехватить звонок в любой момент.</string>
+    <string name="calls_guard_title">ИИ-звонки сейчас не принимаются</string>
+    <string name="calls_guard_body">Встроенный помощник или фоновый режим ожидания не запущены. Откройте ACS › ИИ-звонки › приём и следуйте подсказке (подключите компьютер один раз или включите беспроводную отладку). Восстановится автоматически, когда помощник вернётся.</string>
+    <string name="calls_rearm_title">Автоответ сейчас недоступен</string>
+    <string name="calls_source_institution">Institution numbers</string>
+    <string name="calls_source_institution_note">400 / 800 / 95xxx / 100xx / 123xx. Off by default: banks and carriers usually want you personally.</string>
+    <string name="calls_exact_alarm_title">Exact recovery alarm is not allowed</string>
+    <string name="calls_exact_alarm_body">If the helper drops, Android may delay the 30-second recovery by a little (about half a minute). Automatic answering still works; allow exact alarms so the recovery runs on time.</string>
+    <string name="calls_exact_alarm_grant">Allow exact alarms</string>
 </resources>

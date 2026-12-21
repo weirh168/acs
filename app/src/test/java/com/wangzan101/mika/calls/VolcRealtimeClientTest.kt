@@ -115,7 +115,9 @@ class VolcRealtimeClientTest {
             withTimeout(3_000) {
                 assertEquals(VolcRealtimeEvent.AssistantAudioStarted, observed.receive())
                 assertArrayEquals(byteArrayOf(1, 2), (observed.receive() as VolcRealtimeEvent.Audio).pcm)
+                // 对方插话不打断 AI 这一句(产品有意:让 AI 把话说完),所以这一帧照常播
                 assertEquals(VolcRealtimeEvent.UserSpeaking, observed.receive())
+                assertArrayEquals(byteArrayOf(2, 2), (observed.receive() as VolcRealtimeEvent.Audio).pcm)
                 assertEquals(VolcRealtimeEvent.UserTranscript("你好", false), observed.receive())
                 assertEquals(VolcRealtimeEvent.UserTranscript("你好呀", false), observed.receive())
                 assertEquals(VolcRealtimeEvent.UserTranscript("你好呀。", true), observed.receive())

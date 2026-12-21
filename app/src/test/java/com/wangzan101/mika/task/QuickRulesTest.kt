@@ -54,7 +54,12 @@ class QuickRulesTest {
     @Test fun mediaAndTorch() {
         assertEquals("media", kind("播放音乐"))
         assertEquals("play", arg("播放音乐"))
+        assertEquals("play", arg("继续播放"))
         assertEquals("media", kind("下一首"))
+        // 「继续」是失败后让任务接着做，不能走媒体快路径把音乐放起来
+        assertNull(QuickRules.match("继续"))
+        assertNull(QuickRules.match("暂停"))
+        assertNull(QuickRules.match("播放"))
         assertEquals("torch", kind("打开手电筒"))
         assertEquals("on", arg("打开手电筒"))
         assertEquals("off", arg("关闭手电筒"))

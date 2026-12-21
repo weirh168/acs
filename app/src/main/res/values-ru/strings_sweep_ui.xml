@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Нижняя навигация и окно «Моё» -->
+    <string name="sweep_ui_nav_new_chat">Новый чат</string>
+    <string name="sweep_ui_nav_skills">Навыки</string>
+    <string name="sweep_ui_nav_mine">Моё</string>
+    <string name="sweep_ui_mine_settings">Настройки</string>
+    <string name="sweep_ui_mine_call_settings">Настройки звонков</string>
+    <string name="sweep_ui_mine_scheduled">Запланированные задачи</string>
+    <string name="sweep_ui_mine_admin">Администратор</string>
+    <string name="sweep_ui_mine_files">Файлы</string>
+    <string name="sweep_ui_mine_about">Об ACS</string>
+    <string name="sweep_ui_mine_quit">Полностью выйти из ACS</string>
+
+    <!-- Карточка самопроверки в настройках -->
+    <string name="sweep_ui_selfcheck_title">Самопроверка</string>
+    <string name="sweep_ui_selfcheck_all_good">Всё готово — сегодня напоминания работают</string>
+    <string name="sweep_ui_selfcheck_need_fix">Исправить: %1$d — %2$s</string>
+    <string name="sweep_ui_selfcheck_a11y_ok">Специальные возможности подключены</string>
+    <string name="sweep_ui_selfcheck_a11y_bad">Специальные возможности не подключены: ни ответ за вас, ни управление телефоном не работают</string>
+    <string name="sweep_ui_selfcheck_notify_ok">Уведомления могут всплывать</string>
+    <string name="sweep_ui_selfcheck_notify_bad">Всплывающих уведомлений нет: напоминания вроде «нужно ваше участие» потеряются</string>
+    <string name="sweep_ui_selfcheck_plans_ok">Запланировано напоминаний: %1$d</string>
+    <string name="sweep_ui_selfcheck_plans_bad">Запланированных задач пока нет: завтра утром вас никто не разбудит</string>
+    <string name="sweep_ui_selfcheck_no_wifi_ok">Нет Wi-Fi: управление телефоном идёт через главный экран</string>
+    <string name="sweep_ui_selfcheck_no_wifi_bad">Нет Wi-Fi и нет специальных возможностей: управление телефоном недоступно</string>
+    <string name="sweep_ui_selfcheck_silent_bad">Телефон в режиме вибрации или без звука: напоминания могут молчать. Разрешите прерывания для озвучивания напоминаний</string>
+    <string name="sweep_ui_selfcheck_model_ok">Основная модель: %1$s</string>
+    <string name="sweep_ui_selfcheck_model_none">Основной модели нет</string>
+    <string name="sweep_ui_selfcheck_model_bad">Основная модель не настроена: ИИ не может ни общаться, ни выполнять задачи</string>
+    <string name="sweep_ui_selfcheck_wechat_ok">Ответ на звонки в WeChat включён</string>
+    <string name="sweep_ui_selfcheck_wechat_bad">Ответ на звонки в WeChat на паузе: о звонках вы только узнаете</string>
+
+    <!-- Поиск по настройкам и подписи строк -->
+    <string name="sweep_ui_settings_search_hint">Поиск настроек</string>
+    <string name="sweep_ui_settings_search_empty">Нет настроек по запросу «%1$s»</string>
+    <string name="sweep_ui_settings_group_handy">Удобно каждый день</string>
+    <string name="sweep_ui_settings_grounding_title">Локализация на экране</string>
+    <string name="sweep_ui_settings_grounding_sub">Попаданий %1$d / попыток %2$d (%3$d только по картинке)</string>
+    <string name="sweep_ui_settings_recommend_sub">Те самые карточки рекомендаций на главном экране; их можно отключить</string>
+
+    <!-- Раздел «Модели навыков» -->
+    <string name="sweep_ui_skill_models_title">Модели навыков</string>
+    <string name="sweep_ui_skill_models_loading">Чтение…</string>
+    <string name="sweep_ui_skill_models_unreadable">Таблицу моделей навыков прочитать не удалось</string>
+    <string name="sweep_ui_skill_models_empty">Таблицы моделей навыков пока нет</string>
+    <string name="sweep_ui_skill_models_reload">Перечитать</string>
+    <string name="sweep_ui_skill_models_refresh">Обновить</string>
+    <string name="sweep_ui_skill_models_exists">(%1$s B, %2$s)</string>
+    <string name="sweep_ui_skill_models_missing">(нет)</string>
+    <string name="sweep_ui_skill_models_howto">Запустите llm.py export на компьютере, скопируйте файл через adb push в любой из путей выше и нажмите «Перечитать».</string>
+    <string name="sweep_ui_skill_models_export">" · выгружено %1$s"</string>
+    <string name="sweep_ui_skill_models_configured">" · настройка %1$s"</string>
+    <string name="sweep_ui_skill_models_unused">Не используется</string>
+    <string name="sweep_ui_skill_models_source">Источник %1$s</string>
+    <string name="sweep_ui_skill_models_readonly_note">Только чтение: какую модель использует навык, решает model_config.json на компьютере, а здесь показан результат разбора этого файла. Собственные чаты ACS по-прежнему идут через модель, выбранную в «Назначении» выше.</string>
+    <string name="sweep_ui_skill_role_main">Основная модель · пишет текст</string>
+    <string name="sweep_ui_skill_role_light">Лёгкая модель · короткие ответы</string>
+    <string name="sweep_ui_skill_role_vision">Модель изображений · этот навык её не использует</string>
+
+    <!-- История звонков -->
+    <string name="sweep_ui_call_summary_updated">Краткое содержание обновлено</string>
+    <string name="sweep_ui_call_auto_answered">Автоответ · %1$s</string>
+
+    <!-- Возврат из системных настроек уведомлений -->
+    <string name="sweep_ui_notif_fix_ok">Уведомления заработали; этот пункт самопроверки станет зелёным</string>
+    <string name="sweep_ui_notif_fix_failed">Пока не работает: возможно, канал всё ещё заблокирован. Зайдите снова и включите «всплывающие уведомления».</string>
+
+    <!-- Плашка и подсказки ручной записи -->
+    <string name="sweep_ui_macro_recording_steps">● Запись · шагов: %1$d</string>
+    <string name="sweep_ui_macro_save">Сохранить</string>
+    <string name="sweep_ui_macro_discard">Отменить</string>
+    <string name="sweep_ui_macro_discarded_toast">Запись отменена (шагов: %1$d), ничего не сохранено</string>
+    <string name="sweep_ui_macro_default_name">Запись %1$s</string>
+    <string name="sweep_ui_macro_saved_toast">Сохранено «%1$s» · шагов: %2$d\nПереименовать или повторить можно в «Настройки › Ручная запись»</string>
+    <string name="sweep_ui_macro_save_failed_toast">Не удалось сохранить: эта запись не записана в файл</string>
+    <string name="sweep_ui_macro_a11y_lost_toast">Специальные возможности отключились, поэтому запись остановилась. Повторите, когда они вернутся</string>
+
+    <!-- Уведомление о звонке в WeChat -->
+    <string name="sweep_ui_wechat_call_notif_title">Звонок в WeChat</string>
+    <string name="sweep_ui_wechat_call_notif_action">Пусть ответит ИИ</string>
+
+    <!-- Уведомление об отсутствующих разрешениях -->
+    <string name="sweep_ui_perm_notification_access">Доступ к уведомлениям</string>
+    <string name="sweep_ui_perm_accessibility">Специальные возможности</string>
+    <string name="sweep_ui_perm_missing_body">Не хватает: %1$s. Без этого ИИ не получит входящий звонок; нажмите здесь, чтобы восстановить.</string>
+    <string name="sweep_ui_perm_restore_action">Восстановить</string>
+
+    <!-- Уведомление об истечении авторизации Douyin -->
+    <string name="sweep_ui_douyin_expiry_title">Авторизация Douyin истекает через %1$d мин.</string>
+    <string name="sweep_ui_douyin_expiry_body">Нажмите здесь, чтобы отсканировать заново; хватит одного сканирования</string>
+    <string name="sweep_ui_douyin_expired_title">Авторизация Douyin истекла</string>
+    <string name="sweep_ui_douyin_expired_body">Автоматическая авторизация не удалась. Нажмите здесь, чтобы отсканировать (QR-код уже готов)</string>
+
+    <!-- Назначения на экране моделей -->
+    <string name="sweep_ui_role_picture">Модель чтения изображений</string>
+    <string name="sweep_ui_role_picture_what">Для фото и иллюстраций навыков</string>
+    <string name="sweep_ui_role_picture_hint">Читает фото и картинки внутри навыков; выберите «Как модель изображений», чтобы не выделять её отдельно. Чтение экрана всегда использует модель изображений.</string>
+    <string name="sweep_ui_role_image">Модель генерации изображений</string>
+    <string name="sweep_ui_role_image_what">Для рисования и иллюстраций</string>
+    <string name="sweep_ui_role_image_hint">Используется, когда ACS рисует картинку; выберите «Выключено», и он не будет рисовать.</string>
+    <string name="sweep_ui_role_video">Модель генерации видео</string>
+    <string name="sweep_ui_role_video_what">Для создания видео</string>
+    <string name="sweep_ui_role_video_hint">Используется, когда ACS делает видео; выберите «Выключено», и он не будет делать.</string>
+    <string name="sweep_ui_role_same_as_vision">Как модель изображений</string>
+    <string name="sweep_ui_off_no_image">Без картинок</string>
+    <string name="sweep_ui_off_no_video">Без видео</string>
+    <string name="sweep_ui_off_no_picture">Без чтения картинок</string>
+    <string name="sweep_ui_grounding_same_vision">Работает на модели изображений</string>
+    <string name="sweep_ui_picture_same_vision">Чтение картинок идёт через модель изображений</string>
+    <string name="sweep_ui_member_only_pick_role">Свою модель выбирают только подписчики; на этом тарифе доступна лишь AGNES</string>
+</resources>
