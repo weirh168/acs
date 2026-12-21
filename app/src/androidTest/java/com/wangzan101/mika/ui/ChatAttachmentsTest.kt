@@ -60,7 +60,7 @@ class ChatAttachmentsTest {
                 val canAttach = mode == ComposerMode.Idle || followUpMode == FollowUpMode.Queue
                 Box(Modifier.fillMaxSize()) {
                     Composer(
-                        Modifier, t, { t = it }, mode, hasHistory = false, onSend = onSend, onStop = {},
+                        Modifier, t, { t = it }, mode = mode, hasHistory = false, onSend = onSend, onStop = {},
                         followUpMode = followUpMode,
                         onFollowUpMode = { followUpMode = it },
                         attachPanel = if (canAttach) ({ Box(Modifier.fillMaxSize().testTag("panel-body")) }) else null,
