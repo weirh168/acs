@@ -34,7 +34,10 @@ class PluginFileWatcher(context: Context, private val onChange: () -> Unit) {
     }
 
     private fun snapshot(): Long =
-        root.listFiles()?.sumOf { it.lastModified() + it.length() + it.name.hashCode() } ?: 0L
+        if (!root.isDirectory) 0L
+        else root.walkTopDown().filter { it.isFile }.sumOf {
+            it.lastModified() + it.length() + it.relativeTo(root).path.hashCode()
+        }
 
     fun start() {
         runCatching { observer?.startWatching() }
