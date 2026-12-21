@@ -36,9 +36,10 @@ class LoopbackCallback private constructor(private val server: ServerSocket) : C
         accept: (Map<String, String>) -> Boolean = { true },
         page: suspend (Map<String, String>) -> String,
     ): Map<String, String>? = withContext(Dispatchers.IO) {
-        val deadline = System.currentTimeMillis() + timeoutMs
+        // 用单调钟:墙钟被 NTP 校时/用户改动会回拨(超时无限延长)或前拨(立刻超时),表现为"登录偶发卡住"
+        val deadline = System.nanoTime() + timeoutMs * 1_000_000
         server.soTimeout = POLL_MS
-        while (System.currentTimeMillis() < deadline) {
+        while (System.nanoTime() < deadline) {
             ensureActive()
             val socket = try { server.accept() } catch (e: SocketTimeoutException) { continue } catch (e: IOException) { return@withContext null }
             socket.use { s ->

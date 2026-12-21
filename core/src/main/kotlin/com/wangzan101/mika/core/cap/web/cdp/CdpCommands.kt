@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.cap.web.cdp
 
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
@@ -65,7 +66,7 @@ suspend fun CdpSession.getDocument(
     },
     sessionId,
     timeoutMs,
-).getValue("root").jsonObject
+)["root"] as? JsonObject ?: throw CdpException(0, "no root node", "DOM.getDocument")
 
 /** `Accessibility.getFullAXTree`,返回扁平的节点列表。 */
 suspend fun CdpSession.getFullAXTree(
@@ -97,7 +98,8 @@ suspend fun CdpSession.captureScreenshot(
         sessionId,
         timeoutMs,
     )
-    return Base64.getDecoder().decode(r.getValue("data").jsonPrimitive.content)
+    val data = (r["data"] as? JsonPrimitive)?.contentOrNull ?: throw CdpException(0, "no image data", "Page.captureScreenshot")
+    return Base64.getDecoder().decode(data)
 }
 
 /** `Input.dispatchMouseEvent`。[type]:mousePressed / mouseReleased / mouseMoved / mouseWheel;坐标是 CSS 像素。 */

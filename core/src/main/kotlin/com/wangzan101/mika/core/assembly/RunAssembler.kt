@@ -1,12 +1,15 @@
 package com.wangzan101.mika.core.assembly
 
 import com.wangzan101.mika.core.capability.Capability
+import com.wangzan101.mika.core.cap.phone.AppProtocolGate
+import com.wangzan101.mika.core.cap.phone.PhoneCapability
 import com.wangzan101.mika.core.agent.CoreSections
 import com.wangzan101.mika.core.general.GeneralGroup
 import com.wangzan101.mika.core.run.RunSpec
 import com.wangzan101.mika.core.run.Attendance
 import com.wangzan101.mika.core.run.RunOrigin
 import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.core.cap.sandbox.PluginTool
 import com.wangzan101.mika.core.tool.Risk
 import com.wangzan101.mika.core.tool.ToolConfig
 import com.wangzan101.mika.core.tool.ToolDispatcher
@@ -34,9 +37,15 @@ internal class RunAssembler(private val providers: List<CapabilityProvider>) {
             .filterNot { spec.provenance.origin == RunOrigin.Child && it.verb in setOf(Verb.SpawnAgent, Verb.MemorySave, Verb.MemoryEdit, Verb.ProfileEdit, Verb.ScheduleTask, Verb.SkillSave,
                 Verb.AskUser, Verb.RequestConfirmation, Verb.HandToUser) }
             .filter { !readOnly || it.risk == Risk.Read }
-        val capabilityTools = capabilities.flatMap { it.tools() }.filter { !readOnly || it.risk == Risk.Read ||
+        val capabilityTools = capabilities.flatMap { cap ->
+            val tools = cap.tools()
+            if (cap is PhoneCapability) {
+                tools.map { tool -> if (tool is AppProtocolGate) tool else AppProtocolGate(tool, cap) }
+            } else tools
+        }.filter { !readOnly || it.risk == Risk.Read ||
             it.capability == "web" && it.verb == Verb.Navigate }
-        return ToolDispatcher(capabilities, general + capabilityTools,
+        val pluginTools = spec.pluginTools.map { PluginTool(it) }.filter { !readOnly || it.risk == Risk.Read }
+        return ToolDispatcher(capabilities, general + capabilityTools + pluginTools,
             listOf(CoreSections) + capabilities, config, { ctx -> Interfaces.attach(ctx, capabilities.mapNotNull { it.surface }, stableRefs) },
             formerPrefix, renamed, retired, moved)
     }

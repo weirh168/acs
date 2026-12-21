@@ -92,14 +92,33 @@ class AgentLoopWebKnowledgeTest {
         val groups = { offered: Set<String> -> com.wangzan101.mika.core.capability.PromptEnv(offered, false).gate(SystemPrompt.read("groups")) }
         val phone = SystemPrompt.read("phone").lines().filterNot { "<!-- needs: phone_open_link -->" in it || "<!-- needs: phone_find_visually -->" in it }.joinToString("\n")
         val web = SystemPrompt.read("web").lines().filterNot { "<!-- needs: share_file -->" in it || "<!-- needs: web_run_site_command -->" in it }.joinToString("\n")
-        // 两组都收着:只有入口一段和选渠道一段
+        // 逐字拼出来的整段由 SystemPromptAssemblyTest 的金样守着;这里守的是
+        // 「这两段落什么时候在、谁先谁后」——能力自己的段落(生图、视频…)加多少都不影响本意。
+        fun String.has(part: String) = contains(part)
+        fun String.order(a: String, b: String) = indexOf(a).let { i -> i >= 0 && indexOf(b) > i }
+
+        // 两组都收着:有选渠道一段,没有两组能力说明
         val collapsed = run("t", KnowledgeStore(emptyList()), finish)
         val entries = groups(setOf("phone_launch_app", "phone_set_alarm", "web_read_page", "web_navigate"))
-        assertEquals("BASE\n\n$entries\n\n" + SystemPrompt.read("channels"), collapsed.system)
-        // 打开网页、再打开 App:两组都展开,段落按固定的先后
+        assertTrue("没有入口段: " + collapsed.system!!.take(160), collapsed.system!!.contains("More tools come in when you first use them"))
+        assertFalse("只开了一块屏时不该有选渠道段", collapsed.system!!.has(SystemPrompt.read("channels")))
+        assertFalse("收着时不该有 phone 段", collapsed.system!!.has(phone))
+        assertFalse("收着时不该有 web 段", collapsed.system!!.has(web))
+
+        // 打开网页、再打开 App:两组都展开,channels → handover → phone → web 固定先后
         val withWeb = run("t", KnowledgeStore(emptyList()), go("https://shop.example.com/a"), reply(call("phone_launch_app", """{"package":"com.x"}""")), finish)
-        assertEquals("BASE\n\n$entries\n\n" + SystemPrompt.read("channels") + "\n\n" + SystemPrompt.read("handover") + "\n\n" + phone + "\n\n" + web, withWeb.system)
+        val two = withWeb.system!!
+        assertTrue("没有 phone 段", two.has(phone))
+        assertTrue("没有 web 段", two.has(web))
+        assertTrue("没有选渠道段", two.has(SystemPrompt.read("channels")))
+        assertTrue("没有接管段", two.has(SystemPrompt.read("handover")))
+        assertTrue("段落顺序变了", two.order(SystemPrompt.read("channels"), SystemPrompt.read("handover")))
+        assertTrue("phone 应在 web 之前", two.order(phone, web))
+
+        // 没有内置浏览器:只有 phone 段
         val phoneOnly = run("t", KnowledgeStore(emptyList()), reply(call("phone_launch_app", """{"package":"com.x"}""")), finish, web = null)
-        assertEquals("BASE\n\n" + groups(setOf("phone_launch_app", "phone_set_alarm")) + "\n\n" + SystemPrompt.read("handover") + "\n\n" + phone, phoneOnly.system)
+        assertTrue(phoneOnly.system!!.has(phone))
+        assertFalse("没有浏览器却有 web 段", phoneOnly.system!!.has(web))
+        assertTrue(phoneOnly.system!!.has(SystemPrompt.read("handover")))
     }
 }

@@ -1,0 +1,19 @@
+{
+  "niche": "AI 工具与自媒体效率",
+  "keywords": ["AI", "智能体", "自媒体", "效率"],
+  "keyword_aliases": {
+    "AI": ["人工智能", "大模型", "智能体", "Claude", "GPT", "ChatGPT", "OpenAI", "Anthropic", "Gemini", "DeepSeek", "模型"],
+    "自媒体": ["内容创作", "博主", "公众号", "短视频", "小红书", "抖音", "运营"]
+  },
+  "platforms": ["公众号", "抖音"],
+  "audience": "想做自媒体但时间有限的个人创作者",
+  "content_pillars": ["工具测评", "实操教程", "热点解读"],
+  "banned_topics": ["未成年人", "医疗承诺", "金融收益承诺"],
+  "weights": {
+    "heat": 0.25,
+    "fit": 0.25,
+    "authority": 0.2,
+    "audience": 0.2,
+    "feasibility": 0.1
+  }
+}

@@ -14,6 +14,7 @@ import com.wangzan101.mika.core.tool.ToolContext
 import com.wangzan101.mika.core.tool.ToolDef
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.argStr
 import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.int
@@ -90,6 +91,48 @@ internal object RunBundledScript : SandboxTool {
     override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = listOfNotNull(o.argStr("source"), o.argStr("script")).joinToString("/")
     override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
         listOfNotNull(res(r, "output")?.let { output("退出码 ${res(r, "exitCode")}:\n$it", Place.command("run_bundled_script ${o.argStr("source")}/${o.argStr("script")}"), o["args"]?.toString()) })
+}
+
+/** Creator 的 Workflow 执行入口：把 workflow_exec.py 暴露成正式工具，而不是要求模型自己拼脚本路径。 */
+internal object WorkflowRun : SandboxTool {
+    override val verb = Verb.WorkflowRun
+    override val label = "执行工作流"
+    override val risk = Risk.Write
+    override val composite = true
+    override val logged = true
+    override val wideTarget = true
+    override val def = ToolDef(
+        "workflow_run",
+        "Execute a workflow JSON file sequentially with workflow_exec.py. Supports shell/plugin/confirm/note steps, persistent state, and per-step --approve <step-id> for confirmation.",
+        mapOf(
+            "workflow" to str("Workflow JSON path in the sandbox, e.g. /workspace/workflow.json."),
+            "approveStep" to str("Confirm only this confirm step id (default none)."),
+            "run" to str("Optional existing run id to inspect or resume."),
+            "approved" to bool("Legacy: confirm all pending confirm steps (default false). Prefer approveStep."),
+        ),
+        listOf("workflow"),
+    )
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        ctx.sandboxRunner!!.run { ws, ready ->
+            val workflow = a.str("workflow", max = 500) ?: return@run fail("workflow_required", "workflow path required")
+            val argv = buildJsonObject {
+                put("source", "skills/creator")
+                put("script", "scripts/workflow_exec.py")
+                put("timeoutSec", 120)
+                put("args", JsonArray(listOf(
+                    JsonPrimitive("execute"), JsonPrimitive("--file"), JsonPrimitive(workflow),
+                    *a.str("run", max = 100)?.let { arrayOf(JsonPrimitive("--run"), JsonPrimitive(it)) } ?: emptyArray(),
+                    *a.str("approveStep", max = 100)?.let { arrayOf(JsonPrimitive("--approve"), JsonPrimitive(it)) } ?: emptyArray(),
+                    *if (a.bool("approved", false)) arrayOf(JsonPrimitive("--approved")) else emptyArray(),
+                )))
+            }
+            runScript(Args(RunBundledScript.def, argv), ws, ready.network, ctx.callId, ctx.sub, ctx.tools)
+        }
+
+    override fun logTarget(o: JsonObject, r: ToolExecution, ctx: ToolContext) = o.argStr("workflow")
+    override fun observations(o: JsonObject, r: ToolExecution, log: EvidenceLog) =
+        listOfNotNull(res(r, "output")?.let { output("退出码 ${res(r, "exitCode")}:\n$it", Place.command("workflow_run ${o.argStr("workflow")}")) })
 }
 
 internal object ReadFile : SandboxTool {
@@ -183,5 +226,5 @@ private fun output(text: String, place: Place? = null, authored: String? = null)
     Observation(ObsKind.Output, text, source = SANDBOX, place = place, authored = authored)
 
 internal object SandboxGroup {
-    val tools: List<AgentTool> = listOf(RunCommand, RunBundledScript, ReadFile, WriteFile, SearchFiles, ShareFile)
+    val tools: List<AgentTool> = listOf(RunCommand, RunBundledScript, WorkflowRun, ReadFile, WriteFile, SearchFiles, ShareFile)
 }

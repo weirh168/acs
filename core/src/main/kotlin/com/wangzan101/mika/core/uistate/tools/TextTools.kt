@@ -96,6 +96,7 @@ internal class TypeText(f: ScreenFamily) : ScreenTool(f, "type_text") {
         mapOf(
             "text" to buildJsonObject { put("type", "string"); put("description", "Text to enter, 1-10000 characters."); put("minLength", 1); put("maxLength", 10000) },
             "pressEnter" to bool("Press Enter after typing (default false)."),
+            "confirmed" to bool("Set only after the user explicitly confirmed sending this text in a protocol App."),
             "ref" to str(REF), "snapshotId" to str(SNAP),
             DESCRIBED_ELEMENT to str("Instead of ref+snapshotId: the input field's label, accessible name or placeholder, as shown on the screen. It must match exactly one input field on the screen right now."),
             DESCRIBED_ROLE to str(DESCRIBE_ROLE),

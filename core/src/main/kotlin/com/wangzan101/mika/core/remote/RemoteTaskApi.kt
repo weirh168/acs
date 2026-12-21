@@ -2,7 +2,8 @@ package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.device.DeviceAccess
 import com.wangzan101.mika.core.device.toJson
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
@@ -18,14 +19,19 @@ import java.net.URLDecoder
 import java.io.IOException
 import java.util.Base64
 
-/** 普通 HTTP/JSON 适配器。无需 MCP 握手、工具发现或 tools/call;认证由 RemoteHost 统一执行。 */
+/**
+ * 普通 HTTP/JSON 适配器。无需 MCP 握手、工具发现或 tools/call;认证由 RemoteHost 统一执行。
+ * 请求线程是"一连接一线程",所以处理函数是挂起的:等待让出线程,不能让请求线程在那儿阻塞。
+ */
 class RemoteTaskApi(
     private val service: RemoteTaskService,
     private val serverVersion: String,
     private val device: DeviceAccess? = null,
     private val history: RemoteHistory? = null,
+    /** 读主屏状态的上限;平台适配可能卡在系统调用上,别把连接线程留在这里。 */
+    private val deviceTimeoutMs: Long = DEVICE_STATE_TIMEOUT_MS,
 ) {
-    fun handle(req: HttpRequest): HttpResponse = try {
+    suspend fun handle(req: HttpRequest): HttpResponse = try {
         req.header("accept")?.lowercase()?.let {
             val json = "application/json" in it || "*/*" in it || "application/*" in it
             val ndjson = EXPORT_PATH.matches(req.path) && "application/x-ndjson" in it
@@ -45,7 +51,7 @@ class RemoteTaskApi(
         error(status, e.code.name.lowercase(), e.message.orEmpty())
     }
 
-    private fun route(req: HttpRequest): HttpResponse {
+    private suspend fun route(req: HttpRequest): HttpResponse {
         val query = query(req)
         UPLOAD.matchEntire(req.path)?.let { match ->
             if (query.isNotEmpty()) invalid("Uploads do not accept query parameters")
@@ -79,6 +85,7 @@ class RemoteTaskApi(
                 if (history != null) put("history_enabled", history.enabled)
                 putJsonObject("limits") {
                     put("max_wait_s", RemoteTaskService.MAX_WAIT_S)
+                    put("max_hold_s", RemoteTaskService.MAX_WAIT_HOLD_S)
                     put("max_goal", RemoteTaskService.MAX_GOAL)
                     put("max_answer", RemoteTaskService.MAX_ANSWER)
                     put("max_steer", RemoteTaskService.MAX_STEER)
@@ -88,7 +95,12 @@ class RemoteTaskApi(
         if (req.path == "$ROOT/device") {
             method(req, "GET")
             val access = device ?: throw ApiError(503, "device_unavailable", "Device state is unavailable")
-            return ok(runBlocking { access.state().toJson() })
+            val state = try {
+                withTimeout(deviceTimeoutMs) { access.state() }
+            } catch (_: TimeoutCancellationException) {
+                throw ApiError(503, "device_unavailable", "Reading the phone's screen state did not finish in time")
+            }
+            return ok(state.toJson())
         }
         if (req.path == "$ROOT/tasks") {
             return when (req.method) {
@@ -129,7 +141,15 @@ class RemoteTaskApi(
             "wait" -> {
                 method(req, "POST")
                 val b = body(req, setOf("timeout_s"))
-                val r = runBlocking { service.wait(id, integer(b, "timeout_s") ?: RemoteTaskService.DEFAULT_WAIT_S) }
+                // 服务本身已把"占住连接"压到 MAX_WAIT_HOLD_S 秒并且有并发配额;这层 withTimeout 是兜底:
+                // 就算等待实现出了问题,连接线程也一定会回到别的请求手里。
+                val r = try {
+                    withTimeout(WAIT_TIMEOUT_MS) {
+                        service.wait(id, integer(b, "timeout_s") ?: RemoteTaskService.DEFAULT_WAIT_S)
+                    }
+                } catch (_: TimeoutCancellationException) {
+                    RemoteWait(service.get(id), false)
+                }
                 ok(buildJsonObject {
                     RemoteStatus.describe(r.task).forEach { (k, v) -> put(k, v) }; put("changed", r.changed)
                 })
@@ -271,6 +291,12 @@ class RemoteTaskApi(
 
     companion object {
         const val ROOT = "/api/v1"
+
+        /** 读主屏状态的默认上限:超过就按 device_unavailable 回,不把连接线程挂住。 */
+        const val DEVICE_STATE_TIMEOUT_MS = 5_000L
+
+        /** wait 端点的兜底上限:withTimeout 的时间要大于服务自己的占住上限。 */
+        const val WAIT_TIMEOUT_MS = (RemoteTaskService.MAX_WAIT_HOLD_S + 5) * 1_000L
         private val ID = Regex("[A-Za-z0-9_-]+")
         private val EXPORT_PATH = Regex("$ROOT/tasks/$ID/export")
         private val UPLOAD = Regex("$ROOT/uploads(?:/([A-Za-z0-9_-]+)(/discard)?)?")

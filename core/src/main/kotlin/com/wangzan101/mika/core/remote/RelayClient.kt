@@ -11,9 +11,10 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -33,8 +34,9 @@ enum class RelayState { Off, Connecting, Online, Offline, Unauthorized, Incompat
 /**
  * 只从已配对的 TLS 网关接收MCP 和任务 API 请求。连接可以重建,请求从不重放。
  * 一个连接最多八个请求;取消/断线中断等待,但不声称撤销已经执行的动作。
+ * [handle] 是挂起的:网关请求本来就在协程里,等待可以挂起而不是占住工作线程。
  */
-class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRequest) -> HttpResponse,
+class RelayClient(private val scope: CoroutineScope, private val handle: suspend (HttpRequest) -> HttpResponse,
     private val http: OkHttpClient = RelayGateway.http().newBuilder().callTimeout(0, TimeUnit.SECONDS)
         .pingInterval(25, TimeUnit.SECONDS).build(),
     private val allowLoopbackHttp: Boolean = false,
@@ -129,8 +131,13 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
                         // The gateway's view of the caller only keys the failed-token cooldown, apart from local addresses.
                         val req = HttpRequest(f.method, f.path, f.headers, body, InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0)),
                             query = f.query, source = "relay|${f.client}")
-                        val result = runInterruptible { handle(req) }
+                        // 等待在协程里挂起(不再 runInterruptible 占住工作线程);取消帧取消协程即可中断等待,
+                        // 超时也一定回一条应答,这个连接继续服务别的请求。
+                        val result = withTimeout(REQUEST_TIMEOUT_MS) { handle(req) }
                         reply(webSocket, f.id, result)
+                    } catch (_: TimeoutCancellationException) {
+                        reply(webSocket, f.id, RemoteTaskApi.error(504, "request_timeout",
+                            "The phone did not finish this request in time; retry status instead of replaying the action"))
                     } catch (e: kotlinx.coroutines.CancellationException) { throw e }
                     catch (_: Exception) { reply(webSocket, f.id, HttpResponse.json(500, "{\"error\":\"request_failed\"}")) }
                     finally { synchronized(jobs) { jobs.remove(f.id) } }
@@ -167,6 +174,8 @@ class RelayClient(private val scope: CoroutineScope, private val handle: (HttpRe
     companion object {
         const val PROTOCOL = "mika-relay.v2"
         const val MAX_BODY = 1_048_576
+        /** 网关转发的请求不设 50 秒长等待:超时回 504,让客户端改用状态接口轮询。 */
+        const val REQUEST_TIMEOUT_MS = 30_000L
         private const val MAX_FRAME = 2 * MAX_BODY
         private val json = Json { encodeDefaults = false }
         private val REQUEST_HEADERS = setOf("authorization", "origin", "x-mika-client", "content-type", "accept", "mcp-protocol-version", "mcp-method", "mcp-name", "mcp-session-id", "last-event-id")

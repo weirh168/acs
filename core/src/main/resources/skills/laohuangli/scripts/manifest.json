@@ -1,0 +1,40 @@
+[
+ {
+  "file": "scripts/huangli.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3",
+   "apk:py3-pillow"
+  ]
+ },
+ {
+  "file": "data/huangli_cn.json",
+  "runnable": false,
+  "reason": "内置宜忌/胎神/吉神/凶神表（12×60）"
+ },
+ {
+  "file": "data/festivals_cn.json",
+  "runnable": false,
+  "reason": "国内版节日表快照"
+ },
+ {
+  "file": "data/solar_terms.json",
+  "runnable": false,
+  "reason": "1900-2149 年二十四节气时刻表"
+ },
+ {
+  "file": "data/lunar_info.json",
+  "runnable": false,
+  "reason": "1900-2149 年农历大小月与闰月表"
+ },
+ {
+  "file": "data/ref.json",
+  "runnable": false,
+  "reason": "星神/星宿/建除/彭祖/吉神解释等参考资料"
+ },
+ {
+  "file": "data/page_template.jpg",
+  "runnable": false,
+  "reason": "黄历页图片版式模板（仅静态页面框架，数据区由脚本重绘）"
+ }
+]

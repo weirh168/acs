@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.general
 
 import com.wangzan101.mika.core.knowledge.GuideView
+import com.wangzan101.mika.core.knowledge.FrontMatter
 import com.wangzan101.mika.core.knowledge.KNOWLEDGE_KINDS
 import com.wangzan101.mika.core.knowledge.KnowledgeIndex
 import com.wangzan101.mika.core.knowledge.PERSONAL_KIND
@@ -21,6 +22,7 @@ import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.ok
 import com.wangzan101.mika.core.tool.str
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -62,6 +64,123 @@ internal object SkillSearch : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
         matches(ctx, a.str("query", max = 200)!!, null, SKILL_KINDS)
+}
+
+/** 创造模式的能力清单:技能、可用脚本和工具名。只读。 */
+internal object CapabilityList : AgentTool {
+    override val verb = Verb.CapabilityList
+    override val label = "查看能力清单"
+    override val risk = Risk.Read
+    override val concurrency = Concurrency.ParallelSafe
+    override val def = ToolDef(
+        "capability_list",
+        "List available skills (with their runnable scripts and scriptSource) and tool names. Read-only; use this before designing a Workflow so you only reference capabilities that exist.",
+        emptyMap(),
+        emptyList(),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.skills != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val catalog = ctx.config.skills!!
+        val ready = ctx.scripts?.ready() == true
+        val skills = catalog.items.filter { it.kind in SKILL_KINDS }.map { info ->
+            buildJsonObject {
+                put("name", info.name)
+                put("display", info.display)
+                put("kind", info.kind)
+                put("description", info.description)
+                if (info.kind != PERSONAL_KIND) {
+                    val dir = catalog.scriptSource(info)
+                    put("scriptSource", dir)
+                    if (ready) {
+                        put("scripts", JsonArray(ctx.scripts!!.scripts(dir).map { e ->
+                            buildJsonObject {
+                                put("file", e.file)
+                                put("runnable", e.runnable)
+                                e.reason?.let { put("reason", it) }
+                            }
+                        }))
+                    }
+                }
+            }
+        }
+        val tools = ctx.tools.names.sorted().map { name ->
+            buildJsonObject {
+                put("name", name)
+                ctx.tools.get(name)?.let { t ->
+                    put("label", t.label ?: name)
+                    put("verb", t.verb.name)
+                }
+            }
+        }
+        return ok {
+            put("skills", JsonArray(skills))
+            put("tools", JsonArray(tools))
+            put("skill_count", skills.size)
+            put("tool_count", tools.size)
+        }
+    }
+}
+
+/** 读取已转正的 Workflow 库条目（个人技能里带 workflow-spec 块的那些）。只读。 */
+internal object WorkflowLibrary : AgentTool {
+    private const val SPEC_MARKER = "<!-- workflow-spec -->"
+    private val SPEC_BLOCK = Regex(
+        Regex.escape(SPEC_MARKER) + "\\s*```(?:json)?\\s*(.*?)```",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+    override val verb = Verb.WorkflowLibrary
+    override val label = "查看工作流库"
+    override val risk = Risk.Read
+    override val concurrency = Concurrency.ParallelSafe
+    override val def = ToolDef(
+        "workflow_library",
+        "List or read reusable Workflow skills saved as personal skills. action=list lists names; action=get returns the stored workflow JSON for one name.",
+        mapOf(
+            "action" to str("list or get.", listOf("list", "get")),
+            "name" to str("Workflow skill name; required for action=get."),
+            "query" to str("Optional text filter for action=list (name, display, description or workflow spec)."),
+        ),
+    )
+
+    override fun available(ctx: ToolContext) = ctx.config.personalSkills != null
+
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+        val store = ctx.config.personalSkills!!
+        val action = a.str("action") ?: "list"
+        val query = a.str("query", max = 200)?.trim()?.lowercase().orEmpty()
+        if (action == "list") {
+            val items = store.list().mapNotNull { skill ->
+                if (query.isNotEmpty() && !skill.name.lowercase().contains(query) &&
+                    !skill.markdown.lowercase().contains(query)) return@mapNotNull null
+                val match = SPEC_BLOCK.find(skill.markdown) ?: return@mapNotNull null
+                val spec = runCatching { Json.parseToJsonElement(match.groupValues[1]) }.getOrNull() ?: return@mapNotNull null
+                buildJsonObject {
+                    put("name", skill.name)
+                    put("display", FrontMatter.parse(skill.markdown).first["display"]?.toString() ?: skill.name)
+                    put("description", FrontMatter.parse(skill.markdown).first["description"]?.toString() ?: "")
+                    put("status", skill.status.name)
+                    put("workflow", spec)
+                }
+            }
+            return ok {
+                put("items", JsonArray(items))
+                put("count", items.size)
+            }
+        }
+        val name = a.str("name", max = 200) ?: return fail("name_required", "action=get 需要 name")
+        val skill = store.get(name) ?: return fail("workflow_not_found", "Workflow 库中没有这个技能")
+        val match = SPEC_BLOCK.find(skill.markdown) ?: return fail("workflow_spec_missing", "该技能没有 workflow-spec 块")
+        val spec = runCatching { Json.parseToJsonElement(match.groupValues[1]) }.getOrNull()
+            ?: return fail("workflow_spec_invalid", "workflow-spec 不是合法 JSON")
+        return ok {
+            put("name", skill.name)
+            put("display", FrontMatter.parse(skill.markdown).first["display"]?.toString() ?: skill.name)
+            put("markdown", skill.markdown)
+            put("workflow", spec)
+        }
+    }
 }
 
 /** 读 App 或网站知识的正文或附件。 */

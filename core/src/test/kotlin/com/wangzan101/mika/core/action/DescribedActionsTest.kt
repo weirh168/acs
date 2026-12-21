@@ -19,6 +19,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -85,8 +86,12 @@ class DescribedActionsTest {
         assertEquals("confirmation_required", o.code)
         assertEquals(IrrevAction.order, o.hit?.action)
         assertTrue(screen.calls.isEmpty())
-        // 删除不花钱:按描述找到就做
-        assertTrue(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"删除"}""") is ActionOutcome.Ran)
+        // 删除按"删了就收不回"处理:工具层先让模型问用户,带 confirmed 才真点;
+        // 按描述指到的同一个目标照样走这条路(和按编号点时一样)
+        val described = run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"删除"}""")
+        assertEquals("needs_user_confirm", (described as ActionOutcome.Ran).content["error"]!!.jsonPrimitive.content)
+        assertTrue(screen.calls.isEmpty())
+        assertTrue(run(executor(toolDispatcher(screen)), "phone_tap", """{"element":"删除","confirmed":true}""") is ActionOutcome.Ran)
         assertEquals(listOf("tap @e4"), screen.calls)
     }
 

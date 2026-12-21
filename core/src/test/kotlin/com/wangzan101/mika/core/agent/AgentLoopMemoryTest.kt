@@ -252,7 +252,8 @@ class AgentLoopMemoryTest {
         }
         assertTrue(end.toString(), end is com.wangzan101.mika.core.agent.TaskState.Failed)
         val limit = com.wangzan101.mika.core.tool.MAX_QUIET_MEMORY_REFUSALS
-        assertTrue("${model.requests.size}", model.requests.size in (limit + 3)..(limit + 5))
+        // 不收的攒到上限就停:每拒一条问一轮,收尾那一轮再问一次。失败提醒不再叠在拒收上(见 AgentLoop 的 actNudges)
+        assertTrue("${model.requests.size}", model.requests.size in (limit + 1)..(limit + 3))
     }
 
     // 别的工具照旧:判成讨论时,提议的调用换成不带工具的直接回答

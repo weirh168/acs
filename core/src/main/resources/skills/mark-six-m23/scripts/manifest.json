@@ -12,5 +12,47 @@
   "needs": [
    "apk:python3"
   ]
+ } ,
+ {
+  "file": "scripts/m23zodiac.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ },
+ {
+  "file": "scripts/selftest.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ } ,
+ {
+  "file": "scripts/m23verify.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ } ,
+ {
+  "file": "data/draws.json",
+  "runnable": false,
+  "reason": "脚本要读的开奖数据快照(474 期),不是可执行脚本"
+ } ,
+ {
+  "file": "scripts/m23report.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ]
+ },
+ {
+  "file": "scripts/fetch_2130.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3",
+   "net"
+  ],
+  "network": true
  }
 ]

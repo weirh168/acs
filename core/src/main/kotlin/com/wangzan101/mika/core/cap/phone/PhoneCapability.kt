@@ -54,7 +54,10 @@ internal class PhoneCapability(
 
     override fun status(): CapabilityStatus = CapabilityStatus.Available
 
-    override fun tools(): List<AgentTool> = tools
+    override fun tools(): List<AgentTool> {
+        val gated = tools.map { AppProtocolGate(it, this) }
+        return gated + PhoneAppAction(gated)
+    }
 
     override val family = PHONE_FAMILY
 
@@ -179,7 +182,7 @@ internal class PhoneCapability(
             s.elements.filter { !it.editable && !it.hint }.sumOf { it.name.codePointCount(0, it.name.length) }
 
         /** 手机一组可能提供的全部工具。 */
-        fun tools(): List<AgentTool> = PhoneGroup.tools
+        fun tools(): List<AgentTool> = PhoneGroup.tools + PhoneAppAction(PhoneGroup.tools)
     }
 }
 

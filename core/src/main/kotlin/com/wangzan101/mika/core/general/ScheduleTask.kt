@@ -58,6 +58,9 @@ internal object ScheduleTask : AgentTool {
         "cooldownMinutes" to int("With condition: minimum minutes between goal runs. For edit, 0 clears the cooldown.", 0, 525600),
         "reminder" to str("Fixed reminder text, delivered without a model. For edit, an empty string switches back to a normal task."),
         "whenIdle" to bool("If true, run only while no foreground task is active; the watchdog retries while busy."),
+        "criteria" to str("What counts as done, checked by reading real system state after the run instead of trusting the model's own claim. " +
+            "Forms: alarm:HH:mm (the phone's next alarm), file:/abs/path[:minBytes], screen:visible text, msg:chat:content. " +
+            "Omit for the old behaviour."),
         "enabled" to bool("Whether this plan is enabled; omitted on edit preserves its paused/enabled state."),
     ), emptyList())
 
@@ -74,6 +77,7 @@ internal object ScheduleTask : AgentTool {
                         put("id", plan.id); put("threadId", plan.threadId); put("goal", plan.goal); put("enabled", plan.enabled)
                         put("nextAtMs", plan.nextAtMs); put("nextAt", Instant.ofEpochMilli(plan.nextAtMs).toString())
                         plan.reminderText?.let { put("reminder", it) }
+                        plan.criteria?.let { put("criteria", it) }
                         plan.intervalMs?.let { put("intervalMinutes", it / 60_000) }
                         if (plan.calendarTimes.isNotEmpty()) {
                             put("repeatTimes", buildJsonArray { plan.calendarClocks().forEach { add(JsonPrimitive(it)) } })
@@ -160,8 +164,18 @@ internal object ScheduleTask : AgentTool {
         })
         val notifyWhen = if (notifyRaw == null) ConditionNotify.BecomesMet else ConditionNotify.ofWire(notifyRaw)
             ?: return ToolExecution(okObj { put("scheduled", false); put("reason", "invalid_notify_when") })
+        // 判据：声明了就用它判断"做成没有"（CriteriaDsl 的写法，如 file:/sdcard/a.md）
+        val criteria = a.str("criteria", max = 400)
+        if (criteria != null &&
+            com.wangzan101.mika.core.macro.CriteriaDsl.parse(criteria) == null
+        ) {
+            return ToolExecution(okObj {
+                put("scheduled", false); put("reason", "invalid_criteria")
+                put("hint", "写法：alarm:07:30 / file:/sdcard/a.md[:字节数] / screen:文字 / msg:会话:内容")
+            })
+        }
         val trigger = TriggerDefinition(UUID.randomUUID().toString(), thread, goal, at, interval, condition,
-            idleOnly = a.bool("whenIdle", false), reminderText = reminder,
+            idleOnly = a.bool("whenIdle", false), reminderText = reminder, criteria = criteria,
             calendarTime = clocks?.first(), calendarZone = if (clocks != null) zone else null, calendarDays = days,
             notifyWhen = notifyWhen, cooldownMs = cooldown, enabled = a.bool("enabled", true),
             calendarTimes = clocks?.takeIf { it.size > 1 }.orEmpty())
@@ -171,6 +185,7 @@ internal object ScheduleTask : AgentTool {
         val saved = create(trigger)
         return ToolExecution(okObj {
             put("scheduled", true); put("triggerId", trigger.id); put("atMs", at)
+            if (criteria != null) put("criteria", criteria)
             if (!saved.onTime) {
                 put("exactAlarm", false)
                 put("userNotified", saved.userNotified)

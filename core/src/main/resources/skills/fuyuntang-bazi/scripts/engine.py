@@ -3,6 +3,7 @@
 # Usage: python3 scripts/engine.py [args]
 """命理分析引擎 — 格局评分 + 案例匹配 + 多维验证 + 预测回测"""
 import json, re, os, sys
+sys.dont_write_bytecode = True  # 不在技能目录生成 __pycache__（会被打包并让知识索引校验失败）
 from pathlib import Path
 from lunar_python import Solar, Lunar
 

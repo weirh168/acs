@@ -18,6 +18,7 @@ import com.wangzan101.mika.core.tool.argStr
 import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.int
 import com.wangzan101.mika.core.tool.failCode
+import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.ok
 import com.wangzan101.mika.core.tool.str
 import kotlinx.serialization.json.JsonArray
@@ -281,12 +282,16 @@ internal object ShareText : PhoneTool {
             "package" to str("Exact package name of the app to share the text to, e.g. com.example.app."),
             "text" to buildJsonObject { put("type", "string"); put("description", "The text to share, 1-10000 characters."); put("minLength", 1); put("maxLength", 10000) },
             "reason" to str("Optional: why you share it, e.g. the message the user asked to send to a contact."),
+            "confirmed" to bool("Set only after the user explicitly confirmed this sensitive App send action."),
         ),
         listOf("package", "text"))
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val p = a.str("package")!!
         if (!LinkPolicy.PACKAGE.matches(p)) throw ArgError("package", "must be an Android package name")
+        if (p in PROTOCOL_SEND_APPS && !a.bool("confirmed", false)) {
+            return fail("confirmation_required", "App 协议 send 属于敏感动作，必须先获得用户确认，再用 confirmed=true 调用。")
+        }
         val text = a.str("text", max = 10000)!!
         // 换了 App,之前被拒的付款申报就不是这次的了
         ctx.refusedPay = null
@@ -307,6 +312,15 @@ internal object ShareText : PhoneTool {
         })
     }
 }
+
+/** 已知 App 协议的敏感发送入口；通用 type_text 仍需由上层策略约束。 */
+private val PROTOCOL_SEND_APPS = setOf(
+    "com.tencent.mm",
+    "com.ss.android.ugc.aweme",
+    "com.xingin.xhs",
+    "tv.danmaku.bili",
+    "com.eg.android.AlipayGphone",
+)
 
 private fun withHint(r: ToolExecution, hint: String): ToolExecution {
     val all = listOfNotNull((r.content["hint"] as? JsonPrimitive)?.content, hint).joinToString(" ")

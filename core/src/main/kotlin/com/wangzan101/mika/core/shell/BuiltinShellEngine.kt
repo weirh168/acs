@@ -238,10 +238,16 @@ class BuiltinShellEngine(
     /** 无线调试关着:能替用户打开就打开,开着没被拨回返回 true 接着连;否则写好状态返回 false。 */
     private suspend fun turnOnWirelessDebugging(): Boolean {
         val auto = autoOn ?: return false.also { _status.value = offStatus() }
-        when (val g = auto.gate(platform.wifiConnected())) {
+        val wifi = platform.wifiConnected()
+        val g = auto.gate(wifi)
+        // 自动打开的每一次判断都记进交接流水:为什么没自动开(用户关了/没授权/没 Wi-Fi/停下)、写了什么结果
+        HandoffJournal.note("autoOn", "gate=$g wifi=$wifi blocked=${auto.blocked.value}")
+        when (g) {
             AutoOnGate.Act -> {
                 _status.value = BuiltinShellStatus.Connecting
-                if (withContext(io) { auto.turnOn() }) return true
+                val ok = withContext(io) { auto.turnOn() }
+                HandoffJournal.note("autoOn", "turnOn=$ok blocked=${auto.blocked.value}")
+                if (ok) return true
             }
             // 离上一次写太近:到时候再来一次
             is AutoOnGate.Wait -> synchronized(this) {

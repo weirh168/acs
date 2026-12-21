@@ -1,0 +1,10 @@
+# AI 垂直订阅示例；脚本参数 rss --ai 会默认读取这份清单。
+# 可换成你自己的 RSS/Atom；源失败时脚本会跳过并在 errors 中列出。
+https://www.qbitai.com/feed
+https://openai.com/news/rss.xml
+https://blog.google/technology/ai/rss/
+https://deepmind.google/blog/rss.xml
+https://www.theverge.com/rss/ai-artificial-intelligence/index.xml
+https://arstechnica.com/ai/feed/
+https://www.technologyreview.com/topic/artificial-intelligence/feed
+https://www.wired.com/feed/tag/ai/latest/rss

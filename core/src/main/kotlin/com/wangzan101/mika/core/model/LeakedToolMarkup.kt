@@ -58,6 +58,16 @@ object LeakedToolMarkup {
         RegexOption.DOT_MATCHES_ALL,
     )
 
+    /** Qwen 等模型会把调用吐成 XML：`<tool_call><function=名字><parameter=参数>值</parameter></function></tool_call>`。 */
+    private val XML_TOOL_CALL_BLOCK = Regex(
+        "<tool_call>\\s*<function(?:\\s*=\\s*|\\s+name\\s*=\\s*)[\"']?([^\\s\"'<>]+)[\"']?\\s*>(.*?)</function>\\s*</tool_call>",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+    private val XML_PARAM = Regex(
+        "<parameter(?:\\s*=\\s*|\\s+name\\s*=\\s*)[\"']?([^\\s\"'<>]+)[\"']?\\s*>(.*?)</parameter>",
+        RegexOption.DOT_MATCHES_ALL,
+    )
+
     private val json = Json { ignoreUnknownKeys = true }
 
     /** 思考标签的残余(有的服务商把 reasoning 直接拼进正文)。 */
@@ -114,6 +124,8 @@ object LeakedToolMarkup {
         // 2. <tool_call>{…}</tool_call>(里面是 JSON,可能是一个对象或一组)
         rest = extractJsonBlocks(rest, TOOL_CALL_BLOCK, calls)
         rest = extractJsonBlocks(rest, PIPE_TOOL_CALL_BLOCK, calls)
+        // 2b. <tool_call><function=名字><parameter=参数>值</parameter></function></tool_call>
+        rest = extractXmlBlocks(rest, calls)
 
         // 3. 有的模型把整段思考写进正文,结尾的 </think> /  response 会漏到界面上:连它前面的思考一起剥掉
         rest = stripThink(rest)
@@ -190,6 +202,23 @@ object LeakedToolMarkup {
         return block.replace(text) { m ->
             val found = invocationsOf(m.groupValues[1])
             if (found.isEmpty()) m.value else " ".also { calls += found }
+        }
+    }
+
+    private fun extractXmlBlocks(text: String, calls: MutableList<Invocation>): String {
+        if (!text.contains("<function")) return text
+        return XML_TOOL_CALL_BLOCK.replace(text) { m ->
+            val name = m.groupValues[1].trim()
+            if (name.isEmpty()) return@replace m.value
+            val body = m.groupValues[2]
+            val args = buildJsonObject {
+                for (p in XML_PARAM.findAll(body)) {
+                    val key = p.groupValues[1].trim()
+                    if (key.isNotEmpty()) put(key, JsonPrimitive(p.groupValues[2].trim()))
+                }
+            }.toString()
+            calls += Invocation(name, args)
+            " "
         }
     }
 

@@ -16,17 +16,19 @@ class RemoteEndpoints(
     private val history: RemoteHistory? = null,
     private val records: RunExportSource? = null,
     private val calls: com.wangzan101.mika.core.calls.PhoneCallPort? = null,
+    /** 长等待的并发配额:局域网监听与网关转发共用一份,防止长等待把对外连接占满。 */
+    private val waits: WaitGate = WaitGate(),
 ) {
     private val clients = LinkedHashMap<String, Long>()
     private val mutable = MutableStateFlow(RemoteActivity())
     val activity = mutable.asStateFlow()
 
-    fun handle(req: HttpRequest, deviceAccess: Boolean = true, historyAccess: Boolean = true): HttpResponse {
+    suspend fun handle(req: HttpRequest, deviceAccess: Boolean = true, historyAccess: Boolean = true): HttpResponse {
         // Relay adapters do not carry the phone's bearer token. They still get one isolated task namespace,
         // never the internal unscoped view and never local history.
         val owner = req.accessOwner ?: "relay"
         val scopedTasks = tasks.scope(owner)
-        val service = RemoteTaskService(scopedTasks, records = records?.scope(owner))
+        val service = RemoteTaskService(scopedTasks, records = records?.scope(owner), waits = waits)
         val rpc = McpRpc(McpTaskTools(service, device.takeIf { deviceAccess }, calls.takeIf { deviceAccess }), serverVersion) { remote, name -> seen(remote, name) }
         if (req.path == McpRpc.PATH) return rpc.handle(req)
         if (req.path == RemoteTaskApi.ROOT || req.path.startsWith("${RemoteTaskApi.ROOT}/")) {

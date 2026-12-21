@@ -28,6 +28,13 @@ data class TriggerDefinition(
     val lastConditionMet: Boolean? = null,
     /** 固定提醒原文；非空时到点直接送达，不启动模型。 */
     val reminderText: String? = null,
+    /**
+     * 这条计划的**成功判据**（见 CriteriaDsl）。
+     *
+     * 声明了就由探针去系统里读真实状态来判断，**不再听模型自述**；
+     * 没声明（null）就还是老行为，不改变任何已有计划。
+     */
+    val criteria: String? = null,
     /** 按指定时区的当地钟点重复；空表示使用固定毫秒间隔或只运行一次。 */
     val calendarTime: String? = null,
     val calendarZone: String? = null,
@@ -47,6 +54,14 @@ data class TriggerDefinition(
     val calendarTimes: List<String> = emptyList(),
     /** 计划是谁建的:用户手动 / 模型 / 外部脚本,只影响展示与追溯。 */
     val source: TriggerSource = TriggerSource.Model,
+    /**
+     * 每次触发都新开一个对话,不沿用上一次的历史。
+     *
+     * 2026-12-06 加:AI 任务的对话历史会一直累积,一条每晚跑的计划跑几天就涨到
+     * 上百万 token,每次要 2~3 分钟。开着这个开关,每次从干净上下文开始(约 40 秒)。
+     * 提醒类([reminderText] 非空)不启动模型,用不到这个字段。
+     */
+    val freshThread: Boolean = true,
 ) {
     init {
         require(id.isNotBlank() && threadId.isNotBlank() && goal.isNotBlank())
@@ -217,10 +232,32 @@ fun nextCalendarAt(times: List<String>, zone: String, days: List<Int>, afterMs: 
 private val CALENDAR_CLOCK: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
 /** UI 和模型共用的分钟钟点校验、去重与排序。 */
+/**
+ * 用户可能用中文输入法打出全角符号(冒号、逗号、数字、破折号),解析前统一成半角。
+ * 例:2026-12-02 9：05 / 9：00，21：00 / 全角数字。
+ */
+fun normalizeTimeInput(raw: String): String = buildString {
+    for (ch in raw) {
+        append(
+            when {
+                ch in '０'..'９' -> '0' + (ch - '０')
+                ch == '：' -> ':'
+                ch == '，' || ch == '、' || ch == '；' -> ','
+                ch == '－' || ch == '—' || ch == '–' || ch == '﹣' -> '-'
+                ch == '　' -> ' '
+                else -> ch
+            },
+        )
+    }
+}
+
 fun normalizedCalendarTimes(times: List<String>): List<String> {
     require(times.isNotEmpty())
     return times.map { raw ->
-        val time = LocalTime.parse(raw.trim())
+        val text = normalizeTimeInput(raw.trim())
+        // 手输时允许一位小时(9:00);ISO 解析器只认 09:00
+        val time = runCatching { LocalTime.parse(text) }
+            .getOrElse { LocalTime.parse(text, DateTimeFormatter.ofPattern("H:mm")) }
         require(time.second == 0 && time.nano == 0)
         CALENDAR_CLOCK.format(time)
     }.distinct().sorted()

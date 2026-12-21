@@ -3,7 +3,9 @@ package com.wangzan101.mika.core.mcp
 import com.wangzan101.mika.core.remote.RemoteAccess
 import com.wangzan101.mika.core.remote.HttpResponse
 import com.wangzan101.mika.core.remote.HttpRequest
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -23,6 +25,7 @@ import java.util.Base64
  * 新一代每个请求自带版本和客户端能力(`_meta` 里的 `io.modelcontextprotocol/…`,并在 HTTP 头里重复一遍,两边要一致),
  * 没有握手和会话;老一代先 `initialize` 握手。服务端不发请求、不发通知,也不发会话编号,所以老一代也是无状态的。
  * 进到这里的请求已经过了 [RemoteAccess](令牌、来源、限流、路径)。
+ * 处理函数是挂起的:请求线程是"一连接一线程",工具调用等待时不能让线程阻塞在那里。
  */
 class McpRpc(
     private val tools: McpTaskTools,
@@ -30,7 +33,7 @@ class McpRpc(
     /** 每个过了门口、能读出来的请求:对方说自己是哪个客户端(没说时为空)。 */
     private val onRequest: (remote: java.net.InetAddress, clientName: String?) -> Unit = { _, _ -> },
 ) {
-    fun handle(req: HttpRequest): HttpResponse {
+    suspend fun handle(req: HttpRequest): HttpResponse {
         if (req.method != "POST") return transportError(405, "Only POST is supported on this endpoint", mapOf("Allow" to "POST"))
         val type = req.header("content-type")?.substringBefore(';')?.trim()?.lowercase()
         if (type != "application/json") return transportError(415, "Content-Type must be application/json")
@@ -66,7 +69,7 @@ class McpRpc(
     }
 
     /** 新一代:版本、方法、工具名在头里各写一遍,和正文对不上就拒绝;不认的版本列出认的。 */
-    private fun modern(req: HttpRequest, id: JsonElement, method: String, params: JsonObject, meta: JsonObject, version: String): HttpResponse {
+    private suspend fun modern(req: HttpRequest, id: JsonElement, method: String, params: JsonObject, meta: JsonObject, version: String): HttpResponse {
         val headerVersion = req.header("mcp-protocol-version")
         if (headerVersion == null) return error(400, id, HEADER_MISMATCH, "Missing MCP-Protocol-Version header")
         if (headerVersion != version) return error(400, id, HEADER_MISMATCH,
@@ -108,7 +111,7 @@ class McpRpc(
     }
 
     /** 老一代:先握手(选双方都认的版本),之后照常调用;不发会话编号。 */
-    private fun legacy(req: HttpRequest, id: JsonElement, method: String, params: JsonObject): HttpResponse {
+    private suspend fun legacy(req: HttpRequest, id: JsonElement, method: String, params: JsonObject): HttpResponse {
         val headerVersion = req.header("mcp-protocol-version")
         if (headerVersion != null && method != "initialize" && headerVersion !in LEGACY_VERSIONS) {
             // 头里写的是新一代的版本,正文却没带新一代必有的 _meta
@@ -146,7 +149,7 @@ class McpRpc(
     }
 
     /** 工具名不认得、参数不是对象:协议错误。参数内容不对、任务找不到:工具执行出错(isError),交给对面的模型看着改。 */
-    private fun callTool(params: JsonObject): Call {
+    private suspend fun callTool(params: JsonObject): Call {
         val name = (params["name"] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: return Call.Bad("params.name must be a string")
         if (!tools.has(name)) return Call.Bad("Unknown tool: $name")
         val args = when (val a = params["arguments"]) {
@@ -155,7 +158,15 @@ class McpRpc(
             else -> return Call.Bad("params.arguments must be an object")
         }
         val out = try {
-            runBlocking { tools.call(name, args) }
+            // 请求线程要等这个结果才能回话:一次工具调用必须有上限,否则一个慢工具就能把连接占住。
+            // mika_wait_task 在服务层已把占住连接的时间压到 RemoteTaskService.MAX_WAIT_HOLD_S 秒。
+            withTimeout(TOOL_CALL_TIMEOUT_MS) { tools.call(name, args) }
+        } catch (_: TimeoutCancellationException) {
+            return Call.Done(toolResult(
+                "ACS did not finish $name within ${TOOL_CALL_TIMEOUT_MS / 1_000} s. Check mika_task_status; " +
+                    "the task itself keeps running on the phone.", null, isError = true))
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: McpTaskTools.ToolError) {
             return Call.Done(toolResult(e.message ?: "error", null, isError = true))
         } catch (e: Exception) {
@@ -205,6 +216,12 @@ class McpRpc(
          */
         val CACHEABLE = setOf("server/discover", "tools/list")
         const val LIST_TTL_MS = 300_000L
+
+        /**
+         * 一次工具调用的上限。比最长的一次等待([RemoteTaskService.MAX_WAIT_HOLD_S] 秒)和解锁的最长
+         * 等待都长,但要保证外层的连接线程一定会回来。
+         */
+        const val TOOL_CALL_TIMEOUT_MS = 20_000L
 
         const val PARSE_ERROR = -32700
         const val INVALID_REQUEST = -32600

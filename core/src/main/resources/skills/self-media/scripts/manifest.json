@@ -1,0 +1,35 @@
+[
+ {
+  "file": "scripts/radar_fetch.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3",
+   "net"
+  ],
+  "network": true
+ },
+ {
+  "file": "scripts/radar_fuse.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ],
+  "network": false
+ },
+ {
+  "file": "scripts/article_check.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ],
+  "network": false
+ },
+ {
+  "file": "scripts/workflow.py",
+  "runnable": true,
+  "needs": [
+   "apk:python3"
+  ],
+  "network": false
+ }
+]

@@ -59,6 +59,27 @@ object HelperHandoff {
     fun stdinLine(nonce: String): ByteArray = "$nonce\n".toByteArray(Charsets.UTF_8)
 
     /**
+     * 助手成功交接后自己留下的「守夜」脚本:盯着这个助手进程([pid]),它没了、又没有新助手顶上来,
+     * 就用助手手上那枚下一次交接口令(环境变量 n,不进命令行)把同一条命令再起一次。
+     *
+     * 只用安卓原版 sh / toybox;不需要 Wi-Fi、无线调试、USB 或电脑——纯流量、甚至飞行模式下也能把助手拉回来。
+     * 只拉一次就退出;新助手交接后会拿到新口令、再起一个新的守夜,口令轮换不会断。
+     * 换新助手(如经 adbd / root 起的)时旧守夜看到 `pidof` 有助手就直接退出,不会多起一个。
+     * 重启时向包管理器要当前 APK 路径(旧 APK 在应用更新后会被删掉),所以 App 更新后旧守夜也能拉起新版助手。
+     */
+    fun watchScript(apkPath: String, packageName: String, appUid: Int, certPin: String, pid: Int): String {
+        val name = quote(processName(packageName))
+        return "while kill -0 $pid 2>/dev/null; do sleep 5; done\n" +
+            "if pidof $name >/dev/null 2>&1; then exit 0; fi\n" +
+            // App 更新后旧 APK 路径会被删掉:重启时向包管理器要当前 APK,旧守夜也能把新版助手拉起来;拿不到再用启动时的路径
+            "apk=\"\$(pm path ${quote(packageName)} 2>/dev/null | head -n 1 | cut -d: -f2)\"\n" +
+            "[ -n \"\$apk\" ] || apk=${quote(apkPath)}\n" +
+            "log -t MikaHelperWatch \"ACS helper $pid is gone; restarting it (apk=\$apk)\" 2>/dev/null\n" +
+            "(echo \"\$n\" | CLASSPATH=\"\$apk\" nohup setsid app_process /system/bin --nice-name=$name " +
+            "$HELPER_CLASS ${quote(packageName)} $appUid ${quote(certPin)} >/dev/null 2>&1 &)"
+    }
+
+    /**
      * 经 su 起助手时交给 `su 2000 -c` 的命令:先打一行 `id -u`,App 读到 2000(su 答应了、也切到了 shell 身份)才写口令;
      * 之后和 [command] 一样(口令走标准输入,App 收到交接后关流)。su 没答应时一行也没有,口令就不写出去。
      */
@@ -86,6 +107,9 @@ object HelperHandoff {
     fun usbScript(apkPath: String, packageName: String, appUid: Int, certPin: String, nonce: String, scriptPath: String): String {
         val name = quote(processName(packageName))
         val again = usbCommand(scriptPath)
+// 守夜交给助手进程自己(HelperProcess.armWatcher):它拿到 App 换发的新口令后重启,
+// 不依赖电脑、Wi-Fi 或 USB。这里不能再起一个带旧口令的外部 supervisor:
+// 旧口令在第一次交接后已作废,它抢启动的 helper 会被 App 拒绝，导致界面卡在 Connecting。
         return """
             |#!/system/bin/sh
             |# Written by Mika. Starts Mika's phone helper from a computer: $again
@@ -98,8 +122,9 @@ object HelperHandoff {
             |  exit 1
             |fi
             |n=${quote(nonce)}
-            |(echo "${'$'}n" | CLASSPATH=${quote(apkPath)} nohup setsid app_process /system/bin --nice-name=$name $HELPER_CLASS ${quote(packageName)} $appUid ${quote(certPin)} >/dev/null 2>&1 &)
-            |sleep 2
+|export n
+|(echo "${'$'}n" | CLASSPATH=${quote(apkPath)} nohup setsid app_process /system/bin --nice-name=$name $HELPER_CLASS ${quote(packageName)} $appUid ${quote(certPin)} >/dev/null 2>&1 &)
+|sleep 2
             |if pidof $name >/dev/null 2>&1; then
             |  echo "ACS helper starting... Open ACS to confirm phone control is ready."
             |  echo "On most phones it keeps running after you unplug the cable. After a phone restart, or if phone control stopped after unplugging, plug in and run this command again."

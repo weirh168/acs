@@ -23,10 +23,26 @@ import os
 import sys
 from datetime import datetime
 
-W30, W60, W120 = 30, 60, 120
+W30, W60, W120 = 30, 60, 120        # 保留常量；当前口径只用 W120
+RULE_HOT = "M23-HOT-120-20261128"     # 与电脑版同一个规则号
+
+
+SEED_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data")
 
 
 def base_dir():
+    """数据目录：优先 /workspace/qmx（自己抓的最新数据），没有就用随包快照。
+
+    2026-12-06 起不再因为"数据不是当期"而拒绝出码 —— 拿不到现场数据就用快照，
+    但必须在结果里标明数据截止到哪一期（seed_latest / seed_periods），不许冒充当期。
+    """
+    for b in ("/workspace", os.getcwd()):
+        if os.path.isdir(b):
+            d = os.path.join(b, "qmx")
+            if os.path.exists(os.path.join(d, "draws.json")):
+                return d
+    if os.path.exists(os.path.join(SEED_DIR, "draws.json")):
+        return SEED_DIR
     for b in ("/workspace", os.getcwd()):
         if os.path.isdir(b):
             return os.path.join(b, "qmx")
@@ -55,10 +71,26 @@ def read_jsonl(p):
 
 
 def load(d):
+    """读开奖数据。指定目录没有 draws.json 时回退随包快照（不再直接返回空）。
+
+    2026-12-06 加固：手机上 /workspace/qmx 可能建了目录但没数据，
+    这时应该用随包快照继续出码，而不是让任务失败。
+    """
     p, _ = paths(d)
     if not os.path.exists(p):
-        return []
-    rows = json.load(open(p, encoding="utf-8"))
+        seed_p = os.path.join(SEED_DIR, "draws.json")
+        if os.path.exists(seed_p) and os.path.abspath(p) != os.path.abspath(seed_p):
+            p = seed_p
+        else:
+            return []
+    try:
+        rows = json.load(open(p, encoding="utf-8"))
+    except (ValueError, OSError) as e:
+        raise SystemExit("开奖数据读不了（%s）：%s" % (p, e))
+    if not isinstance(rows, list):
+        raise SystemExit("开奖数据格式不对（应为数组）：%s" % p)
+    rows = [r for r in rows if isinstance(r, dict) and r.get("issue") is not None
+            and r.get("regular") is not None and r.get("special") is not None]
     rows.sort(key=lambda r: str(r["issue"]))
     return rows
 
@@ -94,11 +126,12 @@ def freshness(rows, max_age_hours):
     except ValueError:
         return False, None, "抓取时间格式不对：%s" % rec
     age = (_dt.now() - when).total_seconds() / 3600.0
-    ok = age <= max_age_hours
-    msg = ("最新一期 %s 抓于 %.1f 小时前，可用" % (rows[-1]["issue"], age)) if ok else \
-          ("最新一期 %s 抓于 %.1f 小时前，超过 %.0f 小时，数据不是当期的；必须重新抓取后再出码" %
-           (rows[-1]["issue"], age, max_age_hours))
-    return ok, round(age, 1), msg
+    fresh = age <= max_age_hours
+    # 2026-12-06 用户取消铁律：数据旧也照样出码，只把"截止到哪一期、多久前"如实写在结果里
+    msg = ("最新一期 %s 抓于 %.1f 小时前" % (rows[-1]["issue"], age)) if fresh else \
+          ("最新一期 %s 是 %.1f 小时前的数据（已超过 %.0f 小时），按快照继续出码，"
+           "结果里必须标明数据截止期号" % (rows[-1]["issue"], age, max_age_hours))
+    return True, round(age, 1), msg
 
 
 
@@ -167,19 +200,20 @@ def cmd_record(d, issue, regular, special):
 
 
 def score(rows, window):
-    """热榜分：近 30 期权重 1.0、31-60 期 0.5、61-120 期 0.25；全部号码(正码+特码)口径。"""
+    """热榜分：**与电脑版 xin-liuhe-jineng 同一口径（M23-HOT-120-20261128）**。
+
+    窗口 W=120；热度 = 该号在窗口内 正码(6)+特码(1) 的出现次数（等权计数，不加时间权重）；
+    排序 = 热度降序，同热度取号码小者。只用「目标期之前」的数据（无前视）。
+    """
     seg = rows[-window:] if window else rows
-    n = len(seg)
-    freq = {x: 0.0 for x in range(1, 50)}
-    for i, r in enumerate(seg):
-        back = n - 1 - i
-        w = 1.0 if back < W30 else (0.5 if back < W60 else 0.25)
+    freq = {x: 0 for x in range(1, 50)}
+    for r in seg:
         for x in list(r.get("regular") or []) + [r["special"]]:
-            freq[x] += w
+            freq[int(x)] += 1
     last = {}
     for i, r in enumerate(rows):
         for x in list(r.get("regular") or []) + [r["special"]]:
-            last[x] = i
+            last[int(x)] = i
     miss = {x: (len(rows) - 1 - last[x]) if x in last else len(rows) for x in range(1, 50)}
     return seg, freq, miss
 
@@ -212,30 +246,30 @@ def cmd_analyze(d, window):
     }, ensure_ascii=False))
 
 
-def cmd_combo(d, k, window, max_age_hours):
+def cmd_combo(d, k, window, max_age_hours, period=None):
     rows = load(d)
-    if len(rows) < 30:
-        raise SystemExit("历史不足 30 期（当前 %d 期）：按铁律必须先补齐当时的热榜数据再出码，"
-                         "不许退回冻结集合" % len(rows))
-    ok, age, msg = freshness(rows, max_age_hours)
-    if not ok:
-        raise SystemExit("拒绝出码：%s" % msg)
+    # 与电脑版一致：严格只用「目标期之前」的数据（无前视）
+    if period:
+        rows = [r for r in rows if int(r["issue"]) < int(period)]
+    # 2026-12-06 取消铁律：不足 30 期、数据过期都不再拒绝，照热榜出码，只在结果里标注依据
+    age = None
+    fmsg = ""
+    if not rows:
+        raise SystemExit("一期数据都没有（既没有 /workspace/qmx/draws.json，也没有随包快照）")
+    if not period:
+        _, age, fmsg = freshness(rows, max_age_hours)
     seg, freq, miss = score(rows, window)
-    rank = sorted(range(1, 50), key=lambda x: (-freq[x], -miss[x]))
+    # 与电脑版逐字一致：热度降序，同热度取号码小者（不看遗漏）
+    rank = sorted(range(1, 50), key=lambda x: (-freq[x], x))
     codes = sorted(rank[:k])
-    cold_tails = [t for t, _ in sorted(
-        {t: sum(freq[x] for x in range(1, 50) if x % 10 == t) for t in range(10)}.items(),
-        key=lambda kv: kv[1])][:2]
-    covered = [x for x in codes if x % 10 in cold_tails]
     print(json.dumps({
-        "ok": True, "rule": "M23-DATA-v1", "k": k, "codes": codes,
+        "ok": True, "rule": RULE_HOT, "k": k, "codes": codes,
         "coverage_pct": round(k / 49 * 100, 2),
         "basis": {"draws": len(rows), "window": len(seg), "latest_issue": str(seg[-1]["issue"]),
                   "recorded": rows[-1].get("recorded"), "age_hours": age},
-        "top_scores": {str(x): round(freq[x], 2) for x in rank[:k]},
-        "cold_tails_avoided": cold_tails,
-        "codes_in_cold_tails": covered,
-        "note": "按加权热榜取前 %d 码；命中概率仍是 %d/49，期望为负" % (k, k),
+        "top_scores": {str(x): freq[x] for x in rank[:k]},
+        "tie_break": "同热度取号码小者",
+        "note": "按热榜 TOP%d 取号（与电脑版同一算法）；命中概率仍是 %d/49，期望为负" % (k, k),
     }, ensure_ascii=False))
 
 
@@ -336,7 +370,7 @@ def main(argv):
         cmd_analyze(d, int(arg(argv, "--window", 120) or 120))
     elif cmd == "combo":
         cmd_combo(d, int(arg(argv, "--k", 23) or 23), int(arg(argv, "--window", 120) or 120),
-                  float(arg(argv, "--max-age-hours", 72) or 72))
+                  float(arg(argv, "--max-age-hours", 72) or 72), arg(argv, "--period"))
     elif cmd == "status":
         cmd_status(d)
     elif cmd == "set-pick":

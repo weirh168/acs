@@ -86,7 +86,8 @@ internal object PhoneRun : PhoneTool {
                     val args = if (op == "tap") buildJsonObject {
                         target.ref?.let { put("ref", it); put("snapshotId", target.snapshotId!!) }
                         if (target.ref == null) {
-                            put("x", command.integer("x")!!); put("y", command.integer("y")!!)
+                            put("x", command.integer("x") ?: throw ArgError("commands[$index].x", "required"))
+                            put("y", command.integer("y") ?: throw ArgError("commands[$index].y", "required"))
                             command.string("targetText")?.let { put("target", it) }
                         }
                     } else buildJsonObject {
@@ -114,7 +115,7 @@ internal object PhoneRun : PhoneTool {
                     val coordinates = listOf("startX", "startY", "endX", "endY")
                     if (coordinates.any { command.integer(it) !in 0..999 }) throw ArgError("commands[$index]", "swipe coordinates must be 0-999")
                     run(sub, ctx, index, "phone_swipe", buildJsonObject {
-                        coordinates.forEach { put(it, command.integer(it)!!) }
+                        coordinates.forEach { c -> put(c, command.integer(c) ?: throw ArgError("commands[$index].$c", "required")) }
                         command.integer("durationMs")?.let { put("durationMs", it) }
                     })
                 }

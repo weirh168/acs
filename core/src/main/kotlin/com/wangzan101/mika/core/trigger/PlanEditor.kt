@@ -21,6 +21,9 @@ enum class PlanValidation {
     InvalidZone,
     InvalidWeekdays,
     InvalidCooldown,
+
+    /** 判据写法不认识（见 CriteriaDsl：alarm:HH:mm / file:path / screen:文字 / msg:会话:内容）。 */
+    InvalidCriteria,
 }
 
 class PlanValidationException(val reason: PlanValidation) : IllegalArgumentException(reason.name)
@@ -40,9 +43,26 @@ data class PlanDraft(
     val enabled: Boolean = true,
     val notifyWhen: ConditionNotify = ConditionNotify.BecomesMet,
     val cooldownMinutes: String = "",
+    /** 每次新开对话(默认开):不带历史,跑得快。关掉则沿用同一个对话。 */
+    val freshThread: Boolean = true,
+    /**
+     * 成功判据（CriteriaDsl 写法，留空=不声明）。
+     *
+     * 声明后，这条计划跑完由探针去系统里读真实状态判断做没做成，
+     * 而不是听模型自己说"我做好了"。
+     */
+    val criteria: String = "",
 )
 
 private val EDIT_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm")
+    .withResolverStyle(ResolverStyle.STRICT)
+
+/** 用户手输时放宽:月、日、小时允许一位数(9:03 / 2026-12-2 9:03 都收),存盘仍统一成 EDIT_TIME 的补零写法。 */
+private val EDIT_TIME_INPUT: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-M-d H:mm")
+    .withResolverStyle(ResolverStyle.STRICT)
+
+/** 弹窗有时会带秒(2026-12-02 10:42:40),同样接受。 */
+private val EDIT_TIME_INPUT_SECONDS: DateTimeFormatter = DateTimeFormatter.ofPattern("uuuu-M-d H:mm:ss")
     .withResolverStyle(ResolverStyle.STRICT)
 
 fun formatPlanEditorTime(atMs: Long, zone: String): String =
@@ -79,6 +99,8 @@ fun TriggerDefinition.toPlanDraft(): PlanDraft {
         enabled = enabled,
         notifyWhen = notifyWhen,
         cooldownMinutes = cooldownMs?.let { (it / 60_000).toString() }.orEmpty(),
+        freshThread = freshThread,
+        criteria = criteria.orEmpty(),
     )
 }
 
@@ -124,8 +146,12 @@ fun editedTrigger(
         PlanRepeat.Once, PlanRepeat.Interval -> {
             nextAt = try {
                 // 模型沿用 ISO 时间以保留秒和偏移；页面继续使用当地 yyyy-MM-dd HH:mm。
-                runCatching { Instant.parse(draft.firstAt.trim()).toEpochMilli() }.getOrElse {
-                    LocalDateTime.parse(draft.firstAt.trim(), EDIT_TIME).atZone(zone).toInstant().toEpochMilli()
+                val raw = normalizeTimeInput(draft.firstAt.trim())
+                runCatching { Instant.parse(raw).toEpochMilli() }.getOrElse {
+                    runCatching { LocalDateTime.parse(raw, EDIT_TIME) }
+                        .getOrElse { runCatching { LocalDateTime.parse(raw, EDIT_TIME_INPUT) }
+                            .getOrElse { LocalDateTime.parse(raw, EDIT_TIME_INPUT_SECONDS) } }
+                        .atZone(zone).toInstant().toEpochMilli()
                 }
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidFirstTime)
@@ -146,7 +172,7 @@ fun editedTrigger(
                 invalid(PlanValidation.InvalidWeekdays)
             }
             val clocks = try {
-                normalizedCalendarTimes(draft.clock.split(',', '，', '、', ';', '；', '،', '\n'))
+                normalizedCalendarTimes(normalizeTimeInput(draft.clock).split(",", "\n"))
             } catch (e: Exception) {
                 invalid(PlanValidation.InvalidClock)
             }
@@ -162,6 +188,13 @@ fun editedTrigger(
         if (minutes == null || minutes !in 1..525_600) invalid(PlanValidation.InvalidCooldown)
         minutes * 60_000
     } else null
+    // 判据：留空=不声明；写了就必须能解析，否则表单上直接报错，别存进去
+    val criteriaText = draft.criteria.trim().ifEmpty { null }
+    if (criteriaText != null &&
+        com.wangzan101.mika.core.macro.CriteriaDsl.parse(criteriaText) == null
+    ) {
+        invalid(PlanValidation.InvalidCriteria)
+    }
     val reminderText = content.takeIf { draft.reminder }
     val base = original ?: TriggerDefinition(newId, newThreadId, content, nextAt, source = source)
     val updated = base.copy(
@@ -178,6 +211,8 @@ fun editedTrigger(
         calendarTimes = calendarTimes,
         notifyWhen = draft.notifyWhen,
         cooldownMs = cooldownMs,
+        freshThread = draft.freshThread,
+        criteria = criteriaText,
     )
     return if (original == null) updated else updated.withConditionHistoryFrom(original)
 }

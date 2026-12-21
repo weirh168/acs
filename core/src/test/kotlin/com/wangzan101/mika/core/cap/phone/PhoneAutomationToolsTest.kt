@@ -168,6 +168,27 @@ class PhoneAutomationToolsTest {
         assertEquals(3, calls.count { it == "phone_query" })
     }
 
+    // 模型没给坐标:按 target_required 干净停下,不是拿 !! 把整个调用炸掉
+    @Test fun runWithoutCoordinatesStopsWithTargetRequired() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        dispatcher.ctx.sub = SubActions { ToolExecution(buildJsonObject { put("ok", true); put("snapshotId", "p1") }) }
+        val json = """{"commands":[{"op":"tap"}]}"""
+        val result = PhoneRun.execute(Args(PhoneRun.def, Json.parseToJsonElement(json).jsonObject), dispatcher.ctx).content
+        assertEquals("phone_run_stopped", result["error"]!!.jsonPrimitive.content)
+        assertEquals("target_required", result["reason"]!!.jsonPrimitive.content)
+    }
+
+    // 给了坐标就照坐标点(这一支原来靠 !! 兜着)
+    @Test fun runTapByCoordinatesPassesThemThrough() = runTest {
+        val dispatcher = toolDispatcher(FakeScreen())
+        val calls = mutableListOf<Pair<String, String>>()
+        dispatcher.ctx.sub = SubActions { call -> calls += call.name to call.argsJson; ToolExecution(buildJsonObject { put("ok", true) }) }
+        val json = """{"commands":[{"op":"tap","x":10,"y":20}]}"""
+        PhoneRun.execute(Args(PhoneRun.def, Json.parseToJsonElement(json).jsonObject), dispatcher.ctx)
+        val tap = calls.single { it.first == "phone_tap" }.second
+        assertTrue(tap, tap.contains("\"x\":10") && tap.contains("\"y\":20"))
+    }
+
     @Test fun runHidesNestedTypedTextInRecord() {
         val redacted = Redactor.args(Verb.PhoneRun, """{"commands":[{"op":"type","text":"秘密"},{"op":"tap","targetText":"发送"}]}""", true)
         assertFalse(redacted.contains("秘密"))

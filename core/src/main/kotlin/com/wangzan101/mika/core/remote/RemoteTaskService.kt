@@ -1,7 +1,10 @@
 package com.wangzan101.mika.core.remote
 
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import java.util.UUID
+import java.util.concurrent.Semaphore
 
 /** 远程入口共用的业务错误;HTTP 状态和 MCP isError 由各自适配器决定。 */
 sealed class RemoteTaskError(val code: Code, message: String) : Exception(message) {
@@ -15,6 +18,27 @@ sealed class RemoteTaskError(val code: Code, message: String) : Exception(messag
     class QuestionClosed : RemoteTaskError(Code.CONFLICT, "The question is no longer open; check the task's status.")
 }
 
+/**
+ * 长等待的并发配额。HTTP 端每条连接占一个线程、总共 16 条:如果 16 个 wait 各占一条连接等满 50 秒,
+ * 状态、回答、取消这些请求就再也拿不到线程,对外 API 看起来像卡死。拿到配额才允许真的占住连接等;
+ * 拿不到就立刻把当前状态交回去,让客户端过一会儿再问。
+ */
+class WaitGate(val permits: Int = DEFAULT_PERMITS) {
+    init { require(permits > 0) { "permits must be positive" } }
+    private val slots = Semaphore(permits)
+
+    /** 此刻还能同时占住连接的等待数。 */
+    val available: Int get() = slots.availablePermits()
+
+    fun tryAcquire(): Boolean = slots.tryAcquire()
+    fun release() { slots.release() }
+
+    companion object {
+        /** 16 条连接里最多让 4 条被 wait 占住,其余留给状态、回答、取消、文件与导出。 */
+        const val DEFAULT_PERMITS = 4
+    }
+}
+
 data class RemoteWait(val task: RemoteTask, val changed: Boolean)
 data class RemoteCancellation(val taskId: String, val accepted: Boolean, val status: String? = null)
 data class RemoteSteerReceipt(val taskId: String, val messageId: String)
@@ -24,6 +48,8 @@ class RemoteTaskService(
     private val tasks: RemoteTasks,
     private val pollMs: Long = 250,
     private val records: RunExportSource? = null,
+    /** 同一台手机的所有入口(局域网监听、网关转发)共用一份配额。 */
+    private val waits: WaitGate = WaitGate(),
 ) {
     init { require(pollMs > 0) }
 
@@ -70,19 +96,42 @@ class RemoteTaskService(
         }
     }
 
+    /**
+     * 等状态变化或结束。协议允许提前返回([RemoteWait.changed] 为 false):一次最多占住连接
+     * [MAX_WAIT_HOLD_S] 秒,并且同时只有 [WaitGate] 允许的条数能真的占住;拿不到配额时立刻返回当前状态,
+     * 客户端再问一次即可。这样长等待不会把对外连接的线程池占满。
+     */
     suspend fun wait(id: String, timeoutS: Int = DEFAULT_WAIT_S): RemoteWait {
         val first = get(id)
         if (timeoutS !in 1..MAX_WAIT_S) invalid("timeout_s must be between 1 and $MAX_WAIT_S")
         val from = RemoteStatus.of(first.state)
+        if (RemoteStatus.finished(from)) return RemoteWait(first, false)
+        if (!waits.tryAcquire()) return RemoteWait(first, false)
+        try {
+            val hold = serverHoldMs(timeoutS)
+            val held = try {
+                withTimeout(hold + WAIT_POLL_MARGIN_MS) { awaitChange(first, from, hold) }
+            } catch (_: TimeoutCancellationException) {
+                // 兜底:轮询用的 delay 只会让实际耗时不短于请求的间隔,走到这里说明已经到上限,
+                // 把最后一次看到的状态交回去,而不是把取消继续抛给调用方。
+                tasks.get(first.id) ?: first
+            }
+            return RemoteWait(held, RemoteStatus.of(held.state) != from)
+        } finally {
+            waits.release()
+        }
+    }
+
+    private suspend fun awaitChange(first: RemoteTask, from: String, holdMs: Long): RemoteTask {
         var now = first
         var waited = 0L
-        while (!RemoteStatus.finished(RemoteStatus.of(now.state)) && RemoteStatus.of(now.state) == from && waited < timeoutS * 1000L) {
-            val interval = minOf(pollMs, timeoutS * 1000L - waited)
+        while (!RemoteStatus.finished(RemoteStatus.of(now.state)) && RemoteStatus.of(now.state) == from && waited < holdMs) {
+            val interval = minOf(pollMs, holdMs - waited)
             delay(interval)
             waited += interval
             now = tasks.get(first.id) ?: break
         }
-        return RemoteWait(now, RemoteStatus.of(now.state) != from)
+        return now
     }
 
     fun answer(id: String, text: String): String {
@@ -129,6 +178,17 @@ class RemoteTaskService(
     companion object {
         const val DEFAULT_WAIT_S = 30
         const val MAX_WAIT_S = 50
+
+        /**
+         * 一次 wait 最多占住连接多少秒。客户端仍可传 1..[MAX_WAIT_S],超出 [MAX_WAIT_HOLD_S] 的部分
+         * 由客户端再问一次(状态接口本来就是为轮询设计的)。
+         */
+        const val MAX_WAIT_HOLD_S = 10
+
+        /** 实际占住连接的时长(毫秒):客户端要的与上限取小。 */
+        fun serverHoldMs(timeoutS: Int): Long = minOf(timeoutS, MAX_WAIT_HOLD_S) * 1_000L
+
+        private const val WAIT_POLL_MARGIN_MS = 5_000L
         const val DEFAULT_LIST = 10
         const val MAX_LIST = 50
         const val MAX_GOAL = 4_000

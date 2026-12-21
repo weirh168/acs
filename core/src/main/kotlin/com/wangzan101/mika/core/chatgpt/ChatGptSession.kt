@@ -28,6 +28,11 @@ data class ChatGptSession(
 ) {
     val signedIn: Boolean get() = accessToken.isNotEmpty() || refreshToken.isNotEmpty()
 
+    /** 令牌不进日志:data class 自动 toString 会把 accessToken/refreshToken/idToken 原样打出来。 */
+    override fun toString(): String =
+        "ChatGptSession(clientId=$clientId, sub=$sub, email=$email, signedIn=$signedIn, " +
+            "expiresAtMs=$expiresAtMs, scopes=$scopes)"
+
     /** 用户同意了用套餐额度调用。 */
     val planUsage: Boolean get() = ChatGptAuth.PLAN_SCOPE in scopes
 

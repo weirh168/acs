@@ -81,21 +81,21 @@ class InterruptedReplyTest {
     @Test fun nothingIsKeptWhenNoTextWasShown() = runTest {
         val events = Events()
         val messages = steerDuring(emptyList(), events)
-        assertTrue(messages.mikaTexts().isEmpty())
+        assertEquals(emptyList<String>(), messages.mikaTexts())
         assertTrue(events.interrupted.isEmpty())
     }
 
     @Test fun textClearedByARetryIsNotKept() = runTest {
         val events = Events()
         val messages = steerDuring(listOf("先看一下", ""), events)
-        assertTrue(messages.mikaTexts().isEmpty())
+        assertEquals(emptyList<String>(), messages.mikaTexts())
         assertTrue(events.interrupted.isEmpty())
     }
 
     @Test fun nothingIsKeptWhenRepliesAreNotStreamedToTheScreen() = runTest {
         val events = Events()
         val messages = steerDuring(listOf("好的,我先查今天的天气"), events, streamReplies = false)
-        assertTrue(messages.mikaTexts().isEmpty())
+        assertEquals(emptyList<String>(), messages.mikaTexts())
         assertTrue(events.interrupted.isEmpty())
     }
 

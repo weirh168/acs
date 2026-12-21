@@ -76,7 +76,7 @@ def describe(degree: float) -> dict:
         "shuangkou": pair + ("山" if False else ""),
         "shuangkou_element": element,
         "sanhe_ju": SANHE.get(element, ""),
-        "sanhui_ju": sanhui_of(shan, PAIRS[pair_idx]),
+        "sanhui_ju": sanhui_of(mountain, PAIRS[pair_idx]),
         "xing": XING.get(element, ""),
         "liuhe": LIUHE.get(mountain, ""),
         "bagua": gua,

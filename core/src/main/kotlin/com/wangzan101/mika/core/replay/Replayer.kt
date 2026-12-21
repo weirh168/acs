@@ -191,7 +191,8 @@ class Replayer(
         /** 把 `{n}` 换成第 n 个槽值;槽号不存在为 null。 */
         internal fun fill(s: String, slots: List<String>): String? {
             var bad = false
-            val out = SLOT.replace(s) { m -> slots.getOrNull(m.groupValues[1].toInt() - 1) ?: run { bad = true; "" } }
+            // 槽号是记录时写进模板的;大到装不进 Int 的号当作这一步作废(返回 null),不把异常抛出去
+            val out = SLOT.replace(s) { m -> m.groupValues[1].toIntOrNull()?.let { slots.getOrNull(it - 1) } ?: run { bad = true; "" } }
             return out.takeUnless { bad }
         }
 

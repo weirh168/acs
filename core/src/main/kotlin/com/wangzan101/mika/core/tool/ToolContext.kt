@@ -58,10 +58,32 @@ internal class ToolConfig(
     val taskMemory: com.wangzan101.mika.core.memory.TaskMemoryStore? = null,
     /** 这两天的通知原文和存着的各天、各周、各月的归纳(主动能力攒下的);给了才提供 notices_read。 */
     val notices: com.wangzan101.mika.core.proactive.NoticeSource? = null,
+    /** 离线自动降级：隐藏网页/联网工具，避免离线任务反复尝试网络。 */
+    val mobileOffline: Boolean = false,
+    /** 低电自动降级：隐藏生图/生视频等重任务工具。 */
+    val mobileLowPower: Boolean = false,
+    /** 任务中途可变的低电状态；提供时每次工具调用前重新检查。 */
+    val mobileLowPowerNow: (() -> Boolean)? = null,
 )
 
 /** 一个任务里按规矩不收的记忆写入,到这么多条为止不计入连续失败;再多就照常计(见 [ToolContext.noteMemoryRefusal])。 */
 internal const val MAX_QUIET_MEMORY_REFUSALS = 12
+
+/** 真实用户确认后的一次性令牌：绑定包名、动作与参数。 */
+internal data class AppConfirmation(
+    val nonce: String,
+    val packageName: String,
+    val verb: String,
+    val argsJson: String,
+    val scope: String,
+    val createdAtMs: Long = System.currentTimeMillis(),
+) {
+    fun isExpired(nowMs: Long = System.currentTimeMillis()): Boolean = nowMs - createdAtMs > TTL_MS
+    fun matches(packageName: String, verb: String, argsJson: String, scope: String, nowMs: Long = System.currentTimeMillis()): Boolean =
+        this.packageName == packageName && this.verb == verb && this.argsJson == argsJson &&
+            this.scope == scope && !isExpired(nowMs)
+    companion object { const val TTL_MS = 30_000L }
+}
 
 /**
  * 工具执行时共用的东西:配置、核查材料、能力放进来的东西([get]),以及跨工具的少量状态(被拒的付款申报、允许打开的链接……)。
@@ -94,6 +116,10 @@ internal class ToolContext(
     var sub: SubActions? = null
     /** 自身工具的当次同意;由 AgentLoop 把等用户回答的那条路接进来,测试里换成假实现。 */
     var ask: AskPort? = null
+    /** 一次性 App 敏感动作确认令牌；绑定包名、动作和参数，执行后立即清除。 */
+    var appConfirmation: AppConfirmation? = null
+    /** 用户拒绝敏感 App 动作时由门禁写入；AgentLoop 看到后立即终止任务，禁止换工具绕过。 */
+    var deniedSensitiveAction: String? = null
     /** 本任务已经发过几条自身通知(每任务限 3 条)。 */
     var selfNotifies = 0
     /** 本任务已经做过几次用户浏览器动作(打开/搜索/代登录,每任务限 5 次)。 */

@@ -84,7 +84,8 @@ class AgentLoopReplayTest {
         assertEquals("replay_handback", (h[callAt + 1].parts.single() as Part.ToolResult).callId)
         assertEquals(callAt + 2, h.size)
         assertEquals(listOf(true, false), r.sink.all.filterIsInstance<RunEvent.Replay>().map { it.matched })
-        assertEquals(1, r.store.m["r1"]!!.consecutiveMisses)
+        // 模型接手把事办成了:这条路线只是需要补一步,失败证据在 run() 里记过、这里清掉(见 RouteReplay.noteResult)
+        assertEquals(0, r.store.m["r1"]!!.consecutiveMisses)
         assertFalse(r.store.m["r1"]!!.disabled)
     }
 
@@ -132,9 +133,9 @@ class AgentLoopReplayTest {
     @Test fun twoMissesAtSameStepDisableRoute() {
         val store = MemRoutes(Notes.route())
         fun broken() = Notes.screen().apply { pages["home"] = listOf(ui("@e4", "text", "请先登录", listOf(0, 0, 999, 60), clickable = false)) }
-        run(screen = broken(), store = store)
+        run(screen = broken(), store = store, outcome = RunOutcome.NotPossible)
         assertFalse(store.m["r1"]!!.disabled)
-        run(screen = broken(), store = store)
+        run(screen = broken(), store = store, outcome = RunOutcome.NotPossible)
         assertTrue(store.m["r1"]!!.disabled)
         // 停用之后不再是候选:匹配模型不会被调用
         val m = FakeModel()

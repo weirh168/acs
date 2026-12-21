@@ -167,6 +167,13 @@ internal class NewDataTracker {
     /** 返回 true 表示已到连续无新数据上限。失败、没有文字的调用不打断也不增加计数。 */
     fun after(verb: Verb?, exec: ToolExecution): Boolean {
         if (verb !in COLLECTION_VERBS || exec.content["ok"] != JsonPrimitive(true)) return false
+        // 读屏工具认出"和上一屏一样"时直接返回 unchanged(见 ScreenSession.observe),
+        // 这一支不产出 observations——只按 observations 算的话停滞计数会永远是 0,
+        // "连续 3 次没有读到新数据就收尾"对手机读屏实际是死的。它自己说了没变,就是没新数据。
+        if (exec.content["unchanged"] == JsonPrimitive(true)) {
+            stale++
+            return stale >= LIMIT
+        }
         val reads = exec.observations.filter { it.kind != ObsKind.Fact && it.text.isNotBlank() }
         if (reads.isEmpty()) return false
         val fresh = reads.map { seen.add(fingerprint(it)) }.any { it }

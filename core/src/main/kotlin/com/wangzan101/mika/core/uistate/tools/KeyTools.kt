@@ -10,6 +10,7 @@ import com.wangzan101.mika.core.tool.ToolContext
 import com.wangzan101.mika.core.tool.ToolDef
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
+import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.argStr
 import com.wangzan101.mika.core.tool.str
 import kotlinx.serialization.json.JsonObject
@@ -42,7 +43,10 @@ internal class PressKey(f: ScreenFamily) : ScreenTool(f, "press_key") {
     override val reportsEffect = true
     override val logged = true
     override val def by lazy { ToolDef(name, describe(),
-        mapOf("key" to str("One of the allowed KEYCODE_* names, or its numeric keycode string.")), listOf("key")) }
+        mapOf(
+            "key" to str("One of the allowed KEYCODE_* names, or its numeric keycode string."),
+            "confirmed" to bool("Set only after the user explicitly confirmed sending this key in a protocol App."),
+        ), listOf("key")) }
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val k = a.str("key")!!.trim()

@@ -1,0 +1,58 @@
+{
+  "name": "self-media",
+  "title": "自媒体 Workflow Skill",
+  "version": 1,
+  "description": "雷达 → Brief → 事实表 → 文章 → article_check → 独立复核 → 发布确认",
+  "steps": [
+    {
+      "id": "radar",
+      "title": "内容雷达",
+      "artifacts": ["radar.json"],
+      "check": {"type": "json", "path": "radar.json", "value_path": "summary.items", "min": 1, "requires": ["summary.by_source"]},
+      "acceptance": "summary.items > 0，保留来源和失败源；没有来源就标待核实"
+    },
+    {
+      "id": "brief",
+      "title": "ContentBrief",
+      "artifacts": ["content-brief.md"],
+      "check": {"type": "text", "path": "content-brief.md", "min_chars": 200, "contains": ["来源", "事实"]},
+      "acceptance": "包含选题角度、目标读者、事实表入口、内容结构和事实来源"
+    },
+    {
+      "id": "fact_table",
+      "title": "事实表",
+      "artifacts": ["fact-table.md"],
+      "check": {"type": "fact_table", "path": "fact-table.md"},
+      "acceptance": "每条已核实事实有可点击来源；找不到的写待核实，不写成事实"
+    },
+    {
+      "id": "article",
+      "title": "文章正文",
+      "artifacts": ["article.md"],
+      "check": {"type": "file", "path": "article.md", "min_chars": 200},
+      "acceptance": "标题、导语、3-6 个小节、结尾已写；正文保存到 run 目录"
+    },
+    {
+      "id": "article_check",
+      "title": "确定性自检",
+      "artifacts": ["article-check.json"],
+      "check": {"type": "article_check", "article": "article.md"},
+      "acceptance": "article_check.py 返回 ok=true；不通过必须修改后重跑"
+    },
+    {
+      "id": "review",
+      "title": "独立复核",
+      "artifacts": ["review.json"],
+      "check": {"type": "review", "path": "review.json"},
+      "acceptance": "由 spawn_agent 独立复核；verdict=pass，reviewer 不能是作者自己"
+    },
+    {
+      "id": "publish_confirmation",
+      "title": "发布确认",
+      "artifacts": ["publish-confirmation.json"],
+      "check": {"type": "confirm", "path": "publish-confirmation.json"},
+      "optional": true,
+      "acceptance": "用户明确确认后才写 user_confirmed=true；包含用户原话"
+    }
+  ]
+}

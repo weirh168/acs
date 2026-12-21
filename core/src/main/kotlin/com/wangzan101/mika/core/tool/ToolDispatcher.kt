@@ -55,8 +55,25 @@ class ToolDispatcher internal constructor(
 ) {
     private val evidenceLog = EvidenceLog()
     private val shots = Shots()
+    private val mobileBlocked = tools.filter {
+        (config.mobileOffline && (
+            it.capability == "web" || it.name == "web_search" || it.name == "web_fetch" ||
+                it.name == "phone_open_link"
+        )) ||
+            (config.mobileLowPower && config.mobileLowPowerNow == null && (
+                it.name in setOf(
+                    "acs_draw", "acs_video", "workflow_run", "run_bundled_script",
+                    "share_file", "phone_share_text",
+                ) || it.name.contains("publish")
+            ))
+    }.mapTo(linkedSetOf()) { it.name }
+    private val visibleTools = (config.runSpec?.allowedTools?.let { allowed ->
+        tools.filter { it.name in allowed }
+    } ?: tools).filter { it.name !in mobileBlocked }
+    /** 当前任务实际发给模型的工具名（测试和诊断用）。 */
+    internal val enabledToolNames: Set<String> get() = visibleTools.mapTo(linkedSetOf()) { it.name }
     internal val ctx = ToolContext(
-        config, evidenceLog, ToolIndex(tools), capabilities.firstNotNullOfOrNull { it.scripts }, shots,
+        config, evidenceLog, ToolIndex(visibleTools), capabilities.firstNotNullOfOrNull { it.scripts }, shots,
     )
     /** 有界面的能力(手机、网页)共用的那一层;界面上的事都经它。 */
     private val surfaces = surfaceLayer(ctx)
@@ -75,7 +92,7 @@ class ToolDispatcher internal constructor(
         else -> null
     }
 
-    private val registry = ToolRegistry(ctx, tools, ::groupOf)
+    private val registry = ToolRegistry(ctx, visibleTools, ::groupOf)
 
     /** 本任务已展开的能力组(按展开的先后)。 */
     private val opened = linkedSetOf<String>()
@@ -224,11 +241,14 @@ class ToolDispatcher internal constructor(
 
     /** 只读的调用(读屏、报失败一类):工具声明会改变屏幕、页面或沙箱的一律拒绝,那些只能经执行入口做。 */
     suspend fun executeRead(call: Part.ToolCall, step: Int? = null): ToolExecution {
-        val tool = registry.declared(call.name)
-        if (tool != null && (!tool.readOnly || !tool.readOnly(parseArgs(call.argsJson)))) {
-            return fail("not_a_read", Feedback.format("not_a_read", "tool" to call.name), recoverable = false)
+        val wire = normalizeToolCall(call)
+        // 查和 dispatch 同一张表:只在"列给模型"的那张表里查,登记了但没列的写工具(如生图/生视频)
+        // 会从读通道溜过去照常执行。名字不认识的仍交给 dispatch 报 unknown。
+        val tool = registry[wire.name]
+        if (tool != null && (!tool.readOnly || !tool.readOnly(parseArgs(wire.argsJson)))) {
+            return fail("not_a_read", Feedback.format("not_a_read", "tool" to wire.name), recoverable = false)
         }
-        return dispatch(call, step, null)
+        return dispatch(wire, step, null)
     }
 
     /**
@@ -243,7 +263,8 @@ class ToolDispatcher internal constructor(
 
     private suspend fun dispatch(call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
         surfaces.skip()
-        val tool = registry[call.name] ?: return unknown(call.name, parseArgs(call.argsJson))
+        val wire = normalizeToolCall(call)
+        val tool = registry[wire.name] ?: return unknown(call.name, parseArgs(call.argsJson))
         // 收着的组里的工具(入口,或模型凭记忆调了没给它看的)照常执行;它那一组就此展开,结果里说一句,下一次调用起看得到整组
         val group = groupOf(tool)
         if (group != null && group != ToolGroups.SCREENS && tool.entry != Entry.Alone) usedGroups += group
@@ -252,7 +273,7 @@ class ToolDispatcher internal constructor(
             group == ToolGroups.SCREENS -> surfaces.current.takeIf { it in screenGroups }
             else -> group
         }?.takeIf(::expand)
-        val result = dispatchTool(tool, call, step, sub)
+        val result = dispatchTool(tool, wire, step, sub)
         val nextGroups = result.followUpTools.mapNotNull { verb ->
             ctx.tools.nameOf(verb)?.let { registry[it] }?.let(::groupOf)
         }.distinct().filter(::expand)
@@ -261,6 +282,57 @@ class ToolDispatcher internal constructor(
             Feedback.format("group_opened", "group" to opened,
                 "examples" to registry.members(opened).filter { registry[it]?.entry == null }.take(4).joinToString())
         }))))
+    }
+
+    /**
+     * 兼容稍弱的模型常见的两种偏差:用了常见的同义工具名,或把参数名/数组写得不合 schema。
+     * 只做无歧义的归一化,不改变工具语义;真正不认识的工具和参数仍交给 unknown / ArgError 如实报错。
+     */
+    private fun normalizeToolCall(call: Part.ToolCall): Part.ToolCall {
+        val alias = TOOL_ALIASES[call.name]
+        var name = alias ?: call.name
+        var args = runCatching { Json.parseToJsonElement(call.argsJson.ifBlank { "{}" }) }.getOrNull() as? JsonObject
+        if (call.name == "glob_files" && args != null) {
+            val pattern = (args["pattern"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+            if (pattern != null) {
+                val m = args.toMutableMap()
+                if (pattern.contains('*') || pattern.contains('?')) {
+                    if ("glob" !in m) m["glob"] = JsonPrimitive(pattern)
+                    m["pattern"] = JsonPrimitive(".*")
+                }
+                args = JsonObject(m)
+            }
+        }
+        if (args != null) {
+            fun JsonObject.renameString(from: String, to: String): JsonObject {
+                val v = this[from] as? JsonPrimitive ?: return this
+                if (!v.isString || containsKey(to)) return this
+                return JsonObject(this - from + (to to v))
+            }
+            fun JsonObject.dropKey(key: String): JsonObject = if (containsKey(key)) JsonObject(this - key) else this
+            when (name) {
+                "skill_read", "knowledge_read" -> args = args
+                    .renameString("skill", "name")
+                    .renameString("files", "file_path")
+                    .dropKey("limit")
+                "history_read" -> args = args.renameString("turns", "turn").renameString("limit", "turn")
+                "task_memory_search" -> args = args.dropKey("limit")
+                "run_bundled_script" -> {
+                    args = args.renameString("scriptSource", "source")
+                    args = args.dropKey("write_params")
+                    val script = (args["script"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                    if (script != null && !script.contains('/')) {
+                        args = JsonObject(args + ("script" to JsonPrimitive("scripts/$script")))
+                    }
+                    val source = (args["source"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+                    if (source != null && source.contains("/scripts/")) {
+                        args = JsonObject(args + ("source" to JsonPrimitive(source.substringBefore("/scripts/"))))
+                    }
+                }
+            }
+        }
+        val argsJson = args?.toString() ?: call.argsJson
+        return if (name == call.name && argsJson == call.argsJson) call else call.copy(name = name, argsJson = argsJson)
     }
 
     private suspend fun dispatchTool(tool: AgentTool, call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
@@ -284,6 +356,15 @@ class ToolDispatcher internal constructor(
     }
 
     private suspend fun run(tool: AgentTool, args: Args, call: Part.ToolCall, step: Int?, sub: SubActions?): ToolExecution {
+        val lowNow = ctx.config.mobileLowPowerNow?.invoke() == true
+        if (lowNow && (
+                tool.name in setOf(
+                    "acs_draw", "acs_video", "workflow_run", "run_bundled_script",
+                    "share_file", "phone_share_text",
+                ) || tool.name.contains("publish")
+            )) {
+            return fail("low_power_paused", "手机低电，已暂停工具：${tool.name}。")
+        }
         executed++
         ctx.currentStep = step ?: executed
         evidenceLog.step = ctx.currentStep
@@ -297,6 +378,7 @@ class ToolDispatcher internal constructor(
         // 界面上的准备(路线要的目标、改变界面的动作前先看一眼)与收尾都在界面一侧
         val result = surfaces.around(tool, args.o, inlineScreen) { reportsEffect ->
             ctx.reportsEffect = reportsEffect
+            runCatching { ctx.config.runSpec?.beforeTool?.invoke(tool.name, args.o.toString()) }
             try {
                 if (!tool.yieldsToSteer) tool.execute(args, ctx)
                 else waitOrSteer { tool.execute(args, ctx) } ?: failCode(SKIPPED_FOR_NEW_MESSAGE)
@@ -310,6 +392,7 @@ class ToolDispatcher internal constructor(
                 fail("operation_failed", Feedback.format("operation_failed", "tool" to tool.name, "error" to (e.message ?: e::class.simpleName)))
             } finally {
                 ctx.reportsEffect = false
+                runCatching { ctx.config.runSpec?.afterTool?.invoke(tool.name, args.o.toString()) }
             }
         }
         val waited = ctx.pacedWaitMs
@@ -470,6 +553,14 @@ class ToolDispatcher internal constructor(
         /** 1.92:冷门工具 → 让它出现的关键词(小写)。这次的话没提到就先不发,省几百到几千字符。 */
         /** 网页类工具的共同触发词:话里没有网页/网址/浏览器之类,就整组不收。 */
         val WEB_WORDS = listOf("网页", "网址", "网站", "链接", "浏览器", "页面", "搜索页", "http", "www", "url", "site", "page", "browser", "web")
+        /** 常见同义工具名(模型偶发写错);只用于归一化,不改变工具语义。 */
+        val TOOL_ALIASES = mapOf(
+            "file_read" to "read_file",
+            "file_write" to "write_file",
+            "shell_command" to "run_command",
+            "run_shell" to "run_command",
+            "glob_files" to "search_files",
+        )
         val COLD = mapOf(
             "schedule_task" to listOf("提醒", "闹钟", "定时", "日程", "预约", "每天", "每周", "remind", "alarm", "schedul", "timer", "calendar"),
             "phone_set_alarm" to listOf("闹钟", "alarm", "起床", "叫醒"),

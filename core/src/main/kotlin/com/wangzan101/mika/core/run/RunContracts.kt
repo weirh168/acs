@@ -2,6 +2,23 @@ package com.wangzan101.mika.core.run
 
 import com.wangzan101.mika.core.action.ConfirmChoice
 import com.wangzan101.mika.core.agent.Turn
+import kotlinx.serialization.json.JsonObject
+
+/** 插件 manifest 声明的自定义工具；实际执行仍走受控的 Python 插件运行时。 */
+data class PluginToolSpec(
+    val name: String,
+    val description: String,
+    val properties: Map<String, JsonObject> = emptyMap(),
+    val required: List<String> = emptyList(),
+    val pluginId: String,
+    val toolName: String,
+    val timeoutSec: Int = 10,
+    /** Host Protocol 服务调用；为空时走插件自定义 tool。 */
+    val service: String? = null,
+    val method: String? = null,
+    val permissions: List<String> = emptyList(),
+    val risk: String = "write",
+)
 
 @JvmInline value class RunId(val value: String) {
     init { require(value.isNotBlank()) }
@@ -25,6 +42,13 @@ data class RunSpec(
     val tokenBudget: Long? = null,
     /** 语音短任务:只下发手机操作与基础工具,省掉网页/沙箱/知识类的大段描述(首 token 更快)。 */
     val slimTools: Boolean = false,
+    /** 自定义预设的工具白名单；null 表示不额外收窄。只做交集，不能放大已有能力。 */
+    val allowedTools: Set<String>? = null,
+    /** Creator Runtime 插件声明的自定义工具。 */
+    val pluginTools: List<PluginToolSpec> = emptyList(),
+    /** 受控 Agent Loop 扩展点：每次工具调用前/后派发；不向插件暴露工具对象或执行句柄。 */
+    val beforeTool: (suspend (String, String) -> Unit)? = null,
+    val afterTool: (suspend (String, String) -> Unit)? = null,
 ) {
     init {
         require(goal.isNotBlank() && threadId.isNotBlank())

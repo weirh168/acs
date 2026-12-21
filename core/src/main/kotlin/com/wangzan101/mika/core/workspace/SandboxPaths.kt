@@ -35,7 +35,11 @@ object SandboxPaths {
 
     /**
      * [root] 下的 [sandboxRel];逐段检查符号链接:指到 [root] 外面的、目标不存在的(写下去会落到哪里看不出来)一律 null,
-     * 最终的 canonicalFile 也必须仍在 [root] 下。
+     * 最终解析出的真实路径也必须仍在 [root] 下。
+     *
+     * 解析用 [realPathOf],**不是**裸 canonicalFile:Windows 上 `getCanonicalFile()` 不解析符号链接
+     * (实测 JDK 21:`isSymbolicLink=true` 而 canonical 仍是链接本身,`toRealPath()` 才解析),
+     * 只靠它这条防线在那种平台上等于没关——`symlinkEscapeRejected` 就是因此红的。
      */
     fun resolveHost(root: File, sandboxRel: String): File? {
         val base = root.canonicalFile
@@ -47,12 +51,20 @@ object SandboxPaths {
             val p = cur.toPath()
             if (Files.isSymbolicLink(p)) {
                 if (!Files.exists(p)) return null
-                cur = cur.canonicalFile
+                cur = realPathOf(cur) ?: return null
                 if (!inside(cur, base)) return null
             }
         }
-        return cur.canonicalFile.takeIf { inside(it, base) }
+        return (realPathOf(cur) ?: return null).takeIf { inside(it, base) }
     }
+
+    /**
+     * 解析到真实路径:**存在**的走 `toRealPath()`(显式解析符号链接),
+     * 不存在的退回 `canonicalFile`(`toRealPath()` 对不存在的路径会抛,写新文件必须先能解析)。
+     */
+    private fun realPathOf(f: File): File? = runCatching {
+        if (f.exists()) f.toPath().toRealPath().toFile() else f.canonicalFile
+    }.getOrNull()
 
     private fun under(p: String, root: String) = p == root || p.startsWith("$root/")
     private fun inside(f: File, base: File) = f == base || f.path.startsWith(base.path + File.separator)

@@ -139,6 +139,35 @@ fun toolDispatcher(
     taskMemory: com.wangzan101.mika.core.memory.TaskMemoryStore? = null,
     /** 这两天的通知原文和存着的各天、各周、各月的归纳(主动能力攒下的、够格带进任务的);给了才提供 notices_read。 */
     notices: com.wangzan101.mika.core.proactive.NoticeSource? = null,
+    /** 手动录制的宏:空表示这个任务没有可用录制(就不装这两个工具)。 */
+    macros: com.wangzan101.mika.core.macro.MacroPort? = null,
+  /** 抖音(走电脑上的官方 CLI):空表示没配桥,这组工具不出现。 */
+  douyin: com.wangzan101.mika.core.douyin.DouyinPort? = null,
+  /** 把视频交给抖音 App(系统分享),不经过电脑;null 表示这台手机上不支持。 */
+  douyinShare: (suspend (String, String, Boolean) -> String)? = null,
+  /** 发布台账读取:返回最近几条。 */
+  douyinPublishLog: (() -> String)? = null,
+  /** 发布后按需核对。 */
+  douyinVerifyPublish: (suspend (String) -> String)? = null,
+  /** 采集别人视频的评论区。 */
+  douyinReadComments: (suspend (String, Int) -> String)? = null,
+  /** 读评论台账。 */
+  douyinCommentsLedger: ((String?, Int) -> String)? = null,
+  /** 关注名单(点赞/评论只对这些账号生效)。 */
+  douyinWatch: ((String, String) -> String)? = null,
+  /** 点赞。 */
+  douyinLike: (suspend (String) -> String)? = null,
+  /** 评论(dry-run 默认)。 */
+  douyinComment: (suspend (String, String, Boolean) -> String)? = null,
+  /** 手机本地视频列表(不依赖电脑桥)。 */
+  douyinPhoneVideos: (suspend () -> String)? = null,
+  /** 手机端文案素材(推荐话题不依赖电脑桥)。 */
+  douyinCopyHints: (suspend (String?) -> String)? = null,
+  /** 小红书/快手/视频号/B站/公众号的发布实现。 */
+  social: com.wangzan101.mika.core.social.SocialPort? = null,
+  mobileOffline: Boolean = false,
+  mobileLowPower: Boolean = false,
+  mobileLowPowerNow: (() -> Boolean)? = null,
 ): ToolDispatcher {
     val screenshotStore = sandbox?.takeIf {
         it.status() !is com.wangzan101.mika.core.cap.sandbox.SandboxStatus.Unsupported &&
@@ -147,7 +176,8 @@ fun toolDispatcher(
     }?.let { com.wangzan101.mika.core.cap.sandbox.WorkspaceScreenshots(it, workspace) }
     val config = ToolConfig(visionEnabled, skills, recordFrames, vision, pictureVision ?: vision, inlineScreen, adaptiveVision, memory, profile, utterances, conversationId,
         imageOps, scheduleTrigger, scheduleAdmin, runSpec, childHost, userScreens, personalSkills, selfConfig, runRecords, webSearch, self, selfOperate,
-        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices)
+        screenshotStore?.let { store -> { path, png -> store.save(path, png) } }, taskMemory = taskMemory, notices = notices,
+        mobileOffline = mobileOffline, mobileLowPower = mobileLowPower, mobileLowPowerNow = mobileLowPowerNow)
     val providers: List<CapabilityProvider> = listOf(
         object : CapabilityProvider {
             override val id = PHONE
@@ -167,6 +197,22 @@ fun toolDispatcher(
             override fun open(spec: RunSpec) = com.wangzan101.mika.core.cap.imagegen.VideoGenCapability(videoGen)
         },
         object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.macro.MACRO
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.macro.MacroCapability(macros)
+        },
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.douyin.DOUYIN
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.douyin.DouyinCapability(
+                douyin, douyinShare, douyinPublishLog, douyinVerifyPublish, douyinReadComments,
+                douyinCommentsLedger, douyinWatch, douyinLike, douyinComment,
+                douyinPhoneVideos, douyinCopyHints,
+            )
+        },
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.social.SOCIAL
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.social.SocialCapability(social)
+        },
+        object : CapabilityProvider {
             override val id = SANDBOX
             override fun open(spec: RunSpec) = SandboxCapability(sandbox, workspace, visionEnabled,
                 onSandboxCommand, onSandboxProgress, onSandboxPreparing, onSandboxScript)
@@ -180,6 +226,12 @@ fun toolDispatcher(
         object : CapabilityProvider {
             override val id = "calls"
             override fun open(spec: RunSpec) = com.wangzan101.mika.core.calls.PhoneCallsCapability(port)
+        }
+    }, com.wangzan101.mika.core.cap.interpret.InterpretPorts.port?.let { port ->
+        // 语音同传：端口由 App 装进来（没配 Key 就不装），没装就没有这组工具
+        object : CapabilityProvider {
+            override val id = com.wangzan101.mika.core.cap.interpret.INTERPRET
+            override fun open(spec: RunSpec) = com.wangzan101.mika.core.cap.interpret.InterpretCapability(port)
         }
     }) + mcpServers.map(::McpClientProvider)
     return RunAssembler(providers).assemble(runSpec, config, stableRefs, FORMER_PREFIX, RENAMED, RETIRED, MOVED)
@@ -228,10 +280,12 @@ fun recordedTools(): ToolIndex = legacyNames().let { legacy -> ToolIndex(allTool
 /** Mika 所有可能提供的工具,按发给模型的顺序。 */
 internal fun allTools(): List<AgentTool> =
     com.wangzan101.mika.core.cap.imagegen.ImageGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() +
-    com.wangzan101.mika.core.cap.imagegen.VideoGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() + GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + RootGroup.tools + com.wangzan101.mika.core.calls.callAgentTools
+    com.wangzan101.mika.core.cap.imagegen.VideoGenCapability({ com.wangzan101.mika.core.cap.imagegen.ImageGenResult("", null) }).tools() + GeneralGroup.tools + PhoneCapability.tools() + WebGroup.tools + SandboxGroup.tools + RootGroup.tools + com.wangzan101.mika.core.calls.callAgentTools + com.wangzan101.mika.core.cap.interpret.InterpretGroup.tools
 
 /** Mika 所有可能提供的工具的声明。 */
 fun knownTools(): ToolIndex = ToolIndex(allTools())
 
 /** Mika 所有可能提供的工具名(技能文档里提到的工具名据此校验)。 */
-fun knownToolNames(): Set<String> = knownTools().names + DO_STEPS_TOOL
+fun knownToolNames(): Set<String> = knownTools().names + DO_STEPS_TOOL +
+    com.wangzan101.mika.core.douyin.DOUYIN_TOOL_NAMES +
+    com.wangzan101.mika.core.social.SOCIAL_TOOL_NAMES

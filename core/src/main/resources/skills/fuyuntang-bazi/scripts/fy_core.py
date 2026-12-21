@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import sys
+sys.dont_write_bytecode = True  # 不在技能目录生成 __pycache__（会被打包并让知识索引校验失败）
 from pathlib import Path
 from typing import Any
 

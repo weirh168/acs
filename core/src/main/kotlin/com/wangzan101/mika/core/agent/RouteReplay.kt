@@ -131,8 +131,20 @@ internal class RouteReplay(
     /** 回放走完且这次运行算办成了([LearnGate],[outcome] 是交出回答后判的结局):成功计数 +1、清掉连续失误。 */
     suspend fun noteResult(end: TaskState, outcome: RunOutcome) {
         val (route, out) = replayed ?: return
-        if (out !is ReplayOutcome.Completed || !LearnGate.done(end, outcome)) return
-        update(route.id) { it.copy(successes = it.successes + 1, consecutiveMisses = 0, missStep = null) }
+        if (!LearnGate.done(end, outcome)) return
+        val now = clock()
+        when (out) {
+            // 照着做完并办成:这条路线更可信了
+            is ReplayOutcome.Completed -> update(route.id) {
+                it.copy(successes = it.successes + 1, consecutiveMisses = 0, missStep = null, missReason = null, missSeen = null, lastUsedMs = now)
+            }
+            // 中途对不上、但模型接手把事办成了:路线只是需要补一步,不该记成失败
+            // (失败证据在 run() 里已经记过;这里把它清掉,新路线由 saveRoute 重录)
+            is ReplayOutcome.Diverged -> update(route.id) {
+                it.copy(consecutiveMisses = 0, missStep = null, missReason = null, missSeen = null, lastUsedMs = now)
+            }
+            else -> Unit
+        }
     }
 
     private suspend fun update(id: String, change: (Route) -> Route) {

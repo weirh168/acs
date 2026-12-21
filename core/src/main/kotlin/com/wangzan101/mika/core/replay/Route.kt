@@ -49,6 +49,8 @@ data class Route(
     val missReason: String? = null,
     val missSeen: String? = null,
     val disabled: Boolean = false,
+    /** 用户给它起的名字(做法页显示用);空表示就用 [template] 那句原话。 */
+    val label: String? = null,
     val lastUsedMs: Long,
 )
 

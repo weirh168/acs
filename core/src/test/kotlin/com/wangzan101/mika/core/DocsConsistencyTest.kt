@@ -74,6 +74,8 @@ class DocsConsistencyTest {
         "mika_cancel_task", "mika_list_tasks", "mika_device_state", "mika_wake_device", "mika_unlock_device",
         // 电脑侧控制 API 的名字(不是发给模型的工具);`task_` 因 task_memory_* 成了工具前缀后也要逐个列出。
         "task_steer", "task_id", "task_recovery", "task_files", "task_interrupted", "task_result_v2",
+        // OpenAI 兼容接口的错误码:文档里举例用,不是发给模型的工具名(usage_ 恰好是 usage_stats 的前缀)
+        "usage_limit_exceeded",
     )
 
     private fun isPath(s: String): Boolean =

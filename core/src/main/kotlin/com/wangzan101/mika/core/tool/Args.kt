@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.tool
 
 import com.wangzan101.mika.core.prompt.Feedback
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -71,13 +72,76 @@ internal class Args(val tool: ToolDef, val o: JsonObject) {
     fun strList(k: String, min: Int, max: Int, itemMax: Int = 200): List<String>? {
         val v = o[k]
         if (v == null || v is JsonNull) return null
-        if (v !is JsonArray) throw ArgError(k, "must be an array of strings")
-        if (v.size < min || v.size > max) throw ArgError(k, "must have $min-$max items")
-        return v.map { e ->
-            val p = e as? JsonPrimitive
-            if (p == null || !p.isString || p.content.isBlank() || p.content.length > itemMax) throw ArgError(k, "items must be non-blank strings up to $itemMax characters")
-            p.content
+        val items: List<String> = when (v) {
+            is JsonArray -> v.map { e ->
+                val p = e as? JsonPrimitive
+                if (p == null || !p.isString) throw ArgError(k, "items must be non-blank strings up to $itemMax characters")
+                p.content
+            }
+            // 有的模型把数组写成字符串（"['write', 'spec.json', 'out.docx']" 或 "[\"write\",…]"）；
+            // 单字符串也按一个参数收，避免 run_bundled_script 这类工具因为类型写法反复失败。
+            is JsonPrimitive -> if (v.isString) parseLooseList(v.content) ?: throw ArgError(k, "must be an array of strings") else throw ArgError(k, "must be an array of strings")
+            else -> throw ArgError(k, "must be an array of strings")
         }
+        if (items.size < min || items.size > max) throw ArgError(k, "must have $min-$max items")
+        if (items.any { it.isBlank() || it.length > itemMax }) throw ArgError(k, "items must be non-blank strings up to $itemMax characters")
+        return items
+    }
+
+    /** 解析模型常见的数组字符串：JSON 数组、Python 风格单引号数组、未加引号的逗号分隔，以及单个字符串。 */
+    private fun parseLooseList(text: String): List<String>? {
+        val t = text.trim()
+        if (t.isEmpty()) return emptyList()
+        if (!(t.startsWith("[") && t.endsWith("]"))) {
+            val unquoted = if (t.length >= 2 &&
+                ((t.first() == '\'' && t.last() == '\'') || (t.first() == '"' && t.last() == '"'))
+            ) t.substring(1, t.length - 1) else t
+            return listOf(unquoted)
+        }
+        val inner = t.substring(1, t.length - 1).trim()
+        if (inner.isEmpty()) return emptyList()
+        // 先按合法 JSON 数组解析（双引号、转义都交给库）
+        runCatching {
+            val arr = Json.parseToJsonElement(t) as? JsonArray ?: error("not array")
+            return arr.map { e ->
+                val p = e as? JsonPrimitive
+                if (p == null || !p.isString) error("not string item")
+                p.content
+            }
+        }
+        // Python 风格语法：只按括号外的逗号切，支持单/双引号和反斜杠转义
+        val out = mutableListOf<String>()
+        val cur = StringBuilder()
+        var quote: Char? = null
+        var i = 0
+        while (i < inner.length) {
+            val c = inner[i]
+            if (quote != null) {
+                when {
+                    c == '\\' && i + 1 < inner.length -> { cur.append(inner[i + 1]); i++ }
+                    c == quote -> quote = null
+                    else -> cur.append(c)
+                }
+            } else {
+                when {
+                    c == '\'' || c == '"' -> {
+                        val pending = cur.toString().trim()
+                        if (pending.isNotEmpty()) return null
+                        cur.clear()
+                        quote = c
+                    }
+                    c == ',' -> {
+                        out += cur.toString().trim()
+                        cur.clear()
+                    }
+                    else -> cur.append(c)
+                }
+            }
+            i++
+        }
+        if (quote != null) return null
+        out += cur.toString().trim()
+        return out
     }
 
     fun intList(k: String, min: Int, max: Int): List<Int>? {
