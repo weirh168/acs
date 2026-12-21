@@ -19,6 +19,8 @@ jobs:
       - name: Core tests
         run: ./gradlew :core:test --console=plain
       - name: Build release
+        env:
+          JAVA_TOOL_OPTIONS: "-Xss8m"
         run: ./gradlew :app:assembleAcs10 -Pacs10Arm64 --console=plain
       - name: Checksum
         run: sha256sum app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk
