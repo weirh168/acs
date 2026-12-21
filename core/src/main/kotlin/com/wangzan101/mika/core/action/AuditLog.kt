@@ -95,6 +95,19 @@ object AuditLog {
         out = Regex(
             "(?i)((?:password|passwd|secret|token|api[_-]?key|authorization|cookie|keypassword|storepassword)\\s*=\\s*)[^,;&}\\s]+",
         ).replace(out) { it.groupValues[1] + "***" }
+        out = Regex(
+            "(?i)(--?(?:password|passwd|token|secret|api[_-]?key|authorization|cookie)(?:=|\\s+))[^\\s\"']+",
+        ).replace(out) { it.groupValues[1] + "***" }
+        out = Regex(
+            "(?i)\\b(Bearer|Basic)\\s+[A-Za-z0-9._~+/=-]+",
+        ).replace(out) { it.groupValues[1] + " ***" }
+        out = Regex(
+            "([?&](?:token|access_token|api_key|key|password)=)[^&\\s]+",
+            RegexOption.IGNORE_CASE,
+        ).replace(out) { it.groupValues[1] + "***" }
+        out = Regex(
+            "(密码|口令|密钥|令牌)(\\s*(?:是|为|[:：=])\\s*)[^\\s,，;；]+",
+        ).replace(out) { it.groupValues[1] + it.groupValues[2] + "***" }
         return out
     }
 
