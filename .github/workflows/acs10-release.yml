@@ -14,6 +14,8 @@ jobs:
           distribution: temurin
           java-version: "17"
       - uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
       - name: Core tests
         run: ./gradlew :core:test --console=plain
       - name: Build release
