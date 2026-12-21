@@ -257,7 +257,7 @@ def preview(args):
                     "count": len(names), "entries": names[:200]})
 
 
-def restore(args):
+def _restore(args):
     if not args.confirm:
         return out({"ok": False, "error": "confirmation_required",
                     "hint": "preview first, then pass --confirm"}, 1)
@@ -315,6 +315,30 @@ def restore(args):
         except zipfile.BadZipFile:
             return out({"ok": False, "error": "invalid_backup"}, 1)
     return out({"ok": True, "restored": [n for n, _ in ROOTS]})
+
+
+def restore(args):
+    """Run one restore at a time; concurrent invocations fail closed."""
+    lock_path = ROOTS[0][1] + ".restore.lock"
+    os.makedirs(os.path.dirname(lock_path), exist_ok=True)
+    lock = open(lock_path, "w")
+    try:
+        try:
+            import fcntl
+            try:
+                fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                return out({"ok": False, "error": "restore_in_progress"}, 1)
+        except ImportError:
+            pass
+        return _restore(args)
+    finally:
+        try:
+            import fcntl
+            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
+        except Exception:
+            pass
+        lock.close()
 
 
 def recover(args):
