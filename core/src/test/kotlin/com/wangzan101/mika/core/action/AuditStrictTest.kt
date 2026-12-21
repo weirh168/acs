@@ -35,4 +35,24 @@ class AuditStrictTest {
         assertTrue(lines[0].contains("text"))
         assertTrue(lines[0].contains("hello"))
     }
+
+    @Test fun cliAndBearerSecretsAreRedacted() {
+        val lines = mutableListOf<String>()
+        AuditLog.sink = { lines += it }
+        try {
+            AuditLog.recordAction(
+                1, "run_command",
+                "--token abc123 --password hunter2",
+                "Change", true, "Authorization: Bearer abc.def.ghi",
+            )
+            AuditLog.recordAction(2, "web_fetch", "https://x.test/?access_token=zzz", "Read", true, "ok")
+        } finally {
+            AuditLog.sink = null
+        }
+        assertFalse(lines[0].contains("abc123"))
+        assertFalse(lines[0].contains("hunter2"))
+        assertFalse(lines[0].contains("abc.def.ghi"))
+        assertFalse(lines[1].contains("zzz"))
+        assertTrue(lines[1].contains("access_token"))
+    }
 }
