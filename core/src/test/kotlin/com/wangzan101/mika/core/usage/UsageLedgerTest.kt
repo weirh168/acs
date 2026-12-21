@@ -2,6 +2,7 @@ package com.wangzan101.mika.core.usage
 
 import com.wangzan101.mika.core.model.Usage
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -199,9 +200,44 @@ class UsageLedgerTest {
         file.writeText("{not json")
         val l = ledger()
         assertTrue(l.snapshot().rows.isEmpty())
+        // 读不懂的整份文件留档,不是就地清空
+        assertEquals("{not json", l.loadIssue.backup?.readText())
+        assertTrue(l.loadIssue.skippedRows == 0)
         l.record(main, Usage(1, 1))
         l.flush()
         assertEquals(1, ledger().snapshot().rows.size)
+    }
+
+    @Test fun versionMismatchKeepsTheOldFileAsABackupInsteadOfOverwritingIt() {
+        file.parentFile.mkdirs()
+        // 不是这一版写的(更新的格式或别的程序):当成空账本接着记,下一次写出就把整份历史抹了
+        val old = """{"version":2,"names":{"p1":"服务商甲"},"keys":[{"provider":"p1","model":"m1","purpose":"main"}],""" +
+            """"rows":[[1000,0,100,10,40,1,0]]}"""
+        file.writeText(old)
+        val l = ledger()
+        assertTrue("读不出来就当空账本", l.snapshot().rows.isEmpty())
+        val backup = l.loadIssue.backup
+        assertNotNull("原件要留档", backup)
+        assertEquals(old, backup!!.readText())
+        assertTrue("原件挪走了,不会被下一次写覆盖", !file.exists())
+        assertEquals(0, l.loadIssue.skippedRows)
+        // 新账本从空开始,留档里的历史还在
+        l.record(main, Usage(1, 2))
+        l.flush()
+        assertEquals(listOf(1000L), ledger().snapshot().rows.map { it.hour })
+        assertEquals(old, backup.readText())
+    }
+
+    @Test fun aBadRowIsSkippedAndCountedInsteadOfWipingTheWholeLedger() {
+        file.parentFile.mkdirs()
+        file.writeText(
+            """{"version":1,"names":{"p1":"服务商甲"},"keys":[{"provider":"p1","model":"m1","purpose":"main"}],""" +
+                """"rows":[[1000,0,100,10,40,1,0],[1001,0,"坏",10,40,1,0],[1000,0,1,2]]}""",
+        )
+        val l = ledger()
+        assertEquals("好行照读", UsageCounts(100, 10, 40, calls = 1), l.row(1000, main))
+        assertEquals("少字段、字段不是数:跳过这两行,其余不动", 2, l.loadIssue.skippedRows)
+        assertTrue("只是跳行,不整份留档", l.loadIssue.backup == null)
     }
 
     @Test fun concurrentRecordsAreAllCounted() {

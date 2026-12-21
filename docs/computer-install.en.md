@@ -42,7 +42,7 @@ pipx uninstall mika-phone-cli
 
 ## Skill: install
 
-The Skill is the repository's `tools/mika` folder: `SKILL.md` tells the agent how to use it, and `scripts/mika_cli.py` is the bundled CLI, which needs only Python 3.10+ (plus platform-tools for ADB connections).
+The Skill is the repository's `tools/mika` folder: `SKILL.md` tells the agent how to use it, and `tools/mika/scripts/mika_cli.py` is the bundled CLI, which needs only Python 3.10+ (plus platform-tools for ADB connections).
 
 1. From the [latest release](https://github.com/wangzan101/Mika/releases/latest), download **Source code (zip)** and extract it.
 2. Copy the **whole** `tools/mika` folder into your agent's skills directory (see that agent's own documentation for where it is). The result should be `<skills-directory>/mika/SKILL.md`, without an extra nested `mika` folder.
@@ -93,3 +93,4 @@ mika --url http://PHONE:8765 --token-file /path/to/private-token-file doctor --j
 | The agent does not see the Skill | Check for an extra nested folder and that `scripts/` was copied too, then start a new session. |
 
 Removing the computer tools does not delete phone data or turn off computer access on the phone. To stop remote access, turn off the relevant switch in Settings › Connect a computer on the phone.
+

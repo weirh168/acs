@@ -56,6 +56,13 @@ class RouteMatcherTest {
             RouteMatcher(FakeModel(text("""{"route": 1, "slots": ["张三丰", "晚上好"]}""")), MemRoutes(msg), null).choose("给 张三丰 发消息说晚上好"))
     }
 
+    // 模板里的槽号大到装不进 Int(模板写坏了):这条路线当作对不上,不是把异常抛出来
+    @Test fun overflowingSlotNumberRetiresTheRoute() = runTest {
+        val broken = memo.copy(id = "big", template = "在备忘录里写{99999999999}")
+        val m = FakeModel(text("""{"route": 1, "slots": ["今天天气不错"]}"""))
+        assertNull(RouteMatcher(m, MemRoutes(broken), null).choose(goal))
+    }
+
     @Test fun malformedJsonIsNull() = runTest {
         for (bad in listOf("不知道", """{"route": "一"}""", """{"route": 1, "slots": ["a", "b"]}""", """{"route": 7, "slots": []}""", """{"route": null}""")) {
             assertNull(bad, RouteMatcher(FakeModel(text(bad)), MemRoutes(memo), null).choose(goal))

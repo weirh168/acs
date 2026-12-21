@@ -1,6 +1,7 @@
 package com.wangzan101.mika.core.remote
 
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -81,13 +82,15 @@ class RemoteHistoryApiTest {
         val endpoints = RemoteEndpoints(FakeRemoteTasks(), "test", history = source)
         fun request(path: String) = HttpRequest("GET", path, emptyMap(), byteArrayOf(), InetAddress.getLoopbackAddress())
         for (deviceAccess in listOf(true, false)) {
-            val local = endpoints.handle(request("/api/v1"), deviceAccess = deviceAccess)
+            val local = runBlocking { endpoints.handle(request("/api/v1"), deviceAccess = deviceAccess) }
             assertTrue(Json.parseToJsonElement(local.body.decodeToString()).jsonObject.getValue("history_enabled").jsonPrimitive.boolean)
-            val relay = endpoints.handle(request("/api/v1"), deviceAccess = deviceAccess, historyAccess = false)
+            val relay = runBlocking { endpoints.handle(request("/api/v1"), deviceAccess = deviceAccess, historyAccess = false) }
             val info = Json.parseToJsonElement(relay.body.decodeToString()).jsonObject
             assertFalse(info.getValue("capabilities").jsonArray.any { it.jsonPrimitive.content == "history" })
             assertFalse(info.containsKey("history_enabled"))
-            assertEquals(404, endpoints.handle(request("/api/v1/history/conversations"), deviceAccess = deviceAccess, historyAccess = false).status)
+            assertEquals(404, runBlocking {
+                endpoints.handle(request("/api/v1/history/conversations"), deviceAccess = deviceAccess, historyAccess = false)
+            }.status)
         }
         assertEquals(0, reads)
     }

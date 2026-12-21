@@ -4,7 +4,7 @@
 由 `run_bundled_script` 在沙箱里运行。参数:
 
 - `source`:脚本所在的目录,也就是 `knowledge_read`、`skill_read` 结果里给出的 `scriptSource`,例如 `skills/documents`;
-- `script`:目录里的脚本路径,例如 `scripts/extract_pdf.py`;
+- `script`:目录里的脚本路径,例如 `core/src/main/resources/skills/documents/scripts/extract_pdf.py`;
 - `args`:参数数组(最多 50 个),原样交给脚本,中间不经过 shell;
 - `timeoutSec`:时限,1–600 秒,默认 60。
 
@@ -14,13 +14,13 @@
 
 | 脚本 | 位置 | 做什么 | 需要什么 |
 |---|---|---|---|
-| `scripts/extract_pdf.py` | `skills/documents/` | 从文本型 PDF 取字,可按页、看元数据、写入文件;扫描件不处理 | Alpine 包 `py3-pypdf` |
+| `core/src/main/resources/skills/documents/scripts/extract_pdf.py` | `skills/documents/` | 从文本型 PDF 取字,可按页、看元数据、写入文件;扫描件不处理 | Alpine 包 `py3-pypdf` |
 
 以上位置都在 `core/src/main/resources/` 下。脚本都带 `--help`,出错时以非 0 退出,并在标准错误写一句原因。
 
-## `scripts/manifest.json`
+## `core/src/main/resources/skills/qihao-assistant/scripts/manifest.json`
 
-每个带脚本的目录有一份 `scripts/manifest.json`,是一个数组,每个脚本一项:
+每个带脚本的目录有一份 `core/src/main/resources/skills/qihao-assistant/scripts/manifest.json`,是一个数组,每个脚本一项:
 
 ```json
 [
@@ -40,3 +40,4 @@
 
 沙箱基于 Alpine 3.22,`SANDBOX_PACKAGES`(`core/.../cap/sandbox/SandboxPackages.kt`)列出随 APK 自带的软件包:python3、nodejs、py3-pillow、py3-pypdf、tzdata。其中 py3-pypdf 供 PDF 取字脚本用;py3-pillow 现在没有内置技能脚本用到,包本身先留着;tzdata 让命令按手机当前时区处理本地时间。
 这些包在构建时装进随 APK 自带的运行环境(`tools/sandbox/build-runtime.py`,见 `tools/sandbox/README.md`);包有变化时,运行环境的版本随之改变,手机上启动时会自动重新解包。
+

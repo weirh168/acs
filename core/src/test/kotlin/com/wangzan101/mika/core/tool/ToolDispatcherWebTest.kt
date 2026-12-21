@@ -119,7 +119,8 @@ class ToolDispatcherWebTest {
         // 打开网页之后手机那一套照样作用在手机上
         t.execute(call("phone_observe"))
         assertEquals(PHONE, t.surface)
-        assertEquals(2, phone.snapshots); assertTrue(phone.calls.isEmpty())
+        // 同一屏再读走 unchanged 快捷支(不重新截图、沿用上一屏编号),所以只截了一次
+        assertEquals(1, phone.snapshots); assertTrue(phone.calls.isEmpty())
         assertEquals(4, web.calls.size)
     }
 

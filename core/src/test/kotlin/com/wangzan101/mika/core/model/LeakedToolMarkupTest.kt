@@ -96,11 +96,19 @@ class LeakedToolMarkupTest {
         assertEquals("我查一下", LeakedToolMarkup.stripMarkup("我查一下</${bars}DSM"))
     }
 
-    /** `<tool_call>` 里不是合法 JSON(例如 XML 写法):原样留着,交给 AgentLoop 的漏调用检查,不剥成只剩前面一句。 */
-    @Test fun unparsableToolCallBlockIsKept() {
-        val text = "我查一下\n<tool_call>\n<function=phone_observe>\n</function>\n</tool_call>"
+    /** 有的服务商把工具调用吐成 Qwen 风格的 `<function=名字><parameter=参数>` XML；直接还原成调用，别只提示模型重试。 */
+    @Test fun recoversXmlToolCallBlock() {
+        val text = "我查一下\n<tool_call>\n<function=mika_open_file>\n<parameter=path>\n/workspace/文案.txt\n</parameter>\n</function>\n</tool_call>"
+        val scan = LeakedToolMarkup.scan(text)
+        assertEquals("mika_open_file", scan.calls.single().name)
+        val args = Json.parseToJsonElement(scan.calls.single().argsJson).jsonObject
+        assertEquals("/workspace/文案.txt", args["path"]!!.jsonPrimitive.content)
+        assertTrue(scan.text.contains("我查一下"))
+        assertFalse(scan.text.contains("<tool_call>"))
         val reply = ModelReply(listOf(Part.Text(text)), StopReason.EndTurn, null)
-        assertEquals(reply, LeakedToolMarkup.repair(reply))
+        val fixed = LeakedToolMarkup.repair(reply)
+        assertEquals(StopReason.ToolUse, fixed.stopReason)
+        assertEquals("mika_open_file", fixed.parts.filterIsInstance<Part.ToolCall>().single().name)
     }
 
     @Test fun repairTurnsLeakedMarkupIntoToolUse() {

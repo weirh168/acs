@@ -17,7 +17,8 @@ class BundledScriptsManifestTest {
 
     private fun entryFiles(): Sequence<File> = sequenceOf("knowledge/apps", "knowledge/sites", "skills")
         .flatMap { File(root, it).walkTopDown().filter(File::isFile) }
-    private val ref = Regex("scripts/[A-Za-z0-9_./-]+\\.(py|sh|js|ts|mjs)")
+    // 结尾要卡住:不卡的话 `scripts/manifest.json` 会被截成 `scripts/manifest.js` 当成脚本
+    private val ref = Regex("scripts/[A-Za-z0-9_./-]+\\.(py|sh|js|ts|mjs)(?![A-Za-z0-9_])")
 
     /** 条目目录 → 清单;清单文件读不懂时这里就失败。 */
     private val manifests: Map<String, List<ScriptEntry>> by lazy {
@@ -50,9 +51,12 @@ class BundledScriptsManifestTest {
             val listed = manifests[dir]?.map { it.file }.orEmpty()
             for (s in scripts) assertTrue("$dir mentions $s but its scripts/manifest.json does not list it", s in listed)
         }
-        // 反过来:清单里列的脚本都是文档里提到的
+        // 反过来:清单里列的脚本都是文档里提到的(只要求 scripts/ 下的条目;
+        // data/ 下的是脚本要读的数据文件,由 BundledScriptsSmokeTest 的沙箱同步用例守)
         for ((dir, entries) in manifests) {
-            for (e in entries) assertTrue("$dir lists ${e.file} that no document mentions", e.file in refs[dir].orEmpty())
+            for (e in entries.filter { it.file.startsWith("scripts/") }) {
+                assertTrue("$dir lists ${e.file} that no document mentions", e.file in refs[dir].orEmpty())
+            }
         }
     }
 
@@ -91,7 +95,7 @@ class BundledScriptsManifestTest {
             .map { it.readText() }
         assertTrue("no test sources found", tests.isNotEmpty())
         val shipped = catalog.runnableScripts()
-        assertEquals(shipped, catalog.scriptFiles().keys.filter { !it.endsWith("manifest.json") }.toSet())
+        assertEquals(shipped, catalog.scriptFiles().keys.filter { it.matches(Regex(".*\\.(py|sh|js|ts|mjs)$")) }.toSet())
         for (path in shipped) {
             val script = "scripts/" + path.substringAfter("/scripts/")
             val skill = path.substringBefore("/scripts/")

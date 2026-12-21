@@ -89,7 +89,7 @@ Optional.
 
 `pace` on an app is the same kind of fact: an app marked `careful` limits how fast one account can act (tapping too fast or scrolling too much gets blocked, asks for verification, or even logs you out). ACS recognizes the app by package name (any of those in `packages`) and waits longer before each step (about 2.5–5 seconds on a new screen, plus reading time based on how much text the screen has, at most 15 seconds; about 1–2 seconds when continuing on the same screen), now and then scrolls down a little while waiting, and types more slowly. In one task it moves to a new screen in that app at most 24 times (opening and going back each count once; scrolling to read the same page doesn't; the count restarts after the user agrees to keep going; it stops applying once an outward action such as sending or submitting has succeeded). None of this applies when the operation pace in Settings is set to "Fast".
 
-A website directory can have `scripts/`: site commands (.js files with a `/* mika-command` header) or sandbox scripts (listed in `scripts/manifest.json`).
+A website directory can have `scripts/`: site commands (.js files with a `/* mika-command` header) or sandbox scripts (listed in `core/src/main/resources/skills/qihao-assistant/scripts/manifest.json`).
 
 ## SKILL.md
 
@@ -133,3 +133,4 @@ Knowledge (apps and websites) and skills each have a pair of "search / read" too
 - The results of `knowledge_read` and `skill_read` list runnable scripts and their `scriptSource`; run them in the sandbox with `run_bundled_script` (`source`, `script`, `args`), see `docs/dev/skill-scripts.md`.
 - A website's site commands run by name with `web_run_site_command`, read-only like `web_evaluate_js`.
 - Tool names that appear in knowledge, skills and prompts must be currently registered tools; a test checks this.
+

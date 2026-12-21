@@ -1,0 +1,527 @@
+[
+ {
+  "code": "zh-CN",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "zh-TW",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "yue",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'yue' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "ja",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "ko",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "vi",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "th",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "id",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "ms",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "tl",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "lo",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "my",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "jv",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'jv' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "su",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "hi",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "bn",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'bn' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "ur",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "ta",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "te",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ml",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'ml' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "mr",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'mr' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "pa",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'pa' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "ne",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "si",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "bo",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ug",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "mn",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "kk",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'kk' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "uz",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ky",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'ky' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "az",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'az' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "hy",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ka",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "en",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "es",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "fr",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "de",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "it",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "pt",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "pt-BR",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "be",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'be' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "pl",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "cs",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "sk",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'sk' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "sl",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'sl' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "hr",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'hr' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "sr",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "bs",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'bs' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "mk",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'mk' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "bg",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'bg' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "el",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'el' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "nl",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "da",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "sv",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "no",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "nb",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "is",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "fi",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "et",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'et' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "lv",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'lv' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "cy",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "gd",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "mt",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "sq",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "eu",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ca",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'ca' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "gl",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'gl' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "lb",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "fo",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ar",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "tr",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "ku",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ps",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "sd",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "am",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "sw",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'sw' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "ha",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "yo",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ig",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "zu",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "mg",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "rw",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "sn",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "st",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "tn",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "xh",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "eo",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "la",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "zh",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "fil",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "kn",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'kn' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "gu",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'gu' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "tg",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'tg' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "tk",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ru",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "uk",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'uk' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "ro",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'ro' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "hu",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'hu' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "lt",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "ga",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "af",
+  "state": "text",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Target language 'af' only supports text output, output_modalities must be [\\\"text\\\"].\"}"
+ },
+ {
+  "code": "so",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "km",
+  "state": "no",
+  "err": "{\"code\": \"invalid_value\", \"message\": \"Invalid translation target language parameter.\"}"
+ },
+ {
+  "code": "fa",
+  "state": "ok",
+  "err": ""
+ },
+ {
+  "code": "he",
+  "state": "ok",
+  "err": ""
+ }
+]

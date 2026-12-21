@@ -62,7 +62,7 @@ class HttpServerHeadTest {
         }
     }
 
-    private fun withServer(handler: (HttpRequest) -> HttpResponse, block: (Int) -> Unit) {
+    private fun withServer(handler: suspend (HttpRequest) -> HttpResponse, block: (Int) -> Unit) {
         val server = MiniHttpServer(InetSocketAddress(loopback, 0), handler)
         server.start()
         try {

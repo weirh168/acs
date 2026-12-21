@@ -13,6 +13,28 @@ class PlanEditorTest {
 
     private fun draft() = newPlanDraft(now, java.time.ZoneId.of(zone)).copy(content = "check the weather")
 
+    @Test fun criteriaIsSavedAndReadBack() {
+        // 用户在计划里写了判据，就要原样存下来，并在编辑时能读回表单
+        val saved = editedTrigger(draft().copy(criteria = "file:/sdcard/Download/a.md:100"), null, "p1", "t1", now)
+        assertEquals("file:/sdcard/Download/a.md:100", saved.criteria)
+        assertEquals("file:/sdcard/Download/a.md:100", saved.toPlanDraft().criteria)
+    }
+
+    @Test fun blankCriteriaMeansNoCriteria() {
+        // 留空 = 不声明判据，老行为；别存成空字符串
+        val saved = editedTrigger(draft().copy(criteria = "   "), null, "p2", "t2", now)
+        assertNull(saved.criteria)
+    }
+
+    @Test fun unknownCriteriaIsRejectedOnSave() {
+        // 写错必须在表单上被拦住，不能悄悄存进去变成一个永远判不了的计划
+        val e = runCatching {
+            editedTrigger(draft().copy(criteria = "bogus:whatever"), null, "p3", "t3", now)
+        }.exceptionOrNull()
+        assertTrue(e is PlanValidationException)
+        assertEquals(PlanValidation.InvalidCriteria, (e as PlanValidationException).reason)
+    }
+
     @Test fun copyingWeeklyPlanKeepsRulesButStartsPausedWithFreshHistory() {
         val original = TriggerDefinition(
             "plan", "thread", "goal", now, conditionGoal = "condition", idleOnly = true,
@@ -186,6 +208,37 @@ class PlanEditorTest {
         assertNull(edited.conditionGoal)
         assertNull(edited.cooldownMs)
         assertNull(edited.lastValue)
+    }
+
+    @Test
+    fun `手输时间允许不补零`() {
+        // 用户在弹窗里打 9:03(而不是 09:03)不该被判成格式错误
+        val plan = editedTrigger(draft().copy(firstAt = "2026-11-07 8:30"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(plan.nextAtMs, plan.calendarZone ?: "Asia/Shanghai"))
+    }
+
+    @Test
+    fun `当地时刻允许不补零`() {
+        val plan = editedTrigger(draft().copy(repeat = PlanRepeat.Daily, clock = "9:15"), null, "id", "thread", now)
+        assertEquals("09:15", plan.calendarTime)
+    }
+
+    @Test
+    fun `全角符号也能解析`() {
+        // 中文输入法打出来的冒号、逗号、全角数字
+        val one = editedTrigger(draft().copy(firstAt = "2026-11-07 8：30"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(one.nextAtMs, "Asia/Shanghai"))
+        val daily = editedTrigger(draft().copy(repeat = PlanRepeat.Daily, clock = "9：15，21：00"), null, "id", "thread", now)
+        assertEquals("09:15", daily.calendarTime)
+        assertEquals(listOf("09:15", "21:00"), daily.calendarTimes)
+        val wide = editedTrigger(draft().copy(firstAt = "２０２６-１１-０７ ０８：３０"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(wide.nextAtMs, "Asia/Shanghai"))
+    }
+
+    @Test
+    fun `带秒的时间也能解析`() {
+        val plan = editedTrigger(draft().copy(firstAt = "2026-11-07 08:30:45"), null, "id", "thread", now)
+        assertEquals("2026-11-07 08:30", formatPlanEditorTime(plan.nextAtMs, "Asia/Shanghai"))
     }
 
     private fun assertInvalid(input: PlanDraft, expected: PlanValidation) {

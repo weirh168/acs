@@ -4,6 +4,7 @@ import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.mcp.FakeRemoteTasks
 import com.wangzan101.mika.core.record.RunEvent
 import com.wangzan101.mika.core.record.RunSummary
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.*
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -153,8 +154,8 @@ class RemoteTaskApiTest {
         assertEquals(404, request("/other").first)
         val localOnly = RemoteHost(tasks, { null }, 0, false, "test", loopbackToken = { TOKEN })
         fun req(address: String) = HttpRequest("GET", "/api/v1", mapOf("authorization" to "Bearer $TOKEN"), byteArrayOf(), InetAddress.getByName(address))
-        assertEquals(200, localOnly.handle(req("127.0.0.1")).status)
-        assertEquals(401, localOnly.handle(req("192.168.1.20")).status)
+        assertEquals(200, runBlocking { localOnly.handle(req("127.0.0.1")) }.status)
+        assertEquals(401, runBlocking { localOnly.handle(req("192.168.1.20")) }.status)
     }
 
     @Test fun tokenRotationIsCheckedAgainOnAReusedConnection() {
@@ -194,8 +195,10 @@ class RemoteTaskApiTest {
             override fun load(id: String) = RunExportLookup.Missing
         }
         val scoped = RemoteHost(FakeRemoteTasks(), { token }, 0, false, "test", records = source)
-        fun export(id: String) = scoped.handle(HttpRequest("GET", "/api/v1/tasks/$id/export",
-            mapOf("authorization" to "Bearer $token"), byteArrayOf(), InetAddress.getLoopbackAddress()))
+        fun export(id: String) = runBlocking {
+            scoped.handle(HttpRequest("GET", "/api/v1/tasks/$id/export",
+                mapOf("authorization" to "Bearer $token"), byteArrayOf(), InetAddress.getLoopbackAddress()))
+        }
         try {
             assertEquals(200, export("t1").status)
             assertEquals(200, export(runId).status)

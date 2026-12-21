@@ -3,6 +3,7 @@ package com.wangzan101.mika.core.mcp
 import com.wangzan101.mika.core.remote.HttpResponse
 import com.wangzan101.mika.core.remote.HttpRequest
 import com.wangzan101.mika.core.agent.TaskState
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.boolean
@@ -24,9 +25,11 @@ class McpRpcTest {
     private val rpc = McpRpc(McpTaskTools(fake), "0.1.test") { _, name -> seen += name }
 
     private fun post(body: String, headers: Map<String, String> = emptyMap(), method: String = "POST"): HttpResponse =
-        rpc.handle(HttpRequest(method, "/mcp",
-            (mapOf("content-type" to "application/json", "accept" to "application/json, text/event-stream") + headers).mapKeys { it.key.lowercase() },
-            body.toByteArray(), InetAddress.getLoopbackAddress()))
+        runBlocking {
+            rpc.handle(HttpRequest(method, "/mcp",
+                (mapOf("content-type" to "application/json", "accept" to "application/json, text/event-stream") + headers).mapKeys { it.key.lowercase() },
+                body.toByteArray(), InetAddress.getLoopbackAddress()))
+        }
 
     private fun HttpResponse.json(): JsonObject = Json.parseToJsonElement(body.toString(Charsets.UTF_8)).jsonObject
     private fun HttpResponse.errorCode() = json()["error"]!!.jsonObject["code"]!!.jsonPrimitive.int

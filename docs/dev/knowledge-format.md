@@ -87,7 +87,7 @@ links: ["..."]                     # 可选
 
 App 的 `pace` 是同样的事实:写了 `careful` 的 App 限制一个账号操作的快慢(点得太快、翻得太多会被拦、要验证,甚至退出登录)。ACS 在这个 App 里按包名认出它(`packages` 里的哪一个都算),每一步之前停得更久(新的一屏约 2.5–5 秒,另按这一屏的字数加一段读的时间,至多 15 秒;同一屏上接着做约 1–2 秒),停留里偶尔轻轻往下划一点,打字也更慢;一个任务里在这个 App 里换到新的一屏至多 24 次(点开、返回各算一次,往下滚读同一页不算;用户答应接着看后重新计数;做成过发送、提交一类的对外动作之后不再设)。设置里操作节奏选「快」时这些都不做。
 
-网站目录下可以有 `scripts/`:站点命令(带 `/* mika-command` 头部的 .js)或沙箱脚本(列在 `scripts/manifest.json` 里)。
+网站目录下可以有 `scripts/`:站点命令(带 `/* mika-command` 头部的 .js)或沙箱脚本(列在 `core/src/main/resources/skills/qihao-assistant/scripts/manifest.json` 里)。
 
 ## SKILL.md
 
@@ -131,4 +131,5 @@ sites: []                          # 可选:用到的网站知识名
 - `knowledge_read`、`skill_read` 的结果会列出可运行的脚本和它们的 `scriptSource`;用 `run_bundled_script`(`source`、`script`、`args`)在沙箱里运行,见 `docs/dev/skill-scripts.md`。
 - 网站的站点命令用 `web_run_site_command` 按名字运行,和 `web_evaluate_js` 一样只读。
 - 知识、技能、提示词里出现的工具名必须是现在登记的工具,由测试检查。
+
 

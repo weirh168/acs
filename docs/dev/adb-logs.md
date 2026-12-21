@@ -12,7 +12,7 @@
 安装并配置模型、手机助手后，执行一次任务，再拉取记录：
 
 ```sh
-adb -s SERIAL install -r app/build/outputs/apk/logs/app-logs.apk
+adb -s SERIAL install -r app/build/outputs/apk/logs/ 下的应用包
 adb -s SERIAL shell run-as com.wangzan101.mika.logs ls files/runs
 python3 tools/pull-logs.py --device SERIAL --output mika-logs.tar
 ```

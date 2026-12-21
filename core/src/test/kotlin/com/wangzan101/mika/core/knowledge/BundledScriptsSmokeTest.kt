@@ -17,12 +17,19 @@ class BundledScriptsSmokeTest {
         "skills/fuyuntang-bazi" to "scripts/fy_core.py",
         "skills/fuyuntang-bazi" to "scripts/predict_record.py",
         "skills/fuyuntang-bazi" to "scripts/structcheck.py",
+        "skills/laohuangli" to "scripts/huangli.py",
         "skills/mark-six-m23" to "scripts/m23.py",
         "skills/mark-six-m23" to "scripts/m23data.py",
+        "skills/mark-six-m23" to "scripts/m23report.py",
+        "skills/mark-six-m23" to "scripts/fetch_2130.py",
+        "skills/mark-six-m23" to "scripts/m23verify.py",
+        "skills/mark-six-m23" to "scripts/m23zodiac.py",
+        "skills/mark-six-m23" to "scripts/selftest.py",
         "skills/mark-six-zodiac" to "scripts/zodiac.py",
         "skills/office-docx" to "scripts/docx.py",
         "skills/office-pptx" to "scripts/pptx.py",
         "skills/office-xlsx" to "scripts/xlsx.py",
+        "skills/qihao-assistant" to "scripts/qihao.py",
         "skills/sanliao-fengshui" to "scripts/sanliao.py",
     )
 
@@ -38,9 +45,9 @@ class BundledScriptsSmokeTest {
 
     /** 沙箱同步必须带上技能自带的 data/ 与 vendor/:脚本运行时按相对路径读它们。 */
     @Test fun sandboxSyncCarriesSkillDataAndVendor() {
-        val files = com.wangzan101.mika.core.knowledge.GuideCatalog.loadBundled().sandboxFiles()
-        org.junit.Assert.assertTrue("cities.json", "skills/fuyuntang-bazi/data/cities.json" in files)
-        org.junit.Assert.assertTrue("vendor", files.keys.any { it.startsWith("skills/fuyuntang-bazi/vendor/lunar_python/") })
-        org.junit.Assert.assertTrue("manifest", "skills/fuyuntang-bazi/scripts/manifest.json" in files)
+        val files = GuideCatalog.loadBundled().sandboxFiles()
+        assertTrue("cities.json", "skills/fuyuntang-bazi/data/cities.json" in files)
+        assertTrue("vendor", files.keys.any { it.startsWith("skills/fuyuntang-bazi/vendor/lunar_python/") })
+        assertTrue("manifest", "skills/fuyuntang-bazi/scripts/manifest.json" in files)
     }
 }

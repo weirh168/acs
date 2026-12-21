@@ -122,7 +122,9 @@ class NetProxyTest {
         // 代理指向连不上的端口;本机的服务照样连得上
         val net = NetProxy { "http://alice:pw@127.0.0.1:${closedPort()}" }
         server.enqueue(MockResponse().setBody("ok"))
-        val raw = HttpSupport.execute(net.client(), Request.Builder().url(server.url("/v1/models")).build())
+        // 目标地址写字面 127.0.0.1:MockWebServer 的主机名取自 InetAddress.hostName,有些机器会反解成 FQDN,
+        // 那样就不算"本机服务",请求会走那个连不上的代理(和微信那批用例同源)
+        val raw = HttpSupport.execute(net.client(), Request.Builder().url("http://127.0.0.1:${server.port}/v1/models").build())
         assertEquals("ok", raw.body)
         val recorded = server.takeRequest()
         assertEquals("GET /v1/models HTTP/1.1", recorded.requestLine)

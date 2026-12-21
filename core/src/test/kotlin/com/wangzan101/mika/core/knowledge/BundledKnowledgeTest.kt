@@ -23,7 +23,7 @@ class BundledKnowledgeTest {
     @Test fun bundledTreesPassValidationAndIndexIsCurrent() {
         val r = KnowledgeIndex.build(resources)
         assertTrue(r.errors.joinToString("\n"), r.errors.isEmpty())
-        assertEquals(mapOf("app" to 36, "site" to 29, "skill" to 23), r.entries.groupingBy { it.kind }.eachCount())
+        assertEquals(mapOf("app" to 36, "site" to 29, "skill" to 27), r.entries.groupingBy { it.kind }.eachCount())
         // 类路径上的索引就是按当前文件生成的那份
         assertEquals(r.entries, catalog.rows)
     }
@@ -54,12 +54,12 @@ class BundledKnowledgeTest {
     @Test fun onlyDocumentsAndManifestListedScripts() {
         val roots = listOf("knowledge/apps", "knowledge/sites", "skills").map { File(resources, it) }
         val others = roots.flatMap { r -> r.walkTopDown().filter { it.isFile && it.extension !in setOf("md", "json") }.toList() }
-        // 脚本在 scripts/(要有清单);技能自带的第三方依赖放 vendor/ 下,按原样随包
+        // 脚本在 scripts/(要有清单);技能自带的第三方依赖放 vendor/ 下、数据/版式素材放 data/ 下、图片放 references/img/ 下,按原样随包
         assertTrue(
             others.toString(),
             others.all { f ->
                 f.parentFile.name == "scripts" && File(f.parentFile, "manifest.json").isFile ||
-                    f.path.replace('\\', '/').let { it.contains("/vendor/") || it.contains("/references/img/") }
+                    f.path.replace('\\', '/').let { it.contains("/vendor/") || it.contains("/data/") || it.contains("/references/img/") }
             },
         )
         // 英文副本不再随 App 打包
@@ -136,4 +136,3 @@ class BundledKnowledgeTest {
         assertTrue(catalog.find("微").any { it.name == "wechat" })
     }
 }
-

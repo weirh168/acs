@@ -1,32 +1,25 @@
-# 生成 ACS 激活码(管理员用)。和 App 里的 LicenseCode 保持一致。
-#
-# 用法:
-#   .\make-license.ps1 -Plan T -Days 15 -Device <用户发来的6位设备码>
-#   .\make-license.ps1 -Plan M -Days 30 -Device 7A3F21
-#   .\make-license.ps1 -Plan P -Days 30 -Device 7A3F21 -Count 5
+# 生成 ACS-6 离线激活码的兼容入口；真正的签名实现是 make-license.py。
+# 签名私钥不在 App 内；客户端只保存对应公钥。
 param(
     [ValidateSet("T","M","P")] [string]$Plan = "T",
-    [int]$Days = 15,
+    [int]$Days = 0,
     [Parameter(Mandatory=$true)] [string]$Device,
     [int]$Count = 1
 )
-$secret = "acs-license-v1-5f0c9e2a71b84d3c"
-$dev = $Device.Trim().ToUpper()
-if ($dev -notmatch "^[0-9A-F]{6}$") { Write-Error "设备码必须是 6 位十六进制,例如 7A3F21"; exit 1 }
-
-function Sign([string]$payload) {
-    $h = New-Object System.Security.Cryptography.HMACSHA256
-    $h.Key = [Text.Encoding]::UTF8.GetBytes($secret)
-    $bytes = $h.ComputeHash([Text.Encoding]::UTF8.GetBytes($payload))
-    $hex = ($bytes | ForEach-Object { $_.ToString("x2") }) -join ""
-    $hex.ToUpper().Substring(0,8)
+$script = Join-Path $PSScriptRoot "make-license.py"
+$python = Get-Command python -ErrorAction SilentlyContinue
+if (-not $python) {
+    $python = Get-Command py -ErrorAction SilentlyContinue
 }
-
-$expiry = (Get-Date).AddDays($Days).ToString("yyyyMMdd")
-for ($i = 0; $i -lt $Count; $i++) {
-    $rand = -join ((48..57) + (65..90) | Get-Random -Count 4 | ForEach-Object { [char]$_ })
-    $payload = "$Plan$expiry$rand$dev"
-    $code = "$payload-$(Sign $payload)"
-    $planName = switch ($Plan) { "T" { "15 天免费" } "M" { "10 元/月(仅 AGNES)" } "P" { "30 元/月(可自选模型)" } }
-    Write-Output "$code   [$planName | 到期 $expiry | 设备 $dev]"
+if (-not $python) {
+    Write-Error "找不到 python；请安装 Python 3 并安装 cryptography，或直接运行 tools/make-license.py"
+    exit 1
 }
+$arguments = @($script, "--plan", $Plan, "--device", $Device, "--count", "$Count")
+if ($Days -gt 0) { $arguments += @("--days", "$Days") }
+if ($python.Name -eq "py.exe") {
+    & $python.Source -3 @arguments
+} else {
+    & $python.Source @arguments
+}
+exit $LASTEXITCODE

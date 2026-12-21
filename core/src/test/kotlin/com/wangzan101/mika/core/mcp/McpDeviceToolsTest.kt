@@ -4,6 +4,7 @@ import com.wangzan101.mika.core.remote.RemoteHost
 import com.wangzan101.mika.core.remote.HttpResponse
 import com.wangzan101.mika.core.remote.HttpRequest
 import com.wangzan101.mika.core.device.*
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -57,7 +58,7 @@ class McpDeviceToolsTest {
             val headers = mutableMapOf("content-type" to "application/json")
             token?.let { headers["authorization"] = "Bearer $it" }
             origin?.let { headers["origin"] = it }
-            return host.handle(HttpRequest("POST", "/mcp", headers, body, java.net.InetAddress.getLoopbackAddress()))
+            return runBlocking { host.handle(HttpRequest("POST", "/mcp", headers, body, java.net.InetAddress.getLoopbackAddress())) }
         }
         assertEquals(401, call(null).status)
         assertEquals(401, call("incorrect").status)
@@ -68,11 +69,15 @@ class McpDeviceToolsTest {
 
     @Test fun requestsWithoutDeviceAccessNeverSeeOrReachScreenTools() {
         val endpoints = com.wangzan101.mika.core.remote.RemoteEndpoints(FakeRemoteTasks(), "test", device = DeviceAccess(port, store))
-        fun post(json: String, deviceAccess: Boolean) = endpoints.handle(HttpRequest("POST", "/mcp",
-            mapOf("content-type" to "application/json"), json.toByteArray(), java.net.InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))),
-            deviceAccess).body.toString(Charsets.UTF_8)
-        fun get(path: String, deviceAccess: Boolean) = endpoints.handle(HttpRequest("GET", path, emptyMap(), ByteArray(0),
-            java.net.InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))), deviceAccess)
+        fun post(json: String, deviceAccess: Boolean) = runBlocking {
+            endpoints.handle(HttpRequest("POST", "/mcp",
+                mapOf("content-type" to "application/json"), json.toByteArray(), java.net.InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))),
+                deviceAccess).body.toString(Charsets.UTF_8)
+        }
+        fun get(path: String, deviceAccess: Boolean) = runBlocking {
+            endpoints.handle(HttpRequest("GET", path, emptyMap(), ByteArray(0),
+                java.net.InetAddress.getByAddress(byteArrayOf(0, 0, 0, 0))), deviceAccess)
+        }
         val list = """{"jsonrpc":"2.0","id":1,"method":"tools/list"}"""
         val unlock = """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"mika_unlock_device","arguments":{}}}"""
         assertTrue(post(list, true).contains("mika_unlock_device"))

@@ -175,6 +175,18 @@ class ReplayerTest {
         assertTrue(replayer(s).run(RouteChoice(Notes.route(nested), listOf("1"))) is ReplayOutcome.Diverged)
     }
 
+    // 槽号大到装不进 Int(模板写坏了):这一步作废交还模型,不是把异常抛出来
+    @Test fun overflowingSlotNumberRetiresTheStep() = runTest {
+        val s = Notes.screen()
+        val bad = listOf(RouteStep("phone_launch_app", """{"package":"{99999999999}"}""", null, Anchors(null, emptyList()), Notes.homeA))
+        val out = replayer(s).run(RouteChoice(Notes.route(bad), listOf("com.notes")))
+        assertTrue("$out", out is ReplayOutcome.Diverged)
+        assertEquals(null, s.pkg)
+        // 填槽本身:装不下的号当作不存在,正常号照旧
+        assertEquals(null, Replayer.fill("打开{99999999999}", listOf("甲")))
+        assertEquals("打开甲", Replayer.fill("打开{1}", listOf("甲")))
+    }
+
     @Test fun gateBeforeReadAndProtectedPageSeenHidden() = runTest {
         val s = Notes.screen()
         val out = replayer(s, gate = { s.log += "gate" }).run(RouteChoice(Notes.route(), listOf("今天天气不错")))
