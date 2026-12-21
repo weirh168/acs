@@ -336,6 +336,7 @@ def selftest():
         root = os.path.join(tmp, "root")
         os.makedirs(os.path.join(root, "plugins", "demo"))
         open(os.path.join(root, "plugins", "demo", "plugin.json"), "w").write("{}")
+        open(os.path.join(root, "plugins", "demo", "large.bin"), "wb").write(os.urandom(2_000_000))
         old = ROOTS
         try:
             ROOTS[:] = [("plugins", os.path.join(root, "plugins")),
@@ -343,11 +344,14 @@ def selftest():
             f = os.path.join(tmp, "b.acs")
             ns = argparse.Namespace(file=f, password="secret")
             import io, contextlib
-            with contextlib.redirect_stdout(io.StringIO()):
+            captured = io.StringIO()
+            with contextlib.redirect_stdout(captured):
                 assert create(ns) == 0
                 assert preview(ns) == 0
             blob = open(f, "rb").read()
             assert blob.startswith(MAGIC)
+            assert len(blob) > 2_000_000
+            assert "secret" not in captured.getvalue()
             assert decrypt(blob, b"secret")
             try:
                 decrypt(blob, b"wrong")
@@ -367,6 +371,19 @@ def selftest():
             with contextlib.redirect_stdout(io.StringIO()):
                 assert recover(argparse.Namespace()) == 0
             assert os.path.isdir(plugins) and not os.path.exists(old_plugins)
+            # A valid restore replaces the live tree; a damaged backup must not touch it.
+            restore_ns = argparse.Namespace(file=f, password="secret", confirm=True)
+            with contextlib.redirect_stdout(io.StringIO()):
+                assert restore(restore_ns) == 0
+            marker = os.path.join(plugins, "demo", "large.bin")
+            assert os.path.getsize(marker) == 2_000_000
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    restore(argparse.Namespace(file=bad, password="secret", confirm=True))
+                raise AssertionError("corrupt restore accepted")
+            except ValueError:
+                pass
+            assert os.path.getsize(marker) == 2_000_000
         finally:
             ROOTS[:] = old
     print("OK: backup runtime selftest passed")
