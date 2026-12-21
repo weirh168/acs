@@ -32,6 +32,8 @@ object PluginUiFiles {
                 val file = java.io.File(plugin, "ui.json")
                 if (!file.isFile) return@flatMap emptyList()
                 runCatching {
+                    val required = PluginPermissions.declaredPermissions(context, plugin.name)
+                    if (!PluginPermissions.isGranted(context, plugin.name, required)) return@runCatching emptyList()
                     val obj = JSONObject(file.readText(Charsets.UTF_8))
                     val schema = obj.optString("schema")
                     if (schema.isNotBlank() && schema != supportedSchema) return@runCatching emptyList()
