@@ -43,7 +43,7 @@ class ChatSearchTest {
     private val store = ConversationStore(File(context.cacheDir, "chat-search-test-" + UUID.randomUUID()))
 
     private val actions = object : TaskActions {
-        override fun start(goal: String, conversationId: String) {}
+        override fun start(goal: String, conversationId: String, presetId: String?) {}
         override fun cancel() {}
         override fun resume() {}
         override fun takeOver() {}
