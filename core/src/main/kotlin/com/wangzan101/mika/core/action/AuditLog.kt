@@ -43,9 +43,9 @@ object AuditLog {
             " danger=" + dangerLevel(risk) +
             (if (ok) " ok=1" else " ok=0") +
             " strict=" + (if (strict) "1" else "0") +
-            " basis=\"" + basisOf(args) + "\"" +
-            " args=\"" + clip(args) + "\"" +
-            " detail=\"" + clip(detail) + "\""
+            " basis=\"" + basisOf(redact(args)) + "\"" +
+            " args=\"" + clip(redact(args)) + "\"" +
+            " detail=\"" + clip(redact(detail)) + "\""
         runCatching { fn(line) }
     }
 
@@ -56,9 +56,9 @@ object AuditLog {
             " name=" + tool +
             " danger=" + dangerOf(tool) +
             (if (ok) " ok=1" else " ok=0") +
-            " basis=\"" + basisOf(args) + "\"" +
-            " args=\"" + clip(args) + "\"" +
-            " detail=\"" + clip(detail) + "\""
+            " basis=\"" + basisOf(redact(args)) + "\"" +
+            " args=\"" + clip(redact(args)) + "\"" +
+            " detail=\"" + clip(redact(detail)) + "\""
         runCatching { fn(line) }
     }
 
@@ -84,6 +84,18 @@ object AuditLog {
             box.takeIf { it.isNotEmpty() }?.let { "box=" + it.replace(" ", "") },
             who.takeIf { it.isNotEmpty() }?.let { "who=" + it },
         ).joinToString(" ").ifEmpty { "-" }
+    }
+
+    /** 参数里的密码/令牌/授权值在进入审计文件前统一替换。 */
+    private fun redact(s: String): String {
+        var out = s
+        out = Regex(
+            "(?i)(\"(?:password|passwd|secret|token|api[_-]?key|authorization|cookie|keypassword|storepassword)\"\\s*:\\s*)\"[^\"]*\"",
+        ).replace(out) { it.groupValues[1] + "***" }
+        out = Regex(
+            "(?i)((?:password|passwd|secret|token|api[_-]?key|authorization|cookie|keypassword|storepassword)\\s*=\\s*)[^,;&}\\s]+",
+        ).replace(out) { it.groupValues[1] + "***" }
+        return out
     }
 
     /** 参数里可能带密码/验证码:粗剪，只留在日志里够定位的片段。 */
