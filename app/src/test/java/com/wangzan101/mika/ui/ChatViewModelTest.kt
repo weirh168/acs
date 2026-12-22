@@ -71,7 +71,7 @@ class ChatViewModelTest {
     private var queueSaveSucceeds = true
     private val queueStartIfIdle = mutableListOf<Boolean>()
     private val actions = object : TaskActions {
-        override fun start(goal: String, conversationId: String) { calls += "start:$goal" }
+        override fun start(goal: String, conversationId: String, presetId: String?) { calls += "start:$goal" }
         override fun steer(conversationId: String, messageId: String, text: String) { calls += "steer:$text"; steerIds += messageId }
         override fun enqueueFollowUp(conversationId: String, messageId: String, text: String, startIfIdle: Boolean): Boolean {
             calls += "queue:$text"; steerIds += messageId; queueStartIfIdle += startIfIdle
@@ -3641,4 +3641,3 @@ class ChatViewModelTest {
     }
 
 }
-
