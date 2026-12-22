@@ -17,6 +17,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
+import kotlinx.coroutines.delay
 
 /**
  * 语义 App 动作入口。把 package/action 映射到一个受 AppProtocolGate 保护的
@@ -73,7 +74,14 @@ internal class PhoneAppAction(
                         return focusFailure ?: fallback
                     }
                 } else if (focusFailure != null) {
-                    return focusFailure
+                    if (action == "search" && pkg == "com.tencent.mm" &&
+                        tryWechatSearchEntry(ctx)
+                    ) {
+                        // The search page is open and "搜索" is visible; it is
+                        // safe to type. Never type on an unconfirmed page.
+                    } else {
+                        return focusFailure
+                    }
                 }
             }
             val type = inner.firstOrNull { it.name == "phone_type_text" }
@@ -152,5 +160,32 @@ internal class PhoneAppAction(
             }
         }
         return tap.execute(Args(tap.def, args), ctx)
+    }
+
+    /**
+     * Tap the WeChat top-right search entry, then require the observed page to
+     * contain "搜索". This is deliberately a two-step confirmation: a wrong
+     * coordinate must fail closed instead of typing into a chat input.
+     */
+    private suspend fun tryWechatSearchEntry(ctx: ToolContext): Boolean {
+        val observe = inner.firstOrNull { it.name == "phone_observe" } ?: return false
+        val tap = inner.firstOrNull { it.name == "phone_tap" } ?: return false
+        val before = observe.execute(Args(observe.def, JsonObject(emptyMap())), ctx).content
+        val viewport = (before["viewport"] as? JsonObject)
+        val width = viewport?.get("width")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 1080
+        val height = viewport?.get("height")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 2400
+        tap.execute(
+            Args(tap.def, buildJsonObject {
+                put("x", (width * 0.92).toInt())
+                put("y", (height * 0.075).toInt())
+            }),
+            ctx,
+        )
+        delay(800)
+        val after = observe.execute(
+            Args(observe.def, buildJsonObject { put("includeOcr", true) }),
+            ctx,
+        ).content
+        return after.toString().contains("搜索")
     }
 }
