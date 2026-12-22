@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.i18n.tr
@@ -97,7 +96,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -1699,7 +1697,7 @@ private fun WorkBlock(ex: Exchange, reduceMotion: Boolean, backgroundNote: Boole
 @Composable
 private fun rememberElapsed(startedAt: Long): Long? {
     if (startedAt <= 0L) return null
-    val now by produceState(System.currentTimeMillis(), startedAt) {
+    val now by rememberUiState(System.currentTimeMillis(), startedAt) {
         while (true) {
             value = System.currentTimeMillis()
             delay(1_000L - value % 1_000L)
@@ -2037,7 +2035,7 @@ private fun RecoveryActions(runId: String?, recover: (Boolean) -> Unit) {
 /** 回答下面的「来源」小胶囊,只是入口;依据和截图在独立页面看。 */
 @Composable
 private fun SourceChip(text: String?, runId: String?, loadSource: suspend (String) -> EvidenceSource?, openSource: (String?, String?) -> Unit) {
-    val source by produceState<EvidenceSource?>(null, runId) { value = runId?.let { loadSource(it) } }
+    val source by rememberUiState<EvidenceSource?>(null, runId) { value = runId?.let { loadSource(it) } }
     if (text == null && source?.items.isNullOrEmpty() && source?.screenshots.isNullOrEmpty()) return
     val c = MikaTheme.colors
     Row(

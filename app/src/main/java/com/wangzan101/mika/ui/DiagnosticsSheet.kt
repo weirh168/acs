@@ -23,7 +23,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -48,7 +47,7 @@ fun DiagnosticsSheet(load: () -> String, onDismiss: () -> Unit) {
     val c = MikaTheme.colors
     val context = LocalContext.current
     // 打开那一刻收一次;之后状态再变也不换,用户看到的就是要复制的
-    val text by produceState<String?>(null) {
+    val text by rememberUiState<String?>(null) {
         value = withContext(Dispatchers.IO) {
             runCatching(load).getOrElse { Diagnostics.sanitize("${Diagnostics.HEADER}\n(failed to collect: ${it.javaClass.simpleName})\n") }
         }

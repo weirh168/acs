@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -32,7 +31,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -79,7 +77,7 @@ private const val LIVE_REFRESH_MS = 1_000L
 fun RunTimelineScreen(vm: RunTimelineViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
     // 还在跑就每秒再读一次运行记录(不自动滚到底:用户翻到哪就停在哪)
-    val ui by produceState<TimelineUi>(TimelineUi.Loading, vm) {
+    val ui by rememberUiState<TimelineUi>(TimelineUi.Loading, vm) {
         while (true) {
             val next = withContext(Dispatchers.IO) { vm.load() }
             value = next
@@ -292,7 +290,7 @@ private fun TagChip(t: Tag) {
 /** 当时的画面:在后台线程解码;文件已被清理时只说一句。 */
 @Composable
 private fun Shot(vm: RunTimelineViewModel, id: Int, step: Int) {
-    val image by produceState<ImageBitmap?>(null, id) {
+    val image by rememberUiState<ImageBitmap?>(null, id) {
         value = withContext(Dispatchers.IO) { vm.screen(id)?.let { BitmapFactory.decodeFile(it.path) }?.asImageBitmap() }
     }
     val shape = RoundedCornerShape(12.dp)

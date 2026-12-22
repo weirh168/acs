@@ -1,5 +1,6 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.proactive
+
+import com.wangzan101.mika.ui.rememberUiState
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ScrollState
@@ -27,7 +28,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -690,7 +690,7 @@ private fun SpanLinePage(ui: KnowUi, page: KnowPage.SpanLine) {
 @Composable
 private fun NotePage(ui: KnowUi, page: KnowPage.Note) {
     val n = ui.data.notes.firstOrNull { it.id == page.id } ?: return
-    val raw by produceState<RawNotices?>(null, n) { value = ui.runtime.learnRaw(n) }
+    val raw by rememberUiState<RawNotices?>(null, n) { value = ui.runtime.learnRaw(n) }
     LazyPage(stringResource(R.string.proactive_know_raw), ui.up, ui.listState(page)) {
         label("note") { stringResource(R.string.proactive_know_basis_line) }
         card("note") {

@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.compat.AndroidCompat
@@ -18,7 +17,6 @@ import android.util.LruCache
 import android.util.Size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.ImageBitmap
@@ -220,7 +218,7 @@ fun rememberAttachImage(image: AttachImage, px: Int): ImageBitmap? {
     val context = LocalContext.current
     val given = LocalAttachImages.current
     val images = remember(given, context) { given ?: StoredAttachImages(context.applicationContext) }
-    val bmp by produceState(images.cached(image, px), image, px) {
+    val bmp by rememberUiState(images.cached(image, px), image, px) {
         value = images.cached(image, px)
         if (value == null) value = runCatching { images.load(image, px) }.getOrNull()
     }

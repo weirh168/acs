@@ -1,9 +1,9 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.capsule
+
+import com.wangzan101.mika.ui.rememberUiState
 
 import kotlinx.coroutines.delay
 
-import androidx.compose.runtime.produceState
 
 import com.wangzan101.mika.ui.KeptPageCopy
 
@@ -685,7 +685,7 @@ private fun Detail(
 private fun KeptCard(card: CardView.Kept, preview: Bitmap?, actions: CardActions, height: Dp, handle: Modifier) {
     val c = MikaTheme.colors
     val p = card.page
-    val now by produceState(System.currentTimeMillis(), p.id) {
+    val now by rememberUiState(System.currentTimeMillis(), p.id) {
         while (true) {
             delay(KEPT_TICK_MS)
             value = System.currentTimeMillis()

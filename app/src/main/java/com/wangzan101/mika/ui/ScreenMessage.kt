@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -22,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -124,7 +122,7 @@ fun screenThumbnail(bytes: ByteArray): ImageBitmap? = runCatching {
 fun rememberShownScreen(conversationId: String?, id: String): ShownScreen? {
     val context = LocalContext.current
     val shots = LocalScreenShots.current ?: StoredScreenShots(context)
-    val shown by produceState<ShownScreen?>(null, conversationId, id) {
+    val shown by rememberUiState<ShownScreen?>(null, conversationId, id) {
         value = conversationId?.let { runCatching { shots.load(it, id) }.getOrNull() }
     }
     return shown

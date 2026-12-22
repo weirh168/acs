@@ -1,5 +1,6 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui.viewer
+
+import com.wangzan101.mika.ui.rememberUiState
 
 import com.wangzan101.mika.R
 import androidx.compose.ui.res.stringResource
@@ -46,7 +47,6 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -135,7 +135,7 @@ fun FileViewerScreen(uri: Uri, name: String, kind: ViewerKind?, onBack: () -> Un
 @Composable
 private fun LoadedView(uri: Uri, kind: ViewerKind, openElsewhere: () -> Unit) {
     val context = LocalContext.current
-    val result by produceState<Result<Loaded>?>(null, uri, kind) {
+    val result by rememberUiState<Result<Loaded>?>(null, uri, kind) {
         value = withContext(Dispatchers.IO) { runCatching { load(context, uri, kind) } }
     }
     val loaded = result
@@ -285,7 +285,7 @@ private class PdfDoc(private val fd: ParcelFileDescriptor) {
 @Composable
 private fun PdfView(uri: Uri, openElsewhere: () -> Unit) {
     val context = LocalContext.current
-    val doc by produceState<Result<PdfDoc>?>(null, uri) {
+    val doc by rememberUiState<Result<PdfDoc>?>(null, uri) {
         val opened = withContext(Dispatchers.IO) {
             runCatching { PdfDoc(context.contentResolver.openFileDescriptor(uri, "r") ?: error("打不开 $uri")) }
         }
@@ -341,9 +341,9 @@ private fun PdfPage(doc: PdfDoc, index: Int, size: IntSize) {
             .background(Color.White).border(0.5.dp, c.edge),
     ) {
         val widthPx = constraints.maxWidth
-        val bitmap by produceState<Bitmap?>(null, doc, index, widthPx) {
-            if (widthPx <= 0) return@produceState
-            val b = runCatching { doc.render(index, widthPx) }.getOrNull() ?: return@produceState
+        val bitmap by rememberUiState<Bitmap?>(null, doc, index, widthPx) {
+            if (widthPx <= 0) return@rememberUiState
+            val b = runCatching { doc.render(index, widthPx) }.getOrNull() ?: return@rememberUiState
             value = b
             // 滑出列表或尺寸变了:先撤下再回收,别让界面画到已回收的位图
             try { awaitCancellation() } finally { value = null; b.recycle() }

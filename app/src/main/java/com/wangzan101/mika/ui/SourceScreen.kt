@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -28,7 +27,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -55,7 +53,7 @@ import com.wangzan101.mika.ui.theme.MikaType
 @Composable
 fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
     BackHandler(onBack = onBack)
-    val ui by produceState<SourceUi?>(null, vm) { value = withContext(Dispatchers.IO) { vm.load() } }
+    val ui by rememberUiState<SourceUi?>(null, vm) { value = withContext(Dispatchers.IO) { vm.load() } }
     val bottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     val c = MikaTheme.colors
     PageBackground {
@@ -97,7 +95,7 @@ fun SourceScreen(vm: SourceViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun SourceShot(vm: SourceViewModel, id: Int) {
-    val image by produceState<ImageBitmap?>(null, vm, id) {
+    val image by rememberUiState<ImageBitmap?>(null, vm, id) {
         value = withContext(Dispatchers.IO) { vm.screen(id)?.let { BitmapFactory.decodeFile(it.path) }?.asImageBitmap() }
     }
     var zoomed by remember { mutableStateOf(false) }

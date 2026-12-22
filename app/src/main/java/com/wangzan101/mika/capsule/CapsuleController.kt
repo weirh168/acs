@@ -1,5 +1,6 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.capsule
+
+import com.wangzan101.mika.ui.rememberUiState
 
 import android.animation.ValueAnimator
 import android.content.ComponentCallbacks
@@ -16,7 +17,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalDensity
@@ -1513,7 +1513,7 @@ class CapsuleController(
     @Composable
     private fun elapsed(startedAt: Long?): String? {
         if (startedAt == null) return null
-        val now by produceState(System.currentTimeMillis(), startedAt) {
+        val now by rememberUiState(System.currentTimeMillis(), startedAt) {
             while (true) {
                 value = System.currentTimeMillis()
                 delay(1_000L - value % 1_000L)

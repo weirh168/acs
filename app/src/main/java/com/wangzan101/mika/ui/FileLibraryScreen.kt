@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import android.content.Context
@@ -153,7 +152,7 @@ internal fun FileLibraryScreen(
     LaunchedEffect(store) { store.changes.collect { revision++ } }
     val drafts by vm.draftConversations.collectAsState()
     val ui by vm.ui.collectAsState()
-    val loaded by produceState<LibraryLoaded?>(null, revision, drafts) {
+    val loaded by rememberUiState<LibraryLoaded?>(null, revision, drafts) {
         value = try { withContext(Dispatchers.IO) {
             val result = loadLibraryData(
                 snapshot = { FileLibrary(store).snapshot() },
@@ -456,7 +455,7 @@ internal fun FileLibraryScreen(
                                 LibraryDayHeader(dayLabel(members.first().at))
                             }
                             itemsIndexed(members, key = { _, item -> item.key }) { index, item ->
-                                val available by produceState<Boolean?>(null, item.handle, revision) {
+                                val available by rememberUiState<Boolean?>(null, item.handle, revision) {
                                     value = null
                                     value = try {
                                         LibraryFileActions.isAvailable(context, item.handle)

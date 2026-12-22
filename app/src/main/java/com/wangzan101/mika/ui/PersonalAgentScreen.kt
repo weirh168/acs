@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import androidx.compose.foundation.rememberScrollState
@@ -254,7 +253,7 @@ fun PersonalAgentScreen(
     }
     selectedTask?.let { id -> state.tasks.find { it.id == id } }?.let { task ->
         key(task.id) {
-            val hasReplay by produceState(false, task.terminal) {
+            val hasReplay by rememberUiState(false, task.terminal) {
                 do {
                     value = runtime.replayFrames(task.conversationId).isNotEmpty()
                     if (!task.terminal && !value) delay(1_000)

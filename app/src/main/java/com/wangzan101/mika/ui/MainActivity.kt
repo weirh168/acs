@@ -39,7 +39,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -866,7 +865,7 @@ val phoneSetupNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else rawPhoneSetup
             val vmScope = rememberCoroutineScope()
             fun reloadRoutes() { vmScope.launch { routes = withContext(Dispatchers.IO) { runCatching { routeStore.all() }.getOrNull() } } }
             LaunchedEffect(Unit) { reloadRoutes() }
-            val vm by produceState<MemoryViewModel?>(null) {
+            val vm by rememberUiState<MemoryViewModel?>(null) {
                 value = withContext(Dispatchers.IO) {
                     val bundled = com.wangzan101.mika.skills.BuildSkills.catalog()
                     MemoryViewModel(

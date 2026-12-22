@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.BuildConfig
@@ -67,7 +66,7 @@ internal fun RunTraceSection(runId: String) {
     val context = LocalContext.current
     val store = (context.applicationContext as MikaApp).detailedTraces.store
     // 运行过程页在任务跑着时就能打开:还在录就按秒重读,录完再读最后一次就停
-    val loaded by produceState<Pair<TraceArchive, List<TraceRow>>?>(null, runId) {
+    val loaded by rememberUiState<Pair<TraceArchive, List<TraceRow>>?>(null, runId) {
         var archive: TraceArchive? = null
         while (true) {
             val live = store.recording(runId)
@@ -127,7 +126,7 @@ private fun TraceEntryRow(archive: TraceArchive, row: TraceRow, worst: Boolean) 
     }
     if (open) {
         var page by rememberSaveable(row.id) { mutableIntStateOf(0) }
-        val body by produceState<TraceArchive.Page?>(null, archive, row.id, page) {
+        val body by rememberUiState<TraceArchive.Page?>(null, archive, row.id, page) {
             value = withContext(Dispatchers.IO) { runCatching { archive.bodyPage(row.id, page * 3000) }.getOrNull() }
         }
         body?.let { result ->

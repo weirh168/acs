@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import android.graphics.Bitmap
@@ -36,12 +35,12 @@ internal fun PersonalReplayDialog(
     onDismiss: () -> Unit,
 ) {
     val liveFrames = remember(runtime, conversationId) { runtime.phonePreview(listOf(conversationId)) }
-    val liveFrame by produceState(initialFrame, liveFrames, isLive) {
+    val liveFrame by rememberUiState(initialFrame, liveFrames, isLive) {
         if (isLive) liveFrames.collect { preview ->
             preview?.frame?.takeUnless { it.isRecycled }?.let { value = it }
         }
     }
-    val frames by produceState<List<PersonalReplayFrame>?>(null, runtime, conversationId, isLive) {
+    val frames by rememberUiState<List<PersonalReplayFrame>?>(null, runtime, conversationId, isLive) {
         do {
             value = runtime.replayFrames(conversationId)
             if (isLive) delay(1_000)
@@ -83,7 +82,7 @@ internal fun PersonalPreviewPlayer(
         val index = recorded.binarySearchBy(first + position) { it.atMs }
         recorded.getOrNull(if (index >= 0) index else -index - 2)?.file
     }
-    val recordedFrame by produceState<Bitmap?>(null, file) {
+    val recordedFrame by rememberUiState<Bitmap?>(null, file) {
         if (file != null) value = withContext(Dispatchers.IO) { BitmapFactory.decodeFile(file.path) }
     }
     val image = if (showLive) latestFrame else recordedFrame ?: latestFrame

@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -43,7 +42,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -127,8 +125,8 @@ private object SiteIcons {
 private fun rememberSiteIcon(face: SiteFace): ImageBitmap? {
     val file = face.icon
     val key = file?.let { "${it.path}@${face.iconAtMs}" }
-    val icon by produceState(key?.let { SiteIcons.cache.get(it) }, key) {
-        if (file == null || key == null || value != null) return@produceState
+    val icon by rememberUiState(key?.let { SiteIcons.cache.get(it) }, key) {
+        if (file == null || key == null || value != null) return@rememberUiState
         value = withContext(Dispatchers.IO) { runCatching { BitmapFactory.decodeFile(file.path)?.asImageBitmap() }.getOrNull() }
             ?.also { SiteIcons.cache.put(key, it) }
     }

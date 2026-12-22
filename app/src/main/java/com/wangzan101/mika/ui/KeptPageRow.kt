@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import androidx.compose.foundation.background
@@ -17,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,7 +70,7 @@ internal fun LazyListScope.keptPageRow(index: Int, ex: Exchange, live: KeptPage?
 @Composable
 fun KeptLine(page: KeptPage, onClose: () -> Unit) {
     val c = MikaTheme.colors
-    val now by produceState(System.currentTimeMillis(), page.id) {
+    val now by rememberUiState(System.currentTimeMillis(), page.id) {
         while (true) {
             delay(TICK_MS)
             value = System.currentTimeMillis()

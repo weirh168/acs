@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -24,7 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -76,7 +74,7 @@ private enum class MemoryDataPage { Home, WebSites, Routes }
 @Composable
 internal fun rememberMemoryViewModel(runtime: MemoryRuntime): State<MemoryViewModel?> {
     val scope = rememberCoroutineScope()
-    return produceState<MemoryViewModel?>(null, runtime) {
+    return rememberUiState<MemoryViewModel?>(null, runtime) {
         value = withContext(Dispatchers.IO) {
             val bundled = com.wangzan101.mika.skills.BuildSkills.catalog()
             MemoryViewModel(

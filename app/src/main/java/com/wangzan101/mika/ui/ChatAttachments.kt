@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.R
@@ -51,7 +50,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -128,7 +126,7 @@ internal fun AttachPanelHost(
     val context = LocalContext.current
     var access by remember { mutableStateOf(RecentPhotos.access(context)) }
     var refresh by remember { mutableIntStateOf(0) }
-    val recent by produceState<List<PendingAttachment>?>(null, access, refresh) {
+    val recent by rememberUiState<List<PendingAttachment>?>(null, access, refresh) {
         value = if (access == PhotoAccess.None) emptyList() else RecentPhotos.query(context)
     }
     val permissions = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {

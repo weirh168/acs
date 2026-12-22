@@ -1,5 +1,6 @@
-@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui.theme
+
+import com.wangzan101.mika.ui.rememberUiState
 
 import android.content.Context
 import android.graphics.Bitmap
@@ -11,7 +12,6 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -187,7 +187,7 @@ fun appearanceSkin(): SkinSpec {
 fun rememberSkinBackdrop(): SkinBackdrop? {
     val context = LocalContext.current
     val spec = appearanceSkin()
-    val image by produceState(SkinImage.cachedFor(spec.version, spec.blur), spec.version, spec.blur) {
+    val image by rememberUiState(SkinImage.cachedFor(spec.version, spec.blur), spec.version, spec.blur) {
         value = withContext(Dispatchers.IO) { SkinImage.load(context, spec.version, spec.blur) }
     }
     val bg = MikaTheme.colors.bg
