@@ -31,6 +31,10 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.AbstractCoroutineContextElement
+import kotlin.coroutines.CoroutineContext
 
 /**
  * 手机:手机那一套屏幕工具、打开 App 与链接。
@@ -192,10 +196,19 @@ internal class PhoneCapability(
 /** Serialize every phone tool across concurrently running tasks. */
 private class SerializedPhoneTool(private val inner: AgentTool) : AgentTool by inner {
     override suspend fun execute(a: com.wangzan101.mika.core.tool.Args, ctx: ToolContext): ToolExecution =
-        deviceLock.withLock { inner.execute(a, ctx) }
+        PhoneDeviceLock.withLock { inner.execute(a, ctx) }
+}
 
-    private companion object {
-        val deviceLock = Mutex()
+/** Shared by top-level phone tools and composite phone_run sub-actions. */
+internal object PhoneDeviceLock {
+    private val mutex = Mutex()
+    private object Hold : AbstractCoroutineContextElement(Key) {
+        object Key : CoroutineContext.Key<Hold>
+    }
+
+    suspend fun <T> withLock(block: suspend () -> T): T {
+        if (currentCoroutineContext()[Hold.Key] != null) return block()
+        return mutex.withLock { withContext(Hold) { block() } }
     }
 }
 

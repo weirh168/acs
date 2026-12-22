@@ -51,7 +51,8 @@ internal object PhoneRun : PhoneTool {
         },
     ), listOf("commands"))
 
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution = ctx.session.textOnly { runCommands(a, ctx) }
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        ctx.session.textOnly { PhoneDeviceLock.withLock { runCommands(a, ctx) } }
 
     private suspend fun runCommands(a: Args, ctx: ToolContext): ToolExecution {
         val commands = a.o["commands"] as? JsonArray ?: throw ArgError("commands", "must be an array")
