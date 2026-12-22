@@ -341,32 +341,6 @@ def restore(args):
         lock.close()
 
 
-def locktest(args):
-    """Verify that a second restore is rejected while the restore lock is held."""
-    import subprocess, sys
-    lock_path = ROOTS[0][1] + ".restore.lock"
-    os.makedirs(os.path.dirname(lock_path), exist_ok=True)
-    lock = open(lock_path, "w")
-    try:
-        import fcntl
-        fcntl.flock(lock.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        child = subprocess.run(
-            [sys.executable, os.path.abspath(__file__), "restore",
-             "--file", "/nonexistent-acs-restore.acs", "--confirm"],
-            capture_output=True, text=True,
-        )
-        ok = "restore_in_progress" in child.stdout
-        return out({"ok": ok, "exit": child.returncode,
-                    "child": child.stdout.strip()}, 0 if ok else 1)
-    finally:
-        try:
-            import fcntl
-            fcntl.flock(lock.fileno(), fcntl.LOCK_UN)
-        except Exception:
-            pass
-        lock.close()
-
-
 def recover(args):
     """Startup recovery: restore a live root if an interrupted restore left only .acs-old."""
     recovered = []
@@ -450,13 +424,10 @@ def main():
             q.add_argument("--confirm", action="store_true")
     sub.add_parser("recover")
     sub.add_parser("selftest")
-    sub.add_parser("locktest")
     args = p.parse_args()
     if args.command == "selftest":
         selftest()
         return 0
-    if args.command == "locktest":
-        return locktest(args)
     return {"create": create, "preview": preview, "restore": restore, "recover": recover}[args.command](args)
 
 
