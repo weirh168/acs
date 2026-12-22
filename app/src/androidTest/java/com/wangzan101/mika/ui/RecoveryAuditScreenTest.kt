@@ -35,6 +35,9 @@ class RecoveryAuditScreenTest {
             }
         }
         compose.onNodeWithText("运行审计").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("刷新").assertExists()
+        compose.onNodeWithText("导出").assertExists()
+        compose.onNodeWithText("筛选审计").assertExists()
         compose.onNodeWithText("backup: {\"ok\":true}", substring = true).assertExists()
     }
 
