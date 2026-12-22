@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.voice
 
 import android.media.AudioFormat

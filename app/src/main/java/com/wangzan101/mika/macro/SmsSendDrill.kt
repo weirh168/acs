@@ -119,7 +119,7 @@ internal object SmsSendDrill {
         repeat(5) {
             if (verdict == SideEffectGate.Verdict.DONE) return@repeat
             // 判定期间也要盯着前台：被切走了就别再读，直接判没确认
-        val g = guard(svc, pkg, "等结果")
+            val g = guard(svc, pkg, "等结果")
             if (!g.canAct) {
                 log("判定时前台变了：${g.reason()}")
                 return@repeat

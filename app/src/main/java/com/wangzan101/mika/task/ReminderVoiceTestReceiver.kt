@@ -55,7 +55,8 @@ if (BuildConfig.HARDENED) return
             .onFailure { probe(context, "speak threw: ${it.javaClass.simpleName}: ${it.message}") }
     }
 
-    private fun senderUid(): Int = if (AndroidCompat.supportsBroadcastSenderUid()) sentFromUid else -1
+    private fun senderUid(): Int =
+        if (Build.VERSION.SDK_INT >= 34 && AndroidCompat.supportsBroadcastSenderUid()) sentFromUid else -1
 
     private fun fromShell(): Boolean =
         if (AndroidCompat.supportsBroadcastSenderUid()) senderUid() in intArrayOf(0, 2000) else false

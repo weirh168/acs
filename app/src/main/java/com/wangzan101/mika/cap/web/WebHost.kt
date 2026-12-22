@@ -110,7 +110,9 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
             }
         }
 
-        private fun addWindow(display: Display): FrameLayout? = try {
+        private fun addWindow(display: Display): FrameLayout? {
+            if (android.os.Build.VERSION.SDK_INT < 30) return null
+            return try {
             val wctx = context.createDisplayContext(display)
                 .createWindowContext(WindowManager.LayoutParams.TYPE_PRIVATE_PRESENTATION, null)
             val wm = wctx.getSystemService(WindowManager::class.java)
@@ -128,6 +130,7 @@ class WebHost(private val context: Context, widthPx: Int, heightPx: Int, density
         } catch (e: Exception) {
             Log.w(TAG, "WindowManager on private display failed, falling back to detached WebView", e)
             null
+        }
         }
 
         fun copy(): Bitmap? = synchronized(frameLock) { frame?.let { Bitmap.createBitmap(it, 0, 0, width, height) } }

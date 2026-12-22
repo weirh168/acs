@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui.theme
 
 import android.content.Context
@@ -71,7 +72,8 @@ object SkinImage {
         target.parentFile?.mkdirs()
         val tmp = File(target.parentFile, "$FILE.tmp")
         val written = try {
-            tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSY, 85, it) }
+            val format = if (android.os.Build.VERSION.SDK_INT >= 30) Bitmap.CompressFormat.WEBP_LOSSY else Bitmap.CompressFormat.WEBP
+            tmp.outputStream().use { bitmap.compress(format, 85, it) }
         } catch (e: IOException) {
             false
         } finally {

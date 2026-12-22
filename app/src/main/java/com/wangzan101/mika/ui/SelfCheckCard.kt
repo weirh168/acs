@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition")
 package com.wangzan101.mika.ui
 
 import androidx.compose.foundation.layout.Arrangement

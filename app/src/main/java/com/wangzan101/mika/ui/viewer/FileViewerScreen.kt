@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui.viewer
 
 import com.wangzan101.mika.R
@@ -173,7 +174,7 @@ private fun load(context: Context, uri: Uri, kind: ViewerKind): Loaded = when (k
             buf.copyOf(n)
         }
         val truncated = bytes.size > TEXT_CAP
-        val text = String(bytes, 0, minOf(bytes.size, TEXT_CAP), Charsets.UTF_8).removePrefix("﻿")
+        val text = String(bytes, 0, minOf(bytes.size, TEXT_CAP), Charsets.UTF_8).removePrefix("\uFEFF")
         Loaded.Text(text, truncated)
     }
 }

@@ -73,12 +73,9 @@ class CompatSmokeTest {
         }
         val filter = IntentFilter("com.wangzan101.mika.action.COMPAT_SMOKE")
         // Android 14+ 运行时注册的接收器必须显式指定导出标志;这里按 ACS 的生产写法注册。
-        if (Build.VERSION.SDK_INT >= 33) {
-            context.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
-        } else {
-            @Suppress("DEPRECATION")
-            context.registerReceiver(receiver, filter)
-        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context, receiver, filter, androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         context.unregisterReceiver(receiver)
     }
 

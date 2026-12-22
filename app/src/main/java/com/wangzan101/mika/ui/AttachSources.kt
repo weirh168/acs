@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.compat.AndroidCompat

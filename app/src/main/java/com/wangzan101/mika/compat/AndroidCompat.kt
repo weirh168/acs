@@ -76,12 +76,13 @@ object AndroidCompat {
      * 之前版本直接可用。异常语义与调用方的 runCatching 组合保持一致。
      */
     fun canScheduleExactAlarms(context: Context): Boolean =
-        sdkInt < Build.VERSION_CODES.S ||
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+        } else true
 
     /** 已持有 AlarmManager 时的版本，避免重复取系统服务。 */
     fun canScheduleExactAlarms(manager: AlarmManager): Boolean =
-        sdkInt < Build.VERSION_CODES.S || manager.canScheduleExactAlarms()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) manager.canScheduleExactAlarms() else true
 
     // ---------- 广播接收器 ----------
 

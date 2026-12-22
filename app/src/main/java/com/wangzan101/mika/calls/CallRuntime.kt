@@ -2022,7 +2022,8 @@ class CallRuntime(private val app: MikaApp) {
     }
 
     private fun subscription(handle: PhoneAccountHandle): Int? = runCatching {
-        telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }
+        if (android.os.Build.VERSION.SDK_INT < 30) null
+        else telephony?.createForPhoneAccountHandle(handle)?.subscriptionId?.takeIf { it >= 0 }
     }.getOrNull()
 
     private fun callEndMessage(call: Tracked): String = when (call.call.details?.disconnectCause?.code) {

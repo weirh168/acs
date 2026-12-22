@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("RestrictedApi")
 package com.wangzan101.mika.cap.web.cdp
 
 import android.content.Context

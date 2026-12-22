@@ -328,7 +328,7 @@ class BuiltinShellManager(
             val tls = AndroidAdb.tls(AndroidAdb.identity(app))
             // 助手每次交接前都核对 Mika 的签名
             val command = HelperHandoff.command(app.applicationInfo.sourceDir, app.packageName, Process.myUid(), ownCertPin(app))
-                launchStage("adb_connecting")
+            launchStage("adb_connecting")
             val connection = try {
                 connect(tls)
             } catch (e: Exception) {

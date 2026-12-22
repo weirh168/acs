@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.selfcheck
 
 import android.app.NotificationChannel

@@ -525,7 +525,7 @@ class WebScreen(
         val tab = (ready() as? Ready.Tab)?.tab?.takeIf { !borrowed(it) } ?: return false
         val shown = withContext(Dispatchers.Main) {
             val v = tab.view
-            val ime = v.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true
+            val ime = if (android.os.Build.VERSION.SDK_INT >= 30) v.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.ime()) == true else false
             v.isAttachedToWindow && v.isShown && v.windowVisibility == android.view.View.VISIBLE && !ime
         }
         if (!shown) return false

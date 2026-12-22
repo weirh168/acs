@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition", "ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import android.content.Context

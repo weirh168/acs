@@ -1,6 +1,8 @@
 package com.wangzan101.mika.ui.components
 
 import android.graphics.Insets
+import android.graphics.Rect
+import android.os.Build
 import android.view.WindowInsets as AndroidWindowInsets
 import android.view.WindowManager
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,11 +30,20 @@ internal fun ActivitySizedDialog(
     dismissOnClickOutside: Boolean = true,
     content: @Composable (Modifier) -> Unit,
 ) {
-    val metrics = LocalContext.current.getSystemService(WindowManager::class.java).currentWindowMetrics
-    val bounds = metrics.bounds
-    val system = metrics.windowInsets.getInsetsIgnoringVisibility(
-        AndroidWindowInsets.Type.systemBars() or AndroidWindowInsets.Type.displayCutout(),
-    )
+    val context = LocalContext.current
+    val bounds: Rect
+    val system: Insets
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val metrics = context.getSystemService(WindowManager::class.java).currentWindowMetrics
+        bounds = metrics.bounds
+        system = metrics.windowInsets.getInsetsIgnoringVisibility(
+            AndroidWindowInsets.Type.systemBars() or AndroidWindowInsets.Type.displayCutout(),
+        )
+    } else {
+        val dm = context.resources.displayMetrics
+        bounds = Rect(0, 0, dm.widthPixels, dm.heightPixels)
+        system = Insets.of(0, 0, 0, 0)
+    }
     var insets by remember { mutableStateOf(system) }
     Dialog(
         onDismissRequest = onDismiss,

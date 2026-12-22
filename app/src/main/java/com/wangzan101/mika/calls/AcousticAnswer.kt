@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.calls
 
 import com.wangzan101.mika.compat.AndroidCompat

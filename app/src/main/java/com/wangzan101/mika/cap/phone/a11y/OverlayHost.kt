@@ -8,6 +8,7 @@ import android.util.Log
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.os.Build
 import android.view.Choreographer
 import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
@@ -153,7 +154,7 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
             PixelFormat.TRANSLUCENT,
         ).apply {
             // 按整块屏幕摆,不让系统再把窗口挤进状态栏、导航栏以内:要避开哪里由调用方按 area() 定
-            fitInsetsTypes = 0
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) fitInsetsTypes = 0
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
             place(placement)
         }
@@ -172,14 +173,17 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     }
 
     /** 此刻屏幕的大小和四边被系统栏、刘海占掉的部分(转屏后跟着变)。读不到时退回显示尺寸,上下各留一条状态栏常见的高度。 */
-    fun area(): OverlayArea = runCatching {
-        val m = wm().currentWindowMetrics
-        val i = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
-        OverlayArea(m.bounds.width(), m.bounds.height(), i.left, i.top, i.right, i.bottom)
-    }.getOrElse {
+    fun area(): OverlayArea = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
+            val m = wm().currentWindowMetrics
+            val i = m.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            OverlayArea(m.bounds.width(), m.bounds.height(), i.left, i.top, i.right, i.bottom)
+        }.getOrElse { fallbackArea() }
+    else fallbackArea()
+
+    private fun fallbackArea(): OverlayArea {
         val d = service.resources.displayMetrics
         val bar = (FALLBACK_INSET_DP * d.density).toInt()
-        OverlayArea(d.widthPixels, d.heightPixels, insetTop = bar, insetBottom = bar)
+        return OverlayArea(d.widthPixels, d.heightPixels, insetTop = bar, insetBottom = bar)
     }
 
     /**
@@ -193,17 +197,19 @@ class OverlayHost internal constructor(private val service: ScreenAccessibility)
     /** Enabled only for the optional fullscreen preference. No screenshots, text or app content. */
     fun fullscreenChanges(): Flow<Boolean> = flow {
         while (currentCoroutineContext().isActive) {
-            emit(runCatching {
-                val metrics = wm().currentWindowMetrics
-                val windows = service.windowsOn(Display.DEFAULT_DISPLAY)
-                val app = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.maxByOrNull { it.layer }
-                val bounds = app?.let { Rect().also(it::getBoundsInScreen) }
-                val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
-                CapsuleFullscreen.matches(metrics.bounds.width(), metrics.bounds.height(),
-                    metrics.windowInsets.isVisible(WindowInsets.Type.statusBars()),
-                    bounds?.let { CapsuleAppBounds(it.left, it.top, it.right, it.bottom) },
-                    safe.bottom, safe.left, safe.top, safe.right)
-            }.getOrDefault(false))
+            emit(
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) runCatching {
+                    val metrics = wm().currentWindowMetrics
+                    val windows = service.windowsOn(Display.DEFAULT_DISPLAY)
+                    val app = windows.filter { it.type == AccessibilityWindowInfo.TYPE_APPLICATION }.maxByOrNull { it.layer }
+                    val bounds = app?.let { Rect().also(it::getBoundsInScreen) }
+                    val safe = metrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars() or WindowInsets.Type.displayCutout())
+                    CapsuleFullscreen.matches(metrics.bounds.width(), metrics.bounds.height(),
+                        metrics.windowInsets.isVisible(WindowInsets.Type.statusBars()),
+                        bounds?.let { CapsuleAppBounds(it.left, it.top, it.right, it.bottom) },
+                        safe.bottom, safe.left, safe.top, safe.right)
+                }.getOrDefault(false) else false,
+            )
             delay(500)
         }
     }.distinctUntilChanged()

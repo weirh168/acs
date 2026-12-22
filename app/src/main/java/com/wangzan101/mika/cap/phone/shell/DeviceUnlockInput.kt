@@ -33,7 +33,14 @@ internal class DeviceUnlockInput(private val context: Context, private val injec
     fun reveal(): Boolean {
         val target = systemUiUid ?: return false
         if (!power.isInteractive || !keyguard.isKeyguardLocked || !keyguard.isDeviceLocked) return false
-        val bounds = runCatching { context.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds }.getOrNull() ?: return false
+        val bounds = runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                context.getSystemService(WindowManager::class.java).currentWindowMetrics.bounds
+            } else {
+                val dm = context.resources.displayMetrics
+                android.graphics.Rect(0, 0, dm.widthPixels, dm.heightPixels)
+            }
+        }.getOrNull() ?: return false
         val x = bounds.exactCenterX()
         val startY = bounds.bottom - bounds.height() * 0.15f
         val endY = bounds.top + bounds.height() * 0.45f

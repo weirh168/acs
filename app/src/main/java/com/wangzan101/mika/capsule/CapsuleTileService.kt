@@ -1,3 +1,4 @@
+@file:android.annotation.SuppressLint("StartActivityAndCollapseDeprecated")
 package com.wangzan101.mika.capsule
 
 import com.wangzan101.mika.compat.AndroidCompat

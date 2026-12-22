@@ -129,14 +129,16 @@ runCatching { com.wangzan101.mika.wechat.WeChatReplyWatcher.onEvent(this, event)
         val displayId = displayOf(event)
         if (displayId == Display.INVALID_DISPLAY) return
         // API 33 以下系统会在回调返回后回收事件对象,订阅方异步读取前先复制一份
-        events.tryEmit(DisplayEvent(displayId, AccessibilityEvent(event)))
+        events.tryEmit(DisplayEvent(displayId, if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) AccessibilityEvent(event) else event))
     }
 
     override fun onInterrupt() = Unit
 
     /** 指定屏上的窗口;该屏没有窗口(或不存在)时为空列表。 */
     fun windowsOn(displayId: Int): List<AccessibilityWindowInfo> =
-        instance.value?.windowsOnAllDisplays?.get(displayId).orEmpty()
+        if (displayId != Display.DEFAULT_DISPLAY && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) emptyList()
+        else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) instance.value?.windowsOnAllDisplays?.get(displayId).orEmpty()
+        else instance.value?.windows.orEmpty()
 
     /** 在指定屏上沿 [path] 做一次单指手势;完成返回 true,被取消或无法下发返回 false。 */
     suspend fun gesture(displayId: Int, path: Path, durationMs: Long): Boolean {
@@ -154,10 +156,12 @@ runCatching { com.wangzan101.mika.wechat.WeChatReplyWatcher.onEvent(this, event)
 
     private suspend fun dispatch(displayId: Int, strokes: List<GestureDescription.StrokeDescription>): Boolean {
         val service = instance.value ?: return false
+        if (displayId != Display.DEFAULT_DISPLAY && Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
         val gesture = GestureDescription.Builder()
-            .setDisplayId(displayId)
-            .apply { strokes.forEach(::addStroke) }
-            .build()
+            .apply {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) setDisplayId(displayId)
+                strokes.forEach(::addStroke)
+            }.build()
         suspend fun send(): Boolean = suspendCancellableCoroutine { cont ->
             val callback = object : GestureResultCallback() {
                 override fun onCompleted(gestureDescription: GestureDescription) {
@@ -195,6 +199,10 @@ runCatching { com.wangzan101.mika.wechat.WeChatReplyWatcher.onEvent(this, event)
     private suspend fun screenshotOnce(): MainShot = suspendCancellableCoroutine { cont ->
         val service = instance.value
         if (service == null) {
+            cont.resume(MainShot.Failed(ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS))
+            return@suspendCancellableCoroutine
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
             cont.resume(MainShot.Failed(ERROR_TAKE_SCREENSHOT_NO_ACCESSIBILITY_ACCESS))
             return@suspendCancellableCoroutine
         }
@@ -236,6 +244,9 @@ runCatching { com.wangzan101.mika.wechat.WeChatReplyWatcher.onEvent(this, event)
         if (AndroidCompat.supportsAccessibilityEventDisplayId()) return event.displayId
         val windowId = event.windowId
         if (windowId == -1) return Display.INVALID_DISPLAY
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            return if (instance.value?.windows?.any { it.id == windowId } == true) Display.DEFAULT_DISPLAY else Display.INVALID_DISPLAY
+        }
         val all = windowsOnAllDisplays
         for (i in 0 until all.size()) {
             if (all.valueAt(i).any { it.id == windowId }) return all.keyAt(i)

@@ -119,7 +119,12 @@ object DiagnosticsCollector {
     }.getOrNull()
 
     private fun installer(context: Context): String? = runCatching {
-        context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            context.packageManager.getInstallerPackageName(context.packageName)
+        }
     }.getOrNull()
 
     private fun language(context: Context): String {

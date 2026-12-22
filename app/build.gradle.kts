@@ -79,9 +79,6 @@ fun obfuscateSecret(value: String): String {
 android {
     namespace = "com.wangzan101.mika"
     compileSdk = 36
-    lint {
-        baseline = file("lint-baseline.xml")
-    }
 
     // JVM 单测里 android.util.Log 之类没有真实实现:默认给返回值,别让它们抛
     // "Method w in android.util.Log not mocked"。只有真正依赖安卓框架的用例才需要 Robolectric。

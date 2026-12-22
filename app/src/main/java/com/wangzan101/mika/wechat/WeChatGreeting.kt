@@ -84,7 +84,9 @@ object WeChatGreeting {
 
             log(context, "arm mode=" + mode + " routed=" + armed + " am=" + am?.mode +
                 " music=" + am?.getStreamVolume(AudioManager.STREAM_MUSIC) + "/" + am?.getStreamMaxVolume(AudioManager.STREAM_MUSIC) +
-                " devs=" + runCatching { am?.availableCommunicationDevices?.map { it.type } }.getOrNull())
+                " devs=" + runCatching {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) am?.availableCommunicationDevices?.map { it.type } else null
+                }.getOrNull())
 
             val raw = synthesized(context, text) ?: bundled(context) ?: return Spoken.FAILED
             val gain = if (full) 1.0f else if (video) VIDEO_GAIN else SOFT_GAIN
@@ -165,7 +167,9 @@ object WeChatGreeting {
             runCatching { tr.stop(); tr.release() }
             log(context, "greeting done mode=" + mode + " bytes=" + bytes.size + " rate=" + raw.rate +
                 " speaker=" + am?.isSpeakerphoneOn +
-                " commDev=" + runCatching { am?.communicationDevice?.type }.getOrNull() +
+                " commDev=" + runCatching {
+                    if (android.os.Build.VERSION.SDK_INT >= 31) am?.communicationDevice?.type else null
+                }.getOrNull() +
                 " route=" + runCatching { tr.routedDevice?.type }.getOrNull())
             return Spoken.DONE
         } finally {
