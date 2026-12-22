@@ -29,6 +29,8 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * 手机:手机那一套屏幕工具、打开 App 与链接。
@@ -56,7 +58,7 @@ internal class PhoneCapability(
 
     override fun tools(): List<AgentTool> {
         val gated = tools.map { AppProtocolGate(it, this) }
-        return gated + PhoneAppAction(gated)
+        return (gated + PhoneAppAction(gated)).map { SerializedPhoneTool(it) }
     }
 
     override val family = PHONE_FAMILY
@@ -182,7 +184,18 @@ internal class PhoneCapability(
             s.elements.filter { !it.editable && !it.hint }.sumOf { it.name.codePointCount(0, it.name.length) }
 
         /** 手机一组可能提供的全部工具。 */
-        fun tools(): List<AgentTool> = PhoneGroup.tools + PhoneAppAction(PhoneGroup.tools)
+        fun tools(): List<AgentTool> =
+            (PhoneGroup.tools + PhoneAppAction(PhoneGroup.tools)).map { SerializedPhoneTool(it) }
+    }
+}
+
+/** Serialize every phone tool across concurrently running tasks. */
+private class SerializedPhoneTool(private val inner: AgentTool) : AgentTool by inner {
+    override suspend fun execute(a: com.wangzan101.mika.core.tool.Args, ctx: ToolContext): ToolExecution =
+        deviceLock.withLock { inner.execute(a, ctx) }
+
+    private companion object {
+        val deviceLock = Mutex()
     }
 }
 

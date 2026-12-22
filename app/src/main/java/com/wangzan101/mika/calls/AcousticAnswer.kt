@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.calls
 
 import com.wangzan101.mika.compat.AndroidCompat
@@ -219,6 +218,7 @@ app.phone.hub.shell.value != null && app.calls.state.value.autoAnswerReady
 * 音质和回声表现不如系统通话音频，失败时调用方会退回开场白 + 通话后转写。
 */
 private suspend fun startLocalRealtimeBridge(): Boolean {
+if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return false
 if (primaryReady()) return false
 val app = applicationContext as? MikaApp ?: return false
 val config = app.calls.settings.state.value
@@ -727,6 +727,7 @@ stopRealtimeBridge()
 
     private fun startRecording() {
         if (record != null) return
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) return
         runCatching {
             val dir = File(filesDir, "acoustic").apply { mkdirs() }
             val name = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date()) + ".wav"

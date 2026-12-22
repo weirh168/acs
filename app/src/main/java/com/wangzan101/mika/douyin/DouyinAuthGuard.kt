@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.douyin
 
 
@@ -90,6 +89,11 @@ object DouyinAuthGuard {
 
     private fun post(app: Context, title: String, body: String) {
         runCatching {
+            if (android.os.Build.VERSION.SDK_INT >= 33 &&
+                androidx.core.content.ContextCompat.checkSelfPermission(
+                    app, android.Manifest.permission.POST_NOTIFICATIONS,
+                ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+            ) return@runCatching
             val manager = app.getSystemService(NotificationManager::class.java) ?: return
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL, tr(R.string.ch_douyin_reminder), NotificationManager.IMPORTANCE_DEFAULT),

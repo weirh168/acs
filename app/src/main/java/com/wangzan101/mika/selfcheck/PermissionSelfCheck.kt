@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.selfcheck
 
 import android.app.NotificationChannel
@@ -78,7 +77,13 @@ object PermissionSelfCheck {
             .setAutoCancel(true)
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .build()
-        val r = runCatching { NotificationManagerCompat.from(ctx).notify(ID, notification) }
+        val allowed = android.os.Build.VERSION.SDK_INT < 33 ||
+            androidx.core.content.ContextCompat.checkSelfPermission(
+                ctx, android.Manifest.permission.POST_NOTIFICATIONS,
+            ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        val r = runCatching {
+            if (allowed) NotificationManagerCompat.from(ctx).notify(ID, notification)
+        }
         dbg(ctx, "notify ok=" + r.isSuccess + " err=" + r.exceptionOrNull()?.javaClass?.simpleName + ":" + r.exceptionOrNull()?.message)
         val active = runCatching { nm.activeNotifications }.getOrDefault(emptyArray())
         dbg(ctx, "active=" + active.size + " hasId=" + active.any { it.id == ID } + " channel=" + nm.getNotificationChannel(CHANNEL)?.id)

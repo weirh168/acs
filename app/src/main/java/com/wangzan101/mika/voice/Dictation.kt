@@ -1,6 +1,7 @@
-@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.voice
 
+import android.content.Context
+import android.content.pm.PackageManager
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -17,7 +18,11 @@ object Dictation {
     private const val MAX_MS = 60_000
 
     /** 录一段并返回 WAV 字节;没录到声音返回 null。 */
-    fun record(maxMs: Int = MAX_MS, stop: () -> Boolean): ByteArray? {
+    fun record(context: Context, maxMs: Int = MAX_MS, stop: () -> Boolean): ByteArray? {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.RECORD_AUDIO,
+            ) != PackageManager.PERMISSION_GRANTED
+        ) return null
         val min = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) return null
         val rec = AudioRecord(

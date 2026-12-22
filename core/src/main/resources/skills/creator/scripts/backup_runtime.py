@@ -332,6 +332,15 @@ def _restore(args):
                         shutil.move(root, old)
                         old_paths[root] = old
                     shutil.move(source, root)
+                # Test-only fault injection: corrupt one restored file after the
+                # move so the hash check must fail and roll back the live root.
+                if getattr(args, "fault_hash", False) and staged_hashes:
+                    filename = next(iter(staged_hashes))
+                    name, _, relative = filename.partition("/")
+                    root = dict(ROOTS).get(name)
+                    if root is not None and relative:
+                        with open(os.path.join(root, relative), "ab") as f:
+                            f.write(b"fault")
                 # Verify every restored file against the bytes read from the
                 # archive before dropping the rollback copy.
                 for filename, expected in staged_hashes.items():
@@ -447,6 +456,16 @@ def selftest():
                 assert restore(restore_ns) == 0
             marker = os.path.join(plugins, "demo", "large.bin")
             assert os.path.getsize(marker) == 2_000_000
+            before_hash_fault = open(marker, "rb").read()
+            fault_ns = argparse.Namespace(file=f, password="secret", confirm=True, fault_hash=True)
+            try:
+                with contextlib.redirect_stdout(io.StringIO()):
+                    restore(fault_ns)
+                raise AssertionError("hash mismatch accepted")
+            except RuntimeError as e:
+                assert "restore_hash_mismatch" in str(e)
+            assert os.path.exists(marker)
+            assert open(marker, "rb").read() == before_hash_fault
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     restore(argparse.Namespace(file=bad, password="secret", confirm=True))

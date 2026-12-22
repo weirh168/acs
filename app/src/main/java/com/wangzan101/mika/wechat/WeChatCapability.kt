@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("MissingPermission")
 package com.wangzan101.mika.wechat
 
 import android.content.Context
@@ -11,7 +10,10 @@ object WeChatCapability {
     /** 返回 "A" / "B" / "C"。 */
     fun probe(context: Context): String {
         if (oemRecordingAvailable(context)) return "A"
-        return if (micUsable()) "B" else "C"
+        val allowed = androidx.core.content.ContextCompat.checkSelfPermission(
+            context, android.Manifest.permission.RECORD_AUDIO,
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+        return if (allowed && micUsable(context)) "B" else "C"
     }
 
     private fun oemRecordingAvailable(context: Context): Boolean {
@@ -23,7 +25,11 @@ object WeChatCapability {
         return candidates.any { java.io.File(it).isDirectory }
     }
 
-    private fun micUsable(): Boolean {
+    private fun micUsable(context: Context): Boolean {
+        if (androidx.core.content.ContextCompat.checkSelfPermission(
+                context, android.Manifest.permission.RECORD_AUDIO,
+            ) != android.content.pm.PackageManager.PERMISSION_GRANTED
+        ) return false
         val rate = 16_000
         val min = AudioRecord.getMinBufferSize(rate, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
         if (min <= 0) return false

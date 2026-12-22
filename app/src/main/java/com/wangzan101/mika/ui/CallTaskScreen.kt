@@ -228,7 +228,7 @@ internal fun CallTaskScreen(
                             listening = true
                             scope.launch {
                                 val wav = withContext(Dispatchers.IO) {
-                                    com.wangzan101.mika.voice.Dictation.record(maxMs = 10_000, stop = { false })
+                                    com.wangzan101.mika.voice.Dictation.record(context, maxMs = 10_000, stop = { false })
                                 }
                                 listening = false
                                 if (wav == null) {
