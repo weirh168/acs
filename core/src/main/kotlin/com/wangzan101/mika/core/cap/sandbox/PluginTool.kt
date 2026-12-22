@@ -19,7 +19,7 @@ import kotlinx.serialization.json.buildJsonObject
 internal class PluginTool(private val spec: PluginToolSpec) : AgentTool {
     override val def = ToolDef(spec.name, spec.description, spec.properties, spec.required)
     override val verb = Verb.RunBundledScript
-    override val label = "运行插件工具"
+    override val label: String? = null
     override val risk = if (spec.risk == "read") Risk.Read else Risk.Write
     override val logged = true
 

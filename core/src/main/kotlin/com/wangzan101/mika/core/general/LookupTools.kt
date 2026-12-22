@@ -69,7 +69,7 @@ internal object SkillSearch : AgentTool {
 /** 创造模式的能力清单:技能、可用脚本和工具名。只读。 */
 internal object CapabilityList : AgentTool {
     override val verb = Verb.CapabilityList
-    override val label = "查看能力清单"
+    override val label: String? = null
     override val risk = Risk.Read
     override val concurrency = Concurrency.ParallelSafe
     override val def = ToolDef(
@@ -131,7 +131,7 @@ internal object WorkflowLibrary : AgentTool {
         RegexOption.DOT_MATCHES_ALL,
     )
     override val verb = Verb.WorkflowLibrary
-    override val label = "查看工作流库"
+    override val label: String? = null
     override val risk = Risk.Read
     override val concurrency = Concurrency.ParallelSafe
     override val def = ToolDef(
