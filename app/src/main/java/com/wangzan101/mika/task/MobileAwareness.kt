@@ -93,10 +93,16 @@ object MobileAwareness {
 
     fun maxStepsFor(context: Context): Int {
         val (battery, charging, online) = snapshot(context)
-        val low = battery in 0..20 && !charging
+        val critical = battery in 0..10 && !charging
+        val low = battery in 11..20 && !charging
+        val warm = battery in 21..35 && !charging
         return when {
+            critical && !online -> 4
+            critical -> 6
             low && !online -> 6
             low -> 10
+            warm && !online -> 12
+            warm -> 20
             !online -> 8
             else -> Int.MAX_VALUE
         }
@@ -108,8 +114,12 @@ object MobileAwareness {
             append("\n\n手机环境：")
             if (battery >= 0) append("电量 ${battery}%").append(if (charging) "（充电中）" else "")
             append(if (online) "；网络可用。" else "；当前离线。")
-            if (battery in 0..20 && !charging) {
-                append("电量较低：避免长时间循环、批量网络和视频任务；优先完成短任务，必要时先说明风险。")
+            if (battery in 0..10 && !charging) {
+                append("电量极低：严格缩短任务，避免批量网络和视频任务；必要时先说明风险。")
+            } else if (battery in 11..20 && !charging) {
+                append("电量较低：避免长时间循环、批量网络和视频任务；优先完成短任务。")
+            } else if (battery in 21..35 && !charging) {
+                append("电量偏低：减少重复操作和长时间批量任务。")
             }
             if (!online) {
                 append("当前离线：不要调用需要网络的搜索/HTTP/发布工具；优先使用本地文件和已缓存信息，并明确告知用户。")
