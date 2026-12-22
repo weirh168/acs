@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import com.wangzan101.mika.ui.components.MikaSwitch
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.wangzan101.mika.ui.components.MikaDialog
@@ -945,12 +946,32 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
     PageScaffold(stringResource(R.string.settings_recovery), onBack) {
         RecoverySwitches()
         val context = LocalContext.current
-        val audit = remember { com.wangzan101.mika.task.RecoveryAudit.recent(context) }
+        var audit by remember { mutableStateOf(com.wangzan101.mika.task.RecoveryAudit.recent(context)) }
+        var query by remember { mutableStateOf("") }
+        val filtered = audit.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
         if (audit.isNotEmpty()) {
             GroupCard {
                 Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text("运行审计", fontSize = 14.sp)
-                    audit.forEach { line ->
+                    Row(Modifier.fillMaxWidth()) {
+                        Text("运行审计", fontSize = 14.sp, modifier = Modifier.weight(1f))
+                        TextButton(onClick = {
+                            audit = com.wangzan101.mika.task.RecoveryAudit.recent(context)
+                        }) { Text("刷新", fontSize = 12.sp) }
+                        TextButton(onClick = {
+                            val clip = context.getSystemService(android.content.ClipboardManager::class.java)
+                            clip?.setPrimaryClip(android.content.ClipData.newPlainText("audit", audit.joinToString("\n")))
+                            Toast.makeText(context, "审计已复制", Toast.LENGTH_SHORT).show()
+                        }) { Text("导出", fontSize = 12.sp) }
+                    }
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("筛选审计", fontSize = 12.sp) },
+                        singleLine = true,
+                    )
+                    if (filtered.isEmpty()) Text("暂无匹配", fontSize = 12.sp, color = MikaTheme.colors.ink3)
+                    filtered.forEach { line ->
                         Text(line, fontSize = 12.sp, color = MikaTheme.colors.ink3)
                     }
                 }
