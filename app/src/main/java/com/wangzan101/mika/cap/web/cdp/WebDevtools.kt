@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("RestrictedApi")
 package com.wangzan101.mika.cap.web.cdp
 
 import android.content.Context
@@ -106,9 +105,6 @@ class WebDevtools(private val relay: ((String) -> ParcelFileDescriptor?)?) {
         // 视图换了大小(换了宿主显示、进出接管界面):桌面版的视口缩放跟着重算
         tab.view.addOnLayoutChangeListener { _, l, t, r, b, ol, ot, or, ob ->
             if (r - l != or - ol || b - t != ob - ot) onViewResized(link)
-        }
-        if (WebViewFeature.isFeatureSupported(WebViewFeature.REQUESTED_WITH_HEADER_ALLOW_LIST)) {
-            runCatching { WebSettingsCompat.setRequestedWithHeaderOriginAllowList(st, emptySet()) }
         }
         applySettings(st, mobile = false)
         applyIdentityScript(link)

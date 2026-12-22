@@ -95,4 +95,10 @@ class SkillScriptsDeviceTest {
         assertRan(meta)
         assertTrue(meta.toString(), meta.s("output")!!.contains("\"pages\": 2"))
     }
+
+    @Test fun backupSelftestRunsHashRollbackOnDevice() {
+        val r = runScript("skills/creator", "scripts/backup_runtime.py", "selftest")
+        assertRan(r)
+        assertTrue(r.toString(), r.s("output")!!.contains("OK: backup runtime selftest passed"))
+    }
 }

@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition")
 package com.wangzan101.mika.ui
 
 import com.wangzan101.mika.ui.components.SearchField
@@ -155,6 +154,8 @@ fun SettingsScreen(
 
     // 并行任务的上限只在实验开关 parallelTasks 打开时出现;设备能力按此刻算,第二块屏建失败过就按失败算
     val context = LocalContext.current
+    val accessibilityOn = accessibilityReady()
+    val mcpServersState = mcpServers?.servers?.collectAsState()
     val recommendedTasks = remember { (context.applicationContext as com.wangzan101.mika.MikaApp).recommendedTasks }
     val root = remember { com.wangzan101.mika.cap.phone.PhoneServices.of(context).shellManager.root }
     val rootState by root.state.collectAsState()
@@ -322,7 +323,7 @@ SettingsPage.Advanced -> AdvancedSettingsContent(
             sandbox = sandboxStatus, onOpenSandbox = { page = SettingsPage.Sandbox },
             showRecovery = status.sdkInt >= Prerequisites.MIN_SDK, onOpenRecovery = { page = SettingsPage.Recovery },
             computerAccess = mcpOn, onOpenComputerAccess = { page = SettingsPage.ComputerAccess },
-            mcpServersCount = mcpServers?.servers?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
+            mcpServersCount = mcpServersState?.value?.size, onOpenMcpServers = { page = SettingsPage.McpServers },
             showRoot = rootState.suPresent, rootCommands = rootState.commands, onOpenRoot = { page = SettingsPage.Root },
             showDeveloper = showDeveloper, onOpenDeveloper = { page = SettingsPage.Developer },
             onOpenDiagnostics = { page = SettingsPage.Diagnostics },
@@ -363,7 +364,7 @@ SettingsPage.Advanced -> AdvancedSettingsContent(
         SettingsPage.Capsule -> CapsuleScreen(
             capsuleMode, onMode = {
                 flags.setCapsuleMode(it)
-                if (CapsuleSetup.needsAccessibility(it, ScreenAccessibility.instance.value != null)) onFix(Fix.OpenAccessibility)
+                if (CapsuleSetup.needsAccessibility(it, accessibilityOn)) onFix(Fix.OpenAccessibility)
             }, onBack = toHome,
             idleOpacity = capsuleIdleOpacity,
             onIdleOpacity = { flags.setCapsuleIdleOpacity(it); capsuleIdleOpacity = it },
@@ -609,7 +610,7 @@ onOpenReminderVoice = onOpenReminderVoice,
             }
             // 没有无线调试时还能走"无 ADB 模式"(无障碍直接操作主屏),这条也算可用
             val a11yLiveNow = status.accessibility == AccessibilityState.On ||
-                com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value != null
+                accessibilityReady()
             val phoneOpsReady = status.sdkInt >= Prerequisites.MIN_SDK && (
                 (status.builtinShell == BuiltinShellStatus.Running && a11yLiveNow) ||
                     (com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() && a11yLiveNow)
@@ -1054,7 +1055,7 @@ fun AdvancedSettingsContent(
 private fun PhoneOpsPill(status: SystemStatus) {
     // 没无线调试的手机可以走"无 ADB 模式":无障碍在线 + 开关打开也算可用
     val a11yLive = status.accessibility == AccessibilityState.On ||
-        com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value != null
+        accessibilityReady()
     val degradedReady = a11yLive &&
         com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen()
     when {
@@ -1140,8 +1141,6 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         }
     }
 }
-
-
 
 
 

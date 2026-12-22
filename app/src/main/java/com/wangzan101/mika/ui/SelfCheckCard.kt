@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition")
 package com.wangzan101.mika.ui
 
 import androidx.compose.foundation.layout.Arrangement
@@ -57,7 +56,7 @@ onOpenReminderVoice: () -> Unit = onOpenNotifications,
     val plans = remember { runCatching { TriggerRuntime.list(context) }.getOrDefault(emptyList()) }
     val enabledPlans = plans.count { it.enabled }
 
-    val a11yOk = status.accessibility == AccessibilityState.On || ScreenAccessibility.instance.value != null
+    val a11yOk = status.accessibility == AccessibilityState.On || accessibilityReady()
     val notifyOk = status.notificationsAllowed && !status.attentionLowered
     val plansOk = enabledPlans > 0
     val modelOk = !mainModel.isNullOrBlank()

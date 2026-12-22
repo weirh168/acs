@@ -1,4 +1,4 @@
-@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition", "ProduceStateDoesNotAssignValue")
+@file:android.annotation.SuppressLint("ProduceStateDoesNotAssignValue")
 package com.wangzan101.mika.ui
 
 import android.content.Context
@@ -152,6 +152,7 @@ internal fun FileLibraryScreen(
     var revision by remember { mutableIntStateOf(0) }
     LaunchedEffect(store) { store.changes.collect { revision++ } }
     val drafts by vm.draftConversations.collectAsState()
+    val ui by vm.ui.collectAsState()
     val loaded by produceState<LibraryLoaded?>(null, revision, drafts) {
         value = try { withContext(Dispatchers.IO) {
             val result = loadLibraryData(
@@ -245,7 +246,7 @@ internal fun FileLibraryScreen(
         when {
             fromDrawer -> choosing = item
             initialConversation != null -> add(item, initialConversation)
-            vm.ui.value.conversationId == null -> add(item, vm.libraryTargetConversation())
+            ui.conversationId == null -> add(item, vm.libraryTargetConversation())
             else -> error = R.string.file_library_error
         }
     }
@@ -510,7 +511,7 @@ internal fun FileLibraryScreen(
     }
     actionsFor?.let { item ->
         // 来源会话打不开(任务进行中且没开并行、又不是当前会话)时不给这一项
-        val canOpenInChat = item.source.conversationId == vm.ui.value.conversationId || vm.canSwitch()
+        val canOpenInChat = item.source.conversationId == ui.conversationId || vm.canSwitch()
         val openInChatAction = SheetAction(
             stringResource(R.string.file_library_open_in_chat), icon = MikaIcons.Message,
         ) { openInChat(item) }
@@ -532,11 +533,11 @@ internal fun FileLibraryScreen(
                     choosing = null
                     add(item, store.newConversation())
                 }.padding(vertical = 12.dp))
-                titles.filter { (id, _) -> vm.canSwitch() || id == vm.ui.value.conversationId }.forEach { (id, title) -> Text(title, Modifier.fillMaxWidth().clickable {
+                titles.filter { (id, _) -> vm.canSwitch() || id == ui.conversationId }.forEach { (id, title) -> Text(title, Modifier.fillMaxWidth().clickable {
                     choosing = null
                     add(item, id)
                 }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                if (vm.ui.value.conversationId == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
+                if (ui.conversationId == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
                     choosing = null
                     add(item, vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))
@@ -550,7 +551,7 @@ internal fun FileLibraryScreen(
                     choosingBatch = false
                     addSelected(store.newConversation())
                 }.padding(vertical = 12.dp))
-                titles.filter { (id, _) -> vm.canSwitch() || id == vm.ui.value.conversationId }.forEach { (id, title) -> Text(title, Modifier.fillMaxWidth().clickable {
+                titles.filter { (id, _) -> vm.canSwitch() || id == ui.conversationId }.forEach { (id, title) -> Text(title, Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
                     addSelected(id)
                 }.padding(vertical = 12.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) }
@@ -558,7 +559,7 @@ internal fun FileLibraryScreen(
                     choosingBatch = false
                     addSelected(initialConversation)
                 }.padding(vertical = 12.dp))
-                if (vm.ui.value.conversationId == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
+                if (ui.conversationId == null) Text(stringResource(R.string.file_library_current), Modifier.fillMaxWidth().clickable {
                     choosingBatch = false
                     addSelected(vm.libraryTargetConversation())
                 }.padding(vertical = 12.dp))

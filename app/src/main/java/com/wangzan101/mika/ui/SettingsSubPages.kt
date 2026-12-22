@@ -1,4 +1,3 @@
-@file:android.annotation.SuppressLint("StateFlowValueCalledInComposition")
 package com.wangzan101.mika.ui
 
 import android.app.TimePickerDialog
@@ -103,7 +102,7 @@ fun PhoneOpsScreen(
     val phoneOpsContext = LocalContext.current
     val phoneOpsFlags = remember(phoneOpsContext) { FeatureFlags.get(phoneOpsContext) }
     var noAdbMode by remember { mutableStateOf(phoneOpsFlags.degradedScreen()) }
-    val accessibilityOn = ScreenAccessibility.instance.value != null
+    val accessibilityOn = accessibilityReady()
     val helperRunning = status.builtinShell == BuiltinShellStatus.Running
     PageScaffold(stringResource(R.string.settings_phone_ops), onBack) {
         GroupLabel(stringResource(R.string.settings_status))
