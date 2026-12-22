@@ -96,7 +96,7 @@ data class CallRuntimeState(
 }
 
 /** Owns one AI attempt at a time; the default dialer continues to own all carrier calls. */
-@SuppressLint("MissingPermission")
+@SuppressLint("MissingPermission") // audited: telecom/telephony calls are gated by CallTelecomAccess and call permission checks.
 @Suppress("DEPRECATION")
 class CallRuntime(private val app: MikaApp) {
     val settings = CallSettings.create(app)

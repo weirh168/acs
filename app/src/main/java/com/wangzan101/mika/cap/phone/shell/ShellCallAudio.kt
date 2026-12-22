@@ -27,7 +27,7 @@ import java.lang.reflect.InvocationTargetException
 import kotlin.math.abs
 
 /** Cellular audio only. Control stays on the authenticated helper Binder; PCM uses anonymous pipes. */
-@SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission")
+@SuppressLint("PrivateApi", "DiscouragedPrivateApi", "MissingPermission") // audited: helper-only; probe() gates RECORD_AUDIO/CAPTURE_AUDIO_OUTPUT/CALL_AUDIO_INTERCEPTION.
 internal class ShellCallAudio(private val context: Context) {
     private val manager: AudioManager by lazy {
         AudioManager::class.java.getConstructor(Context::class.java).newInstance(context)

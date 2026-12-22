@@ -1,6 +1,5 @@
 package com.wangzan101.mika.voice
 
-import android.annotation.SuppressLint
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -47,7 +46,6 @@ class PcmRecorder(
     private var pcm = ShortArray(0)
     private var size = 0
 
-    @SuppressLint("MissingPermission") // 权限由调用方在 start 之前检查
     override fun start(): Boolean {
         synchronized(lock) {
             if (record != null) return false
@@ -72,6 +70,9 @@ class PcmRecorder(
             }
             try {
                 rec.startRecording()
+            } catch (_: SecurityException) {
+                rec.release()
+                return false
             } catch (_: IllegalStateException) {
                 rec.release()
                 return false
