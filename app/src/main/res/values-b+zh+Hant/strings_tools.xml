@@ -113,4 +113,9 @@
     <string name="tool_translate_start">開語音同傳</string>
     <string name="tool_translate_stop">停語音同傳</string>
     <string name="tool_translate_transcript">讀同傳紀錄</string>
+    <string name="tool_capability_list">查看能力清单</string>
+    <string name="tool_workflow_run">执行工作流</string>
+    <string name="tool_workflow_library">查看工作流库</string>
+    <string name="tool_run_plugin">运行插件工具</string>
+    <string name="tool_phone_media">看手机媒体</string>
 </resources>

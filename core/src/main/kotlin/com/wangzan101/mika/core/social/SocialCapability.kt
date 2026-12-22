@@ -88,7 +88,7 @@ internal class SocialCapability(private val port: SocialPort?) : Capability {
 private class SocialPublishTool(private val platform: SocialPlatform, private val port: SocialPort) : AgentTool {
     override val name = "${platform.id}_publish"
     override val verb = Verb.Upload
-    override val label: String? = null
+    override val label = "发布作品"
     override val risk = Risk.Write
     override val offScreen = false
     override val capability = SOCIAL
@@ -127,7 +127,7 @@ private class SocialPublishTool(private val platform: SocialPlatform, private va
 private class SocialVerifyTool(private val platform: SocialPlatform, private val port: SocialPort) : AgentTool {
     override val name = "${platform.id}_verify_publish"
     override val verb = Verb.Observe
-    override val label: String? = null
+    override val label = "核对发布"
     override val risk = Risk.Read
     override val offScreen = false
     override val capability = SOCIAL
@@ -158,7 +158,7 @@ private class SocialVerifyTool(private val platform: SocialPlatform, private val
 private class SocialLogTool(private val platform: SocialPlatform, private val port: SocialPort) : AgentTool {
     override val name = "${platform.id}_publish_log"
     override val verb = Verb.Query
-    override val label: String? = null
+    override val label = "看发布台账"
     override val risk = Risk.Read
     override val offScreen = true
     override val capability = SOCIAL
@@ -171,7 +171,7 @@ private class SocialLogTool(private val platform: SocialPlatform, private val po
 private class SocialPhoneMediaTool(private val port: SocialPort) : AgentTool {
     override val name = "social_phone_media"
     override val verb = Verb.Query
-    override val label: String? = null
+    override val label = "看手机媒体"
     override val risk = Risk.Read
     override val offScreen = true
     override val capability = SOCIAL

@@ -113,4 +113,9 @@
     <string name="tool_translate_start">실시간 통역 시작</string>
     <string name="tool_translate_stop">실시간 통역 중지</string>
     <string name="tool_translate_transcript">실시간 통역 기록 읽기</string>
+    <string name="tool_capability_list">Capability list</string>
+    <string name="tool_workflow_run">Run workflow</string>
+    <string name="tool_workflow_library">Workflow library</string>
+    <string name="tool_run_plugin">Run plugin tool</string>
+    <string name="tool_phone_media">Phone media</string>
 </resources>

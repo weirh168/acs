@@ -96,7 +96,7 @@ internal object RunBundledScript : SandboxTool {
 /** Creator 的 Workflow 执行入口：把 workflow_exec.py 暴露成正式工具，而不是要求模型自己拼脚本路径。 */
 internal object WorkflowRun : SandboxTool {
     override val verb = Verb.WorkflowRun
-    override val label: String? = null
+    override val label = "执行工作流"
     override val risk = Risk.Write
     override val composite = true
     override val logged = true

@@ -113,4 +113,9 @@
     <string name="tool_translate_start">同時通訳を開始</string>
     <string name="tool_translate_stop">同時通訳を停止</string>
     <string name="tool_translate_transcript">同時通訳の記録を読む</string>
+    <string name="tool_capability_list">Capability list</string>
+    <string name="tool_workflow_run">Run workflow</string>
+    <string name="tool_workflow_library">Workflow library</string>
+    <string name="tool_run_plugin">Run plugin tool</string>
+    <string name="tool_phone_media">Phone media</string>
 </resources>
