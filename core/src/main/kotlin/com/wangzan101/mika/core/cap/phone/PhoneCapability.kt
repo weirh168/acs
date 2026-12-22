@@ -58,7 +58,8 @@ internal class PhoneCapability(
 
     override fun tools(): List<AgentTool> {
         val gated = tools.map { AppProtocolGate(it, this) }
-        return (gated + PhoneAppAction(gated)).map { SerializedPhoneTool(it) }
+        return gated.map { if (it.name == "phone_run") it else SerializedPhoneTool(it) } +
+            SerializedPhoneTool(PhoneAppAction(gated))
     }
 
     override val family = PHONE_FAMILY
@@ -184,8 +185,7 @@ internal class PhoneCapability(
             s.elements.filter { !it.editable && !it.hint }.sumOf { it.name.codePointCount(0, it.name.length) }
 
         /** 手机一组可能提供的全部工具。 */
-        fun tools(): List<AgentTool> =
-            (PhoneGroup.tools + PhoneAppAction(PhoneGroup.tools)).map { SerializedPhoneTool(it) }
+        fun tools(): List<AgentTool> = PhoneGroup.tools + PhoneAppAction(PhoneGroup.tools)
     }
 }
 
