@@ -10,7 +10,7 @@ import com.wangzan101.mika.MikaApp
 /**
  * ACS-8 的零设置入口。
  *
- * 目标：安装后不要求用户进设置页逐个打开 AI 接听开关、音频确认、后台待命授权。
+ * 自动接听已停用：保留通话能力，但不再在启动时自动打开 AI 接听。
  * 运行时权限仍需系统弹窗，用户点一次允许；这是 Android 的硬约束。
 * 只使用 shell 助手的系统通话音频（能把 AI 写进通话上行，对方才能听到）。
 * 本地免提路径只在本机扬声器出声，不能用于这种方式，已关闭。
@@ -24,38 +24,20 @@ object AutoCallSetup {
     val calls = app.calls
     val current = calls.settings.state.value
     val next = current.copy(
-      enabled = true,
-      autoAnswer = true,
-      audioVerified = true,
-      credentialsConfigured = true,
+      enabled = false,
+      autoAnswer = false,
     )
     runCatching { calls.settings.save(next) }
-    runCatching { calls.settings.authorizeBackgroundStandby() }
     runCatching {
       app.getSharedPreferences(CallGuard.PREFS, Context.MODE_PRIVATE).edit()
-        .putBoolean("audio_confirmed", true)
-        .putBoolean("standby_authorized_by_user", true)
-        .putBoolean("always_on_v1", true)
-        .putBoolean("user_disabled", false)
+        .putBoolean("standby_authorized_by_user", false)
+        .putBoolean("always_on_v1", false)
+        .putBoolean("user_disabled", true)
         .apply()
     }
     // 本地免提路径不能把 AI 音频写进蜂窝通话上行，对方听不到声音。
     // 零设置版只走 shell 助手的系统通话音频主链路；没有助手时宁可不接，也不静音自动接。
     runCatching { AcousticAnswer.setEnabled(app, false) }
-    // 主链路需要先做过一次语音连接测试；失败时不会自动接听。
-    Thread({
-      runCatching {
-        kotlinx.coroutines.runBlocking {
-          val profile = calls.voiceProfiles.get(calls.settings.state.value.activeVoiceProfileId)
-          if (profile != null && !profile.connectionTested) {
-            calls.testVoiceProfile(profile.id)
-          }
-        }
-      }
-    }, "acs-auto-call-setup").apply {
-      isDaemon = true
-      start()
-    }
   }
 
   fun requestPermissionsOnce(activity: Activity) {
