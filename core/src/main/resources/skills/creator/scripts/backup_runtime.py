@@ -276,6 +276,7 @@ def _restore(args):
             f.write(payload(args))
         staged = os.path.join(tmp, "staged")
         os.makedirs(staged, exist_ok=True)
+        staged_hashes = {}
         try:
             with zipfile.ZipFile(p) as zf:
                 for name in zf.namelist():
@@ -287,8 +288,15 @@ def _restore(args):
                         if info.filename.startswith(prefix) and not info.is_dir():
                             dest = os.path.join(staged, info.filename)
                             os.makedirs(os.path.dirname(dest), exist_ok=True)
+                            digest = hashlib.sha256()
                             with zf.open(info) as src, open(dest, "wb") as dst:
-                                shutil.copyfileobj(src, dst)
+                                while True:
+                                    chunk = src.read(1024 * 1024)
+                                    if not chunk:
+                                        break
+                                    dst.write(chunk)
+                                    digest.update(chunk)
+                            staged_hashes[info.filename] = digest.hexdigest()
             # Each root is staged completely before it replaces the live directory.
             # A failure restores the previous directory, so plugin/preset state is never
             # left half-written by an interrupted restore.
@@ -303,6 +311,23 @@ def _restore(args):
                         shutil.move(root, old)
                         old_paths[root] = old
                     shutil.move(source, root)
+                # Verify every restored file against the bytes read from the
+                # archive before dropping the rollback copy.
+                for filename, expected in staged_hashes.items():
+                    name, _, relative = filename.partition("/")
+                    root = dict(ROOTS).get(name)
+                    if root is None or not relative:
+                        continue
+                    live = os.path.join(root, relative)
+                    with open(live, "rb") as f:
+                        actual = hashlib.sha256()
+                        while True:
+                            chunk = f.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            actual.update(chunk)
+                    if actual.hexdigest() != expected:
+                        raise RuntimeError("restore_hash_mismatch:" + filename)
                 for old in old_paths.values():
                     shutil.rmtree(old, ignore_errors=True)
             except Exception:
