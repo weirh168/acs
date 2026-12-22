@@ -10,6 +10,8 @@ import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.str
 import com.wangzan101.mika.core.prompt.Prompts
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -26,6 +28,11 @@ import kotlinx.coroutines.delay
 internal class PhoneAppAction(
     private val inner: List<AgentTool>,
 ) : AgentTool {
+    private companion object {
+        /** One semantic phone action at a time across concurrent tasks. */
+        val deviceGate = Mutex()
+    }
+
     override val capability: String = PHONE
     override val def = ToolDef(
         "phone_app_action",
@@ -43,7 +50,10 @@ internal class PhoneAppAction(
     override val verb: Verb = Verb.LaunchApp
     override val showsScreenAfter: Boolean = true
 
-    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
+    override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution =
+        deviceGate.withLock { executeOnce(a, ctx) }
+
+    private suspend fun executeOnce(a: Args, ctx: ToolContext): ToolExecution {
         val pkg = a.str("package", max = 200) ?: return fail("app_action_invalid", "package is required")
         val action = a.str("action", max = 40) ?: return fail("app_action_invalid", "action is required")
         val target = a.str("target", max = 200) ?: ""
