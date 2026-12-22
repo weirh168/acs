@@ -186,8 +186,8 @@ internal class PhoneAppAction(
         val height = viewport?.get("height")?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 2400
         tap.execute(
             Args(tap.def, buildJsonObject {
-                put("x", (width * 0.92).toInt())
-                put("y", (height * 0.075).toInt())
+                put("x", (width * 0.835).toInt())
+                put("y", (height * 0.065).toInt())
             }),
             ctx,
         )
