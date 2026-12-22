@@ -252,9 +252,30 @@ def preview(args):
         open(p, "wb").write(payload(args))
         with zipfile.ZipFile(p) as zf:
             names = zf.namelist()
+            backup = {}
+            for info in zf.infolist():
+                if info.is_dir():
+                    continue
+                backup[info.filename] = hashlib.sha256(zf.read(info)).hexdigest()
+        live = {}
+        for name, root in ROOTS:
+            if not os.path.isdir(root):
+                continue
+            for base, _dirs, files in os.walk(root):
+                for filename in files:
+                    path = os.path.join(base, filename)
+                    rel = os.path.relpath(path, root).replace(os.sep, "/")
+                    with open(path, "rb") as f:
+                        live[name + "/" + rel] = hashlib.sha256(f.read()).hexdigest()
+        added = sorted(set(backup) - set(live))
+        missing = sorted(set(live) - set(backup))
+        changed = sorted(k for k in set(backup) & set(live) if backup[k] != live[k])
+        unchanged = len(set(backup) & set(live)) - len(changed)
         return out({"ok": True, "file": os.path.abspath(args.file), "encrypted": bool(args.password),
                     "cipher": "aes-256-gcm" if args.password and raw.startswith(MAGIC) else ("legacy" if args.password else "none"),
-                    "count": len(names), "entries": names[:200]})
+                    "count": len(names), "entries": names[:200],
+                    "diff": {"added_in_backup": added[:200], "missing_in_backup": missing[:200],
+                             "changed": changed[:200], "unchanged": unchanged}})
 
 
 def _restore(args):
