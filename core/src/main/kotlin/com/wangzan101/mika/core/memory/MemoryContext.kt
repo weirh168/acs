@@ -45,7 +45,12 @@ object MemoryContext {
         rewrite: (String) -> String = { it },
         mode: Mode = Mode.Relevant,
     ): MemoryBlock {
-        val active = items.filter { it.status == MemoryStatus.active }
+        val now = System.currentTimeMillis()
+        val active = items.filter {
+            it.status == MemoryStatus.active &&
+                (it.validUntil == null || it.validUntil > now) &&
+                it.supersededBy == null
+        }
         if (active.isEmpty()) return MemoryBlock(null, emptyList())
         if (mode == Mode.Full) full(active, rewrite)?.let { return it }
         // Auto:装得下就一条不落全给;装不下(记忆已经很多)退回检索,不硬塞几万字进上下文
@@ -60,8 +65,9 @@ object MemoryContext {
         fun procedureFits(m: MemoryItem) = m.kind != MemoryKind.procedure || procedures < MAX_PROCEDURES
 
         val pinned = mutableListOf<MemoryItem>()
-        for (m in active.filter { it.pinned }
-            .sortedWith(compareByDescending<MemoryItem> { score[it.id] ?: 0.0 }.thenByDescending { it.updatedAt })) {
+        for (m in active.filter { it.always || it.pinned }
+            .sortedWith(compareByDescending<MemoryItem> { it.always }
+                .thenByDescending { score[it.id] ?: 0.0 }.thenByDescending { it.updatedAt })) {
             if (pinned.size == MAX_PINNED) break
             if (!procedureFits(m)) continue
             if (m.kind == MemoryKind.procedure) procedures++
@@ -112,7 +118,9 @@ object MemoryContext {
     }
 
     private fun ordered(active: List<MemoryItem>, maxProcedures: Int = MAX_PROCEDURES): Pair<List<MemoryItem>, List<MemoryItem>> {
-        val sorted = active.sortedWith(compareByDescending<MemoryItem> { it.pinned }.thenByDescending { it.updatedAt })
+        val sorted = active.sortedWith(
+            compareByDescending<MemoryItem> { it.always }.thenByDescending { it.pinned }.thenByDescending { it.updatedAt },
+        )
         return sorted.filter { it.kind != MemoryKind.procedure } to
             sorted.filter { it.kind == MemoryKind.procedure }.take(maxProcedures)
     }

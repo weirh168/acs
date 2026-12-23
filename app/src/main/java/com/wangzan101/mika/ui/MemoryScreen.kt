@@ -31,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wangzan101.mika.core.knowledge.GuideCatalog
 import com.wangzan101.mika.core.memory.MemoryKind
 import com.wangzan101.mika.core.memory.TaskMemory
@@ -183,6 +184,26 @@ fun MemoryScreen(
             SwitchRow(stringResource(R.string.memory_learn), stringResource(R.string.memory_learn_sub), ui.switches.learnSkills) { on -> vm.setSwitches { it.copy(learnSkills = on) } }
             SwitchRow(stringResource(R.string.memory_tasks), stringResource(R.string.memory_tasks_sub), ui.switches.rememberTasks) { on -> vm.setSwitches { it.copy(rememberTasks = on) } }
         }
+        if (ui.rows.isNotEmpty()) {
+            val now = System.currentTimeMillis()
+            val activeRows = ui.rows.filter { !it.pending && (it.validUntil == null || it.validUntil > now) && it.supersededBy == null }
+            val snapshotRows = activeRows.count { it.always || it.pinned }
+            val expiredRows = ui.rows.count { it.validUntil?.let { v -> v <= now } == true }
+            val supersededRows = ui.rows.count { it.supersededBy != null }
+            GroupLabel("记忆注入")
+            GroupCard {
+                Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text(
+                        "生效 ${activeRows.size} 条 · 常驻快照 $snapshotRows 条 · 已过期 $expiredRows 条 · 已被取代 $supersededRows 条",
+                        fontSize = 13.sp,
+                    )
+                    Text(
+                        "小记忆全量注入；超出预算后按相关度检索。单轮记忆预算 800 token，全量预算 4000 token。",
+                        fontSize = 12.sp, color = MikaTheme.colors.ink3,
+                    )
+                }
+            }
+        }
         TaskMemoriesSection(vm)
         if (webSitesCount != null || routes != null) {
             GroupLabel(stringResource(R.string.settings_saved_data))
@@ -279,6 +300,8 @@ internal fun MemoryEntries(vm: MemoryViewModel, ui: MemoryUi, allowAdd: Boolean 
             listOf(
                 SheetAction(stringResource(R.string.edit_it)) { editing = r },
                 SheetAction(if (r.pinned) stringResource(R.string.unpin) else stringResource(R.string.pin)) { vm.setPinned(r.id, !r.pinned) },
+                SheetAction(if (r.always) "取消始终注入" else "始终注入") { vm.setAlways(r.id, !r.always) },
+                SheetAction("标记已过期") { vm.expire(r.id) },
                 SheetAction(stringResource(R.string.confirm_delete), destructive = true) { vm.delete(r.id) },
             ),
             onDismiss = { acting = null },
@@ -307,7 +330,9 @@ private fun SwitchRow(title: String, subtitle: String, on: Boolean, first: Boole
 @Composable
 private fun MemoryRow(r: Row, first: Boolean, onClick: (() -> Unit)?) {
     val subtitle = listOfNotNull(
-        (if (r.pinned) stringResource(R.string.memory_pinned_prefix) else "") + r.source,
+        (if (r.always) "[始终注入] " else if (r.pinned) stringResource(R.string.memory_pinned_prefix) else "") + r.source,
+        r.validUntil?.takeIf { it <= System.currentTimeMillis() }?.let { "已过期" },
+        r.supersededBy?.let { "已被取代：$it" },
         r.replaces?.let { stringResource(R.string.memory_was, it) },
     ).joinToString("\n")
     androidx.compose.foundation.layout.Box(Modifier.testTag("memory-row")) {

@@ -45,7 +45,8 @@ enum class Segment { Memories, Skills, Pending }
 /** 列表里的一条记忆;[source] 是「你在 10 月 23 日说:『…』」或「你手写的」。 */
 data class Row(
     val id: String, val kind: MemoryKind, val content: String, val keywords: List<String>, val source: String,
-    val pinned: Boolean, val pending: Boolean, val replaces: String?,
+    val pinned: Boolean, val pending: Boolean, val replaces: String?, val always: Boolean = false,
+    val validUntil: Long? = null, val supersededBy: String? = null,
 )
 
 /** [clearStage]:0 没在清除,1 第一次确认,2 第二次确认。[message] 是一次性的提示(比如「这类信息我不会记」)。 */
@@ -116,6 +117,8 @@ class MemoryViewModel(
     fun edit(id: String, content: String, keywords: List<String>) =
         report(store.update(id, content, keywords, MemorySource("manual", atMs = clock())).exceptionOrNull())
     fun setPinned(id: String, pinned: Boolean) = store.setPinned(id, pinned)
+    fun setAlways(id: String, always: Boolean) = store.setAlways(id, always)
+    fun expire(id: String) = store.setLifecycle(id, validUntil = clock() - 1, supersededBy = null, confidence = null)
     fun delete(id: String) {
         if (store.forget(id).isSuccess) onForgotten(id)
     }
@@ -156,7 +159,10 @@ class MemoryViewModel(
         if (query.isBlank()) items.sortedByDescending { it.updatedAt }
         else MemoryIndex(items).search(query, items.size.coerceAtLeast(1), includePending = true).map { it.first }
 
-    private fun row(m: MemoryItem) = Row(m.id, m.kind, m.content, m.keywords, sourceLine(m.source), m.pinned, m.status == MemoryStatus.pending, m.replaces)
+    private fun row(m: MemoryItem) = Row(
+        m.id, m.kind, m.content, m.keywords, sourceLine(m.source), m.pinned,
+        m.status == MemoryStatus.pending, m.replaces, m.always, m.validUntil, m.supersededBy,
+    )
 
     // ---- 技能分段 ----
     private fun skillsUi(): SkillsUi = skills?.let { SkillsUi.of(it, appDrafts) } ?: SkillsUi()

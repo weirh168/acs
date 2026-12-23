@@ -63,7 +63,7 @@ class MemoryStore(
     // 插入顺序即新旧顺序,超出时丢最旧的
     private val undos = LinkedHashMap<String, Change>()
 
-    fun add(kind: MemoryKind, content: String, keywords: List<String>, source: MemorySource): Result<Change.Added> = synchronized(lock) {
+    fun add(kind: MemoryKind, content: String, keywords: List<String>, source: MemorySource, always: Boolean = false): Result<Change.Added> = synchronized(lock) {
         if (!reloadIfNeeded()) return Result.failure(MemoryRejected("unavailable"))
         val text = clean(content)
         val kws = cleanKeywords(keywords)
@@ -75,7 +75,7 @@ class MemoryStore(
         val item = MemoryItem(
             id = id, kind = kind, content = text, keywords = kws, source = source,
             status = if (kind == MemoryKind.procedure) MemoryStatus.pending else MemoryStatus.active,
-            createdAt = now, updatedAt = now,
+            createdAt = now, updatedAt = now, always = always,
         )
         commit(_items.value + item)
         Result.success(remember { Change.Added(item, it) })
@@ -149,6 +149,22 @@ class MemoryStore(
         val cur = _items.value
         if (cur.none { it.id == id }) return
         commit(cur.map { if (it.id == id) it.copy(pinned = pinned) else it })
+    }
+
+    fun setAlways(id: String, always: Boolean): Unit = synchronized(lock) {
+        if (!loaded) return
+        val cur = _items.value
+        if (cur.none { it.id == id }) return
+        commit(cur.map { if (it.id == id) it.copy(always = always) else it })
+    }
+
+    fun setLifecycle(id: String, validUntil: Long?, supersededBy: String?, confidence: Float?): Unit = synchronized(lock) {
+        if (!loaded) return
+        val cur = _items.value
+        if (cur.none { it.id == id }) return
+        commit(cur.map {
+            if (it.id == id) it.copy(validUntil = validUntil, supersededBy = supersededBy, confidence = confidence) else it
+        })
     }
 
     fun markUsed(ids: List<String>): Unit = synchronized(lock) {

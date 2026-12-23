@@ -38,4 +38,11 @@ data class MemoryItem(
     val lastUsedAt: Long? = null,
     val useCount: Int = 0,
     val replaces: String? = null,
+    /** Small always-on snapshot entries are injected even when relevance search misses them. */
+    val always: Boolean = false,
+    /** Hard lifecycle deadline; null means no expiry. */
+    val validUntil: Long? = null,
+    /** Set when a newer memory supersedes this entry; old entry stays for audit. */
+    val supersededBy: String? = null,
+    val confidence: Float? = null,
 )
