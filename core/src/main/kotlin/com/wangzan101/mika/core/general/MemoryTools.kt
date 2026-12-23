@@ -66,7 +66,13 @@ internal object MemorySearch : AgentTool {
 
     override suspend fun execute(a: Args, ctx: ToolContext): ToolExecution {
         val q = a.str("query", max = 100)!!
-        val found = MemoryIndex(ctx.config.memory!!.items.value).search(q, MEMORY_SEARCH_LIMIT)
+        val now = System.currentTimeMillis()
+        val usable = ctx.config.memory!!.items.value.filter {
+            it.status == com.wangzan101.mika.core.memory.MemoryStatus.active &&
+                (it.validUntil == null || it.validUntil > now) &&
+                it.supersededBy == null
+        }
+        val found = MemoryIndex(usable).search(q, MEMORY_SEARCH_LIMIT)
         ctx.noteMemorySearch(found.map { (m, _) -> m.id })
         return ok {
             put("memories", JsonArray(found.map { (m, _) ->
