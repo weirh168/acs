@@ -93,6 +93,11 @@ object MobileAwareness {
 
     fun maxStepsFor(context: Context): Int {
         val (battery, charging, online) = snapshot(context)
+        return maxStepsFor(battery, charging, online)
+    }
+
+    /** Pure policy used by the context-aware entry point and unit tests. */
+    fun maxStepsFor(battery: Int, charging: Boolean, online: Boolean): Int {
         val critical = battery in 0..10 && !charging
         val low = battery in 11..20 && !charging
         val warm = battery in 21..35 && !charging
