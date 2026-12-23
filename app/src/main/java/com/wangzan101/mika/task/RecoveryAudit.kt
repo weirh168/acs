@@ -26,6 +26,7 @@ object RecoveryAudit {
         }
     }
 
+    @Synchronized
     fun all(context: Context): List<String> =
         runCatching { file(context).readLines().filter { it.isNotBlank() } }.getOrDefault(emptyList())
 
@@ -33,6 +34,7 @@ object RecoveryAudit {
         all(context).takeLast(limit)
 
     /** Writes the complete audit trail to an app-external file and returns it. */
+    @Synchronized
     fun exportToFile(context: Context): File? = runCatching {
         val dir = context.getExternalFilesDir(null) ?: context.filesDir
         val out = File(dir, "recovery-audit.txt")
@@ -40,5 +42,6 @@ object RecoveryAudit {
         out
     }.getOrNull()
 
+    @Synchronized
     fun clear(context: Context): Boolean = runCatching { file(context).delete() || !file(context).exists() }.getOrDefault(false)
 }
