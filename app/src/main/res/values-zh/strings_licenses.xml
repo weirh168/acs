@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">ACS 本身,包括运行环境的启动器、其中的 mika 命令与技能脚本。许可证全文见本页顶上。</string>
     <string name="licenses_note_proot">运行 Python、Node 等程序用的环境,版本 5.4.0,打了一个补丁(PRoot 退出时结束所有子进程)。%1$s</string>
     <string name="licenses_note_talloc">版本 2.4.3,未修改,静态链接进 PRoot 程序。可用 tools/sandbox/ 的源码与脚本重新链接。</string>
-    <string name="licenses_note_commons_compress">首次启动时解包自带的运行环境。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">Apache Commons Compress 的依赖。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">Apache Commons Compress 的依赖。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">Apache Commons Compress 的依赖。Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">首次启动时解包自带的运行环境。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Apache Commons Compress 的依赖。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Apache Commons Compress 的依赖。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Apache Commons Compress 的依赖。Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 等,以及 JetBrains annotations 23.0.0。https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">版本 1.9.0。https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">版本 1.7.3。https://github.com/Kotlin/kotlinx.serialization</string>

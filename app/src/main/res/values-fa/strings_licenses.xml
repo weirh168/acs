@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">خود ACS، شامل راه‌انداز محیط اجرا و فرمان mika و اسکریپت‌های مهارت درون آن. متن کامل اجازه‌نامه در بالای همین صفحه است.</string>
     <string name="licenses_note_proot">محیطی که ACS برای اجرای Python، Node و برنامه‌های دیگر به کار می‌برد؛ نسخهٔ 5.4.0 با یک وصله (PRoot هنگام خروج همهٔ فرایندهای فرزند را پایان می‌دهد). %1$s</string>
     <string name="licenses_note_talloc">نسخهٔ 2.4.3، بدون تغییر، به‌صورت ایستا در برنامهٔ PRoot پیوند شده است. می‌توانید آن را با کد منبع و اسکریپت‌های tools/sandbox/ دوباره پیوند بزنید.</string>
-    <string name="licenses_note_commons_compress">محیط اجرای همراه را در نخستین اجرا باز می‌کند. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">وابستگی Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">وابستگی Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">وابستگی Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">محیط اجرای همراه را در نخستین اجرا باز می‌کند. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">وابستگی Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">وابستگی Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">وابستگی Apache Commons Compress. Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 و دیگران، به‌همراه JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">نسخهٔ 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">نسخهٔ 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>

@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">ACS 本体です。実行環境のランチャー、そこに含まれる mika コマンドとスキルスクリプトを含みます。ライセンス全文はこのページの冒頭にあります。</string>
     <string name="licenses_note_proot">Python や Node などのプログラムを動かすための環境です。バージョン 5.4.0 で、パッチを 1 つ当てています(PRoot の終了時にすべての子プロセスを終了させます)。%1$s</string>
     <string name="licenses_note_talloc">バージョン 2.4.3、未改変で、PRoot のプログラムに静的リンクされています。tools/sandbox/ のソースとスクリプトで再リンクできます。</string>
-    <string name="licenses_note_commons_compress">初回起動時に同梱の実行環境を展開します。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">Apache Commons Compress の依存ライブラリです。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">Apache Commons Compress の依存ライブラリです。Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">Apache Commons Compress の依存ライブラリです。Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">初回起動時に同梱の実行環境を展開します。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Apache Commons Compress の依存ライブラリです。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Apache Commons Compress の依存ライブラリです。Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Apache Commons Compress の依存ライブラリです。Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 など、および JetBrains annotations 23.0.0。https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">バージョン 1.9.0。https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">バージョン 1.7.3。https://github.com/Kotlin/kotlinx.serialization</string>

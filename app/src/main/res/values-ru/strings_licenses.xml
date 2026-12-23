@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">Сам ACS, включая загрузчик среды выполнения, команду mika и скрипты навыков внутри неё. Полный текст лицензии приведён в начале этой страницы.</string>
     <string name="licenses_note_proot">Среда, с помощью которой ACS запускает Python, Node и другие программы; версия 5.4.0 с одним патчем (PRoot завершает все дочерние процессы при выходе). %1$s</string>
     <string name="licenses_note_talloc">Версия 2.4.3, без изменений, статически скомпонована с программой PRoot. Пересобрать её можно с исходниками и сценариями из tools/sandbox/.</string>
-    <string name="licenses_note_commons_compress">Распаковывает встроенную среду выполнения при первом запуске. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">Зависимость Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">Зависимость Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">Зависимость Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">Распаковывает встроенную среду выполнения при первом запуске. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Зависимость Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Зависимость Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Зависимость Apache Commons Compress. Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 и другие, а также JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">Версия 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">Версия 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>

@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">ACS 자체예요. 실행 환경 런처와 그 안의 mika 명령, 스킬 스크립트를 포함해요. 라이선스 전문은 이 페이지 맨 위에 있어요.</string>
     <string name="licenses_note_proot">Python, Node 같은 프로그램을 실행할 때 쓰는 환경이에요. 버전 5.4.0이고 패치를 하나 적용했어요(PRoot가 종료될 때 모든 자식 프로세스를 끝내요). %1$s</string>
     <string name="licenses_note_talloc">버전 2.4.3, 수정하지 않았고 PRoot 프로그램에 정적 링크되어 있어요. tools/sandbox/의 소스와 스크립트로 다시 링크할 수 있어요.</string>
-    <string name="licenses_note_commons_compress">처음 실행할 때 함께 배포된 실행 환경의 압축을 풀어요. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">Apache Commons Compress의 의존 라이브러리예요. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">Apache Commons Compress의 의존 라이브러리예요. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">Apache Commons Compress의 의존 라이브러리예요. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">처음 실행할 때 함께 배포된 실행 환경의 압축을 풀어요. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">Apache Commons Compress의 의존 라이브러리예요. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">Apache Commons Compress의 의존 라이브러리예요. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">Apache Commons Compress의 의존 라이브러리예요. Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 등을 비롯해 JetBrains annotations 23.0.0이에요. https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">버전 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">버전 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>

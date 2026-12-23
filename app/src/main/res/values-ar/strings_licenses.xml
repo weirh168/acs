@@ -11,10 +11,10 @@
     <string name="licenses_note_acs">ACS نفسه، بما في ذلك مشغّل بيئة التشغيل وأمر mika ونصوص المهارات داخله. النص الكامل للترخيص في أعلى هذه الصفحة.</string>
     <string name="licenses_note_proot">البيئة التي يستخدمها ACS لتشغيل Python وNode وغيرهما؛ الإصدار 5.4.0 مع رقعة واحدة (ينهي PRoot جميع العمليات الفرعية عند خروجه). %1$s</string>
     <string name="licenses_note_talloc">الإصدار 2.4.3، دون تعديل، مربوط ساكنًا داخل برنامج PRoot. يمكنك إعادة ربطه بالكود المصدري والنصوص في tools/sandbox/.</string>
-    <string name="licenses_note_commons_compress">يفك ضغط بيئة التشغيل المرفقة عند أول تشغيل. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_codec">اعتماد على Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_io">اعتماد على Apache Commons Compress. Copyright 2002-2025 The Apache Software Foundation.</string>
-    <string name="licenses_note_commons_lang">اعتماد على Apache Commons Compress. Copyright 2001-2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_compress">يفك ضغط بيئة التشغيل المرفقة عند أول تشغيل. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_codec">اعتماد على Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_io">اعتماد على Apache Commons Compress. Copyright 2002–2025 The Apache Software Foundation.</string>
+    <string name="licenses_note_commons_lang">اعتماد على Apache Commons Compress. Copyright 2001–2025 The Apache Software Foundation.</string>
     <string name="licenses_note_kotlin_stdlib">kotlin-stdlib 2.1.20 وغيره، إضافة إلى JetBrains annotations 23.0.0. https://kotlinlang.org/</string>
     <string name="licenses_note_kotlinx_coroutines">الإصدار 1.9.0. https://github.com/Kotlin/kotlinx.coroutines</string>
     <string name="licenses_note_kotlinx_serialization">الإصدار 1.7.3. https://github.com/Kotlin/kotlinx.serialization</string>
