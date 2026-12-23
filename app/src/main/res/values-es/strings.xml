@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="a11y_service_description">Este permiso del sistema permite a ACS leer y manejar lo que hay en cualquier pantalla. ACS lo usa solo en su propia pantalla virtual para hacer las tareas que le das, y actúa en tu pantalla principal solo cuando le encargas una tarea allí.</string>
     <string name="channel_attention">Te necesita</string>
     <string name="takeover_title">Te necesita</string>
@@ -29,8 +29,8 @@
     <string name="ui_locale">es</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%3$d %2$s</string>
-    <string name="date_year_month_day">%4$d %3$s %1$d</string>
+    <string name="date_month_day" tools:ignore="StringFormatCount">%3$d %2$s</string>
+    <string name="date_year_month_day" tools:ignore="StringFormatCount">%4$d %3$s %1$d</string>
     <string name="ok_got_it">Entendido</string>
     <string name="cancel">Cancelar</string>
     <string name="model_reasoning_title">Nivel de razonamiento · %1$s</string>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
 
     <string name="a11y_service_description">این مجوز سیستم به ACS اجازه می‌دهد محتوای هر صفحه را بخواند و با آن کار کند. ACS از این مجوز فقط در صفحهٔ مجازی خودش برای انجام کارهایی که به آن می‌سپارید استفاده می‌کند و تنها وقتی کاری را در صفحهٔ اصلی به آن بسپارید، روی آن صفحه عمل می‌کند.</string>
     <string name="channel_attention">به توجه شما نیاز دارد</string>
@@ -30,8 +30,8 @@
     <string name="ui_locale">fa</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%2$s %3$d</string>
-    <string name="date_year_month_day">%3$s %4$d, %1$d</string>
+    <string name="date_month_day" tools:ignore="StringFormatCount">%2$s %3$d</string>
+    <string name="date_year_month_day" tools:ignore="StringFormatCount">%3$s %4$d, %1$d</string>
     <string name="ok_got_it">متوجه شدم</string>
     <string name="cancel">انصراف</string>
     <string name="model_reasoning_title">میزان تفکر · %1$s</string>

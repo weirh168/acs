@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <string name="calls_completed_notification_channel">AI call notifications</string>
     <string name="calls_completed_notification_title">AI answered a call</string>
     <string name="calls_completed_notification_title_outgoing">AI call completed</string>
@@ -47,8 +47,8 @@
     <string name="ui_locale">en</string>
     <string name="list_sep">", "</string>
     <string name="sentence_sep">" "</string>
-    <string name="date_month_day">%2$s %3$d</string>
-    <string name="date_year_month_day">%3$s %4$d, %1$d</string>
+    <string name="date_month_day" tools:ignore="StringFormatCount">%2$s %3$d</string>
+    <string name="date_year_month_day" tools:ignore="StringFormatCount">%3$s %4$d, %1$d</string>
     <string name="ok_got_it">Got it</string>
     <string name="cancel">Cancel</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
