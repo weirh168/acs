@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -947,6 +948,7 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
         RecoverySwitches()
         val context = LocalContext.current
         var audit by remember { mutableStateOf(com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)) }
+        var confirmClearAudit by remember { mutableStateOf(false) }
         var query by remember { mutableStateOf("") }
         val filtered = audit.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
         if (audit.isNotEmpty()) {
@@ -969,9 +971,7 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
                             Toast.makeText(context, out?.let { "审计已导出：${it.absolutePath}" } ?: "导出失败", Toast.LENGTH_LONG).show()
                         }) { Text("导出文件", fontSize = 12.sp) }
                         TextButton(onClick = {
-                            com.wangzan101.mika.task.RecoveryAudit.clear(context)
-                            audit = com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)
-                            Toast.makeText(context, "审计已清空", Toast.LENGTH_SHORT).show()
+                            confirmClearAudit = true
                         }) { Text("清空", fontSize = 12.sp) }
                     }
                     OutlinedTextField(
@@ -987,6 +987,22 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
                     }
                 }
             }
+        }
+        if (confirmClearAudit) {
+            AlertDialog(
+                onDismissRequest = { confirmClearAudit = false },
+                title = { Text("清空运行审计？") },
+                text = { Text("清空后不可恢复。") },
+                confirmButton = {
+                    TextButton(onClick = {
+                        confirmClearAudit = false
+                        com.wangzan101.mika.task.RecoveryAudit.clear(context)
+                        audit = com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)
+                        Toast.makeText(context, "审计已清空", Toast.LENGTH_SHORT).show()
+                    }) { Text("清空") }
+                },
+                dismissButton = { TextButton(onClick = { confirmClearAudit = false }) { Text("取消") } },
+            )
         }
         GroupCard {
             ListRow(
