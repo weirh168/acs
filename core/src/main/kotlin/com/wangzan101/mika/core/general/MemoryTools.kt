@@ -120,6 +120,7 @@ internal object MemorySave : AgentTool {
                 put("items", buildJsonObject { put("type", "string") })
             },
             "always" to bool("Optional. Keep this memory in the small always-on snapshot regardless of relevance."),
+            "supersedes" to str("Optional. ID of the old memory this new entry replaces; the old entry is kept but marked superseded."),
         ), listOf("kind", "content", "quote"))
 
     override fun available(ctx: ToolContext) = memoryOn(ctx)
@@ -130,6 +131,7 @@ internal object MemorySave : AgentTool {
         val quote = a.str("quote", max = 1000)!!
         val keywords = a.strList("keywords", 0, MemoryStore.MAX_KEYWORDS, itemMax = 30) ?: emptyList()
         val always = a.bool("always", false)
+        val supersedes = a.str("supersedes", max = 64)
         val utterances = ctx.config.utterances!!
         // 引文出自本轮用户原话,或严格登记的上一轮明确确认;屏幕、网页和助手建议本身都不算
         if (!utterances.containsMemoryQuote(quote)) return refused(ctx, a, "quote_not_from_user", Feedback["memory.quote_not_from_user"])
@@ -149,11 +151,17 @@ internal object MemorySave : AgentTool {
         val added = store.add(kind, content, keywords, MemorySource(if (inferred) MemoryContext.INFERRED else "user_said", quote.trim(),
             ctx.config.conversationId, store.clock(), ctx.config.runSpec?.provenance?.origin?.name), always = always)
         added.getOrNull()?.let(ctx::noteSaved)
+        added.getOrNull()?.let { c ->
+            supersedes?.takeIf(String::isNotBlank)?.let { oldId ->
+                store.setLifecycle(oldId, null, c.item.id, null)
+            }
+        }
         return added.fold(
             onSuccess = { c ->
                 ok {
                     put("id", c.item.id); put("kind", c.item.kind.name); put("status", c.item.status.name)
                     if (c.item.always) put("always", true)
+                    if (!supersedes.isNullOrBlank()) put("superseded", supersedes)
                     if (inferred) { put("inferred", true); put("note", Feedback["memory.saved_as_inferred"]) }
                 }
             },
