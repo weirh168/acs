@@ -971,6 +971,26 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
                             Toast.makeText(context, out?.let { "审计已导出：${it.absolutePath}" } ?: "导出失败", Toast.LENGTH_LONG).show()
                         }) { Text("导出文件", fontSize = 12.sp) }
                         TextButton(onClick = {
+                            val out = com.wangzan101.mika.task.RecoveryAudit.exportToFile(context)
+                            if (out == null) {
+                                Toast.makeText(context, "导出失败", Toast.LENGTH_SHORT).show()
+                            } else {
+                                runCatching {
+                                    val uri = androidx.core.content.FileProvider.getUriForFile(
+                                        context, context.packageName + ".douyinfiles", out,
+                                    )
+                                    val send = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                                        type = "text/plain"
+                                        putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                                        addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                                    }
+                                    context.startActivity(android.content.Intent.createChooser(send, "分享审计"))
+                                }.onFailure {
+                                    Toast.makeText(context, "分享失败：${it.message ?: it::class.simpleName}", Toast.LENGTH_SHORT).show()
+                                }
+                            }
+                        }) { Text("分享", fontSize = 12.sp) }
+                        TextButton(onClick = {
                             confirmClearAudit = true
                         }) { Text("清空", fontSize = 12.sp) }
                     }
