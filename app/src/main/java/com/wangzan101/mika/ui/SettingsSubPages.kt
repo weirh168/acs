@@ -946,7 +946,7 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
     PageScaffold(stringResource(R.string.settings_recovery), onBack) {
         RecoverySwitches()
         val context = LocalContext.current
-        var audit by remember { mutableStateOf(com.wangzan101.mika.task.RecoveryAudit.recent(context)) }
+        var audit by remember { mutableStateOf(com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)) }
         var query by remember { mutableStateOf("") }
         val filtered = audit.filter { query.isBlank() || it.contains(query, ignoreCase = true) }
         if (audit.isNotEmpty()) {
@@ -955,13 +955,24 @@ fun RecoveryScreen(onBack: () -> Unit, onOpenSelfCheck: () -> Unit = {}) {
                     Row(Modifier.fillMaxWidth()) {
                         Text("运行审计", fontSize = 14.sp, modifier = Modifier.weight(1f))
                         TextButton(onClick = {
-                            audit = com.wangzan101.mika.task.RecoveryAudit.recent(context)
+                            audit = com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)
                         }) { Text("刷新", fontSize = 12.sp) }
                         TextButton(onClick = {
                             val clip = context.getSystemService(android.content.ClipboardManager::class.java)
                             clip?.setPrimaryClip(android.content.ClipData.newPlainText("audit", audit.joinToString("\n")))
                             Toast.makeText(context, "审计已复制", Toast.LENGTH_SHORT).show()
                         }) { Text("导出", fontSize = 12.sp) }
+                    }
+                    Row(Modifier.fillMaxWidth()) {
+                        TextButton(onClick = {
+                            val out = com.wangzan101.mika.task.RecoveryAudit.exportToFile(context)
+                            Toast.makeText(context, out?.let { "审计已导出：${it.absolutePath}" } ?: "导出失败", Toast.LENGTH_LONG).show()
+                        }) { Text("导出文件", fontSize = 12.sp) }
+                        TextButton(onClick = {
+                            com.wangzan101.mika.task.RecoveryAudit.clear(context)
+                            audit = com.wangzan101.mika.task.RecoveryAudit.recent(context, 50)
+                            Toast.makeText(context, "审计已清空", Toast.LENGTH_SHORT).show()
+                        }) { Text("清空", fontSize = 12.sp) }
                     }
                     OutlinedTextField(
                         value = query,
