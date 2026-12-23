@@ -809,9 +809,9 @@ onClick = onOpenReminderVoice,
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text("条目：${preview.count}，加密：${preview.cipher}，未变：${preview.unchanged}")
-                        if (preview.added.isNotEmpty()) Text("备份新增：\n" + preview.added.take(20).joinToString("\n"))
-                        if (preview.missing.isNotEmpty()) Text("备份缺失：\n" + preview.missing.take(20).joinToString("\n"))
-                        if (preview.changed.isNotEmpty()) Text("将覆盖修改：\n" + preview.changed.take(20).joinToString("\n"))
+                        if (preview.added.isNotEmpty()) Text("备份新增（${preview.added.size}）：\n" + preview.added.take(20).joinToString("\n") + if (preview.added.size > 20) "\n… 还有 ${preview.added.size - 20} 项" else "")
+                        if (preview.missing.isNotEmpty()) Text("备份缺失（${preview.missing.size}）：\n" + preview.missing.take(20).joinToString("\n") + if (preview.missing.size > 20) "\n… 还有 ${preview.missing.size - 20} 项" else "")
+                        if (preview.changed.isNotEmpty()) Text("将覆盖修改（${preview.changed.size}）：\n" + preview.changed.take(20).joinToString("\n") + if (preview.changed.size > 20) "\n… 还有 ${preview.changed.size - 20} 项" else "")
                         if (preview.added.isEmpty() && preview.missing.isEmpty() && preview.changed.isEmpty()) {
                             Text("当前线上内容与备份一致。")
                         }
@@ -1164,4 +1164,3 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         }
     }
 }
-
