@@ -908,35 +908,33 @@ private fun PresetSettingsContent(
 ) {
     LaunchedEffect(Unit) { onRefreshPresets() }
     PageScaffold("预设与创造模式", onBack) {
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
-            GroupLabel("Creator mode")
-            GroupCard {
-                ListRow(
-                    MikaIcons.Spark, "Creator mode", "开启后新消息会自动带上创造模式意图",
-                    first = true, onClick = { onCreatorMode(!creatorMode) },
-                ) {
-                    RowValue(if (creatorMode) "已开启" else "已关闭")
-                    RowChevron()
-                }
+        GroupLabel("Creator mode")
+        GroupCard {
+            ListRow(
+                MikaIcons.Spark, "Creator mode", "开启后新消息会自动带上创造模式意图",
+                first = true, onClick = { onCreatorMode(!creatorMode) },
+            ) {
+                RowValue(if (creatorMode) "已开启" else "已关闭")
+                RowChevron()
             }
-            GroupLabel("预设")
-            GroupCard {
-                if (presets.isEmpty()) {
-                    Text("暂无预设；可在 Creator mode 中登记。", Modifier.padding(16.dp))
-                }
-                presets.forEachIndexed { index, preset ->
-                    val links = buildList {
-                        if (preset.linkedWorkflows.isNotEmpty()) add("Workflow: " + preset.linkedWorkflows.joinToString(", "))
-                        if (preset.linkedPlugins.isNotEmpty()) add("插件: " + preset.linkedPlugins.joinToString(", "))
-                    }.joinToString(" · ")
-                    ListRow(
-                        MikaIcons.Star, preset.name, links.ifBlank { null },
-                        first = index == 0,
-                        onClick = { onSelectPreset(if (selectedPreset == preset.id) null else preset.id) },
-                    ) {
-                        if (selectedPreset == preset.id) RowValue("当前")
-                        MikaSwitch(preset.enabled, { onSetPresetEnabled(preset.id, it) })
-                    }
+        }
+        GroupLabel("预设")
+        GroupCard {
+            if (presets.isEmpty()) {
+                Text("暂无预设；可在 Creator mode 中登记。", Modifier.padding(16.dp))
+            }
+            presets.forEachIndexed { index, preset ->
+                val links = buildList {
+                    if (preset.linkedWorkflows.isNotEmpty()) add("Workflow: " + preset.linkedWorkflows.joinToString(", "))
+                    if (preset.linkedPlugins.isNotEmpty()) add("插件: " + preset.linkedPlugins.joinToString(", "))
+                }.joinToString(" · ")
+                ListRow(
+                    MikaIcons.Star, preset.name, links.ifBlank { null },
+                    first = index == 0,
+                    onClick = { onSelectPreset(if (selectedPreset == preset.id) null else preset.id) },
+                ) {
+                    if (selectedPreset == preset.id) RowValue("当前")
+                    MikaSwitch(preset.enabled, { onSetPresetEnabled(preset.id, it) })
                 }
             }
         }
