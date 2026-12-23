@@ -186,33 +186,21 @@
     <string name="plans_last_none">아직 없음</string>
     <plurals name="plans_last_acked">
 
-        <item quantity="zero">%1$s 확인됨(%2$d회)</item>
 
-        <item quantity="one">%1$s 확인됨(%2$d회)</item>
 
-        <item quantity="two">%1$s 확인됨(%2$d회)</item>
 
-        <item quantity="few">%1$s 확인됨(%2$d회)</item>
 
-        <item quantity="many">%1$s 확인됨(%2$d회)</item>
 
         <item quantity="other">%1$s 확인됨(%2$d회)</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
-        <item quantity="zero">%1$s 미확인(%2$d회)</item>
 
-        <item quantity="one">%1$s 미확인(%2$d회)</item>
 
-        <item quantity="two">%1$s 미확인(%2$d회)</item>
 
-        <item quantity="few">%1$s 미확인(%2$d회)</item>
 
-        <item quantity="many">%1$s 미확인(%2$d회)</item>
 
         <item quantity="other">%1$s 미확인(%2$d회)</item>
-
     </plurals>
     <string name="plans_preview_reminder">알림 시험 실행</string>
     <string name="plans_ack_unlock_title">잠금 해제를 확인으로 처리</string>
@@ -227,51 +215,33 @@
     <string name="plans_seconds">%1$d초</string>
     <plurals name="plans_rounds">
 
-        <item quantity="zero">%1$d회</item>
 
-        <item quantity="one">%1$d회</item>
 
-        <item quantity="two">%1$d회</item>
 
-        <item quantity="few">%1$d회</item>
 
-        <item quantity="many">%1$d회</item>
 
         <item quantity="other">%1$d회</item>
-
     </plurals>
     <string name="plans_followup_off">추가 없음</string>
     <string name="plans_minutes">%1$d분</string>
     <string name="plans_history_title">알림 기록</string>
     <plurals name="plans_history_acked">
 
-        <item quantity="zero">확인함(%1$d회)</item>
 
-        <item quantity="one">확인함(%1$d회)</item>
 
-        <item quantity="two">확인함(%1$d회)</item>
 
-        <item quantity="few">확인함(%1$d회)</item>
 
-        <item quantity="many">확인함(%1$d회)</item>
 
         <item quantity="other">확인함(%1$d회)</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
-        <item quantity="zero">확인 안 함(%1$d회)</item>
 
-        <item quantity="one">확인 안 함(%1$d회)</item>
 
-        <item quantity="two">확인 안 함(%1$d회)</item>
 
-        <item quantity="few">확인 안 함(%1$d회)</item>
 
-        <item quantity="many">확인 안 함(%1$d회)</item>
 
         <item quantity="other">확인 안 함(%1$d회)</item>
-
     </plurals>
     <string name="settings_diagnostics">진단 로그</string>
     <string name="macro_title">직접 녹화</string>
@@ -289,18 +259,12 @@
     <string name="macro_empty">기록된 동작이 없습니다</string>
     <plurals name="macro_saved_ok">
 
-        <item quantity="zero">%1$d단계 저장됨</item>
 
-        <item quantity="one">%1$d단계 저장됨</item>
 
-        <item quantity="two">%1$d단계 저장됨</item>
 
-        <item quantity="few">%1$d단계 저장됨</item>
 
-        <item quantity="many">%1$d단계 저장됨</item>
 
         <item quantity="other">%1$d단계 저장됨</item>
-
     </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>

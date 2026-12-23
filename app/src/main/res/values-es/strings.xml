@@ -186,33 +186,25 @@
     <string name="plans_last_none">Aún no se activó</string>
     <plurals name="plans_last_acked">
 
-        <item quantity="zero">Confirmado %1$s (%2$d rondas)</item>
 
         <item quantity="one">Confirmado %1$s (%2$d rondas)</item>
 
-        <item quantity="two">Confirmado %1$s (%2$d rondas)</item>
 
-        <item quantity="few">Confirmado %1$s (%2$d rondas)</item>
 
         <item quantity="many">Confirmado %1$s (%2$d rondas)</item>
 
         <item quantity="other">Confirmado %1$s (%2$d rondas)</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
-        <item quantity="zero">Sin confirmar %1$s (%2$d rondas)</item>
 
         <item quantity="one">Sin confirmar %1$s (%2$d rondas)</item>
 
-        <item quantity="two">Sin confirmar %1$s (%2$d rondas)</item>
 
-        <item quantity="few">Sin confirmar %1$s (%2$d rondas)</item>
 
         <item quantity="many">Sin confirmar %1$s (%2$d rondas)</item>
 
         <item quantity="other">Sin confirmar %1$s (%2$d rondas)</item>
-
     </plurals>
     <string name="plans_preview_reminder">Probar recordatorio</string>
     <string name="plans_ack_unlock_title">Desbloquear cuenta como confirmado</string>
@@ -227,51 +219,39 @@
     <string name="plans_seconds">%1$d s</string>
     <plurals name="plans_rounds">
 
-        <item quantity="zero">%1$d veces</item>
 
         <item quantity="one">%1$d veces</item>
 
-        <item quantity="two">%1$d veces</item>
 
-        <item quantity="few">%1$d veces</item>
 
         <item quantity="many">%1$d veces</item>
 
         <item quantity="other">%1$d veces</item>
-
     </plurals>
     <string name="plans_followup_off">Sin repeticion</string>
     <string name="plans_minutes">%1$d min</string>
     <string name="plans_history_title">Historial</string>
     <plurals name="plans_history_acked">
 
-        <item quantity="zero">Confirmado (%1$d)</item>
 
         <item quantity="one">Confirmado (%1$d)</item>
 
-        <item quantity="two">Confirmado (%1$d)</item>
 
-        <item quantity="few">Confirmado (%1$d)</item>
 
         <item quantity="many">Confirmado (%1$d)</item>
 
         <item quantity="other">Confirmado (%1$d)</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
-        <item quantity="zero">Sin confirmar (%1$d)</item>
 
         <item quantity="one">Sin confirmar (%1$d)</item>
 
-        <item quantity="two">Sin confirmar (%1$d)</item>
 
-        <item quantity="few">Sin confirmar (%1$d)</item>
 
         <item quantity="many">Sin confirmar (%1$d)</item>
 
         <item quantity="other">Sin confirmar (%1$d)</item>
-
     </plurals>
     <string name="settings_diagnostics">Registros de diagnóstico</string>
     <string name="macro_title">Grabar a mano</string>
@@ -289,18 +269,14 @@
     <string name="macro_empty">No se grabó nada</string>
     <plurals name="macro_saved_ok">
 
-        <item quantity="zero">Guardados %1$d pasos</item>
 
         <item quantity="one">Guardados %1$d pasos</item>
 
-        <item quantity="two">Guardados %1$d pasos</item>
 
-        <item quantity="few">Guardados %1$d pasos</item>
 
         <item quantity="many">Guardados %1$d pasos</item>
 
         <item quantity="other">Guardados %1$d pasos</item>
-
     </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>

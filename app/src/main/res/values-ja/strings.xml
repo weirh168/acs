@@ -186,33 +186,21 @@
     <string name="plans_last_none">まだありません</string>
     <plurals name="plans_last_acked">
 
-        <item quantity="zero">%1$s に確認（%2$d 回）</item>
 
-        <item quantity="one">%1$s に確認（%2$d 回）</item>
 
-        <item quantity="two">%1$s に確認（%2$d 回）</item>
 
-        <item quantity="few">%1$s に確認（%2$d 回）</item>
 
-        <item quantity="many">%1$s に確認（%2$d 回）</item>
 
         <item quantity="other">%1$s に確認（%2$d 回）</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
-        <item quantity="zero">%1$s は未確認（%2$d 回）</item>
 
-        <item quantity="one">%1$s は未確認（%2$d 回）</item>
 
-        <item quantity="two">%1$s は未確認（%2$d 回）</item>
 
-        <item quantity="few">%1$s は未確認（%2$d 回）</item>
 
-        <item quantity="many">%1$s は未確認（%2$d 回）</item>
 
         <item quantity="other">%1$s は未確認（%2$d 回）</item>
-
     </plurals>
     <string name="plans_preview_reminder">リマインダーを試走</string>
     <string name="plans_ack_unlock_title">ロック解除で確認扱い</string>
@@ -227,51 +215,33 @@
     <string name="plans_seconds">%1$d 秒</string>
     <plurals name="plans_rounds">
 
-        <item quantity="zero">%1$d 回</item>
 
-        <item quantity="one">%1$d 回</item>
 
-        <item quantity="two">%1$d 回</item>
 
-        <item quantity="few">%1$d 回</item>
 
-        <item quantity="many">%1$d 回</item>
 
         <item quantity="other">%1$d 回</item>
-
     </plurals>
     <string name="plans_followup_off">追加なし</string>
     <string name="plans_minutes">%1$d 分</string>
     <string name="plans_history_title">リマインダー履歴</string>
     <plurals name="plans_history_acked">
 
-        <item quantity="zero">確認済み（%1$d 回）</item>
 
-        <item quantity="one">確認済み（%1$d 回）</item>
 
-        <item quantity="two">確認済み（%1$d 回）</item>
 
-        <item quantity="few">確認済み（%1$d 回）</item>
 
-        <item quantity="many">確認済み（%1$d 回）</item>
 
         <item quantity="other">確認済み（%1$d 回）</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
-        <item quantity="zero">未確認（%1$d 回）</item>
 
-        <item quantity="one">未確認（%1$d 回）</item>
 
-        <item quantity="two">未確認（%1$d 回）</item>
 
-        <item quantity="few">未確認（%1$d 回）</item>
 
-        <item quantity="many">未確認（%1$d 回）</item>
 
         <item quantity="other">未確認（%1$d 回）</item>
-
     </plurals>
     <string name="settings_diagnostics">診断ログ</string>
     <string name="macro_title">手動で記録</string>
@@ -289,18 +259,12 @@
     <string name="macro_empty">操作が記録されませんでした</string>
     <plurals name="macro_saved_ok">
 
-        <item quantity="zero">%1$d 手順を保存しました</item>
 
-        <item quantity="one">%1$d 手順を保存しました</item>
 
-        <item quantity="two">%1$d 手順を保存しました</item>
 
-        <item quantity="few">%1$d 手順を保存しました</item>
 
-        <item quantity="many">%1$d 手順を保存しました</item>
 
         <item quantity="other">%1$d 手順を保存しました</item>
-
     </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>

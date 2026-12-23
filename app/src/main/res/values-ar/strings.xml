@@ -197,7 +197,6 @@
         <item quantity="many">تم التأكيد %1$s (%2$d جولات)</item>
 
         <item quantity="other">تم التأكيد %1$s (%2$d جولات)</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
@@ -212,7 +211,6 @@
         <item quantity="many">لم يتم التأكيد %1$s (%2$d جولات)</item>
 
         <item quantity="other">لم يتم التأكيد %1$s (%2$d جولات)</item>
-
     </plurals>
     <string name="plans_preview_reminder">تجربة التذكير</string>
     <string name="plans_ack_unlock_title">فتح القفل يعني التأكيد</string>
@@ -238,7 +236,6 @@
         <item quantity="many">%1$d مرات</item>
 
         <item quantity="other">%1$d مرات</item>
-
     </plurals>
     <string name="plans_followup_off">مواءمة</string>
     <string name="plans_minutes">%1$d دقيقة</string>
@@ -256,7 +253,6 @@
         <item quantity="many">مؤكد (%1$d)</item>
 
         <item quantity="other">مؤكد (%1$d)</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
@@ -271,7 +267,6 @@
         <item quantity="many">غير مؤكد (%1$d)</item>
 
         <item quantity="other">غير مؤكد (%1$d)</item>
-
     </plurals>
     <string name="settings_diagnostics">سجلات التشخيص</string>
     <string name="macro_title">تسجيل يدوي</string>
@@ -300,7 +295,6 @@
         <item quantity="many">حُفظ %1$d خطوات</item>
 
         <item quantity="other">حُفظ %1$d خطوات</item>
-
     </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>

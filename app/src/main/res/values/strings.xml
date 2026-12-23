@@ -220,7 +220,6 @@
         <item quantity="many">Confirmed at %1$s (%2$d rounds)</item>
 
         <item quantity="other">Confirmed at %1$s (%2$d rounds)</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
@@ -235,7 +234,6 @@
         <item quantity="many">Not confirmed at %1$s (%2$d rounds)</item>
 
         <item quantity="other">Not confirmed at %1$s (%2$d rounds)</item>
-
     </plurals>
     <string name="plans_preview_reminder">Preview reminder</string>
     <string name="plans_ack_unlock_title">Unlocking counts as confirmed</string>
@@ -261,7 +259,6 @@
         <item quantity="many">%1$d rounds</item>
 
         <item quantity="other">%1$d rounds</item>
-
     </plurals>
     <string name="plans_followup_off">Off</string>
     <string name="plans_minutes">%1$d min</string>
@@ -279,7 +276,6 @@
         <item quantity="many">Confirmed (%1$d rounds)</item>
 
         <item quantity="other">Confirmed (%1$d rounds)</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
@@ -294,7 +290,6 @@
         <item quantity="many">Not confirmed (%1$d rounds)</item>
 
         <item quantity="other">Not confirmed (%1$d rounds)</item>
-
     </plurals>
     <string name="settings_diagnostics">Diagnostics</string>
     <string name="macro_title">Record by hand</string>
@@ -323,7 +318,6 @@
         <item quantity="many">Saved %1$d steps</item>
 
         <item quantity="other">Saved %1$d steps</item>
-
     </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>

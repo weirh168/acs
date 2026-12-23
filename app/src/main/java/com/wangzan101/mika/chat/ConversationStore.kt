@@ -30,8 +30,8 @@ import java.util.UUID
 class ConversationStore(
     private val dir: File,
     private val clock: () -> Long = System::currentTimeMillis,
-    private val readConversation: (File) -> String = { it.readText() },
     private val fts: ConversationFtsIndex? = null,
+    private val readConversation: (File) -> String = { it.readText() },
 ) {
     constructor(context: Context) : this(File(context.filesDir, "conversations"), fts = ConversationFtsIndex(context))
 

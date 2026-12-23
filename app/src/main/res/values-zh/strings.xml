@@ -202,7 +202,6 @@
         <item quantity="many">上次 %1$s 已确认（%2$d 轮）</item>
 
         <item quantity="other">上次 %1$s 已确认（%2$d 轮）</item>
-
     </plurals>
     <plurals name="plans_last_unacked">
 
@@ -217,7 +216,6 @@
         <item quantity="many">上次 %1$s 未确认（%2$d 轮）</item>
 
         <item quantity="other">上次 %1$s 未确认（%2$d 轮）</item>
-
     </plurals>
     <string name="plans_preview_reminder">试跑提醒</string>
     <string name="plans_ack_unlock_title">解锁就算已收到</string>
@@ -243,7 +241,6 @@
         <item quantity="many">%1$d 轮</item>
 
         <item quantity="other">%1$d 轮</item>
-
     </plurals>
     <string name="plans_followup_off">不补响</string>
     <string name="plans_minutes">%1$d 分钟</string>
@@ -261,7 +258,6 @@
         <item quantity="many">已确认（%1$d 轮）</item>
 
         <item quantity="other">已确认（%1$d 轮）</item>
-
     </plurals>
     <plurals name="plans_history_unacked">
 
@@ -276,7 +272,6 @@
         <item quantity="many">未确认（%1$d 轮）</item>
 
         <item quantity="other">未确认（%1$d 轮）</item>
-
     </plurals>
     <string name="settings_diagnostics">诊断日志</string>
     <string name="macro_title">手动录制</string>
@@ -305,7 +300,6 @@
         <item quantity="many">已记住 %1$d 步</item>
 
         <item quantity="other">已记住 %1$d 步</item>
-
     </plurals>
     <string name="calls_notice_title">现在不会自动接听</string>
     <string name="calls_guard_companion">伴侣权限被系统收回，电话接不了</string>
