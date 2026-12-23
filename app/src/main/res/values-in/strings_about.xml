@@ -47,7 +47,6 @@
     <string name="about_update_title">Versi baru %1$s</string>
     <string name="about_current">Saat ini %1$s</string>
     <string name="about_released_on">" · dirilis %1$s"</string>
-    <string name="about_released_under">Dirilis di bawah %1$s</string>
     <string name="issue_body">- Perangkat: %1$s\n- Versi Android: %2$s (SDK %3$d)\n- Versi ACS: %4$s (build %5$s)\n\n### Apa yang salah\n\n\n### Langkah yang Anda lakukan\n\n\n### Yang Anda harapkan\n\n\n### Diagnostik\n(Opsional) Di ACS, buka Tentang › Kirim masukan › Salin diagnostik, lalu tempel di sini\n\n</string>
     <string name="licenses_third_party">Komponen pihak ketiga · %1$d</string>
     <string name="licenses_footer">Teks lisensi lengkap dan pemberitahuan hak cipta ada di LICENSE dan folder licenses/ (termasuk THIRD_PARTY_NOTICES.md) pada repositori kode sumber.</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">Bagikan</string>
     <string name="diagnostics_copied">Disalin</string>
     <string name="diagnostics_loading">Mengumpulkan…</string>
-    <string name="about_auto_update">Pembaruan otomatis</string>
-    <string name="about_auto_update_detail">Unduh versi baru di latar belakang hanya melalui Wi-Fi dan minta konfirmasi sebelum memasang</string>
     <string name="about_auto_update_disable">Matikan pembaruan otomatis</string>
     <string name="about_auto_update_ready">ACS %1$s telah diunduh</string>
     <string name="about_auto_update_confirm_title">Versi baru ACS siap</string>

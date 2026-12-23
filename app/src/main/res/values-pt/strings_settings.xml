@@ -5,7 +5,6 @@
     <string name="language_title">Idioma</string>
     <string name="language_system">Seguir o sistema</string>
     <string name="language_system_detail">Usa o idioma do sistema se o ACS o tiver; caso contrário, inglês</string>
-    <string name="settings_basic">Frequentes</string>
     <string name="settings_language_appearance">Idioma e aparência</string>
     <string name="settings_model">Modelo</string>
     <string name="settings_model_sub">Modelos, provedores e uso de tokens</string>
@@ -46,17 +45,14 @@
     <string name="sandbox_ready">Pronto</string>
     <string name="sandbox_preparing">Preparando</string>
     <string name="sandbox_not_prepared">Não configurado</string>
-    <string name="settings_all_ready_detail">Modelo configurado · Controle do celular pronto</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Serviço de acessibilidade</string>
     <string name="settings_a11y_sub">Lê e controla a tela virtual do ACS</string>
-    <string name="settings_notif_progress_sub">Andamento e alertas de “Precisa de você”</string>
     <string name="settings_system_version">Versão do sistema</string>
     <string name="settings_android_focus">Android %1$s · No Android 12–13, o trabalho em segundo plano pode tirar o foco da sua tela; recomendado Android 14 ou superior</string>
     <string name="settings_android">Android %1$s</string>
     <string name="settings_meets">Compatível</string>
     <string name="settings_notif_master">Todas as notificações</string>
-    <string name="settings_allowed">Permitidas</string>
     <string name="settings_task_notifs">Notificações de tarefas</string>
     <string name="settings_keep_on">Manter a tela ligada</string>
     <string name="settings_keep_on_sub">A tela fica ligada enquanto uma tarefa roda (escurece como sempre quando você não está usando) e depois volta ao normal</string>
@@ -106,7 +102,6 @@
     <string name="routes_clear_title">Limpar todos os roteiros salvos?</string>
     <string name="routes_clear_body">Depois de limpar, o ACS voltará a resolver tudo passo a passo da próxima vez. As outras configurações não são afetadas.</string>
     <string name="clear">Limpar</string>
-    <string name="sandbox_proxy_off">%1$s · usado quando o acesso à rede for ativado</string>
     <string name="net_proxy">Proxy de rede</string>
     <string name="net_proxy_row_sub">Para chamadas de modelo, atualizações, navegador integrado e comandos</string>
     <string name="net_proxy_hint">Usado nas chamadas de modelo do ACS (chat, listas de modelos, login com conta), nos downloads de atualização dentro do app, no navegador integrado e nos comandos de Arquivos e ambiente de computação enquanto o acesso à rede estiver ativado lá. Endereços deste celular ou da sua rede local (localhost, 192.168.x.x, 10.x.x.x, nomes terminados em .local) sempre se conectam direto, então modelos locais continuam funcionando. Pode incluir usuário:senha@, que fica criptografado neste celular. Deixe vazio para conexão direta.</string>
@@ -116,8 +111,6 @@
     <string name="net_proxy_browser_socks_auth">O navegador integrado não consegue usar um proxy SOCKS que exige usuário e senha, então se conecta direto.</string>
     <string name="net_proxy_unreachable">Não foi possível conectar ao proxy de rede, ou ele não repassou a solicitação. Verifique se o proxy está ativo e se o endereço em Configurações › Proxy de rede está certo.</string>
     <string name="net_proxy_auth_failed">O proxy de rede recusou o usuário ou a senha. Confira em Configurações › Proxy de rede.</string>
-    <string name="sandbox_proxy_sub">Não definido: os comandos se conectam direto. Altere em Configurações › Proxy de rede</string>
-    <string name="sandbox_proxy_on">%1$s · altere em Configurações › Proxy de rede</string>
     <string name="sandbox_usage">Espaço usado</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Ambiente de execução</string>
@@ -189,7 +182,6 @@
     <string name="mcp_servers_transport_stdio">Processo local</string>
     <string name="mcp_servers_command">Comando (executável e argumentos)</string>
     <string name="mcp_servers_stdio_help">Executa dentro do sandbox Linux. Instale o servidor lá primeiro.</string>
-    <string name="mcp_servers_legacy_sse">Usar transporte HTTP+SSE antigo (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">Usar login OAuth 2.1</string>
     <string name="mcp_servers_sign_in">Entrar</string>
     <string name="mcp_servers_signing_in">Aguardando login no navegador…</string>
@@ -223,7 +215,6 @@
     <string name="settings_scheduled_quiet_start">Hora de início</string>
     <string name="settings_scheduled_quiet_end">Hora de término</string>
     <string name="settings_scheduled_quiet_equal">Escolha horários de início e término diferentes para silenciar as notificações.</string>
-    <string name="routes_row_sub">%1$d passos · %2$d sucessos · %3$d falhas</string>
     <string name="routes_title">Rotas</string>
     <string name="routes_disable">Desativar</string>
     <string name="routes_enable">Ativar</string>
@@ -231,5 +222,4 @@
     <string name="routes_disabled">desativada</string>
     <string name="routes_miss_reason">última falha: %1$s</string>
     <string name="routes_export">Exportar YAML</string>
-    <string name="routes_last_miss">última falha no passo %1$d</string>
 </resources>

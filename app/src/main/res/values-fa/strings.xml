@@ -35,7 +35,6 @@
     <string name="ok_got_it">متوجه شدم</string>
     <string name="cancel">انصراف</string>
     <string name="model_reasoning_title">میزان تفکر · %1$s</string>
-    <string name="model_reasoning_value">میزان تفکر: %1$s</string>
     <string name="model_reasoning_note">تفکر بیشتر ممکن است به انجام کارهای دشوار کمک کند، اما زمان و توکن بیشتری مصرف کند. در حالت پیش‌فرض، ارائه‌دهنده تصمیم می‌گیرد.</string>
     <string name="model_reasoning_unknown">این ارائه‌دهنده سطح‌های موجود را اعلام نکرده است. انتخاب سطح پشتیبانی‌نشده ممکن است باعث شکست کارها شود؛ در این صورت «پیش‌فرض» را انتخاب کنید.</string>
     <string name="model_reasoning_unavailable">ارائه‌دهنده دیگر سطح ذخیره‌شده را اعلام نمی‌کند. «پیش‌فرض» یا سطح دیگری انتخاب کنید.</string>
@@ -160,11 +159,9 @@
     <string name="wechat_qr_copy">کپی محتوا</string>
     <string name="wechat_qr_copied">محتوای QR کپی شد</string>
     <string name="wechat_call_video">پاسخ به تماس تصویری</string>
-    <string name="wechat_call_video_sub">در حالت خاموش، تماس تصویری عادی زنگ می‌خورد</string>
     <string name="wechat_call_camera_off">خاموش کردن دوربین هنگام پاسخ</string>
     <string name="wechat_call_camera_off_sub">فقط صدا؛ تصویری ارسال نمی‌شود</string>
     <string name="wechat_call_video_sub2">در حالت خاموش تماس تصویری قطع می‌شود و پیام مشغولم، پیام بگذارید ارسال می‌شود</string>
-    <string name="wechat_call_video_reply">مشغولم، پیام بگذارید</string>
     <string name="wx_last_ok">پاسخ داده شد</string>
     <string name="wx_msg_answer_unconfirmed">دکمه پاسخ زده شد اما تماس شروع نشد: احتمالاً WeChat تغییر کرده. یک‌بار دستی پاسخ دهید تا دفعه بعد همان نقطه استفاده شود.</string>
     <string name="wx_msg_unknown">پاسخ ناموفق (%1$s). در تنظیمات › WeChat اتصال و دسترسی‌ها را بررسی کنید.</string>
@@ -191,11 +188,9 @@
     <string name="plans_last_acked">تأیید شد %1$s (%2$d دور)</string>
     <string name="plans_last_unacked">تأیید نشد %1$s (%2$d دور)</string>
     <string name="plans_preview_reminder">آزمایش یادآور</string>
-    <string name="plans_preview_reminder_sub">اجرای واقعی زنجیره: زنگ، خواندن، اعلان (حدود ۲۰ ثانیه)</string>
     <string name="plans_ack_unlock_title">باز کردن قفل یعنی تأیید</string>
     <string name="plans_ack_unlock_sub">هنگام زنگ زدن قفل را باز کنید تا تکرار متوقف شود</string>
     <string name="plans_followup_title">یادآوری دوباره در صورت تأیید نشدن</string>
-    <string name="plans_followup_sub">اگر تأیید نشد، ۱۰ دقیقه بعد یک بار دیگر زنگ می‌زند</string>
     <string name="plans_skip_next">رد کردن نوبت بعد</string>
     <string name="plans_skip_done">نوبت بعدی به %1$s منتقل شد</string>
     <string name="plans_skip_once_off">یادآور یک‌باره رد و غیرفعال شد</string>
@@ -250,7 +245,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

@@ -34,7 +34,6 @@
     <string name="ok_got_it">حسنًا</string>
     <string name="cancel">إلغاء</string>
     <string name="model_reasoning_title">مستوى التفكير · %1$s</string>
-    <string name="model_reasoning_value">مستوى التفكير: %1$s</string>
     <string name="model_reasoning_note">قد يساعد رفع مستوى التفكير في المهام الصعبة، لكنه قد يستغرق وقتاً أطول ويستخدم رموزاً أكثر. يتيح الخيار الافتراضي لموفر الخدمة تحديد المستوى.</string>
     <string name="model_reasoning_unknown">لم يحدد موفر الخدمة المستويات المتاحة. قد يؤدي اختيار مستوى غير مدعوم إلى فشل المهام؛ اختر «افتراضي» إذا حدث ذلك.</string>
     <string name="model_reasoning_unavailable">لم يعد موفر الخدمة يعرض المستوى المحفوظ. اختر «افتراضي» أو مستوى آخر.</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">نسخ المحتوى</string>
     <string name="wechat_qr_copied">تم نسخ محتوى QR</string>
     <string name="wechat_call_video">الرد على مكالمات الفيديو</string>
-    <string name="wechat_call_video_sub">عند الإيقاف ترن مكالمات الفيديو كالمعتاد</string>
     <string name="wechat_call_camera_off">إيقاف الكاميرا عند الرد</string>
     <string name="wechat_call_camera_off_sub">صوت فقط، لا يرى المتصل صورة</string>
     <string name="wechat_call_video_sub2">عند الإيقاف يتم إنهاء مكالمات الفيديو والرد بجملة مشغول، اترك رسالة</string>
-    <string name="wechat_call_video_reply">مشغول، اترك رسالة</string>
     <string name="wx_last_ok">تم الرد</string>
     <string name="wx_msg_answer_unconfirmed">تم الضغط على الرد لكن المكالمة لم تبدأ: قد تغيّرت واجهة WeChat. اقبل يدويًا مرة وسيُستخدم ذلك الموضع لاحقًا.</string>
     <string name="wx_msg_unknown">فشل الرد (%1$s). تحقق من الربط والأذونات في الإعدادات › WeChat.</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">تم التأكيد %1$s (%2$d جولات)</string>
     <string name="plans_last_unacked">لم يتم التأكيد %1$s (%2$d جولات)</string>
     <string name="plans_preview_reminder">تجربة التذكير</string>
-    <string name="plans_preview_reminder_sub">تشغيل السلسلة فعليًا: نغمة، قراءة، إشعار (٢٠ ثانية)</string>
     <string name="plans_ack_unlock_title">فتح القفل يعني التأكيد</string>
     <string name="plans_ack_unlock_sub">افتح قفل الهاتف أثناء الرنين لإيقاف التكرار</string>
     <string name="plans_followup_title">إعادة التذكير عند عدم التأكيد</string>
-    <string name="plans_followup_sub">يرن مرة أخرى بعد ١٠ دقائق إن لم يجرِ التأكيد</string>
     <string name="plans_skip_next">تخطي المرة القادمة</string>
     <string name="plans_skip_done">نُقل الموعد إلى %1$s</string>
     <string name="plans_skip_once_off">تم تخطي التذكير لمرة واحدة وتعطيله</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

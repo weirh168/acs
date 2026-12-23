@@ -3,7 +3,6 @@
     <string name="lt_title">ترجمة فورية</string>
     <string name="lt_state_running">جارٍ الترجمة</string>
     <string name="lt_state_reconnecting">الشبكة غير مستقرة، إعادة الاتصال</string>
-    <string name="lt_state_connecting">جارٍ الاتصال…</string>
     <string name="lt_state_failed">فشل الاتصال السابق</string>
     <string name="lt_state_nokey">لا يوجد مفتاح API</string>
     <string name="lt_state_ready">جاهز</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">ترجمة عائمة (فيديو، اجتماعات)</string>
     <string name="lt_overlay_hint">تظهر الترجمة فوق أي تطبيق ولا تشغل مساحة؛ وهي صامتة حتى لا تزاحم صوت الفيديو.</string>
     <string name="lt_usage">%1$d دقيقة حتى الآن · تُحسب بحسب مدة الصوت</string>
-    <string name="lt_quick_hint">افتح وتحدث</string>
     <string name="lt_credentials">مفتاح API</string>
     <string name="lt_key_placeholder">sk-… (منطقة بكين)</string>
     <string name="lt_key_footer">يُحفظ في مخزن مفاتيح النظام بالحماية نفسها المطبقة على مفتاح النموذج الرئيسي. يُرسل الصوت إلى السحابة للترجمة ولا يُحتفظ به.</string>
     <string name="lt_cosy_note">يعيد الصوت اللهجي تركيب كل سطر عبر CosyVoice: يبدأ الصوت بعد نحو 0.4 ثانية من الترجمة ثم يتدفق.</string>
 
-    <string name="lb_tagline">شاشة واحدة، اتجاهان</string>
-    <string name="lb_sub">ارفع الهاتف ليقرأ الطرف الآخر</string>
     <string name="lb_speak_prompt">تحدث وسأترجم للطرف الآخر</string>
     <string name="lb_hold_hint">ضع الهاتف على الطاولة وتحدث بشكل طبيعي</string>
     <string name="lb_speaker_n">المتحدث %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">مقفل · اضغط مطولًا على الحافة اليسرى للفتح</string>
     <string name="lt_overlay_lock">قفل وتمرير اللمسات</string>
     <string name="lt_overlay_lock_hint">عند القفل لا تستقبل الترجمة اللمس، فتعمل الأزرار تحتها.</string>
-    <string name="lo_tap_hint">اضغط للطي · اضغط مرتين للخروج</string>
     <string name="lt_record_title">سجل المحادثة</string>
     <string name="lt_record_count">%1$d سطرًا</string>
     <string name="lt_record_hint">يُسجّل تلقائيًا أثناء الترجمة. تحدث أولًا ثم رتّب لاحقًا.</string>

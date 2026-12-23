@@ -5,7 +5,6 @@
     <string name="language_title">Язык</string>
     <string name="language_system">Как в системе</string>
     <string name="language_system_detail">Используется язык системы, если ACS его знает, иначе английский</string>
-    <string name="settings_basic">Основные</string>
     <string name="settings_language_appearance">Язык и оформление</string>
     <string name="settings_model">Модель</string>
     <string name="settings_model_sub">Модели, провайдеры и расход токенов</string>
@@ -48,17 +47,14 @@
     <string name="sandbox_ready">Готово</string>
     <string name="sandbox_preparing">Подготовка</string>
     <string name="sandbox_not_prepared">Не настроено</string>
-    <string name="settings_all_ready_detail">Модель настроена · Управление телефоном готово</string>
     <string name="settings_status">Состояние</string>
     <string name="settings_a11y">Служба специальных возможностей</string>
     <string name="settings_a11y_sub">Читает виртуальный экран ACS и управляет им</string>
-    <string name="settings_notif_progress_sub">Ход задач и сообщения «Нужны вы»</string>
     <string name="settings_system_version">Версия системы</string>
     <string name="settings_android_focus">Android %1$s · В Android 12–13 фоновая работа может отнимать фокус у вашего экрана; рекомендуется Android 14 и новее</string>
     <string name="settings_android">Android %1$s</string>
     <string name="settings_meets">Поддерживается</string>
     <string name="settings_notif_master">Все уведомления</string>
-    <string name="settings_allowed">Разрешено</string>
     <string name="settings_task_notifs">Уведомления о задачах</string>
     <string name="settings_keep_on">Не выключать экран</string>
     <string name="settings_keep_on_sub">Пока выполняется задача, экран не гаснет (без действий он, как обычно, затемняется), а потом всё возвращается как было</string>
@@ -110,7 +106,6 @@
     <string name="routes_clear_title">Очистить все сохранённые маршруты?</string>
     <string name="routes_clear_body">После очистки ACS в следующий раз снова будет разбираться шаг за шагом. Остальные настройки не затрагиваются.</string>
     <string name="clear">Очистить</string>
-    <string name="sandbox_proxy_off">%1$s · используется, когда включён доступ к сети</string>
     <string name="net_proxy">Сетевой прокси</string>
     <string name="net_proxy_row_sub">Для обращений к моделям, обновлений, встроенного браузера и команд</string>
     <string name="net_proxy_hint">Используется для обращений ACS к моделям (чат, списки моделей, вход через аккаунт), загрузки обновлений в приложении, встроенного браузера и команд в разделе «Файлы и среда вычислений», пока там включён доступ к сети. Адреса этого телефона и локальной сети (localhost, 192.168.x.x, 10.x.x.x, имена на .local) всегда подключаются напрямую, так что локальные модели продолжают работать. Может содержать user:password@ — хранится на этом телефоне в зашифрованном виде. Оставьте пустым для прямого подключения.</string>
@@ -120,8 +115,6 @@
     <string name="net_proxy_browser_socks_auth">Встроенный браузер не может использовать SOCKS-прокси с именем пользователя и паролем, поэтому подключается напрямую.</string>
     <string name="net_proxy_unreachable">Не удалось подключиться к сетевому прокси, или он не передал запрос дальше. Проверьте, что прокси запущен и адрес в «Настройки › Сетевой прокси» указан верно.</string>
     <string name="net_proxy_auth_failed">Сетевой прокси отклонил имя пользователя или пароль. Проверьте их в «Настройки › Сетевой прокси».</string>
-    <string name="sandbox_proxy_sub">Не задан: команды подключаются напрямую. Изменить можно в «Настройки › Сетевой прокси»</string>
-    <string name="sandbox_proxy_on">%1$s · изменить можно в «Настройки › Сетевой прокси»</string>
     <string name="sandbox_usage">Занятое место</string>
     <string name="sandbox_usage_total">Всего</string>
     <string name="sandbox_usage_runtime">Среда выполнения</string>
@@ -193,7 +186,6 @@
     <string name="mcp_servers_transport_stdio">Локальный процесс</string>
     <string name="mcp_servers_command">Команда (исполняемый файл и аргументы)</string>
     <string name="mcp_servers_stdio_help">Запускается внутри Linux-песочницы. Сначала установите туда сервер.</string>
-    <string name="mcp_servers_legacy_sse">Использовать старый транспорт HTTP+SSE (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">Использовать вход OAuth 2.1</string>
     <string name="mcp_servers_sign_in">Войти</string>
     <string name="mcp_servers_signing_in">Ожидание входа в браузере…</string>
@@ -228,7 +220,6 @@
     <string name="settings_scheduled_quiet_start">Время начала</string>
     <string name="settings_scheduled_quiet_end">Время окончания</string>
     <string name="settings_scheduled_quiet_equal">Чтобы отключить звук уведомлений, выберите разное время начала и окончания.</string>
-    <string name="routes_row_sub">%1$d шагов · %2$d успехов · %3$d неудач</string>
     <string name="routes_title">Маршруты</string>
     <string name="routes_disable">Выключить</string>
     <string name="routes_enable">Включить</string>
@@ -236,5 +227,4 @@
     <string name="routes_disabled">выкл.</string>
     <string name="routes_miss_reason">последняя неудача: %1$s</string>
     <string name="routes_export">Экспорт YAML</string>
-    <string name="routes_last_miss">последняя неудача на шаге %1$d</string>
 </resources>

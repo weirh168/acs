@@ -5,7 +5,6 @@
     <string name="language_title">اللغة</string>
     <string name="language_system">اتباع لغة النظام</string>
     <string name="language_system_detail">يستخدم لغة النظام إذا كانت ACS تدعمها، وإلا يستخدم الإنجليزية</string>
-    <string name="settings_basic">الشائع</string>
     <string name="settings_language_appearance">اللغة والمظهر</string>
     <string name="settings_model">النموذج</string>
     <string name="settings_model_sub">النماذج ومقدمو الخدمة واستخدام الرموز</string>
@@ -52,17 +51,14 @@
     <string name="sandbox_ready">جاهز</string>
     <string name="sandbox_preparing">جارٍ التحضير</string>
     <string name="sandbox_not_prepared">غير مُعدّ</string>
-    <string name="settings_all_ready_detail">النموذج مُعدّ · التحكم بالهاتف جاهز</string>
     <string name="settings_status">الحالة</string>
     <string name="settings_a11y">خدمة تسهيل الاستخدام</string>
     <string name="settings_a11y_sub">تقرأ ACS شاشتها الافتراضية وتتحكم بها</string>
-    <string name="settings_notif_progress_sub">التقدم وتنبيهات «بحاجة إليك»</string>
     <string name="settings_system_version">إصدار النظام</string>
     <string name="settings_android_focus">Android %1$s · في Android 12–13 قد تسرق المهام في الخلفية التركيز من شاشتك؛ يُوصى بـ Android 14 أو أحدث</string>
     <string name="settings_android">Android %1$s</string>
     <string name="settings_meets">مدعوم</string>
     <string name="settings_notif_master">كل الإشعارات</string>
-    <string name="settings_allowed">مسموح</string>
     <string name="settings_task_notifs">إشعارات المهام</string>
     <string name="settings_keep_on">إبقاء الشاشة قيد التشغيل</string>
     <string name="settings_keep_on_sub">تبقى الشاشة قيد التشغيل أثناء تنفيذ المهمة (وقد تخفت عند عدم استخدامها)، ثم تعود إلى وضعها المعتاد</string>
@@ -118,7 +114,6 @@
     <string name="routes_clear_title">هل تريد مسح كل المسارات المحفوظة؟</string>
     <string name="routes_clear_body">بعد المسح، ستعود ACS في المرة القادمة إلى حل الأمور خطوة بخطوة. لن تتأثر الإعدادات الأخرى.</string>
     <string name="clear">مسح</string>
-    <string name="sandbox_proxy_off">%1$s · يُستخدم مرة واحدة عند تفعيل الوصول إلى الشبكة</string>
     <string name="net_proxy">وكيل الشبكة</string>
     <string name="net_proxy_row_sub">لطلبات النماذج والتحديثات ومتصفح التطبيق والأوامر</string>
     <string name="net_proxy_hint">يُستخدم لطلبات نماذج ACS (المحادثة وقوائم النماذج وتسجيل الدخول إلى الحساب)، وتنزيل تحديثات التطبيق، ومتصفحه، والأوامر في «الملفات وبيئة الحوسبة» عند تفعيل الوصول إلى الشبكة هناك. تتصل العناوين على هذا الهاتف أو شبكتك المحلية (localhost و192.168.x.x و10.x.x.x والأسماء المنتهية بـ .local) مباشرةً دائمًا، لذلك تظل النماذج المحلية تعمل. يمكن أن يتضمن العنوان user:password@، ويُخزّن مشفرًا على هذا الهاتف. اتركه فارغًا للاتصال المباشر.</string>
@@ -128,8 +123,6 @@
     <string name="net_proxy_browser_socks_auth">لا يستطيع متصفح التطبيق استخدام وكيل SOCKS يتطلب اسم مستخدم وكلمة مرور، لذا يتصل مباشرةً.</string>
     <string name="net_proxy_unreachable">تعذر الوصول إلى وكيل الشبكة أو لم يُمرّر الطلب. تحقق من أن الوكيل يعمل ومن صحة العنوان في «الإعدادات › وكيل الشبكة».</string>
     <string name="net_proxy_auth_failed">رفض وكيل الشبكة اسم المستخدم أو كلمة المرور. تحقق منهما في «الإعدادات › وكيل الشبكة».</string>
-    <string name="sandbox_proxy_sub">غير مُعدّ: تتصل الأوامر مباشرةً. غيّره من «الإعدادات › وكيل الشبكة»</string>
-    <string name="sandbox_proxy_on">%1$s · غيّره من «الإعدادات › وكيل الشبكة»</string>
     <string name="sandbox_usage">المساحة المستخدمة</string>
     <string name="sandbox_usage_total">الإجمالي</string>
     <string name="sandbox_usage_runtime">بيئة التشغيل</string>
@@ -201,7 +194,6 @@
     <string name="mcp_servers_transport_stdio">عملية محلية</string>
     <string name="mcp_servers_command">الأمر (الملف التنفيذي والوسائط)</string>
     <string name="mcp_servers_stdio_help">يعمل داخل صندوق حماية Linux. ثبّت الخادم هناك أولًا.</string>
-    <string name="mcp_servers_legacy_sse">استخدام نقل HTTP+SSE القديم (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">استخدام تسجيل الدخول عبر OAuth 2.1</string>
     <string name="mcp_servers_sign_in">تسجيل الدخول</string>
     <string name="mcp_servers_signing_in">بانتظار تسجيل الدخول من المتصفح…</string>
@@ -238,7 +230,6 @@
     <string name="settings_scheduled_quiet_start">وقت البدء</string>
     <string name="settings_scheduled_quiet_end">وقت الانتهاء</string>
     <string name="settings_scheduled_quiet_equal">اختر وقتَي بدء وانتهاء مختلفين لكتم الإشعارات.</string>
-    <string name="routes_row_sub">%1$d خطوات · %2$d نجاح · %3$d إخفاق</string>
     <string name="routes_title">المسارات</string>
     <string name="routes_disable">إيقاف</string>
     <string name="routes_enable">تشغيل</string>
@@ -246,5 +237,4 @@
     <string name="routes_disabled">متوقفة</string>
     <string name="routes_miss_reason">آخر إخفاق: %1$s</string>
     <string name="routes_export">تصدير YAML</string>
-    <string name="routes_last_miss">آخر إخفاق عند الخطوة %1$d</string>
 </resources>

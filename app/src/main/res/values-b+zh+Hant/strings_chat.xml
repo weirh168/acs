@@ -18,7 +18,6 @@
     <string name="recommendations_drag_hint">拖曳右側把手調整顯示順序。</string>
     <string name="recommendations_move_up">上移</string>
     <string name="recommendations_move_down">下移</string>
-    <string name="recommendations_sub">管理首頁顯示的任務和提示詞</string>
     <string name="recommendations_add">新增推薦任務</string>
     <string name="recommendations_edit">編輯推薦任務</string>
     <string name="recommendations_empty">還沒有推薦任務</string>
@@ -57,7 +56,6 @@
     <string name="chat_missing">還缺:%1$s</string>
     <string name="chat_go_settings">去設定</string>
     <string name="chat_menu">選單</string>
-    <string name="drawer_personal">個人助理</string>
     <string name="chat_new">新對話</string>
     <string name="chat_expand_steps">展開步驟</string>
     <string name="chat_collapse_steps">收起步驟</string>
@@ -75,7 +73,6 @@
     <string name="chat_restart_request">重新開始：%1$s</string>
     <string name="chat_view_source">檢視來源</string>
     <string name="chat_open">開啟</string>
-    <string name="chat_attach_rejected">沒能新增:%1$s(單個檔案不超過 200 MB)</string>
     <string name="chat_stop">停止</string>
     <string name="chat_send">傳送</string>
     <string name="drawer_running_task">進行中的任務</string>
@@ -85,7 +82,6 @@
     <string name="drawer_phone_preparing">正在準備…</string>
     <string name="all_ready">一切就緒</string>
     <string name="drawer_plans">定時任務</string>
-    <string name="memory_and_skills">記憶與技能</string>
     <string name="drawer_browser">瀏覽器</string>
     <string name="drawer_recent">最近</string>
     <string name="drawer_busy">任務進行中,結束後才能切換對話</string>
@@ -225,7 +221,6 @@
     <string name="chat_branch_attachments_skipped">附件沒有全部複製</string>
     <string name="chat_branch_retry">從這裡重新問</string>
     <string name="chat_branch_attachments_readd">附件需要重新加入</string>
-    <string name="chat_attach_unavailable">沒能加入：%1$s。請確認檔案存在且未超過大小限制。</string>
     <string name="chat_attach_too_large">%1$s：超過 200 MiB 限制</string>
     <string name="chat_attach_low_device_space">%1$s：手機儲存空間不足，請清理空間後重試</string>
     <string name="chat_attach_workspace_limit">%1$s：工作區儲存已達上限，請清理工作區檔案後重試</string>

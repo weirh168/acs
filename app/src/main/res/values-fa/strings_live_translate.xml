@@ -3,7 +3,6 @@
     <string name="lt_title">ترجمهٔ هم‌زمان</string>
     <string name="lt_state_running">در حال ترجمه</string>
     <string name="lt_state_reconnecting">شبکه ناپایدار است، اتصال دوباره</string>
-    <string name="lt_state_connecting">در حال اتصال…</string>
     <string name="lt_state_failed">اتصال قبلی ناموفق بود</string>
     <string name="lt_state_nokey">کلید API ثبت نشده</string>
     <string name="lt_state_ready">آماده</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">زیرنویس شناور (ویدیو، جلسه)</string>
     <string name="lt_overlay_hint">زیرنویس روی هر برنامه‌ای شناور است و جا نمی‌گیرد؛ بی‌صداست تا با صدای ویدیو رقابت نکند.</string>
     <string name="lt_usage">تا کنون %1$d دقیقه · بر اساس مدت صدا محاسبه می‌شود</string>
-    <string name="lt_quick_hint">باز کن و صحبت کن</string>
     <string name="lt_credentials">کلید API</string>
     <string name="lt_key_placeholder">sk-… (منطقهٔ پکن)</string>
     <string name="lt_key_footer">در مخزن کلید سیستم با همان حفاظت کلید مدل اصلی نگهداری می‌شود. صدا برای ترجمه به فضای ابری می‌رود و ذخیره نمی‌شود.</string>
     <string name="lt_cosy_note">صدای گویشی هر خط را با CosyVoice دوباره می‌سازد: حدود ۰.۴ ثانیه بعد از زیرنویس صدا شروع می‌شود و جریانی پخش می‌گردد.</string>
 
-    <string name="lb_tagline">یک صفحه، دو جهت</string>
-    <string name="lb_sub">گوشی را بالا بگیرید تا طرف مقابل بخواند</string>
     <string name="lb_speak_prompt">صحبت کنید تا برای طرف مقابل ترجمه کنم</string>
     <string name="lb_hold_hint">گوشی را روی میز بگذارید و طبیعی صحبت کنید</string>
     <string name="lb_speaker_n">گوینده %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">قفل شده · لبهٔ چپ را نگه دارید تا باز شود</string>
     <string name="lt_overlay_lock">قفل و عبور لمس</string>
     <string name="lt_overlay_lock_hint">در حالت قفل، زیرنویس لمس را نمی‌گیرد و دکمه‌های زیرش کار می‌کنند.</string>
-    <string name="lo_tap_hint">برای بستن بزنید · دوبار برای خروج</string>
     <string name="lt_record_title">ثبت گفتگو</string>
     <string name="lt_record_count">%1$d خط</string>
     <string name="lt_record_hint">در حین ترجمه خودکار ثبت میشود. اول صحبت کنید، بعد مرتب کنید.</string>

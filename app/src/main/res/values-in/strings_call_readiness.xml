@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">Izinkan notifikasi</string>
     <string name="calls_device_allow_phone">Izinkan akses telepon</string>
-    <string name="calls_device_helper">Asisten bawaan</string>
     <string name="calls_device_helper_connected">Terhubung</string>
     <string name="calls_device_notifications">Notifikasi panggilan</string>
     <string name="calls_device_notifications_app_off">Notifikasi aplikasi dinonaktifkan</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">Kanal siaga latar belakang dinonaktifkan</string>
     <string name="calls_device_notifications_unknown">Status notifikasi tidak dapat diperiksa</string>
     <string name="calls_device_open_app_settings">Buka pengaturan izin aplikasi</string>
-    <string name="calls_device_pair_helper">Hubungkan asisten</string>
     <string name="calls_device_permission_granted">Diizinkan</string>
     <string name="calls_device_phone_permissions">Izin telepon</string>
     <string name="calls_device_phone_permissions_note">Izinkan pemeriksaan status dan panggilan keluar</string>

@@ -47,7 +47,6 @@
     <string name="about_update_title">New version %1$s</string>
     <string name="about_current">Current %1$s</string>
     <string name="about_released_on">" · released %1$s"</string>
-    <string name="about_released_under">Released under %1$s</string>
     <string name="issue_body">- Device: %1$s\n- Android version: %2$s (SDK %3$d)\n- ACS version: %4$s (build %5$s)\n\n### What went wrong\n\n\n### Steps you took\n\n\n### What you expected\n\n\n### Diagnostics\n(Optional) In ACS, open About › Send feedback › Copy diagnostics, then paste it here\n\n</string>
     <string name="licenses_third_party">Third-party components · %1$d</string>
     <string name="licenses_footer">Full license texts and copyright notices are in LICENSE and the licenses/ folder (including THIRD_PARTY_NOTICES.md) of the source repository.</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">Share</string>
     <string name="diagnostics_copied">Copied</string>
     <string name="diagnostics_loading">Collecting…</string>
-    <string name="about_auto_update">Auto-update</string>
-    <string name="about_auto_update_detail">Download new versions in the background on Wi-Fi only. ACS asks before installing.</string>
     <string name="about_auto_update_disable">Turn off auto-update</string>
     <string name="about_auto_update_ready">ACS %1$s downloaded</string>
     <string name="about_auto_update_confirm_title">A new ACS version is ready</string>

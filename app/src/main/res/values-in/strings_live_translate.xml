@@ -3,7 +3,6 @@
     <string name="lt_title">Terjemahan langsung</string>
     <string name="lt_state_running">Menerjemahkan</string>
     <string name="lt_state_reconnecting">Jaringan tidak stabil, menyambung ulang</string>
-    <string name="lt_state_connecting">Menyambungkan…</string>
     <string name="lt_state_failed">Sambungan terakhir gagal</string>
     <string name="lt_state_nokey">Belum ada kunci API</string>
     <string name="lt_state_ready">Siap</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">Subtitle mengambang (video, rapat)</string>
     <string name="lt_overlay_hint">Subtitle mengambang di atas aplikasi apa pun dan tidak memakan ruang; tanpa suara agar tidak bertabrakan dengan audio video.</string>
     <string name="lt_usage">%1$d menit sejauh ini · ditagih per durasi audio</string>
-    <string name="lt_quick_hint">Buka dan bicara</string>
     <string name="lt_credentials">Kunci API</string>
     <string name="lt_key_placeholder">sk-… (wilayah Beijing)</string>
     <string name="lt_key_footer">Disimpan di keystore sistem dengan perlindungan yang sama seperti kunci model utama. Audio dikirim ke cloud untuk diterjemahkan dan tidak disimpan.</string>
     <string name="lt_cosy_note">Suara dialek menyintesis ulang tiap baris dengan CosyVoice: audio mulai sekitar 0.4 detik setelah takarir lalu mengalir.</string>
 
-    <string name="lb_tagline">Satu layar, dua arah</string>
-    <string name="lb_sub">Angkat ponsel agar mereka bisa membaca</string>
     <string name="lb_speak_prompt">Bicaralah, saya terjemahkan untuk mereka</string>
     <string name="lb_hold_hint">Letakkan ponsel di meja dan bicara seperti biasa</string>
     <string name="lb_speaker_n">Pembicara %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">Terkunci · tahan tepi kiri untuk membuka</string>
     <string name="lt_overlay_lock">Kunci dan teruskan sentuhan</string>
     <string name="lt_overlay_lock_hint">Saat terkunci, subtitle tidak menerima sentuhan sehingga tombol di bawahnya berfungsi.</string>
-    <string name="lo_tap_hint">ketuk untuk melipat · ketuk dua kali untuk keluar</string>
     <string name="lt_record_title">Rekaman percakapan</string>
     <string name="lt_record_count">%1$d baris</string>
     <string name="lt_record_hint">Terekam otomatis saat menerjemahkan. Bicara dulu, rapikan nanti.</string>

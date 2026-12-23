@@ -27,7 +27,6 @@
     <string name="calls_settings_voice_group">صدا و مدل‌ها</string>
     <string name="calls_settings_device_group">دستگاه و اجرا</string>
     <string name="calls_settings_data_group">داده‌ها</string>
-    <string name="calls_history_entry_summary">خلاصه‌ها، پیگیری‌ها و متن اصلی</string>
     <string name="calls_advanced_summary">کانال صوتی و تشخیص</string>
     <string name="calls_advanced_note">تغییر کانال صوتی، تأیید صدای دوطرفه را بازنشانی می‌کند. پیش از فعال‌کردن پاسخ خودکار، دوباره یک تماس آزمایشی واقعی انجام دهید.</string>
     <string name="calls_voice_setup">پیکربندی و آزمایش سرویس صدا</string>

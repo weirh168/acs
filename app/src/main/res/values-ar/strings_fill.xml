@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">أنا أرد على جهات اتصالي</string>
-    <string name="calls_contacts_human_note">المكالمات من جهات الاتصال لك، والباقي يرد عليه الذكاء الاصطناعي</string>
-    <string name="calls_contacts_no_permission">لا يستطيع ACS قراءة جهات الاتصال بعد، لذا تُعدّ كل مكالمة حاليًا خارج جهات الاتصال</string>
     <string name="calls_preset_list_note">لا شيء خارج القائمة</string>
-    <string name="calls_preset_custom">مخصّص</string>
     <string name="calls_source_repeat">المكالمات المتكررة</string>
     <string name="calls_summary_me">أنت ترد: %1$s</string>
     <string name="calls_save_apply">حفظ وتطبيق</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">القائمة فقط</string>
     <string name="calls_list_allow_hint">رقم واحد في كل سطر؛ تُقبل الفواصل والمسافات، ويُوحَّد +86</string>
-    <string name="calls_summary_everyone">كل مكالمة</string>
     <string name="calls_list_block_hint">المكالمات من هذه الأرقام لا يُرد عليها أبدًا</string>
     <string name="calls_preset_smart">ذكي</string>
     <string name="calls_ring_later">واصل الانتظار</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">لا مصدر بيانات بعد؛ التفعيل لا أثر له</string>
     <string name="calls_list_block">لا ترد أبدًا</string>
     <string name="calls_preset_recommended">موصى به</string>
-    <string name="calls_summary_not_in_list">متصلون خارج القائمة</string>
     <string name="calls_rules_intro">يرد الذكاء الاصطناعي على المتصلين المجهولين أولًا؛ ويمكنك تولّي المكالمة في أي وقت</string>
     <string name="calls_preset_all">الكل إلى الذكاء الاصطناعي</string>
     <string name="calls_ring_value">%1$d ث</string>
-    <string name="calls_summary_ring">يرد بعد %1$d ث من الرنين</string>
     <string name="calls_fallback_title">عندما يتعذّر على الذكاء الاصطناعي الرد</string>
     <string name="calls_window_title">الرد خلال فترة محددة فقط</string>
     <string name="calls_list_import_add">إضافة (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">واردة: %1$d</string>
     <string name="calls_today_view">عرض السجلات</string>
     <string name="calls_today_empty_title">لا مكالمات احتاجت الذكاء الاصطناعي اليوم بعد</string>
-    <string name="calls_today_empty_note">عندما يتصل شخص مجهول، يرد الذكاء الاصطناعي نيابةً عنك.</string>
     <string name="calls_exceptions">الاستثناءات</string>
     <string name="calls_who_i_answer">أشخاص أرد عليهم بنفسي</string>
     <string name="calls_who_i_answer_note">%1$d رقمًا لا يتولاها الذكاء الاصطناعي أبدًا</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">دولي</string>
     <string name="calls_caller_hidden">رقم مخفي</string>
     <string name="calls_sims_title">شرائح SIM التي قد ترد تلقائيًا</string>
-    <string name="calls_observe_title">فترة المراقبة · يتبقى %1$d يومًا</string>
-    <string name="calls_observe_note">يسجّل الذكاء الاصطناعي خلال هذه الفترة فقط، لتتحقق من القواعد وتكتشف المطابقات الخاطئة. يبدأ الرد عند انتهاء الفترة.</string>
-    <string name="calls_observe_skip">ابدأ الرد الآن</string>
     <string name="calls_mode_ai">الذكاء الاصطناعي يتصل</string>
     <string name="calls_mode_manual">أنا أتصل</string>
     <string name="calls_outgoing_sim">SIM</string>
     <string name="calls_manual_transcribe">تفريغ نصي بعد المكالمة</string>
-    <string name="calls_manual_transcribe_note">يرتّب الذكاء الاصطناعي النص بعد المكالمة فقط، ولا يتدخل خلالها</string>
     <string name="calls_manual_note">أنت من يتحدث؛ والذكاء الاصطناعي لا يتدخل</string>
     <string name="calls_manual_dial">اتصال</string>
     <string name="calls_manual_need_number">أدخل رقمًا أو اختر واحدًا من جهات الاتصال</string>
-    <string name="calls_manual_transcribe_blocked">غير متاح بعد: لا يسمح أندرويد للتطبيقات الخارجية بتسجيل صوت المكالمة</string>
     <string name="calls_pick_contact">من جهات الاتصال</string>
     <string name="calls_voice_try">استمع</string>
     <string name="calls_voice_language">اللغة</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">الخروج من الشاشة الكاملة</string>
     <string name="pip_took_over">أصبح لك · تحكم به على شاشتك</string>
     <string name="pip_enter_app">فتح وتحكم</string>
-    <string name="drawer_calls">مكالمات الذكاء الاصطناعي</string>
     <string name="settings_degraded_screen">قراءة شاشتي عند تعذّر المساعد</string>
     <string name="settings_degraded_screen_sub">متوقف افتراضيًا. عندما لا يكون المساعد المدمج متصلًا، يمكن للمهام قراءة شاشتك الرئيسية (المراقبة ولقطات الشاشة والتعرّف الضوئي على النصوص) واستخدام إمكانية الوصول للنقر والسحب والكتابة. تُفتح التطبيقات على شاشتك. وأثناء الاستخدام يقرأ ACS ما يظهر على شاشتك.</string>
     <string name="settings_group_ai">كيف يعمل الذكاء الاصطناعي</string>

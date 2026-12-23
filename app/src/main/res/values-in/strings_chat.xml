@@ -18,7 +18,6 @@
     <string name="recommendations_drag_hint">Seret pegangan untuk mengubah urutan tampilan.</string>
     <string name="recommendations_move_up">Pindahkan ke atas</string>
     <string name="recommendations_move_down">Pindahkan ke bawah</string>
-    <string name="recommendations_sub">Kelola tugas dan prompt yang tampil di beranda</string>
     <string name="recommendations_add">Tambah tugas rekomendasi</string>
     <string name="recommendations_edit">Edit tugas rekomendasi</string>
     <string name="recommendations_empty">Belum ada tugas rekomendasi</string>
@@ -57,7 +56,6 @@
     <string name="chat_missing">Kurang: %1$s</string>
     <string name="chat_go_settings">Buka Pengaturan</string>
     <string name="chat_menu">Menu</string>
-    <string name="drawer_personal">Asisten pribadi</string>
     <string name="chat_new">Obrolan baru</string>
     <string name="chat_expand_steps">Tampilkan langkah</string>
     <string name="chat_collapse_steps">Sembunyikan langkah</string>
@@ -75,7 +73,6 @@
     <string name="chat_restart_request">Mulai ulang dari awal: %1$s</string>
     <string name="chat_view_source">Lihat sumber</string>
     <string name="chat_open">Buka</string>
-    <string name="chat_attach_rejected">Gagal menambahkan: %1$s (setiap berkas harus di bawah 200 MB)</string>
     <string name="chat_stop">Hentikan</string>
     <string name="chat_send">Kirim</string>
     <string name="drawer_running_task">Tugas berjalan</string>
@@ -84,7 +81,6 @@
     <string name="drawer_phone_not_ready">Kontrol ponsel belum siap</string>
     <string name="all_ready">Semua siap</string>
     <string name="drawer_plans">Tugas terjadwal</string>
-    <string name="memory_and_skills">Memori &amp; keterampilan</string>
     <string name="drawer_browser">Browser</string>
     <string name="drawer_recent">Terbaru</string>
     <string name="drawer_busy">Ada tugas yang sedang berjalan. Anda bisa berpindah obrolan setelah selesai.</string>
@@ -224,7 +220,6 @@
     <string name="chat_branch_attachments_skipped">Tidak semua lampiran tersalin</string>
     <string name="chat_branch_retry">Tanya ulang dari sini</string>
     <string name="chat_branch_attachments_readd">Tambahkan ulang lampiran yang ingin disertakan</string>
-    <string name="chat_attach_unavailable">Tidak dapat menambahkan: %1$s. Pastikan berkas tersedia dan tidak melebihi batas ukuran.</string>
     <string name="chat_attach_too_large">%1$s: melebihi batas 200 MiB</string>
     <string name="chat_attach_low_device_space">%1$s: ruang penyimpanan ponsel tidak cukup; kosongkan ruang lalu coba lagi</string>
     <string name="chat_attach_workspace_limit">%1$s: penyimpanan ruang kerja mencapai batas; hapus berkas di ruang kerja lalu coba lagi</string>

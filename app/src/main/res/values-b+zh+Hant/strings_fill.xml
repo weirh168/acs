@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">通讯录内的人由我接听</string>
-    <string name="calls_contacts_human_note">通讯录里的来电不自动接，通讯录外的照常由 AI 接听</string>
-    <string name="calls_contacts_no_permission">还没给 ACS 读通讯录的权限：现在所有来电都按「通讯录外」处理</string>
     <string name="calls_preset_list_note">名单外不接</string>
-    <string name="calls_preset_custom">已自定义</string>
     <string name="calls_source_repeat">重复来电</string>
     <string name="calls_summary_me">你接：%1$s</string>
     <string name="calls_save_apply">保存并生效</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d 个</string>
     <string name="calls_preset_list">只接名单</string>
     <string name="calls_list_allow_hint">每行一个号码；也可用逗号、空格分隔，+86 会自动归一化</string>
-    <string name="calls_summary_everyone">所有来电</string>
     <string name="calls_list_block_hint">命中这些号码的来电一律不接</string>
     <string name="calls_preset_smart">智能接听</string>
     <string name="calls_ring_later">多等一会</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">暂无数据来源，打开也不生效</string>
     <string name="calls_list_block">不要接</string>
     <string name="calls_preset_recommended">推荐</string>
-    <string name="calls_summary_not_in_list">名单外的来电</string>
     <string name="calls_rules_intro">陌生来电由 AI 先接，你随时可以接管</string>
     <string name="calls_preset_all">全部交给 AI</string>
     <string name="calls_ring_value">%1$d 秒</string>
-    <string name="calls_summary_ring">响铃 %1$d 秒后接听</string>
     <string name="calls_fallback_title">AI 接不起来时</string>
     <string name="calls_window_title">只在某个时段自动接</string>
     <string name="calls_list_import_add">加入名单（%1$d）</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">来电 %1$d</string>
     <string name="calls_today_view">查看记录</string>
     <string name="calls_today_empty_title">今天还没有需要 AI 接的电话</string>
-    <string name="calls_today_empty_note">陌生人来电时，AI 会替你接。</string>
     <string name="calls_exceptions">谁不交给 AI</string>
     <string name="calls_who_i_answer">这几个号码我自己接</string>
     <string name="calls_who_i_answer_note">%1$d 个号码，打来不交给 AI</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">国际号码</string>
     <string name="calls_caller_hidden">隐藏号码</string>
     <string name="calls_sims_title">在哪些 SIM 上自动接</string>
-    <string name="calls_observe_title">观察期 · 还剩 %1$d 天</string>
-    <string name="calls_observe_note">这段时间 AI 只记录、不接听，方便你确认规则有没有误伤。期满自动开始接听。</string>
-    <string name="calls_observe_skip">提前开始接听</string>
     <string name="calls_mode_ai">AI 代拨</string>
     <string name="calls_mode_manual">我自己拨</string>
     <string name="calls_outgoing_sim">拨出卡</string>
     <string name="calls_manual_transcribe">通话后转成文字</string>
-    <string name="calls_manual_transcribe_note">AI 只在结束后整理，通话中不参与</string>
     <string name="calls_manual_note">这通电话你自己说，AI 不介入也不插话</string>
     <string name="calls_manual_dial">拨打</string>
     <string name="calls_manual_need_number">先填号码或从通讯录选一个</string>
-    <string name="calls_manual_transcribe_blocked">暂不可用：系统不允许第三方录制通话声音，等接入系统通话录音后再开放</string>
     <string name="calls_pick_contact">从通讯录选</string>
     <string name="calls_voice_try">试听</string>
     <string name="calls_voice_language">听得懂</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">退出全屏</string>
     <string name="pip_took_over">已交给你 · 在你的屏幕上操作</string>
     <string name="pip_enter_app">进去操作</string>
-    <string name="drawer_calls">AI 接打电话</string>
     <string name="settings_degraded_screen">没有内置助手时读我的主屏</string>
     <string name="settings_degraded_screen_sub">默认关闭。内置助手没连上时，任务仍可读你的主屏（观察、截图、认字），并用无障碍完成点击、滑动、输入；App 会开在你自己的屏幕上。使用期间 ACS 会读到你屏幕上的内容。</string>
     <string name="settings_fix_row">去补齐</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">السماح بالإشعارات</string>
     <string name="calls_device_allow_phone">السماح بأذونات الهاتف</string>
-    <string name="calls_device_helper">المساعد المدمج</string>
     <string name="calls_device_helper_connected">متصل</string>
     <string name="calls_device_notifications">إشعارات المكالمات</string>
     <string name="calls_device_notifications_app_off">إشعارات التطبيق متوقفة</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">قناة الانتظار في الخلفية متوقفة</string>
     <string name="calls_device_notifications_unknown">تعذّر التحقق من حالة الإشعارات</string>
     <string name="calls_device_open_app_settings">فتح إعدادات أذونات التطبيق</string>
-    <string name="calls_device_pair_helper">توصيل المساعد</string>
     <string name="calls_device_permission_granted">مسموح</string>
     <string name="calls_device_phone_permissions">أذونات الهاتف</string>
     <string name="calls_device_phone_permissions_note">اسمح بقراءة حالة المكالمات وإجرائها</string>

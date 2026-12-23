@@ -34,7 +34,6 @@
     <string name="ok_got_it">OK</string>
     <string name="cancel">キャンセル</string>
     <string name="model_reasoning_title">思考の深さ · %1$s</string>
-    <string name="model_reasoning_value">思考の深さ: %1$s</string>
     <string name="model_reasoning_note">深くすると難しいタスクに強くなりますが、時間とトークンが多くかかることがあります。「デフォルト」はプロバイダーにお任せします。</string>
     <string name="model_reasoning_unknown">このプロバイダーは選べるレベルを公開していません。非対応のレベルを選ぶとタスクが失敗することがあります。その場合は「デフォルト」を選んでください。</string>
     <string name="model_reasoning_unavailable">保存したレベルはプロバイダーで使えなくなりました。「デフォルト」か別のレベルを選んでください。</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">内容をコピー</string>
     <string name="wechat_qr_copied">QR の内容をコピーしました</string>
     <string name="wechat_call_video">ビデオ通話も代行</string>
-    <string name="wechat_call_video_sub">オフならビデオ着信は通常どおり</string>
     <string name="wechat_call_camera_off">カメラをオフにする</string>
     <string name="wechat_call_camera_off_sub">音声のみ、相手に映像は届きません</string>
     <string name="wechat_call_video_sub2">オフ：ビデオ着信を切って、取り込み中ですので伝言をお願いしますと返信</string>
-    <string name="wechat_call_video_reply">取り込み中です。伝言をお願いします</string>
     <string name="wx_last_ok">応答済み</string>
     <string name="wx_msg_answer_unconfirmed">応答を押しましたが通話に入れません：WeChat の画面が変わった可能性。一度手動で応答すると次回はその位置を使います。</string>
     <string name="wx_msg_unknown">応答に失敗（%1$s）。設定 › 微信で連携と権限を確認してください。</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">%1$s に確認（%2$d 回）</string>
     <string name="plans_last_unacked">%1$s は未確認（%2$d 回）</string>
     <string name="plans_preview_reminder">リマインダーを試走</string>
-    <string name="plans_preview_reminder_sub">着信音 → 読み上げ → 通知を実際に一度だけ実行（約20秒）</string>
     <string name="plans_ack_unlock_title">ロック解除で確認扱い</string>
     <string name="plans_ack_unlock_sub">鳴っている間にロックを解除すれば繰り返しを停止します(タップ不要)</string>
     <string name="plans_followup_title">未確認ならもう一度</string>
-    <string name="plans_followup_sub">確認されない場合、10分後にもう一度鳴らします</string>
     <string name="plans_skip_next">次回をスキップ</string>
     <string name="plans_skip_done">次回は %1$s に変更</string>
     <string name="plans_skip_once_off">1回だけのリマインダーをスキップして無効化しました</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">Allow notifications</string>
     <string name="calls_device_allow_phone">Allow phone permissions</string>
-    <string name="calls_device_helper">Built-in helper</string>
     <string name="calls_device_helper_connected">Connected</string>
     <string name="calls_device_notifications">Call notifications</string>
     <string name="calls_device_notifications_app_off">App notifications are off</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">The standby channel is off</string>
     <string name="calls_device_notifications_unknown">Notification state could not be checked</string>
     <string name="calls_device_open_app_settings">Open app permission settings</string>
-    <string name="calls_device_pair_helper">Connect helper</string>
     <string name="calls_device_permission_granted">Allowed</string>
     <string name="calls_device_phone_permissions">Phone permissions</string>
     <string name="calls_device_phone_permissions_note">Allow reading call status and placing calls</string>

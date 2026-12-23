@@ -34,7 +34,6 @@
     <string name="ok_got_it">확인</string>
     <string name="cancel">취소</string>
     <string name="model_reasoning_title">추론 강도 · %1$s</string>
-    <string name="model_reasoning_value">추론 강도: %1$s</string>
     <string name="model_reasoning_note">강도를 높이면 어려운 작업에 도움이 되지만 시간이 더 걸리고 토큰도 더 쓸 수 있어요. 기본값은 제공업체가 정해요.</string>
     <string name="model_reasoning_unknown">이 제공업체가 사용 가능한 단계를 알려 주지 않았어요. 지원하지 않는 단계를 고르면 작업이 실패할 수 있어요. 그럴 땐 기본값을 선택하세요.</string>
     <string name="model_reasoning_unavailable">제공업체가 저장된 단계를 더 이상 지원하지 않아요. 기본값이나 다른 단계를 선택하세요.</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">내용 복사</string>
     <string name="wechat_qr_copied">QR 내용을 복사했습니다</string>
     <string name="wechat_call_video">영상 통화도 대신 받기</string>
-    <string name="wechat_call_video_sub">끄면 영상 통화는 그대로 벨이 울립니다</string>
     <string name="wechat_call_camera_off">대신 받을 때 카메라 끄기</string>
     <string name="wechat_call_camera_off_sub">소리만 전달되고 상대는 화면을 못 봅니다</string>
     <string name="wechat_call_video_sub2">끄면 영상 통화를 끊고 바빠서요 메시지 남겨주세요 라고 답장</string>
-    <string name="wechat_call_video_reply">바빠서요, 메시지 남겨주세요</string>
     <string name="wx_last_ok">대신 받음</string>
     <string name="wx_msg_answer_unconfirmed">받기를 눌렀지만 통화에 들어가지 못했습니다: 위챗 화면이 바뀌었을 수 있습니다. 한 번 직접 받으면 다음부터 그 위치를 씁니다.</string>
     <string name="wx_msg_unknown">받기 실패(%1$s). 설정 › 위챗에서 연동과 권한을 확인하세요.</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">%1$s 확인됨(%2$d회)</string>
     <string name="plans_last_unacked">%1$s 미확인(%2$d회)</string>
     <string name="plans_preview_reminder">알림 시험 실행</string>
-    <string name="plans_preview_reminder_sub">벨소리 → 읽기 → 알림을 한 번 실제로 실행(약 20초)</string>
     <string name="plans_ack_unlock_title">잠금 해제를 확인으로 처리</string>
     <string name="plans_ack_unlock_sub">울릴 때 잠금을 풀면 반복이 멈춥니다(탭 불필요)</string>
     <string name="plans_followup_title">확인 없으면 다시 알림</string>
-    <string name="plans_followup_sub">아무도 확인하지 않으면 10분 후 한 번 더 울립니다</string>
     <string name="plans_skip_next">다음 알림 건너뛰기</string>
     <string name="plans_skip_done">다음은 %1$s 로 변경</string>
     <string name="plans_skip_once_off">일회성 알림을 건너뛰고 비활성화했습니다</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">Permitir notificaciones</string>
     <string name="calls_device_allow_phone">Permitir permisos de teléfono</string>
-    <string name="calls_device_helper">Asistente integrado</string>
     <string name="calls_device_helper_connected">Conectado</string>
     <string name="calls_device_notifications">Notificaciones de llamadas</string>
     <string name="calls_device_notifications_app_off">Las notificaciones de la app están desactivadas</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">El canal de espera en segundo plano está desactivado</string>
     <string name="calls_device_notifications_unknown">No se pudo comprobar el estado de las notificaciones</string>
     <string name="calls_device_open_app_settings">Abrir los permisos de la app</string>
-    <string name="calls_device_pair_helper">Conectar el asistente</string>
     <string name="calls_device_permission_granted">Permitido</string>
     <string name="calls_device_phone_permissions">Permisos de teléfono</string>
     <string name="calls_device_phone_permissions_note">Permite consultar el estado y realizar llamadas</string>

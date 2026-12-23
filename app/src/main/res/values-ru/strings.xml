@@ -34,7 +34,6 @@
     <string name="ok_got_it">Понятно</string>
     <string name="cancel">Отмена</string>
     <string name="model_reasoning_title">Глубина размышлений · %1$s</string>
-    <string name="model_reasoning_value">Глубина размышлений: %1$s</string>
     <string name="model_reasoning_note">Более высокая глубина помогает в сложных задачах, но занимает больше времени и расходует больше токенов. При значении «По умолчанию» решает провайдер.</string>
     <string name="model_reasoning_unknown">Провайдер не указал доступные уровни. Неподдерживаемый выбор может привести к сбоям в задачах; в этом случае выберите «По умолчанию».</string>
     <string name="model_reasoning_unavailable">Провайдер больше не поддерживает сохранённый уровень. Выберите «По умолчанию» или другой уровень.</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">Копировать</string>
     <string name="wechat_qr_copied">Содержимое QR скопировано</string>
     <string name="wechat_call_video">Отвечать на видеозвонки</string>
-    <string name="wechat_call_video_sub">Если выкл., звонят как обычно</string>
     <string name="wechat_call_camera_off">Выключать камеру при ответе</string>
     <string name="wechat_call_camera_off_sub">Только звук, видео не отправляется</string>
     <string name="wechat_call_video_sub2">Выкл: сброс видеозвонка и ответ Занят, оставьте сообщение</string>
-    <string name="wechat_call_video_reply">Занят, оставьте сообщение</string>
     <string name="wx_last_ok">Принят</string>
     <string name="wx_msg_answer_unconfirmed">Нажали ответ, но звонок не начался: WeChat мог измениться. Примите вручную один раз — дальше используем ту же точку.</string>
     <string name="wx_msg_unknown">Не удалось ответить (%1$s). Проверьте привязку и права в Настройки › WeChat.</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">Подтверждено %1$s (%2$d кругов)</string>
     <string name="plans_last_unacked">Не подтверждено %1$s (%2$d кругов)</string>
     <string name="plans_preview_reminder">Проверить напоминание</string>
-    <string name="plans_preview_reminder_sub">Прогон всей цепочки: сигнал, озвучка, уведомление (~20 с)</string>
     <string name="plans_ack_unlock_title">Разблокировка = подтверждение</string>
     <string name="plans_ack_unlock_sub">Разблокируйте телефон во время сигнала, чтобы остановить повторы</string>
     <string name="plans_followup_title">Напомнить ещё раз</string>
-    <string name="plans_followup_sub">Повторить через 10 минут, если никто не подтвердил</string>
     <string name="plans_skip_next">Пропустить следующий</string>
     <string name="plans_skip_done">Следующий перенесён на %1$s</string>
     <string name="plans_skip_once_off">Разовое напоминание пропущено и отключено</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

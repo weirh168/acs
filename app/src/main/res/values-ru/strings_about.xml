@@ -47,7 +47,6 @@
     <string name="about_update_title">Новая версия %1$s</string>
     <string name="about_current">Сейчас %1$s</string>
     <string name="about_released_on">" · выпущена %1$s"</string>
-    <string name="about_released_under">Лицензия: %1$s</string>
     <string name="issue_body">- Устройство: %1$s\n- Версия Android: %2$s (SDK %3$d)\n- Версия ACS: %4$s (сборка %5$s)\n\n### Что пошло не так\n\n\n### Что вы делали\n\n\n### Что ожидали\n\n\n### Диагностика\n(По желанию) В ACS откройте «О приложении» › «Отправить отзыв» › «Скопировать диагностику» и вставьте её сюда\n\n</string>
     <string name="licenses_third_party">Сторонние компоненты · %1$d</string>
     <string name="licenses_footer">Полные тексты лицензий и уведомления об авторских правах находятся в файле LICENSE и папке licenses/ (включая THIRD_PARTY_NOTICES.md) в репозитории с исходным кодом.</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">Поделиться</string>
     <string name="diagnostics_copied">Скопировано</string>
     <string name="diagnostics_loading">Сбор данных…</string>
-    <string name="about_auto_update">Автообновление</string>
-    <string name="about_auto_update_detail">Скачивать новые версии в фоне только по Wi-Fi и запрашивать подтверждение перед установкой</string>
     <string name="about_auto_update_disable">Выключить автообновление</string>
     <string name="about_auto_update_ready">ACS %1$s загружен</string>
     <string name="about_auto_update_confirm_title">Новая версия ACS готова</string>

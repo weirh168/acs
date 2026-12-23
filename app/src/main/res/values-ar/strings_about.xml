@@ -47,7 +47,6 @@
     <string name="about_update_title">الإصدار الجديد %1$s</string>
     <string name="about_current">الحالي %1$s</string>
     <string name="about_released_on">" · صدر في %1$s"</string>
-    <string name="about_released_under">صدر بموجب %1$s</string>
     <string name="issue_body">- الجهاز: %1$s\n- إصدار Android: %2$s (SDK %3$d)\n- إصدار ACS: %4$s (البنية %5$s)\n\n### ما المشكلة؟\n\n\n### خطوات إعادة المشكلة\n\n\n### ما الذي توقعته؟\n\n\n### معلومات التشخيص\n(اختياري) في ACS، افتح «حول» › «إرسال ملاحظات» › «نسخ معلومات التشخيص»، ثم ألصقها هنا\n\n</string>
     <string name="licenses_third_party">مكونات الجهات الخارجية · %1$d</string>
     <string name="licenses_footer">توجد النصوص الكاملة للتراخيص وإشعارات حقوق النشر في LICENSE ومجلد licenses/ (بما في ذلك THIRD_PARTY_NOTICES.md) في مستودع المصدر.</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">مشاركة</string>
     <string name="diagnostics_copied">تم النسخ</string>
     <string name="diagnostics_loading">جارٍ الجمع…</string>
-    <string name="about_auto_update">التحديث التلقائي</string>
-    <string name="about_auto_update_detail">تنزيل الإصدارات الجديدة في الخلفية عبر Wi-Fi فقط وطلب التأكيد قبل التثبيت</string>
     <string name="about_auto_update_disable">إيقاف التحديث التلقائي</string>
     <string name="about_auto_update_ready">تم تنزيل ACS %1$s</string>
     <string name="about_auto_update_confirm_title">الإصدار الجديد من ACS جاهز</string>

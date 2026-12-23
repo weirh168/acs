@@ -3,7 +3,6 @@
     <string name="lt_title">同時通訳</string>
     <string name="lt_state_running">通訳中</string>
     <string name="lt_state_reconnecting">通信が不安定です。再接続中</string>
-    <string name="lt_state_connecting">接続中…</string>
     <string name="lt_state_failed">前回の接続に失敗しました</string>
     <string name="lt_state_nokey">APIキー未設定</string>
     <string name="lt_state_ready">準備完了</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">字幕オーバーレイ（動画・会議）</string>
     <string name="lt_overlay_hint">字幕はどのアプリの上にも重なり、場所を取りません。動画の音とぶつからないよう音声は出しません。</string>
     <string name="lt_usage">累計 %1$d 分 · 音声の長さで課金</string>
-    <string name="lt_quick_hint">開いて話すだけ</string>
     <string name="lt_credentials">認証情報</string>
     <string name="lt_key_placeholder">sk-…（北京リージョン）</string>
     <string name="lt_key_footer">システムのキーストアに保管され、メインモデルのキーと同じ保護がかかります。音声は翻訳のためクラウドに送られ、保存されません。</string>
     <string name="lt_cosy_note">方言音色は CosyVoice で毎行を再合成します。字幕の約0.4秒後に音声が出始め、そのまま流しながら再生します。</string>
 
-    <string name="lb_tagline">1画面・2方向</string>
-    <string name="lb_sub">相手が読めるよう画面を向けて</string>
     <string name="lb_speak_prompt">話しかけてください。相手に見せる形で翻訳します</string>
     <string name="lb_hold_hint">机に置いて普通に話せば大丈夫です</string>
     <string name="lb_speaker_n">話者 %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">ロック中 · 左端を長押しで解除</string>
     <string name="lt_overlay_lock">ロックしてタップを通す</string>
     <string name="lt_overlay_lock_hint">ロック中は字幕がタッチを受け取らず、下のボタンを押せます。</string>
-    <string name="lo_tap_hint">タップで閉じる · ダブルタップで終了</string>
     <string name="lt_record_title">会話の記録</string>
     <string name="lt_record_count">%1$d 行</string>
     <string name="lt_record_hint">通訳中は自動で記録しています。話し終わってから整理できます。</string>

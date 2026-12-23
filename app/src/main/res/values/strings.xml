@@ -52,7 +52,6 @@
     <string name="ok_got_it">Got it</string>
     <string name="cancel">Cancel</string>
     <string name="model_reasoning_title">Thinking effort · %1$s</string>
-    <string name="model_reasoning_value">Thinking effort: %1$s</string>
     <string name="model_reasoning_note">Higher effort can help with difficult tasks, but may take longer and use more tokens. Default lets the provider decide.</string>
     <string name="model_reasoning_unknown">This provider has not listed the available levels. An unsupported choice may cause tasks to fail; choose Default if that happens.</string>
     <string name="model_reasoning_unavailable">The provider no longer lists the saved level. Choose Default or another level.</string>
@@ -182,11 +181,9 @@
     <string name="wechat_qr_copy">Copy QR content</string>
     <string name="wechat_qr_copied">QR content copied</string>
     <string name="wechat_call_video">Answer video calls</string>
-    <string name="wechat_call_video_sub">Off: video calls ring as usual</string>
     <string name="wechat_call_camera_off">Turn the camera off</string>
     <string name="wechat_call_camera_off_sub">Answer as audio only, the caller sees no picture</string>
     <string name="wechat_call_video_sub2">Off: hang up video calls and reply Busy, leave a message</string>
-    <string name="wechat_call_video_reply">Busy, leave a message</string>
     <string name="wx_last_ok">Answered</string>
     <string name="wx_msg_answer_unconfirmed">Tapped answer but the call never started: WeChat may have changed its layout. Answer once manually and the next call will reuse that spot.</string>
     <string name="wx_msg_unknown">Answering failed (%1$s). Check binding and permissions in Settings > WeChat.</string>
@@ -213,11 +210,9 @@
     <string name="plans_last_acked">Confirmed at %1$s (%2$d rounds)</string>
     <string name="plans_last_unacked">Not confirmed at %1$s (%2$d rounds)</string>
     <string name="plans_preview_reminder">Preview reminder</string>
-    <string name="plans_preview_reminder_sub">Runs the real chain: chime, speech, notification (~20 s)</string>
     <string name="plans_ack_unlock_title">Unlocking counts as confirmed</string>
     <string name="plans_ack_unlock_sub">Pick up and unlock while it rings to stop the repeats; no tapping needed</string>
     <string name="plans_followup_title">Re-remind if unconfirmed</string>
-    <string name="plans_followup_sub">Ring once more 10 minutes later if nobody confirms</string>
     <string name="plans_skip_next">Skip next</string>
     <string name="plans_skip_done">Next moved to %1$s</string>
     <string name="plans_skip_once_off">One-off reminder skipped and disabled</string>

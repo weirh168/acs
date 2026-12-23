@@ -47,7 +47,6 @@
     <string name="about_update_title">发现新版本 %1$s</string>
     <string name="about_current">当前 %1$s</string>
     <string name="about_released_on">" · %1$s 发布"</string>
-    <string name="about_released_under">基于 %1$s 发布</string>
     <string name="issue_body">- 机型：%1$s\n- 安卓版本：%2$s（SDK %3$d）\n- ACS 版本：%4$s（构建 %5$s）\n\n### 遇到了什么问题\n\n\n### 做了哪几步\n\n\n### 期望是什么样\n\n\n### 诊断信息\n（可选）在 ACS「关于 › 反馈问题 › 复制诊断信息」复制后粘贴在这里\n\n</string>
     <string name="licenses_third_party">第三方组件 · %1$d 个</string>
     <string name="licenses_footer">完整的许可证文本与版权声明见源码仓库的 LICENSE 与 licenses/ 目录（含 THIRD_PARTY_NOTICES.md）。</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">分享</string>
     <string name="diagnostics_copied">已复制</string>
     <string name="diagnostics_loading">正在收集…</string>
-    <string name="about_auto_update">自动更新</string>
-    <string name="about_auto_update_detail">仅在连接 Wi-Fi 时后台下载新版本，安装前会询问</string>
     <string name="about_auto_update_disable">关闭自动更新</string>
     <string name="about_auto_update_ready">ACS %1$s 已下载</string>
     <string name="about_auto_update_confirm_title">新版 ACS 已就绪</string>

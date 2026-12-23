@@ -3,7 +3,6 @@
     <string name="lt_title">語音同傳</string>
     <string name="lt_state_running">正在同傳</string>
     <string name="lt_state_reconnecting">網路不穩，重新連線中</string>
-    <string name="lt_state_connecting">連線中…</string>
     <string name="lt_state_failed">上一次連線失敗</string>
     <string name="lt_state_nokey">還沒填金鑰</string>
     <string name="lt_state_ready">準備好了</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">開啟懸浮字幕（看影片／開會）</string>
     <string name="lt_overlay_hint">懸浮字幕不佔畫面：字幕疊在任何 App 之上，看外語影片時用。看影片時不出聲，免得和畫面搶聲音。</string>
     <string name="lt_usage">累計同傳 %1$d 分鐘 · 依音訊長度計費</string>
-    <string name="lt_quick_hint">點開就譯</string>
     <string name="lt_credentials">憑證</string>
     <string name="lt_key_placeholder">sk-…（北京區）</string>
     <string name="lt_key_footer">存在系統金鑰庫裡，和主模型金鑰同一套保護；語音會送到雲端翻譯，不留原始音訊。</string>
     <string name="lt_cosy_note">方言音色會用 CosyVoice 重新合成每一句：字幕出來約 0.4 秒後開始出聲，之後邊收邊播。此時同傳自帶的譯音自動關閉，避免兩路聲音打架。</string>
 
-    <string name="lb_tagline">一塊螢幕、兩個方向</string>
-    <string name="lb_sub">舉著手機給對方讀字幕</string>
     <string name="lb_speak_prompt">請說話，我翻譯給對方看</string>
     <string name="lb_hold_hint">把手機放在桌上，正常說話就行</string>
     <string name="lb_speaker_n">說話人 %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">已鎖定 · 長按左端空白解鎖</string>
     <string name="lt_overlay_lock">鎖定穿透（點按落到下面的 App）</string>
     <string name="lt_overlay_lock_hint">鎖上後字幕不接觸摸，被它擋住的按鈕就能點了。</string>
-    <string name="lo_tap_hint">點一下收起 · 雙擊退出</string>
     <string name="lt_record_title">對話記錄</string>
     <string name="lt_record_count">%1$d 句</string>
     <string name="lt_record_hint">開著同傳就自動在記。說完再整理，不用先按開始。</string>

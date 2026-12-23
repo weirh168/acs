@@ -5,7 +5,6 @@
     <string name="language_title">Bahasa</string>
     <string name="language_system">Ikuti sistem</string>
     <string name="language_system_detail">Memakai bahasa sistem Anda jika ACS mendukungnya, jika tidak memakai bahasa Inggris</string>
-    <string name="settings_basic">Umum</string>
     <string name="settings_language_appearance">Bahasa &amp; tampilan</string>
     <string name="settings_model">Model</string>
     <string name="settings_model_sub">Model, penyedia &amp; penggunaan token</string>
@@ -42,17 +41,14 @@
     <string name="sandbox_ready">Siap</string>
     <string name="sandbox_preparing">Menyiapkan</string>
     <string name="sandbox_not_prepared">Belum disiapkan</string>
-    <string name="settings_all_ready_detail">Model sudah diatur · Kontrol ponsel siap</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Layanan aksesibilitas</string>
     <string name="settings_a11y_sub">Membaca dan mengendalikan layar virtual ACS</string>
-    <string name="settings_notif_progress_sub">Kemajuan dan peringatan “Perlu Anda”</string>
     <string name="settings_system_version">Versi sistem</string>
     <string name="settings_android_focus">Android %1$s · Di Android 12–13 pekerjaan latar belakang bisa merebut fokus dari layar Anda; disarankan Android 14+</string>
     <string name="settings_android">Android %1$s</string>
     <string name="settings_meets">Didukung</string>
     <string name="settings_notif_master">Semua notifikasi</string>
-    <string name="settings_allowed">Diizinkan</string>
     <string name="settings_task_notifs">Notifikasi tugas</string>
     <string name="settings_keep_on">Biarkan layar menyala</string>
     <string name="settings_keep_on_sub">Layar tetap menyala selama tugas berjalan (tetap meredup seperti biasa saat tidak dipakai), lalu kembali normal</string>
@@ -98,7 +94,6 @@
     <string name="routes_clear_title">Hapus semua rute tersimpan?</string>
     <string name="routes_clear_body">Setelah dihapus, ACS menyelesaikan segalanya langkah demi langkah lagi lain kali. Pengaturan lain tidak terpengaruh.</string>
     <string name="clear">Hapus</string>
-    <string name="sandbox_proxy_off">%1$s · dipakai setelah akses jaringan aktif</string>
     <string name="net_proxy">Proksi jaringan</string>
     <string name="net_proxy_row_sub">Untuk panggilan model, pembaruan, browser bawaan, dan perintah</string>
     <string name="net_proxy_hint">Dipakai untuk panggilan model ACS (obrolan, daftar model, masuk dengan akun), unduhan pembaruan di dalam aplikasi, browser bawaan, dan perintah di Berkas &amp; lingkungan komputasi selama akses jaringan di sana aktif. Alamat di ponsel ini atau jaringan lokal (localhost, 192.168.x.x, 10.x.x.x, nama yang berakhiran .local) selalu tersambung langsung, jadi model lokal tetap bisa dipakai. Bisa menyertakan user:password@, yang disimpan terenkripsi di ponsel ini. Kosongkan untuk koneksi langsung.</string>
@@ -108,8 +103,6 @@
     <string name="net_proxy_browser_socks_auth">Browser bawaan tidak bisa memakai proksi SOCKS yang memerlukan nama pengguna dan sandi, jadi tersambung langsung.</string>
     <string name="net_proxy_unreachable">Tidak bisa terhubung ke proksi jaringan, atau proksi tidak meneruskan permintaan. Pastikan proksi berjalan dan alamat di Pengaturan › Proksi jaringan sudah benar.</string>
     <string name="net_proxy_auth_failed">Proksi jaringan menolak nama pengguna atau sandi. Periksa di Pengaturan › Proksi jaringan.</string>
-    <string name="sandbox_proxy_sub">Belum diatur: perintah tersambung langsung. Ubah di Pengaturan › Proksi jaringan</string>
-    <string name="sandbox_proxy_on">%1$s · ubah di Pengaturan › Proksi jaringan</string>
     <string name="sandbox_usage">Ruang terpakai</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Runtime</string>
@@ -181,7 +174,6 @@
     <string name="mcp_servers_transport_stdio">Proses lokal</string>
     <string name="mcp_servers_command">Perintah (eksekusi dan argumen)</string>
     <string name="mcp_servers_stdio_help">Berjalan di dalam sandbox Linux. Pasang server di sana terlebih dahulu.</string>
-    <string name="mcp_servers_legacy_sse">Gunakan transport HTTP+SSE lama (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">Gunakan login OAuth 2.1</string>
     <string name="mcp_servers_sign_in">Masuk</string>
     <string name="mcp_servers_signing_in">Menunggu login di browser…</string>
@@ -213,7 +205,6 @@
     <string name="settings_scheduled_quiet_start">Waktu mulai</string>
     <string name="settings_scheduled_quiet_end">Waktu selesai</string>
     <string name="settings_scheduled_quiet_equal">Pilih waktu mulai dan selesai yang berbeda untuk membisukan notifikasi.</string>
-    <string name="routes_row_sub">%1$d langkah · %2$d berhasil · %3$d gagal</string>
     <string name="routes_title">Rute</string>
     <string name="routes_disable">Matikan</string>
     <string name="routes_enable">Nyalakan</string>
@@ -221,5 +212,4 @@
     <string name="routes_disabled">mati</string>
     <string name="routes_miss_reason">gagal terakhir: %1$s</string>
     <string name="routes_export">Ekspor YAML</string>
-    <string name="routes_last_miss">gagal terakhir di langkah %1$d</string>
 </resources>

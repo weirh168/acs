@@ -47,7 +47,6 @@
     <string name="about_update_title">Nova versão %1$s</string>
     <string name="about_current">Atual %1$s</string>
     <string name="about_released_on">" · lançada em %1$s"</string>
-    <string name="about_released_under">Lançado sob %1$s</string>
     <string name="issue_body">- Dispositivo: %1$s\n- Versão do Android: %2$s (SDK %3$d)\n- Versão do ACS: %4$s (build %5$s)\n\n### O que deu errado\n\n\n### O que você fez\n\n\n### O que você esperava\n\n\n### Diagnóstico\n(Opcional) No ACS, abra Sobre › Enviar feedback › Copiar diagnóstico e cole aqui\n\n</string>
     <string name="licenses_third_party">Componentes de terceiros · %1$d</string>
     <string name="licenses_footer">Os textos completos das licenças e os avisos de direitos autorais estão em LICENSE e na pasta licenses/ (incluindo THIRD_PARTY_NOTICES.md) do repositório do código-fonte.</string>
@@ -59,8 +58,6 @@
     <string name="diagnostics_share">Compartilhar</string>
     <string name="diagnostics_copied">Copiado</string>
     <string name="diagnostics_loading">Coletando…</string>
-    <string name="about_auto_update">Atualização automática</string>
-    <string name="about_auto_update_detail">Baixa novas versões em segundo plano apenas por Wi-Fi e pede confirmação antes de instalar</string>
     <string name="about_auto_update_disable">Desativar a atualização automática</string>
     <string name="about_auto_update_ready">ACS %1$s baixado</string>
     <string name="about_auto_update_confirm_title">A nova versão do ACS está pronta</string>

@@ -34,7 +34,6 @@
     <string name="ok_got_it">知道了</string>
     <string name="cancel">取消</string>
     <string name="model_reasoning_title">思考强度 · %1$s</string>
-    <string name="model_reasoning_value">思考强度：%1$s</string>
     <string name="model_reasoning_note">提高强度可能有助于复杂任务，也可能增加等待时间和用量。「默认」由服务商决定。</string>
     <string name="model_reasoning_unknown">服务商未说明可用档位。不支持的选择可能导致任务失败，遇到这种情况请改回「默认」。</string>
     <string name="model_reasoning_unavailable">服务商已不再列出保存的档位，请改回「默认」或选择其他档位。</string>
@@ -164,11 +163,9 @@
     <string name="wechat_qr_copy">复制内容</string>
     <string name="wechat_qr_copied">二维码内容已复制</string>
     <string name="wechat_call_video">视频通话也代接</string>
-    <string name="wechat_call_video_sub">关掉后视频来电照常响铃，由你接</string>
     <string name="wechat_call_camera_off">代接时关闭摄像头</string>
     <string name="wechat_call_camera_off_sub">只传声音，对方看不到画面</string>
     <string name="wechat_call_video_sub2">关掉后：视频来电自动挂断，并回复「在忙，请留言」</string>
-    <string name="wechat_call_video_reply">在忙，请留言</string>
     <string name="wx_last_ok">上次已代接</string>
     <string name="wx_msg_answer_unconfirmed">点了接听却没进入通话：微信界面可能改版。先手动接一次，下次会沿用上次成功的接听位置。</string>
     <string name="wx_msg_unknown">代接失败（%1$s）。到「设置 › 微信」检查绑定与权限。</string>
@@ -195,11 +192,9 @@
     <string name="plans_last_acked">上次 %1$s 已确认（%2$d 轮）</string>
     <string name="plans_last_unacked">上次 %1$s 未确认（%2$d 轮）</string>
     <string name="plans_preview_reminder">试跑提醒</string>
-    <string name="plans_preview_reminder_sub">真跑一遍:铃声 → 播报 → 通知,约 20 秒</string>
     <string name="plans_ack_unlock_title">解锁就算已收到</string>
     <string name="plans_ack_unlock_sub">响的时候拿起手机解锁，就不再重复（不点也行）</string>
     <string name="plans_followup_title">没确认就再提醒一次</string>
-    <string name="plans_followup_sub">响完没人确认，10 分钟后再响一轮</string>
     <string name="plans_skip_next">跳过下一次</string>
     <string name="plans_skip_done">下次改到 %1$s</string>
     <string name="plans_skip_once_off">一次性提醒已跳过并停用</string>

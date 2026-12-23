@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">내 연락처는 내가 받습니다</string>
-    <string name="calls_contacts_human_note">연락처의 전화는 내가 받고, 나머지는 AI가 받습니다</string>
-    <string name="calls_contacts_no_permission">ACS가 아직 연락처를 읽을 수 없어 모든 전화를 연락처 외 번호로 처리합니다</string>
     <string name="calls_preset_list_note">목록 외에는 받지 않습니다</string>
-    <string name="calls_preset_custom">사용자 설정</string>
     <string name="calls_source_repeat">재발신 전화</string>
     <string name="calls_summary_me">내가 받음: %1$s</string>
     <string name="calls_save_apply">저장하고 적용</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">목록만</string>
     <string name="calls_list_allow_hint">한 줄에 번호 하나씩, 쉼표와 공백도 됩니다. +86은 자동으로 정리됩니다</string>
-    <string name="calls_summary_everyone">모든 전화</string>
     <string name="calls_list_block_hint">이 번호의 전화는 절대 받지 않습니다</string>
     <string name="calls_preset_smart">스마트</string>
     <string name="calls_ring_later">더 오래 기다리기</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">아직 데이터 소스가 없어 켜도 효과가 없습니다</string>
     <string name="calls_list_block">받지 않기</string>
     <string name="calls_preset_recommended">권장</string>
-    <string name="calls_summary_not_in_list">목록에 없는 발신자</string>
     <string name="calls_rules_intro">모르는 번호의 전화는 AI가 먼저 받고, 언제든 내가 이어받을 수 있습니다</string>
     <string name="calls_preset_all">모두 AI</string>
     <string name="calls_ring_value">%1$d초</string>
-    <string name="calls_summary_ring">%1$d초 울린 후 응답</string>
     <string name="calls_fallback_title">AI가 응답할 수 없을 때</string>
     <string name="calls_window_title">지정한 시간대에만 받기</string>
     <string name="calls_list_import_add">추가 (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">수신 %1$d</string>
     <string name="calls_today_view">기록 보기</string>
     <string name="calls_today_empty_title">오늘은 아직 AI가 받은 전화가 없습니다</string>
-    <string name="calls_today_empty_note">모르는 번호가 전화하면 AI가 대신 받습니다.</string>
     <string name="calls_exceptions">예외</string>
     <string name="calls_who_i_answer">내가 직접 받는 사람</string>
     <string name="calls_who_i_answer_note">AI가 받지 않는 번호 %1$d개</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">국제</string>
     <string name="calls_caller_hidden">번호 표시 없음</string>
     <string name="calls_sims_title">자동으로 받을 수 있는 SIM</string>
-    <string name="calls_observe_title">관찰 기간 · %1$d일 남음</string>
-    <string name="calls_observe_note">이 기간에는 AI가 기록만 하므로 규칙이 잘못 잡히는지 확인할 수 있습니다. 기간이 끝나면 응답을 시작합니다.</string>
-    <string name="calls_observe_skip">지금부터 받기</string>
     <string name="calls_mode_ai">AI가 걸기</string>
     <string name="calls_mode_manual">내가 걸기</string>
     <string name="calls_outgoing_sim">SIM</string>
     <string name="calls_manual_transcribe">통화 후 텍스트 변환</string>
-    <string name="calls_manual_transcribe_note">AI는 통화 중에는 관여하지 않고 통화 후에만 정리합니다</string>
     <string name="calls_manual_note">내가 직접 통화하고 AI는 관여하지 않습니다</string>
     <string name="calls_manual_dial">걸기</string>
     <string name="calls_manual_need_number">번호를 입력하거나 연락처에서 선택하세요</string>
-    <string name="calls_manual_transcribe_blocked">아직 사용할 수 없습니다. Android는 서드파티 앱의 통화 녹음을 허용하지 않습니다</string>
     <string name="calls_pick_contact">연락처에서</string>
     <string name="calls_voice_try">듣기</string>
     <string name="calls_voice_language">언어</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">전체 화면 종료</string>
     <string name="pip_took_over">이제 내 화면에서 직접 조작할 수 있습니다</string>
     <string name="pip_enter_app">열고 조작하기</string>
-    <string name="drawer_calls">AI 전화</string>
     <string name="settings_degraded_screen">도우미를 쓸 수 없을 때 내 화면 읽기</string>
     <string name="settings_degraded_screen_sub">기본값은 꺼짐입니다. 내장 도우미가 연결되지 않아도 작업이 내 기본 화면을 읽고(관찰, 스크린샷, OCR) 접근성 기능으로 탭, 스와이프, 입력을 할 수 있습니다. 앱은 내 화면에서 열립니다. 이 기능을 쓰는 동안 ACS가 내 화면 내용을 읽습니다.</string>
     <string name="settings_group_ai">AI 작동 방식</string>

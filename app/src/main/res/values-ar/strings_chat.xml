@@ -18,7 +18,6 @@
     <string name="recommendations_drag_hint">اسحب المقبض لتغيير ترتيب العرض.</string>
     <string name="recommendations_move_up">نقل لأعلى</string>
     <string name="recommendations_move_down">نقل لأسفل</string>
-    <string name="recommendations_sub">إدارة المهام والنصوص المعروضة في الشاشة الرئيسية</string>
     <string name="recommendations_add">إضافة مهمة مقترحة</string>
     <string name="recommendations_edit">تعديل مهمة مقترحة</string>
     <string name="recommendations_empty">لا توجد مهام مقترحة</string>
@@ -62,7 +61,6 @@
     <string name="chat_missing">مفقود: %1$s</string>
     <string name="chat_go_settings">افتح الإعدادات</string>
     <string name="chat_menu">القائمة</string>
-    <string name="drawer_personal">المساعد الشخصي</string>
     <string name="chat_new">محادثة جديدة</string>
     <string name="chat_expand_steps">عرض الخطوات</string>
     <string name="chat_collapse_steps">إخفاء الخطوات</string>
@@ -80,7 +78,6 @@
     <string name="chat_restart_request">ابدأ من جديد: %1$s</string>
     <string name="chat_view_source">عرض المصدر</string>
     <string name="chat_open">فتح</string>
-    <string name="chat_attach_rejected">تعذّر الإضافة: %1$s (يجب أن يكون حجم كل ملف أقل من 200 MB)</string>
     <string name="chat_stop">إيقاف</string>
     <string name="chat_send">إرسال</string>
     <string name="drawer_running_task">مهمة قيد التشغيل</string>
@@ -89,7 +86,6 @@
     <string name="drawer_phone_not_ready">التحكم بالهاتف غير جاهز</string>
     <string name="all_ready">كل شيء جاهز</string>
     <string name="drawer_plans">المهام المجدولة</string>
-    <string name="memory_and_skills">الذاكرة والمهارات</string>
     <string name="drawer_browser">المتصفح</string>
     <string name="drawer_recent">الأخيرة</string>
     <string name="drawer_busy">هناك مهمة قيد التشغيل. يمكنك التبديل بين المحادثات عند انتهائها.</string>
@@ -284,7 +280,6 @@
     <string name="chat_branch_attachments_skipped">لم تُنسخ كل المرفقات</string>
     <string name="chat_branch_retry">اسأل مجددًا من هنا</string>
     <string name="chat_branch_attachments_readd">أعد إضافة المرفقات التي تريد تضمينها</string>
-    <string name="chat_attach_unavailable">تعذّرت إضافة: %1$s. تأكد من توفر الملفات وأن حجمها ضمن الحد المسموح.</string>
     <string name="chat_attach_too_large">%1$s: يتجاوز حد 200 MiB</string>
     <string name="chat_attach_low_device_space">%1$s: مساحة تخزين الهاتف غير كافية؛ أفرغ بعض المساحة وحاول مجددًا</string>
     <string name="chat_attach_workspace_limit">%1$s: بلغت مساحة تخزين مساحة العمل الحد الأقصى؛ احذف ملفات من مساحة العمل وحاول مجددًا</string>

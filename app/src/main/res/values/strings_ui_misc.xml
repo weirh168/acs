@@ -65,7 +65,6 @@
     <string name="ui_misc_admin_days">Days</string>
     <string name="ui_misc_admin_invalid_input">The device code must be 6 characters and the days must be above 0</string>
     <string name="ui_misc_admin_generate">Generate</string>
-    <string name="ui_misc_admin_use_pc">Use the computer signing tool (tools/make-license.py) to issue this code.</string>
     <string name="ui_misc_admin_copy">Copy</string>
     <string name="ui_misc_admin_copied">Copied</string>
 

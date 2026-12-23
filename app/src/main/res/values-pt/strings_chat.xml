@@ -18,7 +18,6 @@
     <string name="recommendations_drag_hint">Arraste a alça para mudar a ordem de exibição.</string>
     <string name="recommendations_move_up">Mover para cima</string>
     <string name="recommendations_move_down">Mover para baixo</string>
-    <string name="recommendations_sub">Gerencie as tarefas e os prompts da tela inicial</string>
     <string name="recommendations_add">Adicionar tarefa recomendada</string>
     <string name="recommendations_edit">Editar tarefa recomendada</string>
     <string name="recommendations_empty">Nenhuma tarefa recomendada</string>
@@ -59,7 +58,6 @@
     <string name="chat_missing">Falta: %1$s</string>
     <string name="chat_go_settings">Abrir Configurações</string>
     <string name="chat_menu">Menu</string>
-    <string name="drawer_personal">Assistente pessoal</string>
     <string name="chat_new">Nova conversa</string>
     <string name="chat_expand_steps">Mostrar passos</string>
     <string name="chat_collapse_steps">Ocultar passos</string>
@@ -77,7 +75,6 @@
     <string name="chat_restart_request">Comece de novo: %1$s</string>
     <string name="chat_view_source">Ver origem</string>
     <string name="chat_open">Abrir</string>
-    <string name="chat_attach_rejected">Não foi possível adicionar: %1$s (cada arquivo deve ter menos de 200 MB)</string>
     <string name="chat_stop">Parar</string>
     <string name="chat_send">Enviar</string>
     <string name="drawer_running_task">Tarefa em andamento</string>
@@ -86,7 +83,6 @@
     <string name="drawer_phone_not_ready">O controle do celular não está pronto</string>
     <string name="all_ready">Tudo pronto</string>
     <string name="drawer_plans">Tarefas agendadas</string>
-    <string name="memory_and_skills">Memória e habilidades</string>
     <string name="drawer_browser">Navegador</string>
     <string name="drawer_recent">Recentes</string>
     <string name="drawer_busy">Há uma tarefa em andamento. Você poderá trocar de conversa quando ela terminar.</string>
@@ -248,7 +244,6 @@
     <string name="chat_branch_attachments_skipped">Nem todos os anexos foram copiados</string>
     <string name="chat_branch_retry">Perguntar de novo daqui</string>
     <string name="chat_branch_attachments_readd">Anexe novamente os arquivos que quiser incluir</string>
-    <string name="chat_attach_unavailable">Não foi possível adicionar: %1$s. Verifique se os arquivos estão disponíveis e dentro do limite de tamanho.</string>
     <string name="chat_attach_too_large">%1$s: excede o limite de 200 MiB</string>
     <string name="chat_attach_low_device_space">%1$s: espaço insuficiente no celular; libere espaço e tente novamente</string>
     <string name="chat_attach_workspace_limit">%1$s: o armazenamento do espaço de trabalho atingiu o limite; remova arquivos do espaço de trabalho e tente novamente</string>

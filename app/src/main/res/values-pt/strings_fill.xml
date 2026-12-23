@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">Eu atendo meus contatos</string>
-    <string name="calls_contacts_human_note">Chamadas de contatos ficam com você; o resto a IA atende</string>
-    <string name="calls_contacts_no_permission">ACS ainda não pode ler os contatos, então agora toda chamada conta como “não é contato”</string>
     <string name="calls_preset_list_note">Nada fora da lista</string>
-    <string name="calls_preset_custom">Personalizado</string>
     <string name="calls_source_repeat">Chamadas repetidas</string>
     <string name="calls_summary_me">Você atende: %1$s</string>
     <string name="calls_save_apply">Salvar e aplicar</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">Só a lista</string>
     <string name="calls_list_allow_hint">Um número por linha; vírgulas e espaços funcionam, +86 é normalizado</string>
-    <string name="calls_summary_everyone">todas as chamadas</string>
     <string name="calls_list_block_hint">Chamadas desses números nunca são atendidas</string>
     <string name="calls_preset_smart">Inteligente</string>
     <string name="calls_ring_later">Esperar mais</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">Ainda não há fonte de dados; ativar isso não tem efeito</string>
     <string name="calls_list_block">Nunca atender</string>
     <string name="calls_preset_recommended">Recomendado</string>
-    <string name="calls_summary_not_in_list">chamadas fora da lista</string>
     <string name="calls_rules_intro">A IA atende desconhecidos primeiro; você pode assumir a qualquer momento</string>
     <string name="calls_preset_all">Tudo para a IA</string>
     <string name="calls_ring_value">%1$d s</string>
-    <string name="calls_summary_ring">Atende após %1$d s de toque</string>
     <string name="calls_fallback_title">Quando a IA não consegue atender</string>
     <string name="calls_window_title">Atender só em um horário</string>
     <string name="calls_list_import_add">Adicionar (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">Recebidas %1$d</string>
     <string name="calls_today_view">Ver registros</string>
     <string name="calls_today_empty_title">Hoje nenhuma chamada precisou da IA</string>
-    <string name="calls_today_empty_note">Quando um desconhecido liga, a IA atende por você.</string>
     <string name="calls_exceptions">Exceções</string>
     <string name="calls_who_i_answer">Pessoas que eu atendo</string>
     <string name="calls_who_i_answer_note">%1$d números que a IA nunca atende</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">Internacional</string>
     <string name="calls_caller_hidden">Número oculto</string>
     <string name="calls_sims_title">SIMs que podem atender automaticamente</string>
-    <string name="calls_observe_title">Período de observação · restam %1$d dias</string>
-    <string name="calls_observe_note">A IA só registra durante este período, para você conferir as regras e ver se há falsos positivos. Ela começa a atender quando o período termina.</string>
-    <string name="calls_observe_skip">Começar a atender agora</string>
     <string name="calls_mode_ai">A IA liga</string>
     <string name="calls_mode_manual">Eu ligo</string>
     <string name="calls_outgoing_sim">SIM</string>
     <string name="calls_manual_transcribe">Transcrever depois</string>
-    <string name="calls_manual_transcribe_note">A IA só organiza depois da chamada, nunca durante</string>
     <string name="calls_manual_note">Você conversa; a IA não entra na conversa</string>
     <string name="calls_manual_dial">Ligar</string>
     <string name="calls_manual_need_number">Digite um número ou escolha um dos contatos</string>
-    <string name="calls_manual_transcribe_blocked">Ainda não disponível: o Android não deixa apps de terceiros gravarem o áudio das chamadas</string>
     <string name="calls_pick_contact">Dos contatos</string>
     <string name="calls_voice_try">Ouvir</string>
     <string name="calls_voice_language">Idioma</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">Sair da tela cheia</string>
     <string name="pip_took_over">Agora é sua · opere na sua tela</string>
     <string name="pip_enter_app">Abrir e controlar</string>
-    <string name="drawer_calls">Chamadas com IA</string>
     <string name="settings_degraded_screen">Ler minha tela quando o assistente não estiver disponível</string>
     <string name="settings_degraded_screen_sub">Desativado por padrão. Quando o assistente integrado não está conectado, as tarefas ainda podem ler sua tela principal (observar, capturas, OCR) e usar a acessibilidade para toques, deslizes e digitação. Os apps abrem na sua própria tela. Enquanto isso é usado, o ACS lê o que está na sua tela.</string>
     <string name="settings_group_ai">Como a IA funciona</string>

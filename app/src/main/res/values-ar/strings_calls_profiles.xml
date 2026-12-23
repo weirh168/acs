@@ -27,7 +27,6 @@
     <string name="calls_settings_voice_group">الصوت والنماذج</string>
     <string name="calls_settings_device_group">الجهاز والتشغيل</string>
     <string name="calls_settings_data_group">البيانات</string>
-    <string name="calls_history_entry_summary">الملخصات والمتابعات والنصوص الأصلية</string>
     <string name="calls_advanced_summary">قناة الصوت والتشخيص</string>
     <string name="calls_advanced_note">يؤدي تغيير قناة الصوت إلى إعادة تعيين التحقق من الصوت في الاتجاهين. أجرِ مكالمة اختبار حقيقية أخرى قبل تفعيل الرد التلقائي.</string>
     <string name="calls_voice_setup">إعداد خدمة الصوت واختبارها</string>

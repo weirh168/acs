@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">مخاطبینم را خودم پاسخ می‌دهم</string>
-    <string name="calls_contacts_human_note">تماس‌های مخاطبین برای شما می‌ماند؛ بقیه را هوش مصنوعی پاسخ می‌دهد</string>
-    <string name="calls_contacts_no_permission">ACS هنوز نمی‌تواند مخاطبین را بخواند، بنابراین فعلاً همهٔ تماس‌ها «خارج از مخاطبین» شمرده می‌شوند</string>
     <string name="calls_preset_list_note">چیزی بیرون از فهرست نیست</string>
-    <string name="calls_preset_custom">سفارشی</string>
     <string name="calls_source_repeat">تماس‌های تکراری</string>
     <string name="calls_summary_me">پاسخ شما: %1$s</string>
     <string name="calls_save_apply">ذخیره و اعمال</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">فقط فهرست</string>
     <string name="calls_list_allow_hint">هر خط یک شماره؛ ویرگول و فاصله هم قبول است، +86 یکسان‌سازی می‌شود</string>
-    <string name="calls_summary_everyone">همهٔ تماس‌ها</string>
     <string name="calls_list_block_hint">تماس‌های این شماره‌ها هرگز پاسخ داده نمی‌شوند</string>
     <string name="calls_preset_smart">هوشمند</string>
     <string name="calls_ring_later">بیشتر صبر کن</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">هنوز منبع داده وجود ندارد؛ روشن کردنش اثری ندارد</string>
     <string name="calls_list_block">هرگز پاسخ نده</string>
     <string name="calls_preset_recommended">پیشنهادی</string>
-    <string name="calls_summary_not_in_list">تماس‌گیرندگان بیرون از فهرست</string>
     <string name="calls_rules_intro">هوش مصنوعی اول به تماس‌گیرندگان ناشناس پاسخ می‌دهد؛ هر زمان خواستید می‌توانید تماس را خودتان بگیرید</string>
     <string name="calls_preset_all">همه به هوش مصنوعی</string>
     <string name="calls_ring_value">%1$d ث</string>
-    <string name="calls_summary_ring">پس از %1$d ثانیه زنگ پاسخ می‌دهد</string>
     <string name="calls_fallback_title">وقتی هوش مصنوعی نمی‌تواند پاسخ دهد</string>
     <string name="calls_window_title">فقط در یک بازهٔ زمانی پاسخ بده</string>
     <string name="calls_list_import_add">افزودن (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">ورودی: %1$d</string>
     <string name="calls_today_view">مشاهدهٔ سوابق</string>
     <string name="calls_today_empty_title">امروز هنوز تماسی به هوش مصنوعی نیاز نداشته</string>
-    <string name="calls_today_empty_note">وقتی فرد ناشناسی تماس بگیرد، هوش مصنوعی به‌جای شما پاسخ می‌دهد.</string>
     <string name="calls_exceptions">استثناها</string>
     <string name="calls_who_i_answer">افرادی که خودم پاسخ می‌دهم</string>
     <string name="calls_who_i_answer_note">%1$d شماره که هوش مصنوعی هرگز نمی‌گیرد</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">بین‌المللی</string>
     <string name="calls_caller_hidden">شماره پنهان</string>
     <string name="calls_sims_title">سیم‌کارت‌هایی که ممکن است خودکار پاسخ دهند</string>
-    <string name="calls_observe_title">دورهٔ مشاهده · %1$d روز باقی مانده</string>
-    <string name="calls_observe_note">هوش مصنوعی فقط در این بازه ضبط می‌کند تا بتوانید قواعد را از نظر تشخیص نادرست بررسی کنید. پاسخ‌دهی با پایان دوره آغاز می‌شود.</string>
-    <string name="calls_observe_skip">همین حالا پاسخ‌دهی را شروع کن</string>
     <string name="calls_mode_ai">هوش مصنوعی شماره می‌گیرد</string>
     <string name="calls_mode_manual">خودم شماره می‌گیرم</string>
     <string name="calls_outgoing_sim">سیم‌کارت</string>
     <string name="calls_manual_transcribe">متن‌نویسی بعد از تماس</string>
-    <string name="calls_manual_transcribe_note">هوش مصنوعی فقط بعد از تماس متن را مرتب می‌کند، هرگز در حین آن</string>
     <string name="calls_manual_note">صحبت با شماست؛ هوش مصنوعی دخالت نمی‌کند</string>
     <string name="calls_manual_dial">شماره‌گیری</string>
     <string name="calls_manual_need_number">شماره‌ای وارد کنید یا از مخاطبین انتخاب کنید</string>
-    <string name="calls_manual_transcribe_blocked">هنوز ممکن نیست: اندروید به برنامه‌های ثالث اجازهٔ ضبط صدای تماس را نمی‌دهد</string>
     <string name="calls_pick_contact">از مخاطبین</string>
     <string name="calls_voice_try">شنیدن</string>
     <string name="calls_voice_language">زبان</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">خروج از صفحهٔ کامل</string>
     <string name="pip_took_over">الان مال شماست · روی صفحهٔ خودتان کنترلش کنید</string>
     <string name="pip_enter_app">باز کردن و کنترل</string>
-    <string name="drawer_calls">تماس‌های هوش مصنوعی</string>
     <string name="settings_degraded_screen">خواندن صفحهٔ من وقتی دستیار در دسترس نیست</string>
     <string name="settings_degraded_screen_sub">به‌طور پیش‌فرض خاموش است. وقتی دستیار داخلی متصل نیست، وظایف همچنان می‌توانند صفحهٔ اصلی شما را بخوانند (مشاهده، اسکرین‌شات، OCR) و از دسترس‌پذیری برای ضربه، کشیدن و تایپ استفاده کنند. برنامه‌ها روی صفحهٔ خودتان باز می‌شوند. در طول این حالت، ACS آنچه روی نمایشگر شماست می‌خواند.</string>
     <string name="settings_group_ai">هوش مصنوعی چگونه کار می‌کند</string>

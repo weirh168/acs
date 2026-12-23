@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">Мои контакты отвечаю я</string>
-    <string name="calls_contacts_human_note">Звонки от контактов остаются вам; на остальные отвечает ИИ</string>
-    <string name="calls_contacts_no_permission">ACS пока не может читать контакты, поэтому все звонки считаются чужими</string>
     <string name="calls_preset_list_note">Ничего вне списка</string>
-    <string name="calls_preset_custom">Свои настройки</string>
     <string name="calls_source_repeat">Повторные звонки</string>
     <string name="calls_summary_me">Вы отвечаете: %1$s</string>
     <string name="calls_save_apply">Сохранить и применить</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">Только список</string>
     <string name="calls_list_allow_hint">По одному номеру в строке; можно через запятую и пробел, +86 нормализуется</string>
-    <string name="calls_summary_everyone">каждый звонок</string>
     <string name="calls_list_block_hint">На звонки с этих номеров не отвечаем никогда</string>
     <string name="calls_preset_smart">Умный режим</string>
     <string name="calls_ring_later">Дольше ждать</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">Источника данных пока нет; включение ни на что не влияет</string>
     <string name="calls_list_block">Не отвечать</string>
     <string name="calls_preset_recommended">Рекомендуем</string>
-    <string name="calls_summary_not_in_list">звонящие вне списка</string>
     <string name="calls_rules_intro">ИИ первым отвечает незнакомым номерам; перехватить разговор можно в любой момент</string>
     <string name="calls_preset_all">Всё ИИ</string>
     <string name="calls_ring_value">%1$d с</string>
-    <string name="calls_summary_ring">Ответ после %1$d с звонка</string>
     <string name="calls_fallback_title">Если ИИ не может ответить</string>
     <string name="calls_window_title">Отвечать только в заданное время</string>
     <string name="calls_list_import_add">Добавить (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">Входящих: %1$d</string>
     <string name="calls_today_view">Открыть записи</string>
     <string name="calls_today_empty_title">Сегодня ИИ ещё не понадобился</string>
-    <string name="calls_today_empty_note">Когда звонит незнакомый номер, ИИ отвечает за вас.</string>
     <string name="calls_exceptions">Исключения</string>
     <string name="calls_who_i_answer">Кому отвечаю я</string>
     <string name="calls_who_i_answer_note">Номеров, которые ИИ не берёт: %1$d</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">Международный</string>
     <string name="calls_caller_hidden">Скрытый номер</string>
     <string name="calls_sims_title">SIM-карты, которые могут отвечать автоматически</string>
-    <string name="calls_observe_title">Период наблюдения · осталось %1$d дн.</string>
-    <string name="calls_observe_note">В это время ИИ только записывает, чтобы вы могли проверить правила на ложные срабатывания. Отвечать он начнёт после окончания периода.</string>
-    <string name="calls_observe_skip">Начать отвечать сейчас</string>
     <string name="calls_mode_ai">Звонит ИИ</string>
     <string name="calls_mode_manual">Звоню я</string>
     <string name="calls_outgoing_sim">SIM</string>
     <string name="calls_manual_transcribe">Расшифровать после звонка</string>
-    <string name="calls_manual_transcribe_note">ИИ наводит порядок только после звонка, никогда во время</string>
     <string name="calls_manual_note">Говорите вы, ИИ не вмешивается</string>
     <string name="calls_manual_dial">Позвонить</string>
     <string name="calls_manual_need_number">Введите номер или выберите из контактов</string>
-    <string name="calls_manual_transcribe_blocked">Пока недоступно: Android не разрешает сторонним приложениям записывать звук звонка</string>
     <string name="calls_pick_contact">Из контактов</string>
     <string name="calls_voice_try">Прослушать</string>
     <string name="calls_voice_language">Язык</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">Выйти из полноэкранного режима</string>
     <string name="pip_took_over">Теперь ваш · управляйте на своём экране</string>
     <string name="pip_enter_app">Открыть и управлять</string>
-    <string name="drawer_calls">Звонки с ИИ</string>
     <string name="settings_degraded_screen">Читать мой экран, когда помощник недоступен</string>
     <string name="settings_degraded_screen_sub">По умолчанию выключено. Когда встроенный помощник не подключён, задачи всё равно могут читать ваш основной экран (наблюдение, снимки, OCR) и использовать специальные возможности для нажатий, свайпов и ввода. Приложения открываются на вашем экране. Пока это включено, ACS читает то, что на вашем дисплее.</string>
     <string name="settings_group_ai">Как работает ИИ</string>

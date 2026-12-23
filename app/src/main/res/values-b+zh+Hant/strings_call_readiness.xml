@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">允許通知</string>
     <string name="calls_device_allow_phone">允許電話權限</string>
-    <string name="calls_device_helper">內建助手</string>
     <string name="calls_device_helper_connected">已連線</string>
     <string name="calls_device_notifications">電話通知</string>
     <string name="calls_device_notifications_app_off">應用程式通知已關閉</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">背景待命通知管道已關閉</string>
     <string name="calls_device_notifications_unknown">無法讀取通知狀態</string>
     <string name="calls_device_open_app_settings">開啟應用程式權限設定</string>
-    <string name="calls_device_pair_helper">連接內建助手</string>
     <string name="calls_device_permission_granted">已允許</string>
     <string name="calls_device_phone_permissions">電話權限</string>
     <string name="calls_device_phone_permissions_note">需要允許讀取通話狀態和撥打電話</string>

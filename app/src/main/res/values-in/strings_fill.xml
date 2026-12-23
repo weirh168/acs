@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="calls_contacts_human">Kontak saya jawab sendiri</string>
-    <string name="calls_contacts_human_note">Panggilan dari kontak tetap Anda tangani; sisanya dijawab AI</string>
-    <string name="calls_contacts_no_permission">ACS belum bisa membaca kontak, jadi semua panggilan saat ini dianggap bukan dari kontak</string>
     <string name="calls_preset_list_note">Tidak ada di luar daftar</string>
-    <string name="calls_preset_custom">Disesuaikan</string>
     <string name="calls_source_repeat">Panggilan berulang</string>
     <string name="calls_summary_me">Anda menjawab: %1$s</string>
     <string name="calls_save_apply">Simpan dan terapkan</string>
@@ -15,7 +11,6 @@
     <string name="calls_numbers_count">%1$d</string>
     <string name="calls_preset_list">Hanya daftar</string>
     <string name="calls_list_allow_hint">Satu nomor per baris; koma dan spasi bisa, +86 dinormalkan</string>
-    <string name="calls_summary_everyone">setiap panggilan</string>
     <string name="calls_list_block_hint">Panggilan dari nomor ini tidak pernah dijawab</string>
     <string name="calls_preset_smart">Cerdas</string>
     <string name="calls_ring_later">Tunggu lebih lama</string>
@@ -35,11 +30,9 @@
     <string name="calls_source_spam_note">Sumber data belum ada; mengaktifkannya tidak berpengaruh</string>
     <string name="calls_list_block">Jangan pernah jawab</string>
     <string name="calls_preset_recommended">Disarankan</string>
-    <string name="calls_summary_not_in_list">penelepon di luar daftar</string>
     <string name="calls_rules_intro">AI menjawab penelepon tak dikenal lebih dulu; Anda bisa mengambil alih kapan saja</string>
     <string name="calls_preset_all">Semua ke AI</string>
     <string name="calls_ring_value">%1$d dtk</string>
-    <string name="calls_summary_ring">Dijawab setelah berdering %1$d dtk</string>
     <string name="calls_fallback_title">Saat AI tidak bisa menjawab</string>
     <string name="calls_window_title">Hanya jawab dalam rentang waktu</string>
     <string name="calls_list_import_add">Tambah (%1$d)</string>
@@ -73,7 +66,6 @@
     <string name="calls_today_chip_total">Masuk: %1$d</string>
     <string name="calls_today_view">Lihat catatan</string>
     <string name="calls_today_empty_title">Hari ini belum ada panggilan yang butuh AI</string>
-    <string name="calls_today_empty_note">Saat orang tak dikenal menelepon, AI menjawab untuk Anda.</string>
     <string name="calls_exceptions">Pengecualian</string>
     <string name="calls_who_i_answer">Orang yang saya jawab sendiri</string>
     <string name="calls_who_i_answer_note">%1$d nomor yang tidak pernah diambil AI</string>
@@ -93,18 +85,13 @@
     <string name="calls_caller_international">Internasional</string>
     <string name="calls_caller_hidden">Nomor tersembunyi</string>
     <string name="calls_sims_title">SIM yang boleh menjawab otomatis</string>
-    <string name="calls_observe_title">Masa pengamatan · tersisa %1$d hari</string>
-    <string name="calls_observe_note">AI hanya merekam selama masa ini, supaya Anda bisa memeriksa aturan dari salah deteksi. Penjawaban dimulai saat masa ini berakhir.</string>
-    <string name="calls_observe_skip">Mulai menjawab sekarang</string>
     <string name="calls_mode_ai">AI menelepon</string>
     <string name="calls_mode_manual">Saya menelepon</string>
     <string name="calls_outgoing_sim">SIM</string>
     <string name="calls_manual_transcribe">Transkrip setelahnya</string>
-    <string name="calls_manual_transcribe_note">AI hanya merapikan setelah panggilan, tidak pernah saat berlangsung</string>
     <string name="calls_manual_note">Anda yang berbicara; AI tidak ikut campur</string>
     <string name="calls_manual_dial">Telepon</string>
     <string name="calls_manual_need_number">Masukkan nomor atau pilih dari kontak</string>
-    <string name="calls_manual_transcribe_blocked">Belum tersedia: Android tidak mengizinkan aplikasi pihak ketiga merekam audio panggilan</string>
     <string name="calls_pick_contact">Dari kontak</string>
     <string name="calls_voice_try">Dengarkan</string>
     <string name="calls_voice_language">Bahasa</string>
@@ -135,7 +122,6 @@
     <string name="pip_fullscreen_exit">Keluar dari layar penuh</string>
     <string name="pip_took_over">Sekarang milik Anda · kendalikan di layar Anda</string>
     <string name="pip_enter_app">Buka dan kendalikan</string>
-    <string name="drawer_calls">Panggilan AI</string>
     <string name="settings_degraded_screen">Baca layar saya saat asisten tidak tersedia</string>
     <string name="settings_degraded_screen_sub">Nonaktif secara bawaan. Saat asisten bawaan tidak tersambung, tugas tetap bisa membaca layar utama Anda (mengamati, tangkapan layar, OCR) dan memakai aksesibilitas untuk ketuk, geser, dan ketik. Aplikasi terbuka di layar Anda sendiri. Selama ini dipakai, ACS membaca apa yang ada di layar Anda.</string>
     <string name="settings_group_ai">Cara kerja AI</string>

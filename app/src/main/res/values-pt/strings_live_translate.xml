@@ -3,7 +3,6 @@
     <string name="lt_title">Tradução simultânea</string>
     <string name="lt_state_running">Traduzindo</string>
     <string name="lt_state_reconnecting">Rede instável, reconectando</string>
-    <string name="lt_state_connecting">Conectando…</string>
     <string name="lt_state_failed">A última conexão falhou</string>
     <string name="lt_state_nokey">Sem chave de API</string>
     <string name="lt_state_ready">Pronto</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">Legendas flutuantes (vídeo, reuniões)</string>
     <string name="lt_overlay_hint">As legendas flutuam sobre qualquer app e não ocupam espaço; ficam mudas para não competir com o áudio do vídeo.</string>
     <string name="lt_usage">%1$d minutos até agora · cobrado pela duração do áudio</string>
-    <string name="lt_quick_hint">Abra e fale</string>
     <string name="lt_credentials">Chave de API</string>
     <string name="lt_key_placeholder">sk-… (região de Pequim)</string>
     <string name="lt_key_footer">Guardada no keystore do sistema, com a mesma proteção da chave do modelo principal. O áudio vai para a nuvem para ser traduzido e não é retido.</string>
     <string name="lt_cosy_note">A voz de dialeto ressintetiza cada linha com CosyVoice: o áudio começa cerca de 0.4 s após a legenda e toca em streaming.</string>
 
-    <string name="lb_tagline">Uma tela, duas direções</string>
-    <string name="lb_sub">Segure o celular para a outra pessoa ler</string>
     <string name="lb_speak_prompt">Fale algo e eu traduzo para a outra pessoa</string>
     <string name="lb_hold_hint">Apoie o celular na mesa e fale normalmente</string>
     <string name="lb_speaker_n">Falante %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">Travado · segure a borda esquerda para destravar</string>
     <string name="lt_overlay_lock">Travar e deixar os toques passarem</string>
     <string name="lt_overlay_lock_hint">Travado, a legenda não recebe toques e os botões embaixo voltam a funcionar.</string>
-    <string name="lo_tap_hint">toque para recolher · toque duplo para sair</string>
     <string name="lt_record_title">Registro da conversa</string>
     <string name="lt_record_count">%1$d linhas</string>
     <string name="lt_record_hint">Grava sozinho durante a interpretação. Fale primeiro, organize depois.</string>

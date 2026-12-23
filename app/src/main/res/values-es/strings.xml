@@ -34,7 +34,6 @@
     <string name="ok_got_it">Entendido</string>
     <string name="cancel">Cancelar</string>
     <string name="model_reasoning_title">Nivel de razonamiento · %1$s</string>
-    <string name="model_reasoning_value">Nivel de razonamiento: %1$s</string>
     <string name="model_reasoning_note">Un nivel más alto puede ayudar con tareas difíciles, pero tarda más y usa más tokens. Con “Predeterminado” decide el proveedor.</string>
     <string name="model_reasoning_unknown">Este proveedor no ha indicado los niveles disponibles. Una opción no compatible puede hacer que las tareas fallen; si pasa, elige Predeterminado.</string>
     <string name="model_reasoning_unavailable">El proveedor ya no ofrece el nivel guardado. Elige Predeterminado u otro nivel.</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">Copiar contenido</string>
     <string name="wechat_qr_copied">Contenido del QR copiado</string>
     <string name="wechat_call_video">Responder videollamadas</string>
-    <string name="wechat_call_video_sub">Si está apagado, suenan como siempre</string>
     <string name="wechat_call_camera_off">Apagar la cámara al responder</string>
     <string name="wechat_call_camera_off_sub">Solo audio, quien llama no ve imagen</string>
     <string name="wechat_call_video_sub2">Apagado: cuelga videollamadas y responde Ocupado, deja un mensaje</string>
-    <string name="wechat_call_video_reply">Ocupado, deja un mensaje</string>
     <string name="wx_last_ok">Atendida</string>
     <string name="wx_msg_answer_unconfirmed">Se pulsó atender pero la llamada no empezó: WeChat pudo cambiar. Atiende una vez a mano y la próxima usará ese punto.</string>
     <string name="wx_msg_unknown">No se pudo atender (%1$s). Revisa vínculo y permisos en Ajustes > WeChat.</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">Confirmado %1$s (%2$d rondas)</string>
     <string name="plans_last_unacked">Sin confirmar %1$s (%2$d rondas)</string>
     <string name="plans_preview_reminder">Probar recordatorio</string>
-    <string name="plans_preview_reminder_sub">Ejecuta la cadena real: tono, voz y notificación (~20 s)</string>
     <string name="plans_ack_unlock_title">Desbloquear cuenta como confirmado</string>
     <string name="plans_ack_unlock_sub">Desbloquea el móvil mientras suena para detener las repeticiones</string>
     <string name="plans_followup_title">Reavisar si no se confirma</string>
-    <string name="plans_followup_sub">Vuelve a sonar 10 minutos después si nadie confirma</string>
     <string name="plans_skip_next">Saltar la próxima</string>
     <string name="plans_skip_done">La próxima pasa a %1$s</string>
     <string name="plans_skip_once_off">Recordatorio único omitido y desactivado</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

@@ -47,7 +47,6 @@
     <string name="about_update_title">نسخهٔ جدید %1$s</string>
     <string name="about_current">نسخهٔ فعلی %1$s</string>
     <string name="about_released_on">" · انتشار %1$s"</string>
-    <string name="about_released_under">منتشرشده تحت %1$s</string>
     <string name="issue_body">- دستگاه: %1$s\n- نسخهٔ اندروید: %2$s (SDK %3$d)\n- نسخهٔ ACS: %4$s (ساخت %5$s)\n\n### چه مشکلی رخ داد\n\n\n### مراحل انجام‌شده\n\n\n### انتظار شما\n\n\n### اطلاعات عیب‌یابی\n(اختیاری) در ACS به درباره ← ارسال بازخورد ← کپی اطلاعات عیب‌یابی بروید و سپس آن را اینجا جای‌گذاری کنید\n\n</string>
     <string name="licenses_third_party">اجزای شخص ثالث · %1$d</string>
     <string name="licenses_footer">متن کامل مجوزها و اعلامیه‌های حق نشر در فایل LICENSE و پوشهٔ licenses/ مخزن کد منبع، از جمله THIRD_PARTY_NOTICES.md، قرار دارند.</string>
@@ -59,10 +58,8 @@
     <string name="diagnostics_share">اشتراک‌گذاری</string>
     <string name="diagnostics_copied">کپی شد</string>
     <string name="diagnostics_loading">در حال جمع‌آوری…</string>
-    <string name="about_auto_update">به‌روزرسانی خودکار</string>
     <string name="about_auto_update_confirm_title">نسخهٔ جدید ACS آماده است</string>
     <string name="about_auto_update_confirm_detail">همین حالا %1$s را نصب کنید، یا به‌روزرسانی خودکار را خاموش کنید و در تنظیمات به‌صورت دستی به‌روزرسانی را بررسی کنید.</string>
-    <string name="about_auto_update_detail">نسخه‌های جدید فقط از طریق Wi-Fi در پس‌زمینه دانلود می‌شوند. ACS پیش از نصب از شما می‌پرسد.</string>
     <string name="about_auto_update_disable">خاموش کردن به‌روزرسانی خودکار</string>
     <string name="about_auto_update_now">به‌روزرسانی کن</string>
     <string name="about_auto_update_ready">ACS %1$s دانلود شد</string>

@@ -34,7 +34,6 @@
     <string name="ok_got_it">Mengerti</string>
     <string name="cancel">Batal</string>
     <string name="model_reasoning_title">Tingkat berpikir · %1$s</string>
-    <string name="model_reasoning_value">Tingkat berpikir: %1$s</string>
     <string name="model_reasoning_note">Tingkat yang lebih tinggi bisa membantu pada tugas sulit, tetapi mungkin lebih lama dan memakai lebih banyak token. Default berarti penyedia yang menentukan.</string>
     <string name="model_reasoning_unknown">Penyedia ini belum mencantumkan tingkat yang tersedia. Pilihan yang tidak didukung bisa membuat tugas gagal; pilih Default jika itu terjadi.</string>
     <string name="model_reasoning_unavailable">Penyedia tidak lagi mencantumkan tingkat yang tersimpan. Pilih Default atau tingkat lain.</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">Salin isi</string>
     <string name="wechat_qr_copied">Isi QR disalin</string>
     <string name="wechat_call_video">Jawab panggilan video</string>
-    <string name="wechat_call_video_sub">Jika mati, berdering seperti biasa</string>
     <string name="wechat_call_camera_off">Matikan kamera saat menjawab</string>
     <string name="wechat_call_camera_off_sub">Hanya suara, pemanggil tidak melihat gambar</string>
     <string name="wechat_call_video_sub2">Mati: tolak panggilan video dan balas Sibuk, tinggalkan pesan</string>
-    <string name="wechat_call_video_reply">Sibuk, tinggalkan pesan</string>
     <string name="wx_last_ok">Dijawab</string>
     <string name="wx_msg_answer_unconfirmed">Sudah ditekan jawab tetapi panggilan tidak masuk: WeChat mungkin berubah. Jawab manual sekali, berikutnya memakai titik itu.</string>
     <string name="wx_msg_unknown">Gagal menjawab (%1$s). Periksa tautan dan izin di Setelan › WeChat.</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">Dikonfirmasi %1$s (%2$d putaran)</string>
     <string name="plans_last_unacked">Belum dikonfirmasi %1$s (%2$d putaran)</string>
     <string name="plans_preview_reminder">Uji pengingat</string>
-    <string name="plans_preview_reminder_sub">Menjalankan rantai nyata: nada, suara, notifikasi (~20 dtk)</string>
     <string name="plans_ack_unlock_title">Buka kunci dihitung dikonfirmasi</string>
     <string name="plans_ack_unlock_sub">Buka kunci saat berbunyi untuk menghentikan pengulangan</string>
     <string name="plans_followup_title">Ingatkan lagi bila belum dikonfirmasi</string>
-    <string name="plans_followup_sub">Berbunyi sekali lagi 10 menit kemudian jika belum dikonfirmasi</string>
     <string name="plans_skip_next">Lewati berikutnya</string>
     <string name="plans_skip_done">Berikutnya dipindah ke %1$s</string>
     <string name="plans_skip_once_off">Pengingat sekali dilewati dan dinonaktifkan</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
 <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
 <string name="ui_misc_license_model_locked">Model setup is locked</string>
-<string name="ui_misc_admin_use_pc">Use the code generator on the computer (tools/make-license.py) to create this activation code.</string>
 <string name="ui_misc_trial_lock_body">During the 3-day free trial you cannot add or remove providers, change the key or address, or switch models. After the trial, activate a monthly code and configure your own model; the trial model cannot be used again.</string>
 <string name="harden_hook">Injection/debug framework detected. ACS-6 cannot continue.</string>
 <string name="harden_signature">Install package signature check failed. Install the official ACS-6 package.</string>

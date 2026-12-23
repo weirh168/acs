@@ -29,7 +29,6 @@
     <string name="calls_settings_voice_group">Voice and models</string>
     <string name="calls_settings_device_group">Device and runtime</string>
     <string name="calls_settings_data_group">Data</string>
-    <string name="calls_history_entry_summary">Summaries, follow-ups and original transcripts</string>
     <string name="calls_advanced_summary">Audio route and diagnostics</string>
     <string name="calls_advanced_note">Changing the audio route resets two-way audio verification. Run another real test call before enabling automatic answer.</string>
     <string name="calls_voice_setup">Configure and test voice service</string>

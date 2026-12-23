@@ -2,7 +2,6 @@
 <resources>
     <string name="calls_device_allow_notifications">알림 허용</string>
     <string name="calls_device_allow_phone">전화 권한 허용</string>
-    <string name="calls_device_helper">내장 도우미</string>
     <string name="calls_device_helper_connected">연결됨</string>
     <string name="calls_device_notifications">통화 알림</string>
     <string name="calls_device_notifications_app_off">앱 알림이 꺼져 있습니다</string>
@@ -11,7 +10,6 @@
     <string name="calls_device_notifications_standby_off">백그라운드 대기 알림 채널이 꺼져 있습니다</string>
     <string name="calls_device_notifications_unknown">알림 상태를 확인할 수 없습니다</string>
     <string name="calls_device_open_app_settings">앱 권한 설정 열기</string>
-    <string name="calls_device_pair_helper">도우미 연결</string>
     <string name="calls_device_permission_granted">허용됨</string>
     <string name="calls_device_phone_permissions">전화 권한</string>
     <string name="calls_device_phone_permissions_note">통화 상태 확인과 전화 걸기를 허용하세요</string>

@@ -3,7 +3,6 @@
     <string name="lt_title">Синхронный перевод</string>
     <string name="lt_state_running">Переводим</string>
     <string name="lt_state_reconnecting">Сеть нестабильна, переподключение</string>
-    <string name="lt_state_connecting">Подключение…</string>
     <string name="lt_state_failed">Прошлое подключение не удалось</string>
     <string name="lt_state_nokey">Нет ключа API</string>
     <string name="lt_state_ready">Готово</string>
@@ -36,14 +35,11 @@
     <string name="lt_overlay_off">Плавающие субтитры (видео, встречи)</string>
     <string name="lt_overlay_hint">Субтитры висят поверх любого приложения и не занимают места; звук выключен, чтобы не спорить с аудио видео.</string>
     <string name="lt_usage">Всего %1$d мин · оплата по длительности аудио</string>
-    <string name="lt_quick_hint">Открыть и говорить</string>
     <string name="lt_credentials">Ключ API</string>
     <string name="lt_key_placeholder">sk-… (регион Пекин)</string>
     <string name="lt_key_footer">Хранится в системном хранилище ключей с той же защитой, что и ключ основной модели. Аудио уходит в облако для перевода и не сохраняется.</string>
     <string name="lt_cosy_note">Диалектный голос заново синтезирует каждую строку: звук начинается примерно через 0.4 с после субтитра и играет потоком.</string>
 
-    <string name="lb_tagline">Один экран, два направления</string>
-    <string name="lb_sub">Держите телефон так, чтобы собеседник читал</string>
     <string name="lb_speak_prompt">Скажите что-нибудь — я переведу для собеседника</string>
     <string name="lb_hold_hint">Положите телефон на стол и говорите как обычно</string>
     <string name="lb_speaker_n">Говорящий %1$d</string>
@@ -73,7 +69,6 @@
     <string name="lo_locked_hint">Закреплено · удерживайте левый край, чтобы снять</string>
     <string name="lt_overlay_lock">Закрепить и пропускать нажатия</string>
     <string name="lt_overlay_lock_hint">В закреплённом виде субтитры не принимают касания, и кнопки под ними снова работают.</string>
-    <string name="lo_tap_hint">коснитесь, чтобы свернуть · двойной касание — выход</string>
     <string name="lt_record_title">Запись разговора</string>
     <string name="lt_record_count">%1$d строк</string>
     <string name="lt_record_hint">Пишется автоматически во время перевода. Сначала говорите, потом разбирайте.</string>

@@ -17,7 +17,6 @@
     <string name="settings_group_ai">How the AI works</string>
     <string name="settings_group_connect">Connect and use</string>
     <string name="settings_fix_row">Fix</string>
-    <string name="settings_basic">Common</string>
     <string name="settings_language_sub">Simplified Chinese · follows system light/dark</string>
     <string name="settings_language_appearance">Language &amp; appearance</string>
     <string name="settings_personal_start">Open Personal Assistant on launch</string>
@@ -60,17 +59,14 @@
     <string name="sandbox_ready">Ready</string>
     <string name="sandbox_preparing">Preparing</string>
     <string name="sandbox_not_prepared">Not set up</string>
-    <string name="settings_all_ready_detail">Model set up · Phone control ready</string>
     <string name="settings_status">Status</string>
     <string name="settings_a11y">Accessibility service</string>
     <string name="settings_a11y_sub">Reads and controls ACS’s virtual screen</string>
-    <string name="settings_notif_progress_sub">Progress and “Needs you” alerts</string>
     <string name="settings_system_version">System version</string>
     <string name="settings_android_focus">Android %1$s · On Android 12–13 background work may steal focus from your screen; Android 14+ recommended</string>
     <string name="settings_android">Android %1$s</string>
     <string name="settings_meets">Supported</string>
     <string name="settings_notif_master">All notifications</string>
-    <string name="settings_allowed">Allowed</string>
     <string name="settings_task_notifs">Task notifications</string>
     <string name="settings_keep_on">Keep screen on</string>
     <string name="settings_keep_on_sub">The screen stays on while a task runs (it can still dim when you’re not using it), then goes back to normal</string>
@@ -118,7 +114,6 @@
     <string name="routes_clear_title">Clear all saved routes?</string>
     <string name="routes_clear_body">After clearing, ACS works things out step by step again next time. Other settings aren’t affected.</string>
     <string name="clear">Clear</string>
-    <string name="sandbox_proxy_off">%1$s · used once network access is on</string>
     <string name="net_proxy">Network proxy</string>
     <string name="net_proxy_row_sub">For model requests, updates, the in-app browser and commands</string>
     <string name="net_proxy_hint">Used for ACS’s model requests (chat, model lists, account sign-in), in-app update downloads, the in-app browser, and commands in Files &amp; computing environment while network access is on there. Addresses on this phone or your local network (localhost, 192.168.x.x, 10.x.x.x, names ending in .local) always connect directly, so local models keep working. It may include user:password@, stored encrypted on this phone. Leave empty for a direct connection.</string>
@@ -128,8 +123,6 @@
     <string name="net_proxy_browser_socks_auth">The in-app browser can’t use a SOCKS proxy that needs a user name and password, so it connects directly.</string>
     <string name="net_proxy_unreachable">Couldn’t reach the network proxy, or it didn’t pass the request on. Check that the proxy is running and that the address in Settings › Network proxy is right.</string>
     <string name="net_proxy_auth_failed">The network proxy rejected the user name or password. Check them in Settings › Network proxy.</string>
-    <string name="sandbox_proxy_sub">Not set: commands connect directly. Change it in Settings › Network proxy</string>
-    <string name="sandbox_proxy_on">%1$s · change it in Settings › Network proxy</string>
     <string name="sandbox_usage">Space used</string>
     <string name="sandbox_usage_total">Total</string>
     <string name="sandbox_usage_runtime">Runtime</string>
@@ -201,7 +194,6 @@
     <string name="mcp_servers_transport_stdio">Local process</string>
     <string name="mcp_servers_command">Command (executable and arguments)</string>
     <string name="mcp_servers_stdio_help">Runs inside the Linux sandbox. Install the server there first.</string>
-    <string name="mcp_servers_legacy_sse">Use legacy HTTP+SSE transport (2024-11-05)</string>
     <string name="mcp_servers_use_oauth">Use OAuth 2.1 sign-in</string>
     <string name="mcp_servers_sign_in">Sign in</string>
     <string name="mcp_servers_signing_in">Waiting for browser sign-in…</string>
@@ -235,14 +227,12 @@
     <string name="settings_scheduled_quiet_end">End time</string>
     <string name="settings_scheduled_quiet_equal">Choose different start and end times to silence notifications.</string>
     <string name="routes_title">Routes</string>
-    <string name="routes_row_sub">%1$d steps · %2$d success · %3$d miss</string>
     <string name="routes_disable">Turn off</string>
     <string name="routes_enable">Turn on</string>
     <string name="routes_delete">Delete</string>
     <string name="routes_disabled">off</string>
     <string name="routes_miss_reason">last miss: %1$s</string>
     <string name="routes_export">Export YAML</string>
-    <string name="routes_last_miss">last miss at step %1$d</string>
 </resources>
 
 

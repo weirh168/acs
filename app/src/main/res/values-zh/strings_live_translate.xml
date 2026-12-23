@@ -4,7 +4,6 @@
     <string name="lt_title">语音同传</string>
     <string name="lt_state_running">正在同传</string>
     <string name="lt_state_reconnecting">网络波动，重连中</string>
-    <string name="lt_state_connecting">连接中…</string>
     <string name="lt_state_failed">上一次连接失败</string>
     <string name="lt_state_nokey">还没填 Key</string>
     <string name="lt_state_ready">准备好了</string>
@@ -37,7 +36,6 @@
     <string name="lt_overlay_off">开启悬浮字幕（看视频/开会）</string>
     <string name="lt_overlay_hint">悬浮字幕不占界面：字幕叠在屏幕下方任何 App 之上，看外语视频时用。看视频时不出声，免得和画面抢声音。</string>
     <string name="lt_usage">累计同传 %1$d 分钟 · 按音频时长计费</string>
-    <string name="lt_quick_hint">点开就译</string>
     <string name="lt_credentials">凭据</string>
     <string name="lt_key_placeholder">sk-…（北京区）</string>
     <string name="lt_key_footer">存在系统密钥库里，和主模型 Key 同一套保护；语音会发到云端翻译，不留原始音频。</string>
@@ -45,8 +43,6 @@
     <string name="lt_key_builtin_footer">这个构建内置固定 Key，设置里不能修改；语音会发到云端翻译，不留原始音频。</string>
     <string name="lt_cosy_note">方言音色会用 CosyVoice 重新合成每一句：字幕出来约 0.4 秒后开始出声，之后边收边播。此时同传自带的译音自动关闭，避免两路声音打架。</string>
 
-    <string name="lb_tagline">一块屏、两个方向</string>
-    <string name="lb_sub">举着手机给对方读字幕</string>
     <string name="lb_speak_prompt">请说话，我翻译给对方看</string>
     <string name="lb_hold_hint">把手放在桌上，正常说话就行</string>
     <string name="lb_speaker_n">说话人 %1$d</string>
@@ -76,7 +72,6 @@
     <string name="lo_locked_hint">已锁定 · 长按左端空白解锁</string>
     <string name="lt_overlay_lock">锁定穿透（点按落到下面的 App）</string>
     <string name="lt_overlay_lock_hint">锁上后字幕不接触摸，被它挡住的按钮就能点了。</string>
-    <string name="lo_tap_hint">点一下收起 · 双击退出</string>
     <string name="lt_record_title">对话记录</string>
     <string name="lt_record_count">%1$d 句</string>
     <string name="lt_record_hint">开着同传就自动在记。说完再整理，不用先按开始。</string>

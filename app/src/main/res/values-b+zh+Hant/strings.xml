@@ -34,7 +34,6 @@
     <string name="ok_got_it">知道了</string>
     <string name="cancel">取消</string>
     <string name="model_reasoning_title">思考強度 · %1$s</string>
-    <string name="model_reasoning_value">思考強度：%1$s</string>
     <string name="model_reasoning_note">提高思考強度有助於處理複雜任務，但可能需要更多等待時間並增加用量。「預設」由服務提供者決定。</string>
     <string name="model_reasoning_unknown">服務提供者未列出可用的等級。不支援的選擇可能導致任務失敗；如果發生這種情況，請改回「預設」。</string>
     <string name="model_reasoning_unavailable">服務提供者已不再列出已儲存的等級，請改回「預設」或選擇其他等級。</string>
@@ -159,11 +158,9 @@
     <string name="wechat_qr_copy">複製內容</string>
     <string name="wechat_qr_copied">二維碼內容已複製</string>
     <string name="wechat_call_video">視訊通話也代接</string>
-    <string name="wechat_call_video_sub">關掉後視訊來電照常響鈴，由你接</string>
     <string name="wechat_call_camera_off">代接時關閉攝影機</string>
     <string name="wechat_call_camera_off_sub">只傳聲音，對方看不到畫面</string>
     <string name="wechat_call_video_sub2">關掉後：視訊來電自動掛斷，並回覆「在忙，請留言」</string>
-    <string name="wechat_call_video_reply">在忙，請留言</string>
     <string name="wx_last_ok">上次已代接</string>
     <string name="wx_msg_answer_unconfirmed">點了接聽卻沒進入通話：微信介面可能改版。先手動接一次，下次會沿用上次成功的接聽位置。</string>
     <string name="wx_msg_unknown">代接失敗（%1$s）。到「設定 › 微信」檢查綁定與權限。</string>
@@ -190,11 +187,9 @@
     <string name="plans_last_acked">上次 %1$s 已確認（%2$d 輪）</string>
     <string name="plans_last_unacked">上次 %1$s 未確認（%2$d 輪）</string>
     <string name="plans_preview_reminder">試跑提醒</string>
-    <string name="plans_preview_reminder_sub">真跑一遍:鈴聲 → 播報 → 通知,約 20 秒</string>
     <string name="plans_ack_unlock_title">解鎖就算已收到</string>
     <string name="plans_ack_unlock_sub">響的時候拿起手機解鎖，就不再重複（不點也行）</string>
     <string name="plans_followup_title">沒確認就再提醒一次</string>
-    <string name="plans_followup_sub">響完沒人確認，10 分鐘後再響一輪</string>
     <string name="plans_skip_next">跳過下一次</string>
     <string name="plans_skip_done">下次改到 %1$s</string>
     <string name="plans_skip_once_off">一次性提醒已跳過並停用</string>
@@ -249,7 +244,6 @@
 <string name="harden_debugger">偵測到偵錯器，ACS-6 不能繼續執行。</string>
 <string name="harden_environment">偵測到模擬器或測試建置環境，ACS-6 不能繼續執行。</string>
 <string name="ui_misc_license_model_locked">模型設定已鎖定</string>
-<string name="ui_misc_admin_use_pc">請用電腦上的發碼工具（tools/make-license.py）產生這枚啟動碼。</string>
 <string name="ui_misc_trial_lock_body">3 天免費試用期內不能增刪服務商、修改 Key/位址或切換模型。試用結束後需啟用月付碼，並重新設定自己的模型；原試用模型不能再用。</string>
 <string name="harden_hook">偵測到注入/偵錯框架，ACS-6 不能繼續執行。</string>
 <string name="harden_signature">安裝包簽章驗證失敗，請安裝官方 ACS-6 安裝包。</string>

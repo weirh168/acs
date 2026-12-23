@@ -27,7 +27,6 @@
     <string name="calls_settings_voice_group">Suara dan model</string>
     <string name="calls_settings_device_group">Perangkat dan operasi</string>
     <string name="calls_settings_data_group">Data</string>
-    <string name="calls_history_entry_summary">Ringkasan, tindak lanjut, dan transkrip asli</string>
     <string name="calls_advanced_summary">Saluran audio dan diagnostik</string>
     <string name="calls_advanced_note">Mengganti saluran audio akan mengatur ulang verifikasi audio dua arah. Lakukan panggilan uji lagi sebelum mengaktifkan jawab otomatis.</string>
     <string name="calls_voice_setup">Konfigurasi dan uji layanan suara</string>
