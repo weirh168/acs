@@ -108,6 +108,53 @@ object PresetFiles {
         return true
     }
 
+    /** Create or update a preset from the settings UI; id is preserved for edits. */
+    fun save(
+        context: Context,
+        id: String,
+        name: String,
+        systemPrompt: String,
+        allowedTools: List<String> = emptyList(),
+        linkedPlugins: List<String> = emptyList(),
+        linkedWorkflows: List<String> = emptyList(),
+        enabled: Boolean = true,
+        isDefault: Boolean = false,
+        composeHost: Boolean = false,
+    ): Boolean {
+        if (!idRe.matches(id) || name.isBlank()) return false
+        val dest = java.io.File(directory(context), "$id.json")
+        val obj = JSONObject()
+            .put("id", id)
+            .put("name", name.trim())
+            .put("system_prompt", systemPrompt.trim())
+            .put("allowed_tools", JSONArray(allowedTools.map(String::trim).filter(String::isNotEmpty)))
+            .put("plugins", JSONArray(linkedPlugins.map(String::trim).filter(String::isNotEmpty)))
+            .put("workflows", JSONArray(linkedWorkflows.map(String::trim).filter(String::isNotEmpty)))
+            .put("enabled", enabled)
+            .put("default", isDefault)
+            .put("compose_host", composeHost)
+        return runCatching {
+            directory(context).mkdirs()
+            dest.writeText(obj.toString(2), Charsets.UTF_8)
+            context.getSharedPreferences("acs_presets", Context.MODE_PRIVATE)
+                .edit().putBoolean("enabled:$id", enabled).apply()
+            val mirrored = java.io.File(SandboxDirs(context).rootfs, "opt/mika/presets/$id.json")
+            if (mirrored.isFile) mirrored.writeText(obj.toString(2), Charsets.UTF_8)
+            true
+        }.getOrDefault(false)
+    }
+
+    fun delete(context: Context, id: String): Boolean {
+        if (!idRe.matches(id)) return false
+        return runCatching {
+            java.io.File(directory(context), "$id.json").delete()
+            context.getSharedPreferences("acs_presets", Context.MODE_PRIVATE)
+                .edit().remove("enabled:$id").apply()
+            java.io.File(SandboxDirs(context).rootfs, "opt/mika/presets/$id.json").delete()
+            true
+        }.getOrDefault(false)
+    }
+
     /** 把预设关联的插件名解析成插件清单里的名称/说明；插件不存在时也写明。 */
     fun pluginSummary(context: Context, conversationId: String, names: List<String>): String {
         if (names.isEmpty()) return ""

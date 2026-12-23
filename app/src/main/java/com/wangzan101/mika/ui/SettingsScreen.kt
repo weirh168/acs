@@ -18,6 +18,7 @@ import com.wangzan101.mika.settings.ProviderConnection
 import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import com.wangzan101.mika.ui.components.MikaDialog
@@ -26,6 +27,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextButton
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.runtime.Composable
@@ -39,6 +41,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
@@ -69,6 +72,7 @@ import com.wangzan101.mika.task.PluginUiFiles
 import com.wangzan101.mika.task.PluginPermissions
 import com.wangzan101.mika.task.BackupActions
 import com.wangzan101.mika.task.PresetOption
+import com.wangzan101.mika.task.PresetFiles
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GroupCard
@@ -149,6 +153,7 @@ fun SettingsScreen(
     onSelectPreset: (String?) -> Unit = {},
     onSetPresetEnabled: (String, Boolean) -> Unit = { _, _ -> },
     onCreatorMode: (Boolean) -> Unit = {},
+    onStartCreator: () -> Unit = {},
 ) {
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
@@ -298,6 +303,7 @@ fun SettingsScreen(
             onSelectPreset = onSelectPreset,
             onSetPresetEnabled = onSetPresetEnabled,
             onCreatorMode = onCreatorMode,
+            onStartCreator = onStartCreator,
             onBack = { page = SettingsPage.Home },
         )
         SettingsPage.Home -> SettingsContent(
@@ -896,7 +902,7 @@ private data class ProbeLine(val label: String, val summary: String, val reachab
 
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
 @Composable
-private fun PresetSettingsContent(
+fun PresetSettingsContent(
     presets: List<PresetOption>,
     selectedPreset: String?,
     creatorMode: Boolean,
@@ -904,8 +910,13 @@ private fun PresetSettingsContent(
     onSelectPreset: (String?) -> Unit,
     onSetPresetEnabled: (String, Boolean) -> Unit,
     onCreatorMode: (Boolean) -> Unit,
+    onStartCreator: () -> Unit = {},
     onBack: () -> Unit,
 ) {
+    val context = LocalContext.current
+    var editor by remember { mutableStateOf<PresetOption?>(null) }
+    var creating by remember { mutableStateOf(false) }
+    var deleting by remember { mutableStateOf<PresetOption?>(null) }
     LaunchedEffect(Unit) { onRefreshPresets() }
     PageScaffold("预设与创造模式", onBack) {
         GroupLabel("Creator mode")
@@ -917,9 +928,17 @@ private fun PresetSettingsContent(
                 RowValue(if (creatorMode) "已开启" else "已关闭")
                 RowChevron()
             }
+            ListRow(
+                MikaIcons.Spark, "创建 Workflow", "打开对话并进入 Creator mode",
+                onClick = onStartCreator,
+            ) { RowChevron() }
         }
         GroupLabel("预设")
         GroupCard {
+            ListRow(
+                MikaIcons.Star, "新建预设", "创建可复用的提示词、工具与关联配置",
+                first = true, onClick = { creating = true },
+            ) { RowChevron() }
             if (presets.isEmpty()) {
                 Text("暂无预设；可在 Creator mode 中登记。", Modifier.padding(16.dp))
             }
@@ -930,15 +949,93 @@ private fun PresetSettingsContent(
                 }.joinToString(" · ")
                 ListRow(
                     MikaIcons.Star, preset.name, links.ifBlank { null },
-                    first = index == 0,
+                    first = false,
                     onClick = { onSelectPreset(if (selectedPreset == preset.id) null else preset.id) },
                 ) {
                     if (selectedPreset == preset.id) RowValue("当前")
-                    MikaSwitch(preset.enabled, { onSetPresetEnabled(preset.id, it) })
+                    Column(horizontalAlignment = Alignment.End) {
+                        MikaSwitch(preset.enabled, { onSetPresetEnabled(preset.id, it) })
+                        Row {
+                            TextButton(onClick = { editor = preset }) { Text("编辑", fontSize = 12.sp) }
+                            TextButton(onClick = { deleting = preset }) { Text("删除", fontSize = 12.sp) }
+                        }
+                    }
                 }
             }
         }
     }
+    if (creating || editor != null) {
+        PresetEditorDialog(
+            initial = editor,
+            onDismiss = { creating = false; editor = null },
+            onSave = {
+                creating = false; editor = null
+                onRefreshPresets()
+            },
+        )
+    }
+    deleting?.let { preset ->
+        MikaDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text("删除预设") },
+            text = { Text("确定删除「${preset.name}」？关联的 Workflow 和插件不会被删除。") },
+            confirmButton = {
+                TextButton(onClick = {
+                    PresetFiles.delete(context, preset.id)
+                    deleting = null
+                    onRefreshPresets()
+                }) { Text("删除") }
+            },
+            dismissButton = { TextButton({ deleting = null }) { Text("取消") } },
+        )
+    }
+}
+
+@Composable
+private fun PresetEditorDialog(
+    initial: PresetOption?,
+    onDismiss: () -> Unit,
+    onSave: () -> Unit,
+) {
+    val context = LocalContext.current
+    var name by remember(initial) { mutableStateOf(initial?.name.orEmpty()) }
+    var prompt by remember(initial) { mutableStateOf(initial?.systemPrompt.orEmpty()) }
+    var tools by remember(initial) { mutableStateOf(initial?.allowedTools?.joinToString(", ").orEmpty()) }
+    var plugins by remember(initial) { mutableStateOf(initial?.linkedPlugins?.joinToString(", ").orEmpty()) }
+    var workflows by remember(initial) { mutableStateOf(initial?.linkedWorkflows?.joinToString(", ").orEmpty()) }
+    fun split(value: String) = value.split(',', '\n').map(String::trim).filter(String::isNotEmpty)
+    MikaDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(if (initial == null) "新建预设" else "编辑预设") },
+        text = {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+                OutlinedTextField(name, { name = it }, label = { Text("名称") }, singleLine = true)
+                OutlinedTextField(prompt, { prompt = it }, label = { Text("系统提示词") }, minLines = 3)
+                OutlinedTextField(tools, { tools = it }, label = { Text("允许工具（逗号分隔）") })
+                OutlinedTextField(plugins, { plugins = it }, label = { Text("关联插件（逗号分隔）") })
+                OutlinedTextField(workflows, { workflows = it }, label = { Text("关联 Workflow（逗号分隔）") })
+            }
+        },
+        confirmButton = {
+            TextButton(
+                enabled = name.isNotBlank(),
+                onClick = {
+                    val id = initial?.id ?: ("preset-" + System.currentTimeMillis().toString(36))
+                    val ok = PresetFiles.save(
+                        context, id, name, prompt,
+                        allowedTools = split(tools),
+                        linkedPlugins = split(plugins),
+                        linkedWorkflows = split(workflows),
+                        enabled = initial?.enabled ?: true,
+                        isDefault = initial?.isDefault ?: false,
+                        composeHost = initial?.composeHost ?: false,
+                    )
+                    if (ok) onSave()
+                },
+            ) { Text("保存") }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text("取消") } },
+    )
 }
 
 @Composable

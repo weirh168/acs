@@ -820,7 +820,17 @@ val phoneSetupNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else rawPhoneSetup
                 onRefreshPresets = app.chat::refreshPresets,
                 onSelectPreset = app.chat::selectPreset,
                 onSetPresetEnabled = app.chat::setPresetEnabled,
-                onCreatorMode = app.chat::setCreatorMode)
+                onCreatorMode = app.chat::setCreatorMode,
+                onStartCreator = {
+                    app.chat.setCreatorMode(true)
+                    app.chat.input("用创造模式帮我创建一个可复用的 Workflow：")
+                    android.widget.Toast.makeText(
+                        app,
+                        "已进入 Creator mode，请描述要创建的 Workflow",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                    nav.reset()
+                })
         }
         Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenUsage = { nav.push(Route.Usage) })
         Route.Usage -> UsageScreen(app.usage, store, onBack = back, onOpenUrl = { openInBrowser(context, it) })

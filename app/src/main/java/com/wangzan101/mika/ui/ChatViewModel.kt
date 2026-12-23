@@ -490,11 +490,15 @@ class ChatViewModel(
     private val presets: () -> List<PresetOption> = { emptyList() },
     private val presetEnabledWriter: (String, Boolean) -> Unit = { _, _ -> },
     private val pluginUiProvider: () -> List<PluginUiAction> = { emptyList() },
+    private val creatorModeInitial: Boolean = false,
+    private val presetIdInitial: String? = null,
+    private val creatorModeWriter: (Boolean) -> Unit = {},
+    private val presetIdWriter: (String?) -> Unit = {},
 ) {
     /** 用户在对话页上关掉留在后台的那一页。 */
     fun closeKeptPage() = closeKept()
 
-    private val _ui = MutableStateFlow(ChatUi())
+    private val _ui = MutableStateFlow(ChatUi(creatorMode = creatorModeInitial, presetId = presetIdInitial))
     val ui: StateFlow<ChatUi> = _ui.asStateFlow()
 
     init {
@@ -563,11 +567,12 @@ class ChatViewModel(
     }
 
     fun toggleCreatorMode() {
-        _ui.update { it.copy(creatorMode = !it.creatorMode) }
+        setCreatorMode(!_ui.value.creatorMode)
     }
 
     fun setCreatorMode(on: Boolean) {
         _ui.update { it.copy(creatorMode = on) }
+        creatorModeWriter(on)
     }
 
     fun selectPreset(id: String?) {
@@ -575,6 +580,7 @@ class ChatViewModel(
             if (id != null && ui.presetOptions.none { it.id == id && it.enabled }) return@update ui
             ui.copy(presetId = if (ui.presetId == id) null else id)
         }
+        presetIdWriter(_ui.value.presetId)
     }
 
     fun setPresetEnabled(id: String, enabled: Boolean) {
@@ -592,6 +598,7 @@ class ChatViewModel(
                 pluginUi = runCatching { pluginUiProvider() }.getOrDefault(emptyList()),
             )
         }
+        presetIdWriter(_ui.value.presetId)
     }
 
     fun refreshPresets() = reloadPresets()

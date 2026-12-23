@@ -447,6 +447,10 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             presets = { com.wangzan101.mika.task.PresetFiles.list(app) },
             presetEnabledWriter = { id, enabled -> com.wangzan101.mika.task.PresetFiles.setEnabled(app, id, enabled) },
             pluginUiProvider = { com.wangzan101.mika.task.PluginUiFiles.list(app) },
+            creatorModeInitial = com.wangzan101.mika.settings.CreatorPrefs.creatorMode(app),
+            presetIdInitial = com.wangzan101.mika.settings.CreatorPrefs.presetId(app),
+            creatorModeWriter = { on -> com.wangzan101.mika.settings.CreatorPrefs.setCreatorMode(app, on) },
+            presetIdWriter = { id -> com.wangzan101.mika.settings.CreatorPrefs.setPresetId(app, id) },
         )
     }
 
