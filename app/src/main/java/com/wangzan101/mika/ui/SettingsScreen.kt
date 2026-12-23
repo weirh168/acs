@@ -829,7 +829,14 @@ onClick = onOpenReminderVoice,
                     TextButton(onClick = {
                         confirmRestore = false
                         backupScope.launch {
-                            backupStatus = BackupActions.run(permissionContext, "restore", backupPassword)
+                            val restored = BackupActions.run(permissionContext, "restore", backupPassword)
+                            backupStatus = restored
+                            com.wangzan101.mika.task.RecoveryAudit.append(
+                                permissionContext, "backup restore: " + restored.take(160),
+                            )
+                            val refreshed = BackupActions.run(permissionContext, "preview", backupPassword)
+                            backupStatus = refreshed
+                            backupPreview = BackupActions.parsePreview(refreshed)
                         }
                     }) { Text("确认恢复") }
                 },
