@@ -7,6 +7,7 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import android.os.Environment
 import android.provider.MediaStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -28,7 +29,7 @@ object CallRecordings {
 
     /** MediaStore 常常没索引这个目录,直接扫文件更可靠(需要读取音频权限)。 */
     private fun latestFile(): Item? = runCatching {
-        val dir = File("/sdcard/" + DIR)
+        val dir = File(Environment.getExternalStorageDirectory(), DIR)
         if (!dir.isDirectory) return null
         dir.listFiles { f -> f.isFile && f.name.endsWith(".m4a", true) }
             ?.maxByOrNull { it.lastModified() }
@@ -153,5 +154,5 @@ object CallRecordings {
     }
 
     /** 目录存在但没文件时的提示用。 */
-    fun dirExists(): Boolean = File("/sdcard/" + DIR).exists()
+    fun dirExists(): Boolean = File(Environment.getExternalStorageDirectory(), DIR).exists()
 }

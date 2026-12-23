@@ -1,6 +1,7 @@
 package com.wangzan101.mika.douyin
 
 import android.content.Context
+import android.os.Environment
 import com.wangzan101.mika.R
 import com.wangzan101.mika.core.douyin.DouyinPort
 import com.wangzan101.mika.core.douyin.DouyinStatus
@@ -278,11 +279,11 @@ class DouyinClient(private val context: Context) : DouyinPort {
     /** 手机上的视频:直接扫常见目录(ACS 有全盘访问权,不依赖 MediaStore 权限)。 */
     override suspend fun phoneVideos(): String = withContext(Dispatchers.IO) {
         val dirs = listOf(
-            "/sdcard/DCIM/Camera",
-            "/sdcard/Movies",
-            "/sdcard/Pictures",
-            "/sdcard/Download",
-            "/sdcard/DCIM/ScreenRecorder",
+            File(Environment.getExternalStorageDirectory(), "DCIM/Camera").path,
+            File(Environment.getExternalStorageDirectory(), "Movies").path,
+            File(Environment.getExternalStorageDirectory(), "Pictures").path,
+            File(Environment.getExternalStorageDirectory(), "Download").path,
+            File(Environment.getExternalStorageDirectory(), "DCIM/ScreenRecorder").path,
         )
         val found = mutableListOf<Triple<String, Long, Long>>()
         for (d in dirs) {

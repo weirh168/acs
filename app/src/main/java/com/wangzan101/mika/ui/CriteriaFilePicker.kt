@@ -18,6 +18,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import android.os.Environment
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
 import java.io.File
@@ -81,9 +82,9 @@ internal fun CriteriaFilePicker(onPick: (path: String, sha256: String) -> Unit, 
 /** 判据常用的几个目录；只收文本类文件，按修改时间新的在前。 */
 private fun listCriteriaFiles(limit: Int = 30): List<File> {
     val dirs = listOf(
-        File("/sdcard/Download"),
-        File("/sdcard/Documents"),
-        File("/sdcard/Documents/ACS"),
+        File(Environment.getExternalStorageDirectory(), "Download"),
+        File(Environment.getExternalStorageDirectory(), "Documents"),
+        File(Environment.getExternalStorageDirectory(), "Documents/ACS"),
     )
     val exts = setOf("md", "txt", "csv", "json", "log")
     return dirs.asSequence()
