@@ -22,6 +22,7 @@ import com.wangzan101.mika.core.tool.ToolDef
 import com.wangzan101.mika.core.tool.ToolExecution
 import com.wangzan101.mika.core.tool.Verb
 import com.wangzan101.mika.core.tool.argStr
+import com.wangzan101.mika.core.tool.bool
 import com.wangzan101.mika.core.tool.fail
 import com.wangzan101.mika.core.tool.ok
 import com.wangzan101.mika.core.tool.str
@@ -71,6 +72,9 @@ internal object MemorySearch : AgentTool {
             put("memories", JsonArray(found.map { (m, _) ->
                 buildJsonObject {
                     put("id", m.id); put("kind", m.kind.name); put("content", m.content)
+                    if (m.always) put("always", true)
+                    m.validUntil?.let { put("validUntil", it) }
+                    m.supersededBy?.let { put("supersededBy", it) }
                     // Mika 自己归纳出来的:不是用户说的,标出来
                     if (m.source.type == MemoryContext.INFERRED) put("inferred", true)
                 }
@@ -109,6 +113,7 @@ internal object MemorySave : AgentTool {
                 put("type", "array"); put("description", "Optional, up to 8 search words incl. synonyms.")
                 put("items", buildJsonObject { put("type", "string") })
             },
+            "always" to bool("Optional. Keep this memory in the small always-on snapshot regardless of relevance."),
         ), listOf("kind", "content", "quote"))
 
     override fun available(ctx: ToolContext) = memoryOn(ctx)
@@ -118,6 +123,7 @@ internal object MemorySave : AgentTool {
         val content = a.str("content", max = MemoryStore.MAX_CONTENT)!!
         val quote = a.str("quote", max = 1000)!!
         val keywords = a.strList("keywords", 0, MemoryStore.MAX_KEYWORDS, itemMax = 30) ?: emptyList()
+        val always = a.bool("always", false)
         val utterances = ctx.config.utterances!!
         // 引文出自本轮用户原话,或严格登记的上一轮明确确认;屏幕、网页和助手建议本身都不算
         if (!utterances.containsMemoryQuote(quote)) return refused(ctx, a, "quote_not_from_user", Feedback["memory.quote_not_from_user"])
@@ -135,12 +141,13 @@ internal object MemorySave : AgentTool {
             }
         }
         val added = store.add(kind, content, keywords, MemorySource(if (inferred) MemoryContext.INFERRED else "user_said", quote.trim(),
-            ctx.config.conversationId, store.clock(), ctx.config.runSpec?.provenance?.origin?.name))
+            ctx.config.conversationId, store.clock(), ctx.config.runSpec?.provenance?.origin?.name), always = always)
         added.getOrNull()?.let(ctx::noteSaved)
         return added.fold(
             onSuccess = { c ->
                 ok {
                     put("id", c.item.id); put("kind", c.item.kind.name); put("status", c.item.status.name)
+                    if (c.item.always) put("always", true)
                     if (inferred) { put("inferred", true); put("note", Feedback["memory.saved_as_inferred"]) }
                 }
             },
