@@ -10,8 +10,8 @@
     <string name="payment_item">Artículo: %1$s</string>
     <string name="payment_amount">Importe: %1$s</string>
     <string name="payment_address">Dirección: %1$s</string>
-    <string name="state_on">Activado</string>
-    <string name="state_off">Desactivado</string>
+    <string name="status_state_on">Activado</string>
+    <string name="status_state_off">Desactivado</string>
     <string name="state_not_running">Sin ejecutar</string>
     <string name="stop_summarizing">Resumiendo lo que se hizo…</string>
     <string name="notifications_title">Notificaciones</string>

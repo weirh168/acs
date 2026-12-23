@@ -600,7 +600,7 @@ onOpenReminderVoice = onOpenReminderVoice,
             if (hit(tCalls, *SettingsSearchAliases.CALLS)) {
                 ListRow(MikaIcons.Phone, tCalls, stringResource(R.string.calls_entry_sub), first = true, onClick = onOpenCalls) {
                     // 彩色胶囊只表示健康;开关状态用灰字值
-                    callsEnabled?.let { RowValue(if (it) stringResource(R.string.state_on) else stringResource(R.string.state_off)) }
+                    callsEnabled?.let { RowValue(if (it) stringResource(R.string.status_state_on) else stringResource(R.string.status_state_off)) }
                     RowChevron()
                 }
             }
@@ -713,7 +713,7 @@ onClick = onOpenReminderVoice,
                 onClick = onOpenAutoArchive,
             ) {
                 RowValue(
-                    if (autoArchiveDays <= 0) stringResource(R.string.state_off)
+                    if (autoArchiveDays <= 0) stringResource(R.string.status_state_off)
                     else pluralStringResource(R.plurals.settings_auto_archive_days, autoArchiveDays, autoArchiveDays),
                 )
                 RowChevron()
@@ -1020,7 +1020,7 @@ fun AdvancedSettingsContent(
             GroupCard {
                 ListRow(MikaIcons.Desktop, stringResource(R.string.mcp_title), stringResource(R.string.ui_misc_computer_row_sub), first = true,
                     onClick = onOpenComputerAccess) {
-                    RowValue(stringResource(if (on) R.string.state_on else R.string.state_off)); RowChevron()
+                    RowValue(stringResource(if (on) R.string.status_state_on else R.string.status_state_off)); RowChevron()
                 }
             }
         }

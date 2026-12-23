@@ -126,7 +126,7 @@ fun ReminderVoiceSettingsScreen(
         },
       ) {
         RowValue(
-          if (bypass) stringResource(R.string.state_on) else stringResource(R.string.state_off),
+          if (bypass) stringResource(R.string.status_state_on) else stringResource(R.string.status_state_off),
           if (bypass) ValueTone.Ok else ValueTone.Plain,
         )
         RowChevron()

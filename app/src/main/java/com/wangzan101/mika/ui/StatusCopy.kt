@@ -65,8 +65,8 @@ object StatusCopy {
         tr(if (enabled) R.string.task_a11y_not_running else R.string.task_no_a11y)
 
     fun accessibilityValue(s: AccessibilityState): Pair<String, ValueTone> = when (s) {
-        AccessibilityState.On -> tr(R.string.state_on) to ValueTone.Ok
-        AccessibilityState.Off -> tr(R.string.state_off) to ValueTone.Bad
+        AccessibilityState.On -> tr(R.string.status_state_on) to ValueTone.Ok
+        AccessibilityState.Off -> tr(R.string.status_state_off) to ValueTone.Bad
         AccessibilityState.EnabledNotRunning -> tr(R.string.state_not_running) to ValueTone.Bad
     }
 

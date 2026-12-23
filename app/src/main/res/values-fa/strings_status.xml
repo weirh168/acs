@@ -9,8 +9,8 @@
     <string name="payment_item">کالا: %1$s</string>
     <string name="payment_amount">مبلغ: %1$s</string>
     <string name="payment_address">نشانی: %1$s</string>
-    <string name="state_on">روشن</string>
-    <string name="state_off">خاموش</string>
+    <string name="status_state_on">روشن</string>
+    <string name="status_state_off">خاموش</string>
     <string name="state_not_running">در حال اجرا نیست</string>
     <string name="stop_summarizing">در حال جمع‌بندی کارهای انجام‌شده…</string>
     <string name="notifications_title">اعلان‌ها</string>

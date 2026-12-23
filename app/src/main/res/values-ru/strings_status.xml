@@ -11,8 +11,8 @@
     <string name="payment_item">Товар: %1$s</string>
     <string name="payment_amount">Сумма: %1$s</string>
     <string name="payment_address">Адрес: %1$s</string>
-    <string name="state_on">Включено</string>
-    <string name="state_off">Выключено</string>
+    <string name="status_state_on">Включено</string>
+    <string name="status_state_off">Выключено</string>
     <string name="state_not_running">Не работает</string>
     <string name="stop_summarizing">Подводим итоги сделанного…</string>
     <string name="notifications_title">Уведомления</string>

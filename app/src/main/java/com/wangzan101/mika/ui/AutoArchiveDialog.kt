@@ -25,7 +25,7 @@ internal fun AutoArchiveDialog(current: Int, onPick: (Int) -> Unit, onDismiss: (
                 Text(stringResource(R.string.settings_auto_archive_hint), Modifier.padding(bottom = 8.dp))
                 AutoArchive.DAYS.forEachIndexed { index, days ->
                     RadioRow(
-                        title = if (days <= 0) stringResource(R.string.state_off)
+                        title = if (days <= 0) stringResource(R.string.status_state_off)
                         else pluralStringResource(R.plurals.settings_auto_archive_days, days, days),
                         selected = current == days,
                         onClick = { onPick(days) },

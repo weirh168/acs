@@ -9,8 +9,8 @@
     <string name="payment_item">Item: %1$s</string>
     <string name="payment_amount">Amount: %1$s</string>
     <string name="payment_address">Address: %1$s</string>
-    <string name="state_on">On</string>
-    <string name="state_off">Off</string>
+    <string name="status_state_on">On</string>
+    <string name="status_state_off">Off</string>
     <string name="state_not_running">Not running</string>
     <string name="stop_summarizing">Wrapping up what was done…</string>
     <string name="notifications_title">Notifications</string>

@@ -13,8 +13,8 @@
     <string name="payment_item">العنصر: %1$s</string>
     <string name="payment_amount">المبلغ: %1$s</string>
     <string name="payment_address">العنوان: %1$s</string>
-    <string name="state_on">مفعّل</string>
-    <string name="state_off">متوقف</string>
+    <string name="status_state_on">مفعّل</string>
+    <string name="status_state_off">متوقف</string>
     <string name="state_not_running">لا يعمل</string>
     <string name="stop_summarizing">جارٍ إنهاء تلخيص ما تم…</string>
     <string name="notifications_title">الإشعارات</string>

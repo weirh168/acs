@@ -83,7 +83,7 @@ internal object WebSearchCopy {
     }
 
     /** 高级与其他那一行右边:开着时写用的哪一家,关着写「关闭」。 */
-    fun value(config: WebSearchConfig): String = if (config.enabled) name(config.provider) else tr(R.string.state_off)
+    fun value(config: WebSearchConfig): String = if (config.enabled) name(config.provider) else tr(R.string.status_state_off)
 }
 
 /**

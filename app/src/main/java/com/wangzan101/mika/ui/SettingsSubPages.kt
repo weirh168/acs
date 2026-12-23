@@ -109,7 +109,7 @@ fun PhoneOpsScreen(
         GroupCard {
             // 有的系统(华为)在无障碍已连上时,AccessibilityManager 仍返回空;以服务实例为准
             val (a11yText, a11yTone) = if (accessibilityOn) {
-                stringResource(R.string.state_on) to ValueTone.Ok
+                stringResource(R.string.status_state_on) to ValueTone.Ok
             } else StatusCopy.accessibilityValue(status.accessibility)
             ListRow(
                 MikaIcons.Hand, stringResource(R.string.settings_a11y), stringResource(R.string.settings_a11y_sub), first = true,
