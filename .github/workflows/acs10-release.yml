@@ -4,6 +4,9 @@ on:
   push:
     tags:
       - "v3.*-acs10"
+concurrency:
+  group: acs10-release-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -44,8 +47,25 @@ jobs:
           JAVA_TOOL_OPTIONS: "-Xss8m"
         run: ./gradlew :app:assembleAcs10 -Pacs10Arm64 --console=plain
       - name: Checksum
-        run: sha256sum app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk
+        run: sha256sum app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk | tee SHA256SUMS.txt
+      - name: Release metadata
+        run: |
+          TAG=""
+          case "$GITHUB_REF" in
+            refs/tags/*) TAG="${GITHUB_REF_NAME}" ;;
+          esac
+          python3 scripts/release_metadata.py \
+            --apk app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk \
+            --out release-metadata.json \
+            --commit "$GITHUB_SHA" \
+            --ci-run "$GITHUB_RUN_ID" \
+            ${TAG:+--tag "$TAG"}
+          test "$(sha256sum app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk | awk '{print $1}')" = \
+               "$(python3 -c 'import json; print(json.load(open("release-metadata.json"))["sha256"])')"
       - uses: actions/upload-artifact@v4
         with:
           name: acs10-release
-          path: app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk
+          path: |
+            app/build/outputs/apk/acs10/app-arm64-v8a-acs10.apk
+            release-metadata.json
+            SHA256SUMS.txt

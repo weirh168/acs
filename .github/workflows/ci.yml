@@ -212,7 +212,7 @@ jobs:
           arch: x86_64
           profile: pixel_6
           disable-animations: true
-          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wangzan101.mika.compat.CompatSmokeTest,com.wangzan101.mika.ui.RecoveryAuditScreenTest,com.wangzan101.mika.ui.ProducedStateTest,com.wangzan101.mika.cap.sandbox.SkillScriptsDeviceTest#backupSelftestRunsHashRollbackOnDevice,com.wangzan101.mika.task.StartupRecoveryDeviceTest,com.wangzan101.mika.voice.PcmRecorderPermissionTest --stacktrace
+          script: ./gradlew :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.wangzan101.mika.compat.CompatSmokeTest,com.wangzan101.mika.ui.RecoveryAuditScreenTest,com.wangzan101.mika.ui.ProducedStateTest,com.wangzan101.mika.cap.sandbox.SkillScriptsDeviceTest#backupSelftestRunsHashRollbackOnDevice,com.wangzan101.mika.task.StartupRecoveryDeviceTest,com.wangzan101.mika.task.PluginHostDeviceTest,com.wangzan101.mika.voice.PcmRecorderPermissionTest --stacktrace
       - name: Upload failure reports
         if: failure()
         uses: actions/upload-artifact@v7
