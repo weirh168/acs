@@ -3,6 +3,7 @@ package com.wangzan101.mika.social
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.os.Environment
 import android.content.Intent
 import android.graphics.Path
 import android.graphics.Rect
@@ -253,8 +254,13 @@ object SocialPublisher {
     suspend fun phoneMedia(context: Context): String {
         val app = context.applicationContext
         val dirs = listOf(
-            "/sdcard/DCIM/Camera", "/sdcard/Pictures", "/sdcard/Pictures/ACS",
-            "/sdcard/Movies", "/sdcard/Movies/ACS", "/sdcard/Download", "/sdcard/DCIM/ScreenRecorder",
+            File(Environment.getExternalStorageDirectory(), "DCIM/Camera").path,
+            File(Environment.getExternalStorageDirectory(), "Pictures").path,
+            File(Environment.getExternalStorageDirectory(), "Pictures/ACS").path,
+            File(Environment.getExternalStorageDirectory(), "Movies").path,
+            File(Environment.getExternalStorageDirectory(), "Movies/ACS").path,
+            File(Environment.getExternalStorageDirectory(), "Download").path,
+            File(Environment.getExternalStorageDirectory(), "DCIM/ScreenRecorder").path,
         )
         val found = mutableListOf<Triple<File, String, Long>>()
         for (path in dirs) {

@@ -1,6 +1,8 @@
 package com.wangzan101.mika.wechat
 
 import android.content.Context
+import android.os.Environment
+import java.io.File
 import android.media.AudioFormat
 import android.media.AudioRecord
 import android.media.MediaRecorder
@@ -19,8 +21,9 @@ object WeChatCapability {
     private fun oemRecordingAvailable(context: Context): Boolean {
         // HONOR/华为没有「应用通话录音」;这里只做目录探测,命中才认 A 档
         val candidates = listOf(
-            "/sdcard/Recordings", "/sdcard/MIUI/sound_recorder",
-            "/sdcard/Android/data/com.android.soundrecorder/files",
+            File(Environment.getExternalStorageDirectory(), "Recordings").path,
+            File(Environment.getExternalStorageDirectory(), "MIUI/sound_recorder").path,
+            File(Environment.getExternalStorageDirectory(), "Android/data/com.android.soundrecorder/files").path,
         )
         return candidates.any { java.io.File(it).isDirectory }
     }
