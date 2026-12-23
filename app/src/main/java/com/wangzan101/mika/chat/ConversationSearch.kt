@@ -36,7 +36,10 @@ data class SearchResult(val hits: List<ConversationHit>, val truncated: Boolean 
 class ConversationSearch(
     private val fileOf: (String) -> File,
     private val turnsOf: (File) -> List<Turn>?,
+    private val fts: ConversationFtsIndex? = null,
 ) {
+    data class IndexedSegment(val text: String, val target: String)
+
     /** 缓存的一条正文。[updatedAt] 是 [ConversationSummary.updatedAt],变了就重读。 */
     private data class Entry(val updatedAt: Long, val body: Body)
 
@@ -71,9 +74,22 @@ class ConversationSearch(
     suspend fun search(query: String, candidates: List<ConversationSummary>): SearchResult {
         val terms = termsOf(query)
         if (terms.isEmpty()) return SearchResult(emptyList())
+        // Keep the persistent FTS snapshot fresh for changed conversations; unchanged
+        // conversations are skipped without reading their JSON body again.
+        if (fts != null) {
+            for (c in candidates) {
+                if (fts.needsIndex(c.id, c.updatedAt)) body(c)
+            }
+        }
+        val ftsIds = fts?.searchIds(query, MAX_HITS * 4)
+        val scanCandidates = if (!ftsIds.isNullOrEmpty()) {
+            candidates.filter { c ->
+                c.id in ftsIds || terms.all { c.title.contains(it, ignoreCase = true) }
+            }
+        } else candidates
         val hits = ArrayList<ConversationHit>(candidates.size)
         val alive = HashSet<String>(candidates.size)
-        for (c in candidates) {
+        for (c in scanCandidates) {
             currentCoroutineContext().ensureActive()
             alive += c.id
             val body = if (c.updatedAt == 0L) Body(emptyList(), null) else body(c)
@@ -110,6 +126,7 @@ class ConversationSearch(
         // 只看第一轮:第一句只发了附件、屏幕时它打的字是空的,不拿后面一轮的话顶上
         val firstUser = turns.firstOrNull()?.let { shown(it.userText).first() }?.takeIf(String::isNotBlank)
         val body = Body(segments, firstUser)
+        fts?.index(c.id, c.title, c.updatedAt, segments.map { IndexedSegment(it.text, it.target.toString()) })
         synchronized(lock) { cache[c.id] = Entry(c.updatedAt, body) }
         return body
     }

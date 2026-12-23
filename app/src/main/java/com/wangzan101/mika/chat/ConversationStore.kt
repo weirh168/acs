@@ -31,8 +31,9 @@ class ConversationStore(
     private val dir: File,
     private val clock: () -> Long = System::currentTimeMillis,
     private val readConversation: (File) -> String = { it.readText() },
+    private val fts: ConversationFtsIndex? = null,
 ) {
-    constructor(context: Context) : this(File(context.filesDir, "conversations"))
+    constructor(context: Context) : this(File(context.filesDir, "conversations"), fts = ConversationFtsIndex(context))
 
     fun newConversation(): String = UUID.randomUUID().toString()
 
@@ -102,7 +103,7 @@ class ConversationStore(
      * 侧栏搜索用的正文索引:标题由调用方连同 [ConversationSummary] 一起传进来,正文按对话文件的修改时间缓存。
      * 读文件不占本类的锁,不挡正在收尾的任务补写。
      */
-    val search: ConversationSearch = ConversationSearch(::file) { read(it)?.map { record -> record.first } }
+    val search: ConversationSearch = ConversationSearch(::file, { read(it)?.map { record -> record.first } }, fts)
 
     /** 尚未保存首轮的活动对话排在前面，与磁盘上的对话共用一套分页。归档的对话默认不列。 */
     @Synchronized
@@ -168,6 +169,7 @@ class ConversationStore(
     @Synchronized
     fun delete(conversationId: String) {
         bumpArchiveVersion(conversationId)
+        fts?.remove(conversationId)
         val main = file(conversationId).name
         val metadata = setOf(titleFile(conversationId).name, pinFile(conversationId).name,
             pageFile(conversationId).name, branchFile(conversationId).name, archiveFile(conversationId).name,
