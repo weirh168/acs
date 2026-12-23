@@ -54,14 +54,14 @@ class RecoverySettings(private val prefs: SharedPreferences) : RecoveryConsentSt
                 putBoolean(key + DECLINED, !consent.wants(c))
             }
             if (restoreChanged) remove(LAST_RESTORE)
-        }.commit()
+        }.apply()
         _consent.value = consent
         // 重新打开或关掉后,旧的开机结果不再说明问题
         if (restoreChanged) _lastRestore.value = null
     }
 
     fun recordRestore(outcome: RestoreOutcome) {
-        prefs.edit().putString(LAST_RESTORE, outcome.name).putLong(LAST_RESTORE_AT, System.currentTimeMillis()).commit()
+        prefs.edit().putString(LAST_RESTORE, outcome.name).putLong(LAST_RESTORE_AT, System.currentTimeMillis()).apply()
         _lastRestore.value = outcome
     }
 

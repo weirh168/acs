@@ -40,13 +40,13 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
             val e = prefs.edit()
             if (v == null) e.remove(CONSENT_PROVIDER).remove(CONSENT_MODEL)
             else e.putString(CONSENT_PROVIDER, v.providerId).putString(CONSENT_MODEL, v.model)
-            e.commit()
+            e.apply()
         }
 
     /** 「敏感类推断」(健康、财务、宗教、政治、性取向);默认关。 */
     var learnSensitive: Boolean
         get() = prefs.getBoolean(LEARN_SENSITIVE, false)
-        set(v) { prefs.edit().putBoolean(LEARN_SENSITIVE, v).commit() }
+        set(v) { prefs.edit().putBoolean(LEARN_SENSITIVE, v).apply() }
 
     /**
      * 「当日消息归纳」:默认关。开着时归纳的 App 的通知原文会加密存在本机(最多两天,见 [NoticeJournalFile]);
@@ -54,22 +54,22 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
      */
     var learnDigest: Boolean
         get() = prefs.getBoolean(LEARN_DIGEST, false)
-        set(v) { prefs.edit().putBoolean(LEARN_DIGEST, v).commit() }
+        set(v) { prefs.edit().putBoolean(LEARN_DIGEST, v).apply() }
 
     /** 激进程度(见 [com.wangzan101.mika.core.proactive.LearnLevel]);存的是它的名字,默认最保守的一档。 */
     var learnLevel: String?
         get() = prefs.getString(LEARN_LEVEL, null)
-        set(v) { prefs.edit().putString(LEARN_LEVEL, v).commit() }
+        set(v) { prefs.edit().putString(LEARN_LEVEL, v).apply() }
 
     /** 来源档位调成「高」的 App(只有包名);「低」的在 [learnOptOut] 里,读而两边都不在的是「中」。 */
     var learnHigh: Set<String>
         get() = prefs.getStringSet(LEARN_HIGH, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_HIGH, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_HIGH, HashSet(v)).apply() }
 
     /** 来源档位是「低」的 App(只有包名):读它的通知、判定和提醒,但不从它归纳。默认空。 */
     var learnOptOut: Set<String>
         get() = prefs.getStringSet(LEARN_OPT_OUT, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_OPT_OUT, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_OPT_OUT, HashSet(v)).apply() }
 
     /** 今天的提醒对话(见 [NoticeTalks]):对话 id,和它是哪一天开的(本地日期的纪元日)。没开过为 null。 */
     var hintTalk: Pair<String, Long>?
@@ -86,27 +86,27 @@ class ProactivePrefs(private val prefs: SharedPreferences) : LearnPurges, AllowR
     /** 话题池上还没做成的删除(见 [LearnPurges])。 */
     override var topicPurges: Set<String>
         get() = prefs.getStringSet(LEARN_PURGE_TOPICS, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_PURGE_TOPICS, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_PURGE_TOPICS, HashSet(v)).apply() }
 
     /** 联系人上还没做成的删除。 */
     override var contactPurges: Set<String>
         get() = prefs.getStringSet(LEARN_PURGE_CONTACTS, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_PURGE_CONTACTS, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_PURGE_CONTACTS, HashSet(v)).apply() }
 
     /** 句子和各级归纳上还没落盘的删除(包名,和单删的记号:句子的编号、某天某周某月的日子)。 */
     override var digestPurges: Set<String>
         get() = prefs.getStringSet(LEARN_PURGE_DIGEST, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_PURGE_DIGEST, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_PURGE_DIGEST, HashSet(v)).apply() }
 
     /** 通知原文上还没落盘的按 App 删除(包名)。 */
     override var journalPurges: Set<String>
         get() = prefs.getStringSet(LEARN_PURGE_JOURNAL, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(LEARN_PURGE_JOURNAL, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(LEARN_PURGE_JOURNAL, HashSet(v)).apply() }
 
     /** 用户选了「不读」、名单文件没写成的 App(只有包名);启动时补做([AllowEdits.replay])。 */
     override var allowRevoked: Set<String>
         get() = prefs.getStringSet(ALLOW_REVOKED, null)?.toSet().orEmpty()
-        set(v) { prefs.edit().putStringSet(ALLOW_REVOKED, HashSet(v)).commit() }
+        set(v) { prefs.edit().putStringSet(ALLOW_REVOKED, HashSet(v)).apply() }
 
     companion object {
         const val FILE = "proactive"

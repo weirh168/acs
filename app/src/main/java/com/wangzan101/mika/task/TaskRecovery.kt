@@ -42,11 +42,11 @@ class PrefsMarker(private val prefs: SharedPreferences, private val name: String
         clearInto(e)
         e.putStringSet("$name.keys", values.keys.toSet())
         values.forEach { (k, v) -> e.putString("$name.v.$k", v) }
-        e.commit()
+        e.apply()
     }
 
     override fun clear() {
-        prefs.edit().also { clearInto(it) }.commit()
+        prefs.edit().also { clearInto(it) }.apply()
     }
 
     private fun clearInto(e: SharedPreferences.Editor) {
@@ -179,12 +179,12 @@ class TaskRecovery(context: Context, private val sharedShell: SharedShell) {
 
     /** 粘贴期间剪贴板是 Mika 的;进程在这期间结束,下次启动让 shell 把用户原来的剪贴板还回去。 */
     fun markClipHeld(held: Boolean) {
-        prefs().edit().putBoolean(CLIP_HELD, held).apply { if (!held) remove(CLIP_BACKUP) }.commit()
+        prefs().edit().putBoolean(CLIP_HELD, held).apply { if (!held) remove(CLIP_BACKUP) }.apply()
     }
 
     private fun clipBackup() = ClipBackup(
         { prefs().getString(CLIP_BACKUP, null) },
-        { v -> prefs().edit().apply { if (v == null) remove(CLIP_BACKUP) else putString(CLIP_BACKUP, v) }.commit() },
+        { v -> prefs().edit().apply { if (v == null) remove(CLIP_BACKUP) else putString(CLIP_BACKUP, v) }.apply() },
         clipCipher,
     )
 

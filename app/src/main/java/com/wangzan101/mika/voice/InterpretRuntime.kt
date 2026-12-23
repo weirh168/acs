@@ -336,7 +336,7 @@ object InterpretRuntime {
                 // commit 而不是 apply：apply 是异步落盘，紧接着被强停就可能丢
                 val ok = c.getSharedPreferences(PREFS, android.content.Context.MODE_PRIVATE)
                     .edit().putString(KEY_TRANSCRIPT, lines.takeLast(200).joinToString("\n"))
-                    .commit()
+                    .apply()
                 android.util.Log.i("MIKA-INTERP", "记录落偏好：$ok，${lines.size} 行")
             }.onFailure { android.util.Log.w("MIKA-INTERP", "记录落偏好异常：${it.message}") }
         }

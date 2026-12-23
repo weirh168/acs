@@ -93,7 +93,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
                     language.tag?.let(LocaleList::forLanguageTags) ?: LocaleList.getEmptyLocaleList()
                 return
             }
-            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TAG, language.tag).commit()
+            context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().putString(KEY_TAG, language.tag).apply()
             legacyTag = language.tag
             legacyLoaded = true
             cached = null

@@ -149,7 +149,7 @@ class HelperHub(context: Context) {
         // 同步写:助手拿到新口令后 Mika 可能马上被杀,新进程要认得它
         override fun save(slots: NonceSlots) {
             prefs.edit().putString("resume", slots.resume).putString("launch", slots.launch).putLong("launchAt", slots.launchAt)
-                .putString("usb", slots.usb).putLong("usbAt", slots.usbAt).commit()
+                .putString("usb", slots.usb).putLong("usbAt", slots.usbAt).apply()
         }
     }
 }
