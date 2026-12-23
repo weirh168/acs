@@ -659,12 +659,6 @@ fun ChatScreen(
             text = input,
             draftKey = ui.conversationId,
             onText = vm::input,
-            creatorMode = ui.creatorMode,
-            onCreatorMode = vm::toggleCreatorMode,
-            presets = ui.presetOptions,
-            selectedPreset = ui.presetId,
-            onSelectPreset = vm::selectPreset,
-            onOpenPresets = { vm.refreshPresets(); presetManager = true },
             pluginChips = ui.pluginUi.filter { it.slot == "composer.chips" },
             onHostAction = { action ->
                 scope.launch { vm.input(PluginHostActions.run(hostContext, action)) }
@@ -1263,18 +1257,6 @@ private fun EmptyState(
                     Text(
                         stringResource(R.string.home_interpret_sub),
                         Modifier.padding(top = 3.dp), style = MikaType.Hint, color = c.ink3, maxLines = 1,
-                    )
-                }
-            }
-            MikaCard(
-                Modifier.weight(1f).height(64.dp).clickable(role = Role.Button) {
-                    onPick("用创造模式帮我创建一个可复用的 Workflow：")
-                },
-            ) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text(
-                        stringResource(R.string.creator_mode_entry_title),
-                        style = MikaType.Body, color = c.ink,
                     )
                 }
             }

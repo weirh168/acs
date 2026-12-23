@@ -566,6 +566,10 @@ class ChatViewModel(
         _ui.update { it.copy(creatorMode = !it.creatorMode) }
     }
 
+    fun setCreatorMode(on: Boolean) {
+        _ui.update { it.copy(creatorMode = on) }
+    }
+
     fun selectPreset(id: String?) {
         _ui.update { ui ->
             if (id != null && ui.presetOptions.none { it.id == id && it.enabled }) return@update ui

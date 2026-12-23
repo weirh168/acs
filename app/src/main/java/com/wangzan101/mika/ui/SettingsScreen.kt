@@ -68,6 +68,7 @@ import com.wangzan101.mika.task.ParallelCapability
 import com.wangzan101.mika.task.PluginUiFiles
 import com.wangzan101.mika.task.PluginPermissions
 import com.wangzan101.mika.task.BackupActions
+import com.wangzan101.mika.task.PresetOption
 import com.wangzan101.mika.ui.components.ButtonKind
 import com.wangzan101.mika.ui.components.ButtonSize
 import com.wangzan101.mika.ui.components.GroupCard
@@ -91,7 +92,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /** 设置里能进入的子页面;[Home] 是设置首页,[Advanced] 集中放置连接、维护和工程能力。 */
-private enum class SettingsPage { Home, MyData, Routes, Advanced, AppAccess, PhoneOps, Calls, Translate, Wechat, DuringWork, Capsule, Language, Notifications, ReminderVoice, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
+private enum class SettingsPage { Home, MyData, Routes, Presets, Advanced, AppAccess, PhoneOps, Calls, Translate, Wechat, DuringWork, Capsule, Language, Notifications, ReminderVoice, Recommendations, Sandbox, Recovery, SelfCheck, ComputerAccess, McpServers, Root, Developer, RunStats, Proactive, Diagnostics, Macro, Douyin }
 
 /**
  * 设置首页每行的搜索别名:前几个是原来就有的中文关键词,后面追加英文同义词,英文界面也搜得到。
@@ -141,6 +142,13 @@ fun SettingsScreen(
     mcpServers: com.wangzan101.mika.settings.McpServerStore? = null,
     /** 接打电话此刻是否开着;null 表示调用方没传。 */
     callsEnabled: Boolean? = null,
+    presets: List<PresetOption> = emptyList(),
+    selectedPreset: String? = null,
+    creatorMode: Boolean = false,
+    onRefreshPresets: () -> Unit = {},
+    onSelectPreset: (String?) -> Unit = {},
+    onSetPresetEnabled: (String, Boolean) -> Unit = { _, _ -> },
+    onCreatorMode: (Boolean) -> Unit = {},
 ) {
     val configs by store.configs.collectAsState()
     val roles by store.roles.collectAsState()
@@ -282,6 +290,16 @@ fun SettingsScreen(
                 onBack = { page = SettingsPage.MyData },
             )
         }
+        SettingsPage.Presets -> PresetSettingsContent(
+            presets = presets,
+            selectedPreset = selectedPreset,
+            creatorMode = creatorMode,
+            onRefreshPresets = onRefreshPresets,
+            onSelectPreset = onSelectPreset,
+            onSetPresetEnabled = onSetPresetEnabled,
+            onCreatorMode = onCreatorMode,
+            onBack = { page = SettingsPage.Home },
+        )
         SettingsPage.Home -> SettingsContent(
             status = status, androidRelease = androidRelease,
             mainModel = roles.main?.let { id -> configs.firstOrNull { it.id == id } }?.let(ProviderConnection::displayName),
@@ -306,6 +324,7 @@ onOpenReminderVoice = { page = SettingsPage.ReminderVoice },
             onOpenRecommendations = { page = SettingsPage.Recommendations },
             onOpenPlans = onOpenPlans,
             onOpenAdvanced = { page = SettingsPage.Advanced },
+            onOpenPresets = { onRefreshPresets(); page = SettingsPage.Presets },
 versionName = BuildConfig.VERSION_NAME, updateVersion = updateVersion, onOpenAbout = onOpenAbout,
 )
 SettingsPage.ReminderVoice -> ReminderVoiceSettingsScreen(
@@ -484,6 +503,7 @@ fun SettingsContent(
     onBack: () -> Unit,
     onProblem: (Problem) -> Unit,
     onOpenModels: () -> Unit,
+    onOpenPresets: () -> Unit = {},
     onOpenPhoneOps: () -> Unit = {},
     onOpenCalls: () -> Unit = {},
     onOpenTranslate: () -> Unit = {},
@@ -552,10 +572,12 @@ val tReminder = stringResource(R.string.reminder_voice_channel)
         val tRecommend = stringResource(R.string.recommendations_title)
         val tAdvanced = stringResource(R.string.settings_advanced)
         val tAbout = stringResource(R.string.settings_about)
+        val tPresets = "预设与创造模式"
         // 我的数据 / 其他 也纳入搜索:搜「记忆」「归档」「推荐」都能命中
         val dataShown = hit(tMemory, *SettingsSearchAliases.MEMORY) || hit(tArchive, *SettingsSearchAliases.ARCHIVE) || hit(tAppAccess, *SettingsSearchAliases.APP_ACCESS)
 val otherShown = hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS) || hit(tAdvanced, *SettingsSearchAliases.ADVANCED) || hit(tAbout, *SettingsSearchAliases.ABOUT)
-val reminderShown = hit(tReminder, *SettingsSearchAliases.REMINDER_VOICE)
+        val reminderShown = hit(tReminder, *SettingsSearchAliases.REMINDER_VOICE)
+        val presetsShown = hit(tPresets, "预设", "preset", "creator")
         // 用和行内一致的判定(含别名),否则别名命中时还会误报「没有匹配」
         val anyShown = listOf(
             hit(tCalls, *SettingsSearchAliases.CALLS),
@@ -565,6 +587,7 @@ val reminderShown = hit(tReminder, *SettingsSearchAliases.REMINDER_VOICE)
             hit(tLanguage, *SettingsSearchAliases.LANGUAGE),
             hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START),
             hit(tModel, *SettingsSearchAliases.MODEL),
+            presetsShown,
             hit(tWechat, *SettingsSearchAliases.WECHAT),
 hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS),
 reminderShown,
@@ -659,8 +682,13 @@ onOpenReminderVoice = onOpenReminderVoice,
 
         if (connShown) GroupLabel(stringResource(R.string.settings_group_connect))
         GroupCard {
+            if (presetsShown) {
+                ListRow(MikaIcons.Star, tPresets, "管理预设与 Creator mode", first = true, onClick = onOpenPresets) {
+                    RowChevron()
+                }
+            }
             if (hit(tModel, *SettingsSearchAliases.MODEL)) {
-                ListRow(MikaIcons.Spark, tModel, stringResource(R.string.settings_model_sub), first = true, onClick = onOpenModels) {
+                ListRow(MikaIcons.Spark, tModel, stringResource(R.string.settings_model_sub), first = !presetsShown, onClick = onOpenModels) {
                     RowValue(mainModel ?: stringResource(R.string.settings_not_set))
                     RowChevron()
                 }
@@ -867,6 +895,54 @@ onClick = onOpenReminderVoice,
 private data class ProbeLine(val label: String, val summary: String, val reachable: Boolean)
 
 /** 高级与其他:网络与连接、维护、开发者三组;各能力仍使用原来的完整子页。 */
+@Composable
+private fun PresetSettingsContent(
+    presets: List<PresetOption>,
+    selectedPreset: String?,
+    creatorMode: Boolean,
+    onRefreshPresets: () -> Unit,
+    onSelectPreset: (String?) -> Unit,
+    onSetPresetEnabled: (String, Boolean) -> Unit,
+    onCreatorMode: (Boolean) -> Unit,
+    onBack: () -> Unit,
+) {
+    LaunchedEffect(Unit) { onRefreshPresets() }
+    PageScaffold("预设与创造模式", onBack) {
+        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())) {
+            GroupLabel("Creator mode")
+            GroupCard {
+                ListRow(
+                    MikaIcons.Spark, "Creator mode", "开启后新消息会自动带上创造模式意图",
+                    first = true, onClick = { onCreatorMode(!creatorMode) },
+                ) {
+                    RowValue(if (creatorMode) "已开启" else "已关闭")
+                    RowChevron()
+                }
+            }
+            GroupLabel("预设")
+            GroupCard {
+                if (presets.isEmpty()) {
+                    Text("暂无预设；可在 Creator mode 中登记。", Modifier.padding(16.dp))
+                }
+                presets.forEachIndexed { index, preset ->
+                    val links = buildList {
+                        if (preset.linkedWorkflows.isNotEmpty()) add("Workflow: " + preset.linkedWorkflows.joinToString(", "))
+                        if (preset.linkedPlugins.isNotEmpty()) add("插件: " + preset.linkedPlugins.joinToString(", "))
+                    }.joinToString(" · ")
+                    ListRow(
+                        MikaIcons.Star, preset.name, links.ifBlank { null },
+                        first = index == 0,
+                        onClick = { onSelectPreset(if (selectedPreset == preset.id) null else preset.id) },
+                    ) {
+                        if (selectedPreset == preset.id) RowValue("当前")
+                        MikaSwitch(preset.enabled, { onSetPresetEnabled(preset.id, it) })
+                    }
+                }
+            }
+        }
+    }
+}
+
 @Composable
 fun AdvancedSettingsContent(
     onBack: () -> Unit,

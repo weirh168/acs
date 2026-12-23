@@ -807,12 +807,20 @@ val phoneSetupNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else rawPhoneSetup
         }
         Route.Settings -> {
             val autonomous by app.approvals.autonomous.collectAsState()
+            val chatUi by app.chat.ui.collectAsState()
             SettingsScreen(store, status, release, onFix, onBack = back, onOpenPlans = { nav.push(Route.Plans) }, onOpenMemory = { nav.push(Route.Memory) },
                 onOpenModels = { nav.push(Route.Models) },
                 autonomous = autonomous, onAutonomous = app.approvalControl::setAutonomous,
                 updateVersion = updateState.update?.version, onOpenAbout = { nav.push(Route.About) },
                 mcpServers = app.mcpServers,
-                callsEnabled = app.calls.settings.state.collectAsState().value.enabled)
+                callsEnabled = app.calls.settings.state.collectAsState().value.enabled,
+                presets = chatUi.presetOptions,
+                selectedPreset = chatUi.presetId,
+                creatorMode = chatUi.creatorMode,
+                onRefreshPresets = app.chat::refreshPresets,
+                onSelectPreset = app.chat::selectPreset,
+                onSetPresetEnabled = app.chat::setPresetEnabled,
+                onCreatorMode = app.chat::setCreatorMode)
         }
         Route.Models -> ModelsScreen(store, onBack = back, onOpenSpeech = { nav.push(Route.SpeechModel) }, onOpenUsage = { nav.push(Route.Usage) })
         Route.Usage -> UsageScreen(app.usage, store, onBack = back, onOpenUrl = { openInBrowser(context, it) })
