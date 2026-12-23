@@ -18,6 +18,8 @@ import com.wangzan101.mika.settings.ProviderConnection
 import android.app.ActivityManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import com.wangzan101.mika.ui.components.MikaDialog
 import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.clickable
@@ -805,7 +807,7 @@ onClick = onOpenReminderVoice,
                 onDismissRequest = { backupPreview = null },
                 title = { Text("备份差异预览") },
                 text = {
-                    Column {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
                         Text("条目：${preview.count}，加密：${preview.cipher}，未变：${preview.unchanged}")
                         if (preview.added.isNotEmpty()) Text("备份新增：\n" + preview.added.take(20).joinToString("\n"))
                         if (preview.missing.isNotEmpty()) Text("备份缺失：\n" + preview.missing.take(20).joinToString("\n"))
@@ -1162,5 +1164,4 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         }
     }
 }
-
 
