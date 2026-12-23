@@ -164,7 +164,7 @@ object MacroRecorder {
         }
     }
 
-    private var lastContext: android.content.Context? = null
+    private var lastContext: android.app.Application? = null
 
     private fun log(line: String) {
         // 掉线时无障碍实例为空,不能因此把「掉线」这条日志本身也吞掉:
@@ -184,7 +184,7 @@ object MacroRecorder {
             height = height.takeIf { it > 0 } ?: 2400,
         )
         _state.value = MacroUi(packageName, 0, now)
-        lastContext = ScreenAccessibility.instance.value?.applicationContext
+        lastContext = ScreenAccessibility.instance.value?.applicationContext as? android.app.Application
         log("macro rec: start pkg=$packageName size=${width}x$height")
         // 用户要去别的 App 操作,提示必须贴在屏幕上
         main.post { runCatching { chip.show() } }

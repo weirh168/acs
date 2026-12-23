@@ -78,7 +78,7 @@ object InterpretOverlay {
 
     /** 这里不在 Activity 里，拿不到 ctx；由 startOverlayMode 传进来一份应用上下文。 */
     @Volatile
-    private var appCtx: android.content.Context? = null
+    private var appCtx: android.app.Application? = null
 
     /** 胶囊形态还是展开形态。点一下切换。 */
     private val _expanded = kotlinx.coroutines.flow.MutableStateFlow(false)
@@ -178,7 +178,7 @@ object InterpretOverlay {
     }
 
     fun init(context: android.content.Context) {
-        appCtx = context.applicationContext
+        appCtx = context.applicationContext as android.app.Application
     }
 
     /** 浮层这边没有任何界面能显示错误，只能靠 Toast 让人看见。 */

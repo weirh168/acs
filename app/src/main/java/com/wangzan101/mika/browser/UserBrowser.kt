@@ -86,7 +86,7 @@ internal fun findMatchIndex(active: Int, matches: Int): Int =
  * 关掉页面时交给任务接着用、不销毁;用户亲手摸页面([userTouched])时告诉借着它的任务。
  * 只在主线程调用。
  */
-class UserBrowser private constructor(private val app: Context) {
+class UserBrowser private constructor(private val app: android.app.Application) {
     val sites: SiteRegistry = WebSites.registry(app)
     private val dir = File(app.filesDir, "web")
     val recent = RecentPages(dir)
@@ -854,6 +854,6 @@ class UserBrowser private constructor(private val app: Context) {
         @Volatile private var instance: UserBrowser? = null
 
         fun of(context: Context): UserBrowser =
-            instance ?: synchronized(this) { instance ?: UserBrowser(context.applicationContext).also { instance = it } }
+            instance ?: synchronized(this) { instance ?: UserBrowser(context.applicationContext as android.app.Application).also { instance = it } }
     }
 }

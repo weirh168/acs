@@ -181,7 +181,7 @@ object InterpretRuntime {
 
     private var session: LiveTranslate? = null
     private var dialect: DialectVoice? = null
-    private var ctxRef: Context? = null
+    private var ctxRef: android.app.Application? = null
     private var startedAt = 0L
 
     /** 我的语言：对方说的话翻成它，我读屏。 */
@@ -203,11 +203,11 @@ object InterpretRuntime {
      * 之前只在 [start] 里设 ctxRef，结果重启后设置页读记录拿到的是 0。
      */
     fun initApp(app: Context) {
-        if (ctxRef == null) ctxRef = app.applicationContext
+        if (ctxRef == null) ctxRef = app.applicationContext as android.app.Application
     }
 
     fun start(ctx: Context, targetLang: String, withAudio: Boolean, keepHistory: Boolean = false): String {
-        ctxRef = ctx.applicationContext
+        ctxRef = ctx.applicationContext as android.app.Application
         if (session != null) {
             setTarget(targetLang)
             return ""

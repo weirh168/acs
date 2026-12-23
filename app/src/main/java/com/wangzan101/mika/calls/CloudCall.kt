@@ -136,9 +136,9 @@ object CloudCall {
     }
 
     @Volatile
-    private lateinit var appForSign: android.content.Context
+    private lateinit var appForSign: android.app.Application
 
-    fun remember(app: android.content.Context) { appForSign = app.applicationContext }
+    fun remember(app: android.content.Context) { appForSign = app.applicationContext as android.app.Application }
 
     private fun sha256Hex(text: String): String =
         MessageDigest.getInstance("SHA-256").digest(text.toByteArray()).toHex()

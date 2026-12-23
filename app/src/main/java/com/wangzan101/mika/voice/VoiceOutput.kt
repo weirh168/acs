@@ -9,7 +9,7 @@ import java.util.concurrent.TimeUnit
 
 /** 回答的流式播报(2.76 原样实现:调用方放 IO 线程,按引擎回退逐个等初始化)。 */
 class VoiceOutput(context: Context) {
-    private val app = context.applicationContext
+    private val app: android.app.Application = context.applicationContext as android.app.Application
     private var tts: TextToSpeech? = null
     private var spoke = false
     private val rest = StringBuilder()
