@@ -140,8 +140,8 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             val last = ReminderRun.last(context)
             when {
                 last == null -> tr(R.string.plans_last_none)
-                last.acked -> tr(R.string.plans_last_acked, formatTime(last.at), last.rounds)
-                else -> tr(R.string.plans_last_unacked, formatTime(last.at), last.rounds)
+                last.acked -> trPlural(R.plurals.plans_last_acked, last.rounds, formatTime(last.at), last.rounds)
+                else -> trPlural(R.plurals.plans_last_unacked, last.rounds, formatTime(last.at), last.rounds)
             }
         }
         var voiceEnabled by remember { mutableStateOf(ReminderVoice.enabled(context)) }
@@ -174,7 +174,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
             ) { RowChevron() }
             ListRow(
                 null, tr(R.string.plans_tuning_rounds),
-                tr(R.string.plans_rounds, rounds),
+                trPlural(R.plurals.plans_rounds, rounds, rounds),
                 onClick = { tuning = "rounds" },
             ) { RowChevron() }
             // 解锁即确认:闹钟式提醒里,拿起手机解锁就不用再去点通知
@@ -225,9 +225,9 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                                 null,
                                 formatTime(item.at) + "  " +
                                     if (item.acked) {
-                                        tr(R.string.plans_history_acked, item.rounds)
+                    trPlural(R.plurals.plans_history_acked, item.rounds, item.rounds)
                                     } else {
-                                        tr(R.string.plans_history_unacked, item.rounds)
+                    trPlural(R.plurals.plans_history_unacked, item.rounds, item.rounds)
                                     },
                                 item.text,
                                 first = i == 0,
@@ -266,7 +266,7 @@ fun PlansScreen(context: Context, onBack: () -> Unit, onOpenConversation: (Strin
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         options.forEachIndexed { i, value ->
                             val label = when (which) {
-                                "rounds" -> tr(R.string.plans_rounds, value)
+                                "rounds" -> trPlural(R.plurals.plans_rounds, value, value)
                                 "followup" -> if (value == 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, value)
                                 else -> tr(R.string.plans_seconds, value)
                             }

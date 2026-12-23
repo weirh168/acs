@@ -189,8 +189,36 @@
     <string name="wx_msg_video_skipped">视频来电按设置没有代接（没有挂断，交给你了）。</string>
     <string name="plans_last_title">上次提醒</string>
     <string name="plans_last_none">还没有触发过</string>
-    <string name="plans_last_acked">上次 %1$s 已确认（%2$d 轮）</string>
-    <string name="plans_last_unacked">上次 %1$s 未确认（%2$d 轮）</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">上次 %1$s 已确认（%2$d 轮）</item>
+
+        <item quantity="one">上次 %1$s 已确认（%2$d 轮）</item>
+
+        <item quantity="two">上次 %1$s 已确认（%2$d 轮）</item>
+
+        <item quantity="few">上次 %1$s 已确认（%2$d 轮）</item>
+
+        <item quantity="many">上次 %1$s 已确认（%2$d 轮）</item>
+
+        <item quantity="other">上次 %1$s 已确认（%2$d 轮）</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">上次 %1$s 未确认（%2$d 轮）</item>
+
+        <item quantity="one">上次 %1$s 未确认（%2$d 轮）</item>
+
+        <item quantity="two">上次 %1$s 未确认（%2$d 轮）</item>
+
+        <item quantity="few">上次 %1$s 未确认（%2$d 轮）</item>
+
+        <item quantity="many">上次 %1$s 未确认（%2$d 轮）</item>
+
+        <item quantity="other">上次 %1$s 未确认（%2$d 轮）</item>
+
+    </plurals>
     <string name="plans_preview_reminder">试跑提醒</string>
     <string name="plans_ack_unlock_title">解锁就算已收到</string>
     <string name="plans_ack_unlock_sub">响的时候拿起手机解锁，就不再重复（不点也行）</string>
@@ -202,12 +230,54 @@
     <string name="plans_tuning_gap">重复间隔</string>
     <string name="plans_tuning_rounds">重复轮数</string>
     <string name="plans_seconds">%1$d 秒</string>
-    <string name="plans_rounds">%1$d 轮</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d 轮</item>
+
+        <item quantity="one">%1$d 轮</item>
+
+        <item quantity="two">%1$d 轮</item>
+
+        <item quantity="few">%1$d 轮</item>
+
+        <item quantity="many">%1$d 轮</item>
+
+        <item quantity="other">%1$d 轮</item>
+
+    </plurals>
     <string name="plans_followup_off">不补响</string>
     <string name="plans_minutes">%1$d 分钟</string>
     <string name="plans_history_title">提醒历史</string>
-    <string name="plans_history_acked">已确认（%1$d 轮）</string>
-    <string name="plans_history_unacked">未确认（%1$d 轮）</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">已确认（%1$d 轮）</item>
+
+        <item quantity="one">已确认（%1$d 轮）</item>
+
+        <item quantity="two">已确认（%1$d 轮）</item>
+
+        <item quantity="few">已确认（%1$d 轮）</item>
+
+        <item quantity="many">已确认（%1$d 轮）</item>
+
+        <item quantity="other">已确认（%1$d 轮）</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">未确认（%1$d 轮）</item>
+
+        <item quantity="one">未确认（%1$d 轮）</item>
+
+        <item quantity="two">未确认（%1$d 轮）</item>
+
+        <item quantity="few">未确认（%1$d 轮）</item>
+
+        <item quantity="many">未确认（%1$d 轮）</item>
+
+        <item quantity="other">未确认（%1$d 轮）</item>
+
+    </plurals>
     <string name="settings_diagnostics">诊断日志</string>
     <string name="macro_title">手动录制</string>
     <string name="macro_intro">选一个 App，你自己操作一遍</string>
@@ -222,7 +292,21 @@
     <string name="macro_saved">记住的操作</string>
     <string name="macro_replay">原样重放</string>
     <string name="macro_empty">这一遍没录到动作</string>
-    <string name="macro_saved_ok">已记住 %1$d 步</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">已记住 %1$d 步</item>
+
+        <item quantity="one">已记住 %1$d 步</item>
+
+        <item quantity="two">已记住 %1$d 步</item>
+
+        <item quantity="few">已记住 %1$d 步</item>
+
+        <item quantity="many">已记住 %1$d 步</item>
+
+        <item quantity="other">已记住 %1$d 步</item>
+
+    </plurals>
     <string name="calls_notice_title">现在不会自动接听</string>
     <string name="calls_guard_companion">伴侣权限被系统收回，电话接不了</string>
     <string name="calls_notice_helper">内置助手未连接</string>

@@ -207,8 +207,36 @@
     <string name="wx_msg_video_skipped">Video call left to you by setting (not declined).</string>
     <string name="plans_last_title">Last reminder</string>
     <string name="plans_last_none">Not fired yet</string>
-    <string name="plans_last_acked">Confirmed at %1$s (%2$d rounds)</string>
-    <string name="plans_last_unacked">Not confirmed at %1$s (%2$d rounds)</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">Confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="one">Confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="two">Confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="few">Confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="many">Confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="other">Confirmed at %1$s (%2$d rounds)</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">Not confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="one">Not confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="two">Not confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="few">Not confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="many">Not confirmed at %1$s (%2$d rounds)</item>
+
+        <item quantity="other">Not confirmed at %1$s (%2$d rounds)</item>
+
+    </plurals>
     <string name="plans_preview_reminder">Preview reminder</string>
     <string name="plans_ack_unlock_title">Unlocking counts as confirmed</string>
     <string name="plans_ack_unlock_sub">Pick up and unlock while it rings to stop the repeats; no tapping needed</string>
@@ -220,12 +248,54 @@
     <string name="plans_tuning_gap">Repeat gap</string>
     <string name="plans_tuning_rounds">Repeat rounds</string>
     <string name="plans_seconds">%1$d s</string>
-    <string name="plans_rounds">%1$d rounds</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d rounds</item>
+
+        <item quantity="one">%1$d rounds</item>
+
+        <item quantity="two">%1$d rounds</item>
+
+        <item quantity="few">%1$d rounds</item>
+
+        <item quantity="many">%1$d rounds</item>
+
+        <item quantity="other">%1$d rounds</item>
+
+    </plurals>
     <string name="plans_followup_off">Off</string>
     <string name="plans_minutes">%1$d min</string>
     <string name="plans_history_title">Reminder history</string>
-    <string name="plans_history_acked">Confirmed (%1$d rounds)</string>
-    <string name="plans_history_unacked">Not confirmed (%1$d rounds)</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">Confirmed (%1$d rounds)</item>
+
+        <item quantity="one">Confirmed (%1$d rounds)</item>
+
+        <item quantity="two">Confirmed (%1$d rounds)</item>
+
+        <item quantity="few">Confirmed (%1$d rounds)</item>
+
+        <item quantity="many">Confirmed (%1$d rounds)</item>
+
+        <item quantity="other">Confirmed (%1$d rounds)</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">Not confirmed (%1$d rounds)</item>
+
+        <item quantity="one">Not confirmed (%1$d rounds)</item>
+
+        <item quantity="two">Not confirmed (%1$d rounds)</item>
+
+        <item quantity="few">Not confirmed (%1$d rounds)</item>
+
+        <item quantity="many">Not confirmed (%1$d rounds)</item>
+
+        <item quantity="other">Not confirmed (%1$d rounds)</item>
+
+    </plurals>
     <string name="settings_diagnostics">Diagnostics</string>
     <string name="macro_title">Record by hand</string>
     <string name="macro_intro">Pick an app, do it yourself</string>
@@ -240,7 +310,21 @@
     <string name="macro_saved">Recorded</string>
     <string name="macro_replay">Replay</string>
     <string name="macro_empty">Nothing was recorded</string>
-    <string name="macro_saved_ok">Saved %1$d steps</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">Saved %1$d steps</item>
+
+        <item quantity="one">Saved %1$d steps</item>
+
+        <item quantity="two">Saved %1$d steps</item>
+
+        <item quantity="few">Saved %1$d steps</item>
+
+        <item quantity="many">Saved %1$d steps</item>
+
+        <item quantity="other">Saved %1$d steps</item>
+
+    </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
     <string name="calls_notice_helper">The built-in helper is not connected</string>

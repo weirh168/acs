@@ -26,6 +26,7 @@ import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.a11y.launchableApps
 import com.wangzan101.mika.core.macro.Macro
 import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.i18n.trPlural
 import com.wangzan101.mika.macro.MacroRecorder
 import com.wangzan101.mika.macro.MacroReplayer
 import com.wangzan101.mika.macro.MacroStore
@@ -246,7 +247,7 @@ fun MacroScreen(onBack: () -> Unit) {
                     } else {
                         store.put(saved)
                         reload()
-                        message = tr(R.string.macro_saved_ok, saved.actions.size)
+                        message = trPlural(R.plurals.macro_saved_ok, saved.actions.size, saved.actions.size)
                     }
                 }) { Text(tr(R.string.save)) }
             },

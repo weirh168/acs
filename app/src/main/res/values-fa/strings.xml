@@ -185,8 +185,36 @@
     <string name="wx_msg_video_skipped">تماس تصویری طبق تنظیم به شما واگذار شد (رد نشد).</string>
     <string name="plans_last_title">آخرین یادآور</string>
     <string name="plans_last_none">هنوز اجرا نشده</string>
-    <string name="plans_last_acked">تأیید شد %1$s (%2$d دور)</string>
-    <string name="plans_last_unacked">تأیید نشد %1$s (%2$d دور)</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">تأیید شد %1$s (%2$d دور)</item>
+
+        <item quantity="one">تأیید شد %1$s (%2$d دور)</item>
+
+        <item quantity="two">تأیید شد %1$s (%2$d دور)</item>
+
+        <item quantity="few">تأیید شد %1$s (%2$d دور)</item>
+
+        <item quantity="many">تأیید شد %1$s (%2$d دور)</item>
+
+        <item quantity="other">تأیید شد %1$s (%2$d دور)</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">تأیید نشد %1$s (%2$d دور)</item>
+
+        <item quantity="one">تأیید نشد %1$s (%2$d دور)</item>
+
+        <item quantity="two">تأیید نشد %1$s (%2$d دور)</item>
+
+        <item quantity="few">تأیید نشد %1$s (%2$d دور)</item>
+
+        <item quantity="many">تأیید نشد %1$s (%2$d دور)</item>
+
+        <item quantity="other">تأیید نشد %1$s (%2$d دور)</item>
+
+    </plurals>
     <string name="plans_preview_reminder">آزمایش یادآور</string>
     <string name="plans_ack_unlock_title">باز کردن قفل یعنی تأیید</string>
     <string name="plans_ack_unlock_sub">هنگام زنگ زدن قفل را باز کنید تا تکرار متوقف شود</string>
@@ -198,12 +226,54 @@
     <string name="plans_tuning_gap">فاصله تکرار</string>
     <string name="plans_tuning_rounds">تعداد تکرار</string>
     <string name="plans_seconds">%1$d ثانیه</string>
-    <string name="plans_rounds">%1$d بار</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d بار</item>
+
+        <item quantity="one">%1$d بار</item>
+
+        <item quantity="two">%1$d بار</item>
+
+        <item quantity="few">%1$d بار</item>
+
+        <item quantity="many">%1$d بار</item>
+
+        <item quantity="other">%1$d بار</item>
+
+    </plurals>
     <string name="plans_followup_off">بدون تکرار</string>
     <string name="plans_minutes">%1$d دقیقه</string>
     <string name="plans_history_title">تاریخچه یادآور</string>
-    <string name="plans_history_acked">تأیید شد (%1$d)</string>
-    <string name="plans_history_unacked">تأیید نشد (%1$d)</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">تأیید شد (%1$d)</item>
+
+        <item quantity="one">تأیید شد (%1$d)</item>
+
+        <item quantity="two">تأیید شد (%1$d)</item>
+
+        <item quantity="few">تأیید شد (%1$d)</item>
+
+        <item quantity="many">تأیید شد (%1$d)</item>
+
+        <item quantity="other">تأیید شد (%1$d)</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">تأیید نشد (%1$d)</item>
+
+        <item quantity="one">تأیید نشد (%1$d)</item>
+
+        <item quantity="two">تأیید نشد (%1$d)</item>
+
+        <item quantity="few">تأیید نشد (%1$d)</item>
+
+        <item quantity="many">تأیید نشد (%1$d)</item>
+
+        <item quantity="other">تأیید نشد (%1$d)</item>
+
+    </plurals>
     <string name="settings_diagnostics">گزارش‌های عیب‌یابی</string>
     <string name="macro_title">ضبط دستی</string>
     <string name="macro_intro">یک برنامه انتخاب کنید و خودتان انجام دهید</string>
@@ -218,7 +288,21 @@
     <string name="macro_saved">ثبت‌شده</string>
     <string name="macro_replay">پخش همان‌طور</string>
     <string name="macro_empty">هیچ حرکتی ثبت نشد</string>
-    <string name="macro_saved_ok">%1$d مرحله ذخیره شد</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">%1$d مرحله ذخیره شد</item>
+
+        <item quantity="one">%1$d مرحله ذخیره شد</item>
+
+        <item quantity="two">%1$d مرحله ذخیره شد</item>
+
+        <item quantity="few">%1$d مرحله ذخیره شد</item>
+
+        <item quantity="many">%1$d مرحله ذخیره شد</item>
+
+        <item quantity="other">%1$d مرحله ذخیره شد</item>
+
+    </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
     <string name="calls_notice_helper">The built-in helper is not connected</string>

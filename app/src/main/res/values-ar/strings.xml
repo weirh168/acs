@@ -184,8 +184,36 @@
     <string name="wx_msg_video_skipped">تُركت مكالمة الفيديو لك حسب الإعداد (دون رفض).</string>
     <string name="plans_last_title">آخر تذكير</string>
     <string name="plans_last_none">لم يُطلق بعد</string>
-    <string name="plans_last_acked">تم التأكيد %1$s (%2$d جولات)</string>
-    <string name="plans_last_unacked">لم يتم التأكيد %1$s (%2$d جولات)</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">تم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="one">تم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="two">تم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="few">تم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="many">تم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="other">تم التأكيد %1$s (%2$d جولات)</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="one">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="two">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="few">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="many">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+        <item quantity="other">لم يتم التأكيد %1$s (%2$d جولات)</item>
+
+    </plurals>
     <string name="plans_preview_reminder">تجربة التذكير</string>
     <string name="plans_ack_unlock_title">فتح القفل يعني التأكيد</string>
     <string name="plans_ack_unlock_sub">افتح قفل الهاتف أثناء الرنين لإيقاف التكرار</string>
@@ -197,12 +225,54 @@
     <string name="plans_tuning_gap">فاصل التكرار</string>
     <string name="plans_tuning_rounds">عدد التكرارات</string>
     <string name="plans_seconds">%1$d ثانية</string>
-    <string name="plans_rounds">%1$d مرات</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d مرات</item>
+
+        <item quantity="one">%1$d مرات</item>
+
+        <item quantity="two">%1$d مرات</item>
+
+        <item quantity="few">%1$d مرات</item>
+
+        <item quantity="many">%1$d مرات</item>
+
+        <item quantity="other">%1$d مرات</item>
+
+    </plurals>
     <string name="plans_followup_off">مواءمة</string>
     <string name="plans_minutes">%1$d دقيقة</string>
     <string name="plans_history_title">سجل التذكير</string>
-    <string name="plans_history_acked">مؤكد (%1$d)</string>
-    <string name="plans_history_unacked">غير مؤكد (%1$d)</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">مؤكد (%1$d)</item>
+
+        <item quantity="one">مؤكد (%1$d)</item>
+
+        <item quantity="two">مؤكد (%1$d)</item>
+
+        <item quantity="few">مؤكد (%1$d)</item>
+
+        <item quantity="many">مؤكد (%1$d)</item>
+
+        <item quantity="other">مؤكد (%1$d)</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">غير مؤكد (%1$d)</item>
+
+        <item quantity="one">غير مؤكد (%1$d)</item>
+
+        <item quantity="two">غير مؤكد (%1$d)</item>
+
+        <item quantity="few">غير مؤكد (%1$d)</item>
+
+        <item quantity="many">غير مؤكد (%1$d)</item>
+
+        <item quantity="other">غير مؤكد (%1$d)</item>
+
+    </plurals>
     <string name="settings_diagnostics">سجلات التشخيص</string>
     <string name="macro_title">تسجيل يدوي</string>
     <string name="macro_intro">اختر تطبيقًا ونفّذ بنفسك</string>
@@ -217,7 +287,21 @@
     <string name="macro_saved">مسجّل</string>
     <string name="macro_replay">إعادة كما هو</string>
     <string name="macro_empty">لم يُسجَّل أي فعل</string>
-    <string name="macro_saved_ok">حُفظ %1$d خطوات</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">حُفظ %1$d خطوات</item>
+
+        <item quantity="one">حُفظ %1$d خطوات</item>
+
+        <item quantity="two">حُفظ %1$d خطوات</item>
+
+        <item quantity="few">حُفظ %1$d خطوات</item>
+
+        <item quantity="many">حُفظ %1$d خطوات</item>
+
+        <item quantity="other">حُفظ %1$d خطوات</item>
+
+    </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
     <string name="calls_notice_helper">The built-in helper is not connected</string>

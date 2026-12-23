@@ -184,8 +184,36 @@
     <string name="wx_msg_video_skipped">Видеозвонок оставлен вам по настройке (не отклонён).</string>
     <string name="plans_last_title">Последнее напоминание</string>
     <string name="plans_last_none">Пока не срабатывало</string>
-    <string name="plans_last_acked">Подтверждено %1$s (%2$d кругов)</string>
-    <string name="plans_last_unacked">Не подтверждено %1$s (%2$d кругов)</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">Подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="one">Подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="two">Подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="few">Подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="many">Подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="other">Подтверждено %1$s (%2$d кругов)</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">Не подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="one">Не подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="two">Не подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="few">Не подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="many">Не подтверждено %1$s (%2$d кругов)</item>
+
+        <item quantity="other">Не подтверждено %1$s (%2$d кругов)</item>
+
+    </plurals>
     <string name="plans_preview_reminder">Проверить напоминание</string>
     <string name="plans_ack_unlock_title">Разблокировка = подтверждение</string>
     <string name="plans_ack_unlock_sub">Разблокируйте телефон во время сигнала, чтобы остановить повторы</string>
@@ -197,12 +225,54 @@
     <string name="plans_tuning_gap">Интервал</string>
     <string name="plans_tuning_rounds">Повторы</string>
     <string name="plans_seconds">%1$d с</string>
-    <string name="plans_rounds">%1$d раз</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d раз</item>
+
+        <item quantity="one">%1$d раз</item>
+
+        <item quantity="two">%1$d раз</item>
+
+        <item quantity="few">%1$d раз</item>
+
+        <item quantity="many">%1$d раз</item>
+
+        <item quantity="other">%1$d раз</item>
+
+    </plurals>
     <string name="plans_followup_off">Bez povtora</string>
     <string name="plans_minutes">%1$d min</string>
     <string name="plans_history_title">История</string>
-    <string name="plans_history_acked">Подтверждено (%1$d)</string>
-    <string name="plans_history_unacked">Не подтверждено (%1$d)</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">Подтверждено (%1$d)</item>
+
+        <item quantity="one">Подтверждено (%1$d)</item>
+
+        <item quantity="two">Подтверждено (%1$d)</item>
+
+        <item quantity="few">Подтверждено (%1$d)</item>
+
+        <item quantity="many">Подтверждено (%1$d)</item>
+
+        <item quantity="other">Подтверждено (%1$d)</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">Не подтверждено (%1$d)</item>
+
+        <item quantity="one">Не подтверждено (%1$d)</item>
+
+        <item quantity="two">Не подтверждено (%1$d)</item>
+
+        <item quantity="few">Не подтверждено (%1$d)</item>
+
+        <item quantity="many">Не подтверждено (%1$d)</item>
+
+        <item quantity="other">Не подтверждено (%1$d)</item>
+
+    </plurals>
     <string name="settings_diagnostics">Диагностические логи</string>
     <string name="macro_title">Запись вручную</string>
     <string name="macro_intro">Выберите приложение и сделайте всё сами</string>
@@ -217,7 +287,21 @@
     <string name="macro_saved">Записано</string>
     <string name="macro_replay">Воспроизвести</string>
     <string name="macro_empty">Ничего не записано</string>
-    <string name="macro_saved_ok">Сохранено шагов: %1$d</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">Сохранено шагов: %1$d</item>
+
+        <item quantity="one">Сохранено шагов: %1$d</item>
+
+        <item quantity="two">Сохранено шагов: %1$d</item>
+
+        <item quantity="few">Сохранено шагов: %1$d</item>
+
+        <item quantity="many">Сохранено шагов: %1$d</item>
+
+        <item quantity="other">Сохранено шагов: %1$d</item>
+
+    </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
     <string name="calls_notice_helper">The built-in helper is not connected</string>

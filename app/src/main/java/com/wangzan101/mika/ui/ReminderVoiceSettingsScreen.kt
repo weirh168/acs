@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.wangzan101.mika.R
 import com.wangzan101.mika.i18n.tr
+import com.wangzan101.mika.i18n.trPlural
+import androidx.compose.ui.res.pluralStringResource
 import com.wangzan101.mika.task.ReminderRun
 import com.wangzan101.mika.task.ReminderVoice
 import com.wangzan101.mika.ui.components.GroupCard
@@ -86,8 +88,8 @@ fun ReminderVoiceSettingsScreen(
     val last = ReminderRun.last(context)
     when {
       last == null -> tr(R.string.plans_last_none)
-      last.acked -> tr(R.string.plans_last_acked, reminderTime(last.at), last.rounds)
-      else -> tr(R.string.plans_last_unacked, reminderTime(last.at), last.rounds)
+          last.acked -> trPlural(R.plurals.plans_last_acked, last.rounds, reminderTime(last.at), last.rounds)
+          else -> trPlural(R.plurals.plans_last_unacked, last.rounds, reminderTime(last.at), last.rounds)
     }
   }
 
@@ -165,7 +167,7 @@ fun ReminderVoiceSettingsScreen(
       ListRow(
         MikaIcons.Clock,
         stringResource(R.string.plans_tuning_rounds),
-        stringResource(R.string.plans_rounds, rounds),
+          pluralStringResource(R.plurals.plans_rounds, rounds, rounds),
         onClick = { tuning = "rounds" },
       ) { RowChevron() }
       ListRow(
@@ -264,7 +266,7 @@ fun ReminderVoiceSettingsScreen(
         Column(Modifier.verticalScroll(rememberScrollState())) {
           options.forEachIndexed { i, value ->
             val label = when (which) {
-              "rounds" -> tr(R.string.plans_rounds, value)
+              "rounds" -> trPlural(R.plurals.plans_rounds, value, value)
               "followup" -> if (value == 0) tr(R.string.plans_followup_off) else tr(R.string.plans_minutes, value)
               else -> tr(R.string.plans_seconds, value)
             }
@@ -302,8 +304,8 @@ fun ReminderVoiceSettingsScreen(
             ListRow(
               null,
               reminderTime(item.at) + "  " +
-                if (item.acked) tr(R.string.plans_history_acked, item.rounds)
-                else tr(R.string.plans_history_unacked, item.rounds),
+            if (item.acked) trPlural(R.plurals.plans_history_acked, item.rounds, item.rounds)
+            else trPlural(R.plurals.plans_history_unacked, item.rounds, item.rounds),
               item.text,
               first = i == 0,
             ) {}

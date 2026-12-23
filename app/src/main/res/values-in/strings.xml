@@ -184,8 +184,36 @@
     <string name="wx_msg_video_skipped">Panggilan video dibiarkan untuk Anda sesuai setelan (tidak ditolak).</string>
     <string name="plans_last_title">Pengingat terakhir</string>
     <string name="plans_last_none">Belum pernah</string>
-    <string name="plans_last_acked">Dikonfirmasi %1$s (%2$d putaran)</string>
-    <string name="plans_last_unacked">Belum dikonfirmasi %1$s (%2$d putaran)</string>
+    <plurals name="plans_last_acked">
+
+        <item quantity="zero">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="one">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="two">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="few">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="many">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="other">Dikonfirmasi %1$s (%2$d putaran)</item>
+
+    </plurals>
+    <plurals name="plans_last_unacked">
+
+        <item quantity="zero">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="one">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="two">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="few">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="many">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+        <item quantity="other">Belum dikonfirmasi %1$s (%2$d putaran)</item>
+
+    </plurals>
     <string name="plans_preview_reminder">Uji pengingat</string>
     <string name="plans_ack_unlock_title">Buka kunci dihitung dikonfirmasi</string>
     <string name="plans_ack_unlock_sub">Buka kunci saat berbunyi untuk menghentikan pengulangan</string>
@@ -197,12 +225,54 @@
     <string name="plans_tuning_gap">Jeda ulang</string>
     <string name="plans_tuning_rounds">Jumlah ulangan</string>
     <string name="plans_seconds">%1$d dtk</string>
-    <string name="plans_rounds">%1$d kali</string>
+    <plurals name="plans_rounds">
+
+        <item quantity="zero">%1$d kali</item>
+
+        <item quantity="one">%1$d kali</item>
+
+        <item quantity="two">%1$d kali</item>
+
+        <item quantity="few">%1$d kali</item>
+
+        <item quantity="many">%1$d kali</item>
+
+        <item quantity="other">%1$d kali</item>
+
+    </plurals>
     <string name="plans_followup_off">Tanpa ulangan</string>
     <string name="plans_minutes">%1$d mnt</string>
     <string name="plans_history_title">Riwayat pengingat</string>
-    <string name="plans_history_acked">Dikonfirmasi (%1$d)</string>
-    <string name="plans_history_unacked">Belum dikonfirmasi (%1$d)</string>
+    <plurals name="plans_history_acked">
+
+        <item quantity="zero">Dikonfirmasi (%1$d)</item>
+
+        <item quantity="one">Dikonfirmasi (%1$d)</item>
+
+        <item quantity="two">Dikonfirmasi (%1$d)</item>
+
+        <item quantity="few">Dikonfirmasi (%1$d)</item>
+
+        <item quantity="many">Dikonfirmasi (%1$d)</item>
+
+        <item quantity="other">Dikonfirmasi (%1$d)</item>
+
+    </plurals>
+    <plurals name="plans_history_unacked">
+
+        <item quantity="zero">Belum dikonfirmasi (%1$d)</item>
+
+        <item quantity="one">Belum dikonfirmasi (%1$d)</item>
+
+        <item quantity="two">Belum dikonfirmasi (%1$d)</item>
+
+        <item quantity="few">Belum dikonfirmasi (%1$d)</item>
+
+        <item quantity="many">Belum dikonfirmasi (%1$d)</item>
+
+        <item quantity="other">Belum dikonfirmasi (%1$d)</item>
+
+    </plurals>
     <string name="settings_diagnostics">Log diagnostik</string>
     <string name="macro_title">Rekam manual</string>
     <string name="macro_intro">Pilih aplikasi, lalu lakukan sendiri</string>
@@ -217,7 +287,21 @@
     <string name="macro_saved">Tersimpan</string>
     <string name="macro_replay">Putar ulang</string>
     <string name="macro_empty">Tidak ada gerakan terekam</string>
-    <string name="macro_saved_ok">Tersimpan %1$d langkah</string>
+    <plurals name="macro_saved_ok">
+
+        <item quantity="zero">Tersimpan %1$d langkah</item>
+
+        <item quantity="one">Tersimpan %1$d langkah</item>
+
+        <item quantity="two">Tersimpan %1$d langkah</item>
+
+        <item quantity="few">Tersimpan %1$d langkah</item>
+
+        <item quantity="many">Tersimpan %1$d langkah</item>
+
+        <item quantity="other">Tersimpan %1$d langkah</item>
+
+    </plurals>
     <string name="calls_notice_title">Not answering right now</string>
     <string name="calls_guard_companion">ACS lost the companion permission; phone calls cannot be handled</string>
     <string name="calls_notice_helper">The built-in helper is not connected</string>
