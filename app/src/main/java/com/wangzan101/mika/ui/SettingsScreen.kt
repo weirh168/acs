@@ -755,6 +755,7 @@ onClick = onOpenReminderVoice,
         }
         var backupStatus by remember { mutableStateOf("") }
         var backupPassword by remember { mutableStateOf("") }
+        var backupPreview by remember { mutableStateOf<BackupActions.Preview?>(null) }
         var confirmRestore by remember { mutableStateOf(false) }
         val backupScope = rememberCoroutineScope()
         GroupLabel("备份与恢复")
@@ -784,7 +785,9 @@ onClick = onOpenReminderVoice,
                 backupStatus.ifBlank { "预览备份内容，不会修改数据" },
                 onClick = {
                     backupScope.launch {
-                        backupStatus = BackupActions.run(permissionContext, "preview", backupPassword)
+                        val out = BackupActions.run(permissionContext, "preview", backupPassword)
+                        backupStatus = out
+                        backupPreview = BackupActions.parsePreview(out)
                     }
                 },
             ) { RowChevron() }
@@ -796,6 +799,24 @@ onClick = onOpenReminderVoice,
                     confirmRestore = true
                 },
             ) { RowChevron() }
+        }
+        backupPreview?.let { preview ->
+            AlertDialog(
+                onDismissRequest = { backupPreview = null },
+                title = { Text("备份差异预览") },
+                text = {
+                    Column {
+                        Text("条目：${preview.count}，加密：${preview.cipher}，未变：${preview.unchanged}")
+                        if (preview.added.isNotEmpty()) Text("备份新增：\n" + preview.added.take(20).joinToString("\n"))
+                        if (preview.missing.isNotEmpty()) Text("备份缺失：\n" + preview.missing.take(20).joinToString("\n"))
+                        if (preview.changed.isNotEmpty()) Text("将覆盖修改：\n" + preview.changed.take(20).joinToString("\n"))
+                        if (preview.added.isEmpty() && preview.missing.isEmpty() && preview.changed.isEmpty()) {
+                            Text("当前线上内容与备份一致。")
+                        }
+                    }
+                },
+                confirmButton = { TextButton(onClick = { backupPreview = null }) { Text("关闭") } },
+            )
         }
         if (confirmRestore) {
             AlertDialog(
@@ -1141,6 +1162,5 @@ private fun NetProbeRetryRow(text: String, action: String, onClick: () -> Unit) 
         }
     }
 }
-
 
 
