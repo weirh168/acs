@@ -34,40 +34,44 @@ object PluginUiFiles {
                 runCatching {
                     val required = PluginPermissions.declaredPermissions(context, plugin.name)
                     if (!PluginPermissions.isGranted(context, plugin.name, required)) return@runCatching emptyList()
-                    val obj = JSONObject(file.readText(Charsets.UTF_8))
-                    val schema = obj.optString("schema")
-                    if (schema.isNotBlank() && schema != supportedSchema) return@runCatching emptyList()
-                    val items = obj.optJSONArray("items")
-                    val sourceItems = if (items != null) {
-                        (0 until items.length()).mapNotNull { items.optJSONObject(it) }
-                    } else listOf(obj)
-                    sourceItems.mapNotNull { item ->
-                        val id = item.optString("id").takeIf { idRe.matches(it) } ?: return@mapNotNull null
-                        val slot = item.optString("slot")
-                        if (slot !in allowedSlots) return@mapNotNull null
-                        val title = item.optString("title", id).trim().ifEmpty { id }
-                        val action = item.optString("action")
-                        if (action.startsWith("prompt:")) {
-                            val prompt = action.removePrefix("prompt:").trim()
-                            if (prompt.isEmpty()) return@mapNotNull null
-                            PluginUiAction(id, slot, title, item.optString("subtitle", "").trim(), prompt, plugin.name)
-                        } else if (action.startsWith("host:")) {
-                            val parts = action.removePrefix("host:").split(":")
-                            if (parts.size != 2) return@mapNotNull null
-                            val service = parts[0].takeIf { Regex("^[a-z][a-z0-9_]{0,39}$").matches(it) }
-                                ?: return@mapNotNull null
-                            val method = parts[1].takeIf { Regex("^[a-z][a-z0-9_]{0,39}$").matches(it) }
-                                ?: return@mapNotNull null
-                            PluginUiAction(
-                                id, slot, title, item.optString("subtitle", "").trim(),
-                                pluginId = plugin.name, isHost = true, service = service, method = method,
-                                argsJson = item.optJSONObject("args")?.toString() ?: "{}",
-                            )
-                        } else return@mapNotNull null
-                    }
+                    parse(plugin.name, file.readText(Charsets.UTF_8))
                 }.getOrElse { emptyList() }
             }
             ?.sortedBy { it.title }
             .orEmpty()
     }
+
+    internal fun parse(pluginId: String, text: String): List<PluginUiAction> = runCatching {
+        val obj = JSONObject(text)
+        val schema = obj.optString("schema")
+        if (schema.isNotBlank() && schema != supportedSchema) return emptyList()
+        val items = obj.optJSONArray("items")
+        val sourceItems = if (items != null) {
+            (0 until items.length()).mapNotNull { items.optJSONObject(it) }
+        } else listOf(obj)
+        sourceItems.mapNotNull { item ->
+            val id = item.optString("id").takeIf { idRe.matches(it) } ?: return@mapNotNull null
+            val slot = item.optString("slot")
+            if (slot !in allowedSlots) return@mapNotNull null
+            val title = item.optString("title", id).trim().ifEmpty { id }
+            val action = item.optString("action")
+            if (action.startsWith("prompt:")) {
+                val prompt = action.removePrefix("prompt:").trim()
+                if (prompt.isEmpty()) return@mapNotNull null
+                PluginUiAction(id, slot, title, item.optString("subtitle", "").trim(), prompt, pluginId)
+            } else if (action.startsWith("host:")) {
+                val parts = action.removePrefix("host:").split(":")
+                if (parts.size != 2) return@mapNotNull null
+                val service = parts[0].takeIf { Regex("^[a-z][a-z0-9_]{0,39}$").matches(it) }
+                    ?: return@mapNotNull null
+                val method = parts[1].takeIf { Regex("^[a-z][a-z0-9_]{0,39}$").matches(it) }
+                    ?: return@mapNotNull null
+                PluginUiAction(
+                    id, slot, title, item.optString("subtitle", "").trim(),
+                    pluginId = pluginId, isHost = true, service = service, method = method,
+                    argsJson = item.optJSONObject("args")?.toString() ?: "{}",
+                )
+            } else return@mapNotNull null
+        }
+    }.getOrElse { emptyList() }
 }
