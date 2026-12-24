@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">Не удалось ответить</string>
     <string name="calls_more_acoustic_transcript_title">Ответ ИИ: что сказал собеседник</string>
     <string name="calls_more_acoustic_greeting_text">Здравствуйте, я голосовой помощник XiaoLe. Владелец сейчас не может ответить; назовите своё имя и дело, и я передам.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

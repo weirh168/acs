@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">فشل الرد</string>
     <string name="calls_more_acoustic_transcript_title">رد الذكاء الاصطناعي: ماذا قال المتصل</string>
     <string name="calls_more_acoustic_greeting_text">مرحبًا، أنا مساعد المكالمات XiaoLe. المالك لا يستطيع الرد الآن؛ اذكر اسمك وموضوعك وسأبلغه.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

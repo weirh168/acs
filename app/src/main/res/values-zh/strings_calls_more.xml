@@ -311,4 +311,5 @@
     <string name="calls_more_acoustic_answer_failed">接听失败</string>
     <string name="calls_more_acoustic_transcript_title">AI 代接:对方说了什么</string>
     <string name="calls_more_acoustic_greeting_text">您好,我是小乐电话助手。机主现在不方便接听,请直接说出您的姓名和事情,我会转告。</string>
+    <string name="calls_more_dialer_need_default">默认拨号器模式：请先在系统设置中把 ACS 设为默认电话应用</string>
 </resources>

@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">Falhou o atender</string>
     <string name="calls_more_acoustic_transcript_title">O IA atendeu: o que o interlocutor disse</string>
     <string name="calls_more_acoustic_greeting_text">Olá, sou o assistente de chamadas XiaoLe. O proprietário não pode atender agora; diga o seu nome e o assunto e eu passo a mensagem.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

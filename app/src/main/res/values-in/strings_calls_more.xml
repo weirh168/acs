@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">Gagal menjawab</string>
     <string name="calls_more_acoustic_transcript_title">AI menjawab: apa yang dikatakan penelepon</string>
     <string name="calls_more_acoustic_greeting_text">Halo, saya asisten panggilan XiaoLe. Pemilik sedang tidak bisa menjawab; sebutkan nama dan keperluan Anda, akan saya sampaikan.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">پاسخ ناموفق بود</string>
     <string name="calls_more_acoustic_transcript_title">پاسخ با هوش مصنوعی: طرف مقابل چه گفت</string>
     <string name="calls_more_acoustic_greeting_text">سلام، من دستیار تماس XiaoLe هستم. صاحب گوشی الان نمی‌تواند پاسخ دهد؛ نام و موضوع خود را بگویید تا منتقل کنم.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

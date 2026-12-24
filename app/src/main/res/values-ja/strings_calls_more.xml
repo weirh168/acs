@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">応答に失敗しました</string>
     <string name="calls_more_acoustic_transcript_title">AI 代行応答: 相手が話した内容</string>
     <string name="calls_more_acoustic_greeting_text">こんにちは、XiaoLe 電話アシスタントです。持ち主は今すぐには応答できません。お名前とご用件をお伝えください。お伝えします。</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

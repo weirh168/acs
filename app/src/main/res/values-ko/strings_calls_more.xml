@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">응답 실패</string>
     <string name="calls_more_acoustic_transcript_title">AI 대행 응답: 상대방이 한 말</string>
     <string name="calls_more_acoustic_greeting_text">안녕하세요, XiaoLe 통화 어시스턴트입니다. 주인은 지금 받을 수 없습니다. 성함과 용건을 말씀해 주시면 전달하겠습니다.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

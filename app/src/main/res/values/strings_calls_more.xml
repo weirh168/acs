@@ -311,4 +311,5 @@
     <string name="calls_more_acoustic_answer_failed">Answering failed</string>
     <string name="calls_more_acoustic_transcript_title">AI answered: what the caller said</string>
     <string name="calls_more_acoustic_greeting_text">Hello, I am the XiaoLe call assistant. The owner cannot answer right now; please tell me your name and the matter and I will pass it on.</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

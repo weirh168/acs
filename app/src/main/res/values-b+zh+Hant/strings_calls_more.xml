@@ -310,4 +310,5 @@
     <string name="calls_more_acoustic_answer_failed">接聽失敗</string>
     <string name="calls_more_acoustic_transcript_title">AI 代接：對方說了什麼</string>
     <string name="calls_more_acoustic_greeting_text">您好，我是小樂電話助手。機主現在不方便接聽，請直接說出您的姓名和事情，我會轉告。</string>
+    <string name="calls_more_dialer_need_default">Default dialer mode: set ACS as the default phone app in system settings first</string>
 </resources>

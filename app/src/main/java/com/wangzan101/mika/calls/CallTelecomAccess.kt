@@ -13,6 +13,7 @@ import android.os.Process
 import android.provider.Settings
 import android.telecom.TelecomManager
 import com.wangzan101.mika.shell.IMikaShell
+import com.wangzan101.mika.settings.DialerMode
 
 /** Only modifies Mika's own Telecom registration and single app-op; never changes the dialer. */
 internal class CallTelecomAccess(private val context: Context) {
@@ -44,6 +45,20 @@ internal class CallTelecomAccess(private val context: Context) {
     fun prepare(shell: IMikaShell): String? {
         if (!supported) return tr(R.string.calls_more_telecom_unsupported)
         if (!hasPhonePermissions()) return tr(R.string.calls_more_telecom_need_permission)
+        if (DialerMode.enabled(context)) {
+            if (!DialerMode.isDefaultDialer(context)) {
+                return tr(R.string.calls_more_dialer_need_default)
+            }
+            // Default-dialer mode: Telecom binds our InCallService directly. No shell app-op
+            // or companion registration is required.
+            val saved = journal.edit()
+                .putString(PREPARED, boot)
+                .putBoolean(DIRECT, true)
+                .commit()
+            if (!saved) return tr(R.string.calls_more_telecom_save_config_failed)
+            currentBootPrepared = true
+            return null
+        }
         val original = readOp(shell) ?: return tr(R.string.calls_more_telecom_read_op_failed)
         val systemDialer = runCatching { telecom?.defaultDialerPackage }.getOrNull()
             ?: return tr(R.string.calls_more_telecom_read_dialer_failed)

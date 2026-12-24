@@ -144,12 +144,15 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         // 普通 ACS-6/8/9/10 不展示随包删除的七个技能；ACS-3 与管理员全权限版为 false（全量技能）。
         buildConfigField("boolean", "BUILTIN_SKILLS_PRUNED", "false")
         buildConfigField("boolean", "ACS_MEMBER", "false")
+        buildConfigField("boolean", "DIALER_MODE", "false")
+        buildConfigField("String", "DIALER_DEVICE_FPS", "\"\"")
         // ACS-8 管理员版首次启动预置 ACS-3 的全部模型配置（AGNES 主/看图/轻量/生图/生视频）。
         buildConfigField("boolean", "ACS3_MODELS_SEED", "false")
         buildConfigField("String", "ACS3_AGNES_API_KEY", "\"\"")
         // 调试桥在普通/管理员构建保持可用；ACS-6 HARDENED 构建关闭外部入口。
         manifestPlaceholders["acsHooksExported"] = "true"
         manifestPlaceholders["acsTestHooksExported"] = "true"
+        manifestPlaceholders["dialerMode"] = "false"
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
@@ -342,6 +345,21 @@ matchingFallbacks += "acs6"
             buildConfigField("boolean", "ACS3_MODELS_SEED", "true")
             buildConfigField("String", "ACS3_AGNES_API_KEY", "\"${obfuscateSecret(acs3AgnesApiKey.ifEmpty { agnesApiKey })}\"")
             matchingFallbacks += "acs9"
+        }
+        // 独立默认拨号器模式：仅在 -PdialerDevices=指纹1,指纹2 明确指定设备时启用。
+        create("acs10dialer") {
+            initWith(getByName("acs10"))
+            applicationIdSuffix = ".a10dialer"
+            versionNameSuffix = "-acs10dialer"
+            resValue("string", "app_name", "ACS 电话模式")
+            buildConfigField("boolean", "DIALER_MODE", "true")
+            buildConfigField(
+                "String",
+                "DIALER_DEVICE_FPS",
+                "\"${(providers.gradleProperty("dialerDevices").orNull ?: "").trim()}\"",
+            )
+            manifestPlaceholders["dialerMode"] = "true"
+            matchingFallbacks += "acs10"
         }
         // 仅用于 run-as 真机验证；与 acs10 同包名、同签名，可直接覆盖安装并保留数据。
         create("acs10debug") {
