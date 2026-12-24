@@ -941,6 +941,9 @@ private fun EmptyState(
 ) {
     val c = MikaTheme.colors
     Column(Modifier.fillMaxWidth()) {
+        if (com.wangzan101.mika.BuildConfig.AUTO_SETUP) {
+            AutoSetupGuideCard()
+        }
         // 搜对话:复用 ConversationStore.search(标题先出,正文后补)
         val searchCtx = LocalContext.current
         val convStore = remember(searchCtx) {
@@ -1315,6 +1318,42 @@ private fun EmptyState(
                     HomePlanRow(plan, first = i == 0) { onOpenPlans() }
                 }
             }
+        }
+    }
+}
+
+/** ACS-1 安装后只引导一次：用户打开无障碍，剩余配置由 AutoSetup 自动完成。 */
+@Composable
+private fun AutoSetupGuideCard() {
+    val context = LocalContext.current
+    var enabled by remember { mutableStateOf(com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
+            kotlinx.coroutines.delay(1000)
+        }
+    }
+    if (enabled) return
+    MikaCard(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
+        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+            Text(
+                "开启无障碍，ACS-1 自动完成设置",
+                style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
+                color = MikaTheme.colors.ink,
+            )
+            Text(
+                "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。",
+                Modifier.padding(top = 6.dp),
+                style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
+                color = MikaTheme.colors.ink2,
+            )
+            MikaButton(
+                "打开无障碍设置",
+                { com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context) },
+                Modifier.fillMaxWidth().padding(top = 10.dp),
+                kind = ButtonKind.Primary,
+                size = ButtonSize.Medium,
+            )
         }
     }
 }

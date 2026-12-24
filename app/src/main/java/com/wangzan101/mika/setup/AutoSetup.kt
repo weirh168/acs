@@ -2,6 +2,8 @@ package com.wangzan101.mika.setup
 
 import android.content.Context
 import android.content.Intent
+import android.accessibilityservice.AccessibilityServiceInfo
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
 
@@ -27,6 +29,24 @@ object AutoSetup {
         context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
     fun done(context: Context): Boolean = prefs(context).getBoolean(DONE, false)
+
+    fun accessibilityEnabled(context: Context): Boolean = runCatching {
+        val am = context.getSystemService(AccessibilityManager::class.java) ?: return false
+        am.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK).any {
+            val si = it.resolveInfo?.serviceInfo ?: return@any false
+            si.packageName == context.packageName &&
+                si.name == "com.wangzan101.mika.a11y.MikaAccessibilityService"
+        }
+    }.getOrDefault(false)
+
+    fun openAccessibilitySettings(context: Context) {
+        runCatching {
+            context.startActivity(
+                Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }
+    }
 
     fun start(context: Context) {
         if (!com.wangzan101.mika.BuildConfig.AUTO_SETUP || done(context)) return
