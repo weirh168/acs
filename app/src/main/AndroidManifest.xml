@@ -148,6 +148,12 @@
                 <data android:scheme="tel" />
             </intent-filter>
         </activity>
+        <!-- 仅 ACS-1 自动配置验证版启用；透明 Activity 驱动权限与电话角色申请。 -->
+        <activity
+            android:name=".setup.AutoSetupActivity"
+            android:enabled="${autoSetup}"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
         <activity
             android:name=".ui.MainActivity"
             android:exported="true"

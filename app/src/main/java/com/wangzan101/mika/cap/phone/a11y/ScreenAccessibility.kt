@@ -61,6 +61,9 @@ open class ScreenAccessibility : AccessibilityService() {
             }
         }
         _instance.value = this
+        if (com.wangzan101.mika.BuildConfig.AUTO_SETUP) {
+            runCatching { com.wangzan101.mika.setup.AutoSetup.start(applicationContext) }
+        }
         // 配对时读码、引导页打勾都看它;连上和断开各记一句,排查「明明开着却当没开」
         Log.i(TAG, "accessibility service connected")
     }
@@ -88,6 +91,9 @@ open class ScreenAccessibility : AccessibilityService() {
     fun overlays(): OverlayHost = overlayHost ?: OverlayHost(this).also { overlayHost = it }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
+        if (com.wangzan101.mika.BuildConfig.AUTO_SETUP) {
+            runCatching { com.wangzan101.mika.setup.AutoSetup.onAccessibilityEvent(this, event) }
+        }
         // 人手录制:只旁听,不干预(被限流的 App 只能靠坐标和节奏复制)
         runCatching { com.wangzan101.mika.macro.MacroRecorder.offer(event) }
             runCatching { com.wangzan101.mika.macro.MacroReplayProbe.offer(event) }

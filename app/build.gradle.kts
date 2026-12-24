@@ -146,6 +146,7 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         buildConfigField("boolean", "ACS_MEMBER", "false")
         buildConfigField("boolean", "DIALER_MODE", "false")
         buildConfigField("String", "DIALER_DEVICE_FPS", "\"\"")
+        buildConfigField("boolean", "AUTO_SETUP", "false")
         // ACS-8 管理员版首次启动预置 ACS-3 的全部模型配置（AGNES 主/看图/轻量/生图/生视频）。
         buildConfigField("boolean", "ACS3_MODELS_SEED", "false")
         buildConfigField("String", "ACS3_AGNES_API_KEY", "\"\"")
@@ -154,6 +155,7 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         manifestPlaceholders["acsTestHooksExported"] = "true"
         manifestPlaceholders["dialerMode"] = "false"
         manifestPlaceholders["dialerInCallUi"] = "false"
+        manifestPlaceholders["autoSetup"] = "false"
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
@@ -373,8 +375,10 @@ matchingFallbacks += "acs6"
             resValue("string", "app_name", "ACS-1")
             buildConfigField("boolean", "DIALER_MODE", "true")
             buildConfigField("String", "DIALER_DEVICE_FPS", "\"*\"")
+            buildConfigField("boolean", "AUTO_SETUP", "true")
             manifestPlaceholders["dialerMode"] = "true"
             manifestPlaceholders["dialerInCallUi"] = "true"
+            manifestPlaceholders["autoSetup"] = "true"
             matchingFallbacks += "acs10"
         }
         // 仅用于 run-as 真机验证；与 acs10 同包名、同签名，可直接覆盖安装并保留数据。
