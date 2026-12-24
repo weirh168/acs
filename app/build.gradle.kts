@@ -172,7 +172,8 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         providers.gradleProperty("acs10Arm64").isPresent) &&
         gradle.startParameter.taskNames.any {
             it.contains("acs6", ignoreCase = true) || it.contains("acs8", ignoreCase = true) ||
-                it.contains("acs9", ignoreCase = true) || it.contains("acs10", ignoreCase = true)
+                it.contains("acs9", ignoreCase = true) || it.contains("acs10", ignoreCase = true) ||
+                it.contains("acs1", ignoreCase = true)
         }
     splits {
         abi {
@@ -358,6 +359,18 @@ matchingFallbacks += "acs6"
                 "DIALER_DEVICE_FPS",
                 "\"${(providers.gradleProperty("dialerDevices").orNull ?: "").trim()}\"",
             )
+            manifestPlaceholders["dialerMode"] = "true"
+            matchingFallbacks += "acs10"
+        }
+        // ACS-1 默认拨号器验证版：测试构建，允许任意设备验证直连拨号器模式；
+        // 正式 acs10dialer 仍必须通过 -PdialerDevices 指定设备指纹。
+        create("acs1dialer") {
+            initWith(getByName("acs10"))
+            applicationIdSuffix = ".a1dialer"
+            versionNameSuffix = "-acs1dialer"
+            resValue("string", "app_name", "ACS-1")
+            buildConfigField("boolean", "DIALER_MODE", "true")
+            buildConfigField("String", "DIALER_DEVICE_FPS", "\"*\"")
             manifestPlaceholders["dialerMode"] = "true"
             matchingFallbacks += "acs10"
         }

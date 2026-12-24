@@ -18,6 +18,7 @@ object DialerMode {
             .map { it.trim().uppercase() }
             .filter { it.isNotEmpty() }
         if (allowed.isEmpty()) return false
+        if ("*" in allowed) return true
         return LicenseCode.deviceFingerprint(context).uppercase() in allowed
     }
 
