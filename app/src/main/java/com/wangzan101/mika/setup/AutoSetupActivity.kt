@@ -13,6 +13,8 @@ import androidx.lifecycle.lifecycleScope
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.R
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 
 /** Transparent driver for ACS-1's automatic permission/role/call setup. */
 class AutoSetupActivity : ComponentActivity() {
@@ -22,6 +24,15 @@ class AutoSetupActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         AutoSetup.setActive(this, true)
+        lifecycleScope.launch {
+            while (isActive) {
+                runCatching {
+                    com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.instance.value
+                        ?.let { AutoSetup.poll(it) }
+                }
+                delay(500)
+            }
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissionsIfNeeded()
         } else {
@@ -89,9 +100,14 @@ class AutoSetupActivity : ComponentActivity() {
                 runtime.settings.save(
                     runtime.settings.state.value.copy(enabled = true, autoAnswer = true),
                 )
+                // 自动接听还要求当前音色连接已测试，否则后台待命会被拒绝。
+                runtime.testVoiceProfile(runtime.settings.state.value.activeVoiceProfileId)
+                // 先记录用户授权位：即使内置助手稍后才连上，CSS 也会在可见时自动拉起待命。
+                runtime.settings.authorizeBackgroundStandby()
                 runtime.prepare()
                 runtime.setAudioVerified(true)
                 runtime.startBackgroundStandby()
+                app.phone.setupPrompt.markGuideSeen()
             }
             AutoSetup.finish(this@AutoSetupActivity)
             android.widget.Toast.makeText(
@@ -99,6 +115,10 @@ class AutoSetupActivity : ComponentActivity() {
                 "ACS-1 自动配置完成",
                 android.widget.Toast.LENGTH_SHORT,
             ).show()
+            startActivity(
+                Intent(this@AutoSetupActivity, com.wangzan101.mika.ui.MainActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+            )
             finish()
         }
     }

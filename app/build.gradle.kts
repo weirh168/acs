@@ -376,6 +376,7 @@ matchingFallbacks += "acs6"
             buildConfigField("boolean", "DIALER_MODE", "true")
             buildConfigField("String", "DIALER_DEVICE_FPS", "\"*\"")
             buildConfigField("boolean", "AUTO_SETUP", "true")
+            buildConfigField("String", "STREAMING_VOICE_API_KEY", "\"${obfuscateSecret(streamingVoiceApiKey)}\"")
             manifestPlaceholders["dialerMode"] = "true"
             manifestPlaceholders["dialerInCallUi"] = "true"
             manifestPlaceholders["autoSetup"] = "true"

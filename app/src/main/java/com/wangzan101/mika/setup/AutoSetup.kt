@@ -74,11 +74,24 @@ object AutoSetup {
         if (clicked) runCatching { event.recycle() }
     }
 
+    /** Safety net for dialogs whose window-change event is not delivered on some ROMs. */
+    fun poll(service: com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility) {
+        if (!com.wangzan101.mika.BuildConfig.AUTO_SETUP) return
+        if (!prefs(service).getBoolean(ACTIVE, false)) return
+        service.rootInActiveWindow?.let { clickText(it, 0) }
+    }
+
     private fun clickText(node: AccessibilityNodeInfo, depth: Int): Boolean {
         if (depth > 12) return false
         val text = node.text?.toString()?.trim().orEmpty()
-        if (text in clickTexts && node.isEnabled && node.isClickable) {
-            if (node.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+        if (text in clickTexts && node.isEnabled) {
+            var target: AccessibilityNodeInfo? = node
+            repeat(5) {
+                val t = target ?: return@repeat
+                if (t.isClickable && t.isEnabled &&
+                    t.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return true
+                target = t.parent
+            }
         }
         for (i in 0 until node.childCount) {
             val child = node.getChild(i) ?: continue
