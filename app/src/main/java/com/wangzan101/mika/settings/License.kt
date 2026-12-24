@@ -184,6 +184,9 @@ class LicenseStore(private val context: Context) {
     }
 
     fun load(now: Long = System.currentTimeMillis()): License? {
+        if (BuildConfig.ACS_MEMBER && !BuildConfig.ADMIN_BYPASS && DeviceBinding.cloneDetected(context)) {
+            return null
+        }
         val t = effectiveNow(now)
         val code = prefs.getString("code", null)
         if (code != null) {
@@ -308,6 +311,9 @@ object Integrity {
 
     /** 返回阻断原因;null = 可以继续。只在 HARDENED 构建(ACS-6)生效。 */
     fun hardenedBlock(context: Context): String? {
+        if (BuildConfig.ACS_MEMBER && !BuildConfig.ADMIN_BYPASS) {
+            if (DeviceBinding.cloneDetected(context)) return tr(R.string.harden_clone)
+        }
         if (!BuildConfig.HARDENED) return null
         if (android.os.Debug.isDebuggerConnected()) return tr(R.string.harden_debugger)
         if (tracerAttached()) return tr(R.string.harden_debugger)
@@ -315,6 +321,7 @@ object Integrity {
         if (rootDetected()) return tr(R.string.harden_root)
         if (emulatorOrTestBuild()) return tr(R.string.harden_environment)
         if (signatureMismatch(context)) return tr(R.string.harden_signature)
+        if (BuildConfig.ACS_MEMBER && !Integrity.trusted(context)) return tr(R.string.harden_signature)
         return null
     }
 

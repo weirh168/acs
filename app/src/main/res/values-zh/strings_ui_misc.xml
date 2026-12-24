@@ -46,7 +46,8 @@
     <string name="ui_misc_trial_lock_title">当前方案不可自定义模型</string>
     <string name="ui_misc_trial_lock_body">15 天试用期和月会员使用固定内置模型，不能增删模型或修改 Key；年会员 ¥180 可使用全部功能并配置自己的模型，不能使用固定内置模型。</string>
     <string name="harden_debugger">检测到调试器，ACS-6 不能继续运行。</string>
-    <string name="harden_root">检测到设备已 root，ACS-6 不能继续运行。</string>
+        <string name="harden_clone">检测到应用被复制到其他设备，ACS 已停止运行。</string>
+<string name="harden_root">检测到设备已 root，ACS-6 不能继续运行。</string>
     <string name="harden_hook">检测到注入/调试框架，ACS-6 不能继续运行。</string>
     <string name="harden_environment">检测到模拟器或测试构建环境，ACS-6 不能继续运行。</string>
     <string name="harden_signature">安装包签名校验失败，请安装官方 ACS-6 安装包。</string>

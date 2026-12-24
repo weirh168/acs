@@ -85,4 +85,5 @@
     <string name="ui_misc_abilities_wechat">連著微信</string>
     <string name="ui_misc_status_ai_ready">AI 現在能用</string>
     <string name="ui_misc_douyin_title">抖音</string>
+    <string name="harden_clone">This app copy was detected on another device. ACS has stopped.</string>
 </resources>

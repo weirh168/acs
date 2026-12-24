@@ -46,7 +46,8 @@
     <string name="ui_misc_trial_lock_title">Custom models are not available on this plan</string>
     <string name="ui_misc_trial_lock_body">The 15-day trial and Monthly plan use the built-in model and cannot change providers or keys. Annual ¥180 includes all features and your own model configuration, but does not use the built-in model.</string>
     <string name="harden_debugger">Debugger detected. ACS-6 cannot continue.</string>
-    <string name="harden_root">Rooted device detected. ACS-6 cannot continue.</string>
+        <string name="harden_clone">This app copy was detected on another device. ACS has stopped.</string>
+<string name="harden_root">Rooted device detected. ACS-6 cannot continue.</string>
     <string name="harden_hook">Instrumentation/debug framework detected. ACS-6 cannot continue.</string>
     <string name="harden_environment">Emulator or test build environment detected. ACS-6 cannot continue.</string>
     <string name="harden_signature">APK signature check failed. Install the official ACS-6 package.</string>
