@@ -130,4 +130,7 @@
     <string name="calls_exact_alarm_title">精確急救鬧鐘沒授權</string>
     <string name="calls_exact_alarm_body">內建助手掉線時，系統可能把 30 秒的自動恢復拖後一點（約半分鐘）。自動接聽不受影響；允許精確鬧鐘後它會準時補回來。</string>
     <string name="calls_exact_alarm_grant">去允許精確鬧鐘</string>
+    <string name="calls_control_name">電話控制</string>
+    <string name="calls_control_ready">控制已就緒</string>
+    <string name="calls_control_not_ready">未就緒</string>
 </resources>

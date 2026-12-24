@@ -247,6 +247,9 @@
     <string name="calls_exact_alarm_title">Exact recovery alarm is not allowed</string>
     <string name="calls_exact_alarm_body">If the helper drops, Android may delay the 30-second recovery by a little (about half a minute). Automatic answering still works; allow exact alarms so the recovery runs on time.</string>
     <string name="calls_exact_alarm_grant">Allow exact alarms</string>
+    <string name="calls_control_name">Phone control</string>
+    <string name="calls_control_ready">Control ready</string>
+    <string name="calls_control_not_ready">Not ready</string>
 </resources>
 
 

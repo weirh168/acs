@@ -42,7 +42,7 @@ internal class CallTelecomAccess(private val context: Context) {
     private fun managePermission(): Boolean = AndroidCompat.supportsTelecomManageOngoingCalls() &&
         runCatching { telecom?.hasManageOngoingCallsPermission() == true }.getOrDefault(false)
 
-    fun prepare(shell: IMikaShell): String? {
+    fun prepare(shell: IMikaShell?): String? {
         if (!supported) return tr(R.string.calls_more_telecom_unsupported)
         if (!hasPhonePermissions()) return tr(R.string.calls_more_telecom_need_permission)
         if (DialerMode.enabled(context)) {
@@ -59,7 +59,8 @@ internal class CallTelecomAccess(private val context: Context) {
             currentBootPrepared = true
             return null
         }
-        val original = readOp(shell) ?: return tr(R.string.calls_more_telecom_read_op_failed)
+        val helper = shell ?: return tr(R.string.calls_more_rt_connect_helper_first)
+        val original = readOp(helper) ?: return tr(R.string.calls_more_telecom_read_op_failed)
         val systemDialer = runCatching { telecom?.defaultDialerPackage }.getOrNull()
             ?: return tr(R.string.calls_more_telecom_read_dialer_failed)
         // 有的系统(realme/ColorOS)既不给 shell 改 appop,也没有 add-or-remove-call-companion-app。
@@ -68,8 +69,8 @@ internal class CallTelecomAccess(private val context: Context) {
         var directMode = false
         val restoreOp = journal.getString(PREVIOUS_OP, null)
         if (original != "allow") {
-            val change = command(shell, "cmd appops set --user $user $pkg MANAGE_ONGOING_CALLS allow")
-            val changed = change == CallTelecomCommandOutcome.OK && readOp(shell) == "allow"
+            val change = command(helper, "cmd appops set --user $user $pkg MANAGE_ONGOING_CALLS allow")
+            val changed = change == CallTelecomCommandOutcome.OK && readOp(helper) == "allow"
             if (changed) {
                 if (!journal.edit().putString(PREVIOUS_OP, original).commit()) return tr(R.string.calls_more_telecom_save_prev_op_failed)
             } else if (change == CallTelecomCommandOutcome.SHELL_APP_OPS_DENIED && managePermission()) {
@@ -91,7 +92,7 @@ internal class CallTelecomAccess(private val context: Context) {
                 rollback(shell)
                 return tr(R.string.calls_more_telecom_save_prev_state_failed)
             }
-            if (command(shell, "cmd telecom add-or-remove-call-companion-app $pkg 1") != CallTelecomCommandOutcome.OK) {
+        if (command(helper, "cmd telecom add-or-remove-call-companion-app $pkg 1") != CallTelecomCommandOutcome.OK) {
                 if (defaultDialer) {
                     // 命令缺失但我们是默认拨号器:清掉伴侣登记记录,改走直接模式
                     journal.edit().remove(COMPANION).commit()

@@ -247,6 +247,9 @@
     <string name="calls_exact_alarm_title">精确急救闹钟没授权</string>
     <string name="calls_exact_alarm_body">内置助手掉线时，系统可能把 30 秒的自动恢复拖后一点（约半分钟）。自动接听不受影响；允许精确闹钟后它会准时补回来。</string>
     <string name="calls_exact_alarm_grant">去允许精确闹钟</string>
+    <string name="calls_control_name">电话控制</string>
+    <string name="calls_control_ready">控制已就绪</string>
+    <string name="calls_control_not_ready">未就绪</string>
 </resources>
 
 

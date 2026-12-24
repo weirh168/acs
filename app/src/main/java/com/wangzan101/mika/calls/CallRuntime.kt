@@ -707,7 +707,10 @@ class CallRuntime(private val app: MikaApp) {
             if (!access.supported) return@withLock report(tr(R.string.calls_more_telecom_unsupported))
             if (!access.hasPhonePermissions()) return@withLock report(tr(R.string.calls_more_rt_need_phone_permission))
             if (managedCallPresent() != false) return@withLock report(tr(R.string.calls_more_rt_busy_retry_later))
-            val helper = shell ?: return@withLock report(tr(R.string.calls_more_rt_connect_helper_first))
+            val helper = shell
+            if (helper == null && !com.wangzan101.mika.settings.DialerMode.enabled(app)) {
+                return@withLock report(tr(R.string.calls_more_rt_connect_helper_first))
+            }
             configuring = true
             publish()
             try {

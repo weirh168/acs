@@ -1327,29 +1327,40 @@ private fun EmptyState(
 private fun AutoSetupGuideCard() {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)) }
+    var helperConnected by remember {
+        mutableStateOf((context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null)
+    }
     LaunchedEffect(Unit) {
         while (true) {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
+            helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
             kotlinx.coroutines.delay(1000)
         }
     }
-    if (enabled) return
+    if (enabled && helperConnected) return
     MikaCard(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 12.dp)) {
         Column(Modifier.fillMaxWidth().padding(16.dp)) {
             Text(
-                "开启无障碍，ACS-1 自动完成设置",
+                if (!enabled) "开启无障碍，ACS-1 自动完成设置" else "音频助手未连接",
                 style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
                 color = MikaTheme.colors.ink,
             )
             Text(
-                "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。",
+                if (!enabled) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
+                else "打电话和 AI 双向语音还需要连接内置助手，点下面一键开启无线调试。",
                 Modifier.padding(top = 6.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 color = MikaTheme.colors.ink2,
             )
             MikaButton(
-                "打开无障碍设置",
-                { com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context) },
+                if (!enabled) "打开无障碍设置" else "一键开启无线调试",
+                {
+                    if (!enabled) {
+                        com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context)
+                    } else {
+                        com.wangzan101.mika.setup.AutoPairing.start(context)
+                    }
+                },
                 Modifier.fillMaxWidth().padding(top = 10.dp),
                 kind = ButtonKind.Primary,
                 size = ButtonSize.Medium,

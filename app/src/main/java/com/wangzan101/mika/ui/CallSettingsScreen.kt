@@ -862,6 +862,22 @@ private fun CallPreferencesPage(
                     )
                 }
             }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.calls_control_name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(if (state.prepared) R.string.calls_control_ready else R.string.calls_control_not_ready),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (state.prepared) MikaTheme.colors.ok else MikaTheme.colors.warn,
+                )
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(stringResource(R.string.calls_helper_name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    stringResource(if (state.shellConnected) R.string.calls_device_helper_connected else R.string.calls_more_rt_helper_not_connected),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (state.shellConnected) MikaTheme.colors.ok else MikaTheme.colors.warn,
+                )
+            }
             if (failed.isNotEmpty()) {
                 TextButton(onClick = onHelperSetup, modifier = Modifier.testTag("call-health-fix")) {
                     Text(stringResource(R.string.calls_health_fix, failed.size))
