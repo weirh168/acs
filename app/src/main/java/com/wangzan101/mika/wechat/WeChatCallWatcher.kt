@@ -3,6 +3,7 @@ package com.wangzan101.mika.wechat
 import android.app.Notification
 import android.content.Context
 import android.view.accessibility.AccessibilityEvent
+import com.wangzan101.mika.BuildConfig
 
 /**
  * 无障碍侧兜底:微信不来电通知(或通知被折叠)时,通话页一出现就代接。
@@ -18,6 +19,7 @@ object WeChatCallWatcher {
     @Volatile private var lastWindowAt = 0L
 
     fun onEvent(context: Context, event: AccessibilityEvent) {
+        if (!BuildConfig.WECHAT_CALL) return
         if (event.packageName?.toString() != PKG) return
         val type = event.eventType
         if (type == AccessibilityEvent.TYPE_NOTIFICATION_STATE_CHANGED) {

@@ -4,6 +4,7 @@ import android.app.Notification
 import android.content.Context
 import android.service.notification.StatusBarNotification
 import com.wangzan101.mika.core.agent.LatencyTrace
+import com.wangzan101.mika.BuildConfig
 
 /**
  * 微信 VoIP 来电检测:只在通知层判断,不碰微信进程。
@@ -16,6 +17,7 @@ object WeChatCallDetector {
     private var lastPromptAt = 0L
 
     fun offer(context: Context, sbn: StatusBarNotification): Boolean {
+        if (!BuildConfig.WECHAT_CALL) return false
         if (sbn.packageName != PKG) return false
         val n: Notification = sbn.notification ?: return false
         val title = n.extras?.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
@@ -42,6 +44,7 @@ object WeChatCallDetector {
 
     /** 页面兜底:没有通知时也能弹入口。 */
     fun promptFromWindow(context: Context) {
+        if (!BuildConfig.WECHAT_CALL) return
         LatencyTrace.mark("wechat.window")
         WeChatCallLog.append(context, "wechat-detect.log", "window match")
         runCatching { WeChatCallNotifier.prompt(context.applicationContext, "微信来电", "检测到微信通话页") }

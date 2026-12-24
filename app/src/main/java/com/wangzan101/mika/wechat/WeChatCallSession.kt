@@ -4,6 +4,7 @@ import android.content.Context
 import android.media.AudioManager
 import com.wangzan101.mika.core.agent.LatencyTrace
 import java.util.concurrent.atomic.AtomicBoolean
+import com.wangzan101.mika.BuildConfig
 
 /**
  * 一次代接会话:拉起微信通话页 → 接听 → 播开场白 → 探记录档位。
@@ -26,6 +27,7 @@ object WeChatCallSession {
 
     /** 返回 null 表示上一次还没跑完,这次直接放弃。 */
     fun start(context: Context, title: String, detail: String): Outcome? {
+        if (!BuildConfig.WECHAT_CALL) return null
         val app = context.applicationContext
         if (!running.compareAndSet(false, true)) {
             WeChatCallLog.append(app, LOG, "session busy, skip title=$title")

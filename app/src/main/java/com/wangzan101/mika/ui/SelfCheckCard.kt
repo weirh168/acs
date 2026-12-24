@@ -22,6 +22,7 @@ import com.wangzan101.mika.ui.components.GroupCard
 import com.wangzan101.mika.ui.components.ListRow
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.wechat.WeChatCallPrefs
+import com.wangzan101.mika.BuildConfig
 
 /**
  * 自检卡:把「今天到底能不能正常提醒」收成一句人话。
@@ -60,7 +61,7 @@ onOpenReminderVoice: () -> Unit = onOpenNotifications,
     val notifyOk = status.notificationsAllowed && !status.attentionLowered
     val plansOk = enabledPlans > 0
     val modelOk = !mainModel.isNullOrBlank()
-    val wechatPaused = wechatBound && !wechat.autoAnswer
+    val wechatPaused = BuildConfig.WECHAT_CALL && wechatBound && !wechat.autoAnswer
 
     val checks = buildList {
         add(
@@ -105,7 +106,7 @@ onOpenReminderVoice,
             )
         }
         // 无 Wi-Fi 时手机操作退回主屏:这不是故障,但要让用户知道还能用
-        if (wechatBound) {
+        if (BuildConfig.WECHAT_CALL && wechatBound) {
             add(Check(!wechatPaused, stringResource(R.string.sweep_ui_selfcheck_wechat_ok), stringResource(R.string.sweep_ui_selfcheck_wechat_bad), onOpenWechat))
         }
     }
