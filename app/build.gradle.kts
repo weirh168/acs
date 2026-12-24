@@ -153,6 +153,7 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         manifestPlaceholders["acsHooksExported"] = "true"
         manifestPlaceholders["acsTestHooksExported"] = "true"
         manifestPlaceholders["dialerMode"] = "false"
+        manifestPlaceholders["dialerInCallUi"] = "false"
     }
 
     // 沙箱程序只有 arm64 版本(jniLibs/arm64-v8a);APK 不限 ABI,别的设备照常安装、显示「此设备不支持沙箱」。
@@ -360,6 +361,7 @@ matchingFallbacks += "acs6"
                 "\"${(providers.gradleProperty("dialerDevices").orNull ?: "").trim()}\"",
             )
             manifestPlaceholders["dialerMode"] = "true"
+            manifestPlaceholders["dialerInCallUi"] = "true"
             matchingFallbacks += "acs10"
         }
         // ACS-1 默认拨号器验证版：测试构建，允许任意设备验证直连拨号器模式；
@@ -372,6 +374,7 @@ matchingFallbacks += "acs6"
             buildConfigField("boolean", "DIALER_MODE", "true")
             buildConfigField("String", "DIALER_DEVICE_FPS", "\"*\"")
             manifestPlaceholders["dialerMode"] = "true"
+            manifestPlaceholders["dialerInCallUi"] = "true"
             matchingFallbacks += "acs10"
         }
         // 仅用于 run-as 真机验证；与 acs10 同包名、同签名，可直接覆盖安装并保留数据。
