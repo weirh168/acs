@@ -63,6 +63,15 @@ onOpenReminderVoice: () -> Unit = onOpenNotifications,
     val wechatPaused = wechatBound && !wechat.autoAnswer
 
     val checks = buildList {
+        add(
+            Check(
+                modelOk,
+                mainModel?.let { stringResource(R.string.sweep_ui_selfcheck_model_ok, it) }
+                    ?: stringResource(R.string.sweep_ui_selfcheck_model_none),
+                stringResource(R.string.sweep_ui_selfcheck_model_bad),
+                onOpenModels,
+            ),
+        )
         add(Check(a11yOk, stringResource(R.string.sweep_ui_selfcheck_a11y_ok), stringResource(R.string.sweep_ui_selfcheck_a11y_bad), onOpenPhoneOps))
         add(Check(notifyOk, stringResource(R.string.sweep_ui_selfcheck_notify_ok), stringResource(R.string.sweep_ui_selfcheck_notify_bad), onOpenNotifications))
         add(
@@ -95,15 +104,6 @@ onOpenReminderVoice,
                 ),
             )
         }
-        add(
-            Check(
-                modelOk,
-                mainModel?.let { stringResource(R.string.sweep_ui_selfcheck_model_ok, it) }
-                    ?: stringResource(R.string.sweep_ui_selfcheck_model_none),
-                stringResource(R.string.sweep_ui_selfcheck_model_bad),
-                onOpenModels,
-            ),
-        )
         // 无 Wi-Fi 时手机操作退回主屏:这不是故障,但要让用户知道还能用
         if (wechatBound) {
             add(Check(!wechatPaused, stringResource(R.string.sweep_ui_selfcheck_wechat_ok), stringResource(R.string.sweep_ui_selfcheck_wechat_bad), onOpenWechat))

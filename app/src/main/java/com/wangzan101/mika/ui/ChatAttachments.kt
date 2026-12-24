@@ -393,7 +393,7 @@ private fun SentPhotos(
         }
         val ratio = if (almanac) 1f / 1.5f
         else thumb?.let { (it.width.toFloat() / it.height.coerceAtLeast(1)).coerceIn(0.56f, 1.8f) } ?: 0.75f
-        val boxWidth = if (almanac) windowWidth else minOf(SingleWidth, maxWidth)
+        val boxWidth = if (almanac) windowWidth * 0.90f else minOf(SingleWidth, maxWidth)
         Box(
             Modifier.testTag("sent-photo")
                 .then(if (almanac) Modifier.requiredWidth(boxWidth) else Modifier.width(boxWidth))

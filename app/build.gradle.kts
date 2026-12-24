@@ -330,6 +330,8 @@ matchingFallbacks += "acs6"
             applicationIdSuffix = ".a10"
             versionNameSuffix = "-acs10"
             resValue("string", "app_name", "ACS-10")
+            // ACS-10 补齐 ACS-8/ACS-3 的全部内置技能（老黄历、命理、六合等）。
+            buildConfigField("boolean", "BUILTIN_SKILLS_PRUNED", "false")
             matchingFallbacks += "acs9"
         }
         // 仅用于 run-as 真机验证；与 acs10 同包名、同签名，可直接覆盖安装并保留数据。

@@ -625,6 +625,18 @@ onOpenReminderVoice = onOpenReminderVoice,
                 onOpenPlans = onOpenPlans,
                 onOpenWechat = onOpenWechat,
             )
+            SetupOrderCard(
+                status = status,
+                mainModel = mainModel,
+                wechatState = wechatState,
+                wechatBound = wechatBound,
+                callsEnabled = callsEnabled,
+                onOpenModels = onOpenModels,
+                onOpenPhoneOps = onOpenPhoneOps,
+                onOpenNotifications = onOpenNotifications,
+                onOpenPlans = onOpenPlans,
+                onOpenWechat = onOpenWechat,
+            )
         }
         if (aiShown) GroupLabel(stringResource(R.string.settings_group_ai))
         GroupCard {
@@ -1279,6 +1291,61 @@ private fun sandboxValue(s: SandboxStatus): String = when (s) {
  * 页面顶上的总状态:一切正常是「一切就绪」;否则变成第一个问题的提示,带修复按钮。
  * 焦点提醒改不了,只在手机操作页的「系统版本」一行里提示,不占这里。
  */
+/** 开机/重装后的推荐启用顺序，按普通用户需要先解决什么排列。 */
+@Composable
+private fun SetupOrderCard(
+    status: SystemStatus,
+    mainModel: String?,
+    wechatState: WechatConnectionState,
+    wechatBound: Boolean,
+    callsEnabled: Boolean?,
+    onOpenModels: () -> Unit,
+    onOpenPhoneOps: () -> Unit,
+    onOpenNotifications: () -> Unit,
+    onOpenPlans: () -> Unit,
+    onOpenWechat: () -> Unit,
+) {
+    GroupLabel("按顺序开启")
+    GroupCard {
+        ListRow(
+            MikaIcons.Spark,
+            "1. 配置 AI 引擎",
+            if (mainModel.isNullOrBlank()) "先设置主模型，ACS 才能开始对话" else "当前：$mainModel",
+            first = true, onClick = onOpenModels,
+        ) { RowChevron() }
+        ListRow(
+            MikaIcons.Phone,
+            "2. 开启手机操作",
+            "授予无障碍权限，让 ACS 可以看屏幕、点按钮",
+            onClick = onOpenPhoneOps,
+        ) {
+            PhoneOpsPill(status)
+            RowChevron()
+        }
+        ListRow(
+            MikaIcons.Bell,
+            "3. 允许通知",
+            "接收需要你处理、任务完成和定时提醒",
+            onClick = onOpenNotifications,
+        ) { RowChevron() }
+        ListRow(
+            MikaIcons.Clock,
+            "4. 配置定时任务",
+            "设置起床、睡觉等日常提醒",
+            onClick = onOpenPlans,
+        ) { RowChevron() }
+        ListRow(
+            MikaIcons.Chats,
+            "5. 绑定微信（可选）",
+            "绑定后可以在微信里给 ACS 安排任务",
+            onClick = onOpenWechat,
+        ) {
+            WechatEntryStatus(wechatState, wechatBound)
+            RowChevron()
+        }
+    }
+}
+
 @Composable
 private fun StatusSummary(
     check: Prerequisites.Check,
