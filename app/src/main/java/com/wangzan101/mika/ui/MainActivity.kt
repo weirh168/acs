@@ -629,6 +629,20 @@ phoneGuideSeen = if (BuildConfig.AUTO_CALL_SETUP) true else phoneSetup.guideSeen
                 // 试用期/月会员使用固定内置模型。
                 com.wangzan101.mika.settings.BuiltInAgnes.ensure(store)
             }
+            if (BuildConfig.ACS_MEMBER) {
+                val lic = licenseStore.load()
+                if (lic != null && lic.active() && !lic.canUseBuiltInModel()) {
+                    // 年会员必须使用自己的模型：移除预置的固定 AGNES 模型。
+                    val builtIn = store.providers.value.filter {
+                        it.name == com.wangzan101.mika.settings.BuiltInAgnes.NAME ||
+                            it.baseUrl.contains("agnes", ignoreCase = true)
+                    }
+                    if (builtIn.isNotEmpty()) {
+                        builtIn.forEach { store.removeProvider(it.id) }
+                        onboardingState.resetModelSetup()
+                    }
+                }
+            }
         }
         if (onboarding == null && requestedConversation == null && nav.current != Route.Personal) {
             Onboarding.start(onboardingInputs())?.let(::goOnboarding)
