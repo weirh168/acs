@@ -9,7 +9,7 @@ import com.wangzan101.mika.core.knowledge.GuideCatalog
  * ACS-3 与管理员全权限版（BUILTIN_SKILLS_PRUNED=false）保留全部技能。
  */
 object BuildSkills {
-    val hidden: Set<String> = if (BuildConfig.BUILTIN_SKILLS_PRUNED) setOf(
+    private val allRemoved = setOf(
         "construction-scheme",
         "fuyuntang-bazi",
         "jinbiao-fengshui",
@@ -17,7 +17,20 @@ object BuildSkills {
         "mark-six-zodiac",
         "sanliao-fengshui",
         "xingqi-fengshui",
-    ) else emptySet()
+    )
+    private val memberRemoved = setOf(
+        "fuyuntang-bazi",
+        "jinbiao-fengshui",
+        "mark-six-m23",
+        "mark-six-zodiac",
+        "sanliao-fengshui",
+        "xingqi-fengshui",
+    )
+    val hidden: Set<String> = when {
+        BuildConfig.ACS_MEMBER -> memberRemoved
+        BuildConfig.BUILTIN_SKILLS_PRUNED -> allRemoved
+        else -> emptySet()
+    }
 
     fun catalog(): GuideCatalog = GuideCatalog.loadBundled().withoutSkills(hidden)
 

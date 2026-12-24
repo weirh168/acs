@@ -106,9 +106,9 @@ fun ModelSetupScreen(
 ) {
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
-    val trialLocked = remember { LicenseStore(context).trialLocked() }
+    val trialLocked = remember { LicenseStore(context).modelSetupLocked() }
     val trialProviders by store.providers.collectAsState()
-    // 3 天免费试用期内不能改 AI 引擎设置；首次上手（onboarding）允许完成第一次模型配置。
+    // 试用/月会员使用固定模型；年会员可自定义模型；首次上手允许完成第一次模型配置。
     if (!isAdminDevice(context) && trialLocked && !onboarding && trialProviders.isNotEmpty()) {
         Page(stringResource(R.string.ui_misc_trial_lock_title), onBack) {
             Text(

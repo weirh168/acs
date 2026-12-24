@@ -16,7 +16,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-/** 3 天自动试用 + 到期清理 + 月付码替换的本地规则。 */
+/** 15 天自动试用 + 到期清理 + 月付/年付码规则的本地规则。 */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = Application::class, sdk = [34])
 class LicenseTrialTest {
@@ -34,33 +34,33 @@ class LicenseTrialTest {
     }
 
     @Test
-    fun autoTrialIsExactThreeDaysAndOnlyStartsOnce() {
+    fun autoTrialIsExactFifteenDaysAndOnlyStartsOnce() {
         val store = LicenseStore(context)
         val trial = store.ensureAutoTrial(t0)
         assertNotNull(trial)
         assertEquals(LicensePlan.Trial, trial!!.plan)
-        assertEquals(t0 + 3 * day, trial.expiresAtMs)
+        assertEquals(t0 + 15 * day, trial.expiresAtMs)
         assertFalse("trial cannot pick models", trial.canPickModel())
 
-        assertNotNull(store.load(t0 + 2 * day))
-        assertTrue(store.trialLocked(t0 + 2 * day))
-        assertFalse(store.trialCleanupNeeded(t0 + 2 * day))
+        assertNotNull(store.load(t0 + 14 * day))
+        assertTrue(store.trialLocked(t0 + 14 * day))
+        assertFalse(store.trialCleanupNeeded(t0 + 14 * day))
 
-        assertNull(store.load(t0 + 3 * day))
-        assertFalse(store.trialLocked(t0 + 3 * day))
-        assertTrue(store.trialCleanupNeeded(t0 + 3 * day))
+        assertNull(store.load(t0 + 15 * day))
+        assertFalse(store.trialLocked(t0 + 15 * day))
+        assertTrue(store.trialCleanupNeeded(t0 + 15 * day))
         // 到期后不能自动重开一次试用
-        assertNull(store.ensureAutoTrial(t0 + 3 * day))
+        assertNull(store.ensureAutoTrial(t0 + 15 * day))
 
         store.markTrialCleaned()
-        assertFalse(store.trialCleanupNeeded(t0 + 3 * day))
+        assertFalse(store.trialCleanupNeeded(t0 + 15 * day))
     }
 
     @Test
-    fun monthlyCodeAfterTrialAllowsOwnModelAndStopsAutoTrial() {
+    fun monthlyCodeUsesBuiltInModelAndStopsAutoTrial() {
         val store = LicenseStore(context)
         store.ensureAutoTrial(t0)
-        val now = t0 + 3 * day + 1
+        val now = t0 + 15 * day + 1
         val device = LicenseCode.deviceFingerprint(context)
         assertEquals("A3BAF5", device)
         val raw = monthlyFixture
@@ -68,7 +68,8 @@ class LicenseTrialTest {
         assertTrue(result is LicenseResult.Ok)
         val lic = (result as LicenseResult.Ok).license
         assertEquals(LicensePlan.Monthly, lic.plan)
-        assertTrue(lic.canPickModel())
+        assertFalse(lic.canPickModel())
+        assertTrue(lic.canUseBuiltInModel())
         assertTrue(lic.active(now + day))
 
         // 月付码已经覆盖试用，过期后也不会再自动开启免费试用
@@ -96,7 +97,7 @@ class LicenseTrialTest {
         val store = LicenseStore(context)
         store.ensureAutoTrial(t0)
         // 这个时间点已过期；再往回拨时钟也不能把试用重新变有效。
-        assertNull(store.load(t0 + 3 * day))
+        assertNull(store.load(t0 + 15 * day))
         assertNull(store.load(t0 + day))
     }
 }

@@ -22,15 +22,15 @@
     <!-- 멤버십 대화상자 -->
     <string name="ui_misc_license_needed">활성화가 필요합니다</string>
     <string name="ui_misc_license_title">멤버십</string>
-    <string name="ui_misc_license_needed_body">체험이 끝났거나 아직 활성화되지 않았습니다. 아래 기기 코드를 작성자에게 보내고, 받은 활성화 코드를 입력하면 계속 사용할 수 있습니다.</string>
+    <string name="ui_misc_license_needed_body">The 15-day trial has ended and the built-in model is disabled. Send the device code below to the author and paste the monthly or annual activation code you get back.</string>
     <string name="ui_misc_license_state_none">미활성화</string>
     <string name="ui_misc_license_state_expired">만료됨</string>
     <string name="ui_misc_license_state_trial">체험 중</string>
-    <string name="ui_misc_license_state_monthly">10위안 요금제 사용 중</string>
-    <string name="ui_misc_license_state_pro">30위안 구독 사용 중</string>
+    <string name="ui_misc_license_state_monthly">Monthly ¥30 active</string>
+    <string name="ui_misc_license_state_pro">Annual ¥180 active</string>
     <string name="ui_misc_license_remaining_days">%1$d일 남음 · %2$s</string>
-    <string name="ui_misc_license_model_any">모델 자유 선택</string>
-    <string name="ui_misc_license_model_agnes_only">AGNES 모델만</string>
+    <string name="ui_misc_license_model_any">custom model (annual)</string>
+    <string name="ui_misc_license_model_agnes_only">built-in model</string>
     <string name="ui_misc_license_device_code">이 기기의 기기 코드</string>
     <string name="ui_misc_license_send_to_author">(작성자에게 보내 코드 받기)</string>
     <string name="ui_misc_license_code_label">활성화 코드</string>
@@ -41,7 +41,7 @@
     <string name="ui_misc_license_wrong_device">이 코드는 다른 기기의 것입니다</string>
     <string name="ui_misc_license_code_expired">이 코드는 만료되었습니다</string>
     <string name="ui_misc_license_activate">활성화</string>
-    <string name="ui_misc_license_plans">15일 무료 체험 · 월 10위안(AGNES 전용) · 월 30위안 구독(모델 자유 선택)</string>
+    <string name="ui_misc_license_plans">15-day free trial (all features) · Monthly ¥30 (built-in model) · Annual ¥180 (custom model)</string>
     <string name="ui_misc_common_close">닫기</string>
 
     <!-- 관리자 코드 생성 대화상자 -->
@@ -51,9 +51,9 @@
     <string name="ui_misc_admin_enter">들어가기</string>
     <string name="ui_misc_admin_device_prompt">회원이 보낸 기기 코드(회원 페이지의 6자리)</string>
     <string name="ui_misc_admin_device_hint">예: BE1CF3</string>
-    <string name="ui_misc_admin_plan_trial">체험</string>
-    <string name="ui_misc_admin_plan_monthly">월 10위안</string>
-    <string name="ui_misc_admin_plan_pro">월 30위안</string>
+    <string name="ui_misc_admin_plan_trial">Trial 15 days</string>
+    <string name="ui_misc_admin_plan_monthly">Monthly ¥30</string>
+    <string name="ui_misc_admin_plan_pro">Annual ¥180</string>
     <string name="ui_misc_admin_days">일수</string>
     <string name="ui_misc_admin_invalid_input">기기 코드는 6자리, 일수는 0보다 커야 합니다</string>
     <string name="ui_misc_admin_generate">생성</string>

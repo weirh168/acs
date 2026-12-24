@@ -33,8 +33,11 @@ data class License(
         val ms = expiresAtMs - now
         return if (ms <= 0) 0 else (ms / 86_400_000L).toInt() + 1
     }
-    /** 能不能自己挑模型:试用期只能沿用当时已有的模型；月付/Pro 都要求用户自带模型。 */
-    fun canPickModel() = plan != LicensePlan.Trial
+    /** 只有年会员可以自定义模型；试用与月会员使用固定内置模型。 */
+    fun canPickModel() = plan == LicensePlan.Pro
+
+    /** 试用与月会员使用内置固定模型；年会员不能使用固定模型。 */
+    fun canUseBuiltInModel() = plan != LicensePlan.Pro
 }
 
 /** 校验结果。 */
@@ -195,7 +198,7 @@ class LicenseStore(private val context: Context) {
     }
 
     /**
-     * 首次安装自动开始 3 天免费试用。只启动一次;已激活过任何码或试用已用过都不再启动。
+     * 首次安装自动开始 15 天免费试用。只启动一次;已激活过任何码或试用已用过都不再启动。
      * 返回当前有效授权(自动试用时 code 为空),没有则 null。
      */
     @Synchronized
@@ -212,9 +215,15 @@ class LicenseStore(private val context: Context) {
         return License(LicensePlan.Trial, ends, "")
     }
 
-    /** 是否处于 3 天免费试用内(包括已提前激活月付码的情况)。 */
+    /** 是否处于 15 天免费试用内(包括已提前激活月付码的情况)。 */
     fun trialLocked(now: Long = System.currentTimeMillis()): Boolean =
         trialUsed && trialEndsAt > effectiveNow(now)
+
+    /** 当前是否锁定模型设置：试用/月会员只能使用固定模型，年会员可自定义；无有效授权也锁定。 */
+    fun modelSetupLocked(now: Long = System.currentTimeMillis()): Boolean {
+        val lic = load(now) ?: return true
+        return !lic.active(now) || !lic.canPickModel()
+    }
 
     /** 试用已到期、原模型配置还没清掉:此时应清一次 ProviderStore 并重置上手配置。 */
     fun trialCleanupNeeded(now: Long = System.currentTimeMillis()): Boolean =
@@ -248,7 +257,7 @@ class LicenseStore(private val context: Context) {
         const val KEY_TRIAL_ENDS = "trial_ends_at"
         const val KEY_TRIAL_CLEANED = "trial_models_cleaned"
         const val KEY_LAST_SEEN = "last_seen_at"
-        const val AUTO_TRIAL_MS = 3L * 24 * 60 * 60 * 1000
+        const val AUTO_TRIAL_MS = 15L * 24 * 60 * 60 * 1000
     }
 }
 

@@ -22,15 +22,15 @@
     <!-- Dialog keanggotaan -->
     <string name="ui_misc_license_needed">Perlu aktivasi untuk memakai</string>
     <string name="ui_misc_license_title">Keanggotaan</string>
-    <string name="ui_misc_license_needed_body">Masa uji sudah berakhir atau belum diaktivasi. Kirim kode perangkat di bawah ke penulis, lalu tempel kode aktivasi yang Anda terima.</string>
+    <string name="ui_misc_license_needed_body">The 15-day trial has ended and the built-in model is disabled. Send the device code below to the author and paste the monthly or annual activation code you get back.</string>
     <string name="ui_misc_license_state_none">Belum aktif</string>
     <string name="ui_misc_license_state_expired">Kedaluwarsa</string>
     <string name="ui_misc_license_state_trial">Masa uji</string>
-    <string name="ui_misc_license_state_monthly">Paket 10 yuan aktif</string>
-    <string name="ui_misc_license_state_pro">Langganan 30 yuan aktif</string>
+    <string name="ui_misc_license_state_monthly">Monthly ¥30 active</string>
+    <string name="ui_misc_license_state_pro">Annual ¥180 active</string>
     <string name="ui_misc_license_remaining_days">Sisa hari: %1$d · %2$s</string>
-    <string name="ui_misc_license_model_any">model apa saja</string>
-    <string name="ui_misc_license_model_agnes_only">hanya model AGNES</string>
+    <string name="ui_misc_license_model_any">custom model (annual)</string>
+    <string name="ui_misc_license_model_agnes_only">built-in model</string>
     <string name="ui_misc_license_device_code">Kode perangkat ini</string>
     <string name="ui_misc_license_send_to_author">(kirim ke penulis untuk mendapat kode)</string>
     <string name="ui_misc_license_code_label">Kode aktivasi</string>
@@ -41,7 +41,7 @@
     <string name="ui_misc_license_wrong_device">Kode ini milik perangkat lain</string>
     <string name="ui_misc_license_code_expired">Kode ini sudah kedaluwarsa</string>
     <string name="ui_misc_license_activate">Aktifkan</string>
-    <string name="ui_misc_license_plans">Uji gratis 15 hari · 10 yuan/bulan (hanya AGNES) · langganan 30 yuan/bulan (model apa saja)</string>
+    <string name="ui_misc_license_plans">15-day free trial (all features) · Monthly ¥30 (built-in model) · Annual ¥180 (custom model)</string>
     <string name="ui_misc_common_close">Tutup</string>
 
     <!-- Dialog admin untuk membuat kode -->
@@ -51,9 +51,9 @@
     <string name="ui_misc_admin_enter">Masuk</string>
     <string name="ui_misc_admin_device_prompt">Kode perangkat dari anggota (6 karakter di halaman keanggotaannya)</string>
     <string name="ui_misc_admin_device_hint">mis. BE1CF3</string>
-    <string name="ui_misc_admin_plan_trial">Uji</string>
-    <string name="ui_misc_admin_plan_monthly">10 yuan/bulan</string>
-    <string name="ui_misc_admin_plan_pro">30 yuan/bulan</string>
+    <string name="ui_misc_admin_plan_trial">Trial 15 days</string>
+    <string name="ui_misc_admin_plan_monthly">Monthly ¥30</string>
+    <string name="ui_misc_admin_plan_pro">Annual ¥180</string>
     <string name="ui_misc_admin_days">Hari</string>
     <string name="ui_misc_admin_invalid_input">Kode perangkat harus 6 karakter dan jumlah hari harus lebih dari 0</string>
     <string name="ui_misc_admin_generate">Buat</string>

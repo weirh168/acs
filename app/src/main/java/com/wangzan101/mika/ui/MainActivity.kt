@@ -617,15 +617,16 @@ phoneGuideSeen = if (BuildConfig.AUTO_CALL_SETUP) true else phoneSetup.guideSeen
         if (!isAdminDevice(context)) {
             val licenseStore = LicenseStore(context)
             licenseStore.ensureAutoTrial()
-            if (licenseStore.trialCleanupNeeded()) {
-                // 3 天免费到期：原来的模型（含预置 AGNES）不能再用了，
+            if (!BuildConfig.ACS_MEMBER && licenseStore.trialCleanupNeeded()) {
+                // 非会员版旧逻辑：3 天免费到期清掉原来的模型。
                 // 清掉服务商/Key，并重新引导用户配置自己的模型。
                 store.providers.value.map { it.id }.forEach(store::removeProvider)
                 onboardingState.resetModelSetup()
                 licenseStore.markTrialCleaned()
             }
-            if (licenseStore.trialLocked()) {
-                // 试用期进入时预置 AGNES 服务商；首次启动即可直接用，到期由上面的清理移除。
+            if (licenseStore.trialLocked() || (BuildConfig.ACS_MEMBER &&
+                    licenseStore.load()?.let { it.active() && it.canUseBuiltInModel() } == true)) {
+                // 试用期/月会员使用固定内置模型。
                 com.wangzan101.mika.settings.BuiltInAgnes.ensure(store)
             }
         }

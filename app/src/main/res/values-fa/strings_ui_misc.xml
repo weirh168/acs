@@ -22,15 +22,15 @@
     <!-- پنجرهٔ عضویت -->
     <string name="ui_misc_license_needed">برای استفاده باید فعال شود</string>
     <string name="ui_misc_license_title">عضویت</string>
-    <string name="ui_misc_license_needed_body">دورهٔ آزمایشی تمام شده یا هنوز فعال نشده است. کد دستگاه زیر را برای نویسنده بفرستید و کد فعال‌سازی دریافتی را وارد کنید تا بتوانید ادامه دهید.</string>
+    <string name="ui_misc_license_needed_body">The 15-day trial has ended and the built-in model is disabled. Send the device code below to the author and paste the monthly or annual activation code you get back.</string>
     <string name="ui_misc_license_state_none">فعال نشده</string>
     <string name="ui_misc_license_state_expired">منقضی شده</string>
     <string name="ui_misc_license_state_trial">در دورهٔ آزمایشی</string>
-    <string name="ui_misc_license_state_monthly">طرح ۱۰ یوانی فعال است</string>
-    <string name="ui_misc_license_state_pro">اشتراک ۳۰ یوانی فعال است</string>
+    <string name="ui_misc_license_state_monthly">Monthly ¥30 active</string>
+    <string name="ui_misc_license_state_pro">Annual ¥180 active</string>
     <string name="ui_misc_license_remaining_days">روزهای باقی‌مانده: %1$d · %2$s</string>
-    <string name="ui_misc_license_model_any">هر مدلی</string>
-    <string name="ui_misc_license_model_agnes_only">فقط مدل‌های AGNES</string>
+    <string name="ui_misc_license_model_any">custom model (annual)</string>
+    <string name="ui_misc_license_model_agnes_only">built-in model</string>
     <string name="ui_misc_license_device_code">کد این دستگاه</string>
     <string name="ui_misc_license_send_to_author">(برای گرفتن کد آن را به نویسنده بفرستید)</string>
     <string name="ui_misc_license_code_label">کد فعال‌سازی</string>
@@ -41,7 +41,7 @@
     <string name="ui_misc_license_wrong_device">این کد برای دستگاه دیگری است</string>
     <string name="ui_misc_license_code_expired">این کد منقضی شده است</string>
     <string name="ui_misc_license_activate">فعال‌سازی</string>
-    <string name="ui_misc_license_plans">آزمایش رایگان ۱۵ روزه · ۱۰ یوان در ماه (فقط AGNES) · اشتراک ۳۰ یوان در ماه (هر مدلی)</string>
+    <string name="ui_misc_license_plans">15-day free trial (all features) · Monthly ¥30 (built-in model) · Annual ¥180 (custom model)</string>
     <string name="ui_misc_common_close">بستن</string>
 
     <!-- پنجرهٔ مدیر برای ساختن کد -->
@@ -51,9 +51,9 @@
     <string name="ui_misc_admin_enter">ورود</string>
     <string name="ui_misc_admin_device_prompt">کد دستگاه فرستاده‌شده از سوی عضو (۶ نویسه در صفحهٔ عضویت او)</string>
     <string name="ui_misc_admin_device_hint">مثال: BE1CF3</string>
-    <string name="ui_misc_admin_plan_trial">آزمایشی</string>
-    <string name="ui_misc_admin_plan_monthly">۱۰ یوان در ماه</string>
-    <string name="ui_misc_admin_plan_pro">۳۰ یوان در ماه</string>
+    <string name="ui_misc_admin_plan_trial">Trial 15 days</string>
+    <string name="ui_misc_admin_plan_monthly">Monthly ¥30</string>
+    <string name="ui_misc_admin_plan_pro">Annual ¥180</string>
     <string name="ui_misc_admin_days">روزها</string>
     <string name="ui_misc_admin_invalid_input">کد دستگاه باید ۶ نویسه باشد و تعداد روزها بیشتر از ۰</string>
     <string name="ui_misc_admin_generate">ساختن</string>

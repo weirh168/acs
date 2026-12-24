@@ -679,7 +679,8 @@ private fun UseAsSheet(ui: ModelSetupUi, p: Provider, model: String, onUse: (Mod
                     subtitle = if (on) ModelsCopy.IN_USE else ModelsCopy.roleWhat(role),
                     onClick = {
                         val ctx = context
-                        if (!canPickModelNow(ctx) && !isAgnesModel(p.id, model)) {
+                        if ((!canPickModelNow(ctx) && !isAgnesModel(p.id, model)) ||
+                            (!canUseBuiltInModelNow(ctx) && isAgnesModel(p.id, model))) {
                             android.widget.Toast.makeText(
                                 ctx, tr(R.string.sweep_ui_member_only_pick_role),
                                 android.widget.Toast.LENGTH_LONG,

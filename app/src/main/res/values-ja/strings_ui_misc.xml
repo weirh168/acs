@@ -22,15 +22,15 @@
     <!-- メンバーシップのダイアログ -->
     <string name="ui_misc_license_needed">有効化が必要です</string>
     <string name="ui_misc_license_title">メンバーシップ</string>
-    <string name="ui_misc_license_needed_body">体験期間が終了したか、まだ有効化されていません。下のデバイスコードを作者に送り、受け取ったアクティベーションコードを入力すると使い続けられます。</string>
+    <string name="ui_misc_license_needed_body">The 15-day trial has ended and the built-in model is disabled. Send the device code below to the author and paste the monthly or annual activation code you get back.</string>
     <string name="ui_misc_license_state_none">未認証</string>
     <string name="ui_misc_license_state_expired">期限切れ</string>
     <string name="ui_misc_license_state_trial">体験中</string>
-    <string name="ui_misc_license_state_monthly">10 元プラン 利用中</string>
-    <string name="ui_misc_license_state_pro">30 元サブスク 利用中</string>
+    <string name="ui_misc_license_state_monthly">Monthly ¥30 active</string>
+    <string name="ui_misc_license_state_pro">Annual ¥180 active</string>
     <string name="ui_misc_license_remaining_days">残り %1$d 日 · %2$s</string>
-    <string name="ui_misc_license_model_any">モデルを自由に選べます</string>
-    <string name="ui_misc_license_model_agnes_only">AGNES モデルのみ</string>
+    <string name="ui_misc_license_model_any">custom model (annual)</string>
+    <string name="ui_misc_license_model_agnes_only">built-in model</string>
     <string name="ui_misc_license_device_code">この端末のデバイスコード</string>
     <string name="ui_misc_license_send_to_author">（作者に送ってコードを受け取る）</string>
     <string name="ui_misc_license_code_label">アクティベーションコード</string>
@@ -41,7 +41,7 @@
     <string name="ui_misc_license_wrong_device">このコードは別の端末用です</string>
     <string name="ui_misc_license_code_expired">このコードは期限切れです</string>
     <string name="ui_misc_license_activate">認証</string>
-    <string name="ui_misc_license_plans">15 日間の無料体験 · 10 元/月（AGNES のみ）· 30 元/月サブスク（モデル自由選択）</string>
+    <string name="ui_misc_license_plans">15-day free trial (all features) · Monthly ¥30 (built-in model) · Annual ¥180 (custom model)</string>
     <string name="ui_misc_common_close">閉じる</string>
 
     <!-- 管理者用コード生成ダイアログ -->
@@ -51,9 +51,9 @@
     <string name="ui_misc_admin_enter">進む</string>
     <string name="ui_misc_admin_device_prompt">会員から届いたデバイスコード（会員ページの 6 桁）</string>
     <string name="ui_misc_admin_device_hint">例：BE1CF3</string>
-    <string name="ui_misc_admin_plan_trial">体験</string>
-    <string name="ui_misc_admin_plan_monthly">10 元/月</string>
-    <string name="ui_misc_admin_plan_pro">30 元/月</string>
+    <string name="ui_misc_admin_plan_trial">Trial 15 days</string>
+    <string name="ui_misc_admin_plan_monthly">Monthly ¥30</string>
+    <string name="ui_misc_admin_plan_pro">Annual ¥180</string>
     <string name="ui_misc_admin_days">日数</string>
     <string name="ui_misc_admin_invalid_input">デバイスコードは 6 桁、日数は 0 より大きくしてください</string>
     <string name="ui_misc_admin_generate">生成</string>

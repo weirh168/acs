@@ -164,6 +164,13 @@ fun canPickModelNow(context: android.content.Context): Boolean {
     return lic.active() && lic.canPickModel()
 }
 
+/** 当前能不能使用内置固定模型：年会员必须自定义模型，不能用固定模型。 */
+fun canUseBuiltInModelNow(context: android.content.Context): Boolean {
+    if (isAdminDevice(context)) return true
+    val lic = LicenseStore(context).load() ?: return true
+    return !lic.active() || lic.canUseBuiltInModel()
+}
+
 /** 是不是 AGNES 系的模型(低档位唯一可用)。 */
 fun isAgnesModel(providerId: String, model: String): Boolean {
     val t = (providerId + " " + model).lowercase()
@@ -233,7 +240,7 @@ fun AdminCodeDialog(isAdmin: Boolean, onDismiss: () -> Unit) {
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).testTag("admin-device"),
                     )
                     Row(Modifier.padding(top = 12.dp)) {
-                        listOf(LicensePlan.Monthly, LicensePlan.Pro).forEach { p ->
+                        listOf(LicensePlan.Trial, LicensePlan.Monthly, LicensePlan.Pro).forEach { p ->
                             val label = when (p) {
                                 LicensePlan.Trial -> tr(R.string.ui_misc_admin_plan_trial)
                                 LicensePlan.Monthly -> tr(R.string.ui_misc_admin_plan_monthly)
@@ -246,7 +253,14 @@ fun AdminCodeDialog(isAdmin: Boolean, onDismiss: () -> Unit) {
                                 modifier = Modifier
                                     .padding(end = 8.dp)
                                     .background(if (plan == p) c.accent else c.greySoft, RoundedCornerShape(8.dp))
-                                    .clickable { plan = p; days = if (p == LicensePlan.Trial) "15" else "30" }
+                                    .clickable {
+                                        plan = p
+                                        days = when (p) {
+                                            LicensePlan.Trial -> "15"
+                                            LicensePlan.Monthly -> "30"
+                                            LicensePlan.Pro -> "365"
+                                        }
+                                    }
                                     .padding(horizontal = 10.dp, vertical = 6.dp),
                             )
                         }

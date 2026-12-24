@@ -143,6 +143,7 @@ buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
         buildConfigField("boolean", "ADMIN_ALL_ACCESS", "false")
         // 普通 ACS-6/8/9/10 不展示随包删除的七个技能；ACS-3 与管理员全权限版为 false（全量技能）。
         buildConfigField("boolean", "BUILTIN_SKILLS_PRUNED", "false")
+        buildConfigField("boolean", "ACS_MEMBER", "false")
         // ACS-8 管理员版首次启动预置 ACS-3 的全部模型配置（AGNES 主/看图/轻量/生图/生视频）。
         buildConfigField("boolean", "ACS3_MODELS_SEED", "false")
         buildConfigField("String", "ACS3_AGNES_API_KEY", "\"\"")
@@ -329,11 +330,17 @@ matchingFallbacks += "acs6"
             initWith(getByName("acs9"))
             applicationIdSuffix = ".a10"
             versionNameSuffix = "-acs10"
-            resValue("string", "app_name", "ACS-10")
-            // ACS-10 补齐 ACS-8/ACS-3 的全部内置技能（老黄历、命理、六合等）。
+            resValue("string", "app_name", "ACS")
+            // ACS 会员版：15 天全功能试用，月会员用固定内置模型，年会员自定义模型。
+            buildConfigField("boolean", "ACS_MEMBER", "true")
             buildConfigField("boolean", "BUILTIN_SKILLS_PRUNED", "false")
             // ACS-10 不包含微信 AI 接听/代接功能。
             buildConfigField("boolean", "WECHAT_CALL", "false")
+            // 不再执行 ACS-8 的零设置强制关闭逻辑，允许用户启用 AI 自动接听。
+            buildConfigField("boolean", "AUTO_CALL_SETUP", "false")
+            // 内置固定模型配置（月会员/试用使用）。
+            buildConfigField("boolean", "ACS3_MODELS_SEED", "true")
+            buildConfigField("String", "ACS3_AGNES_API_KEY", "\"${obfuscateSecret(acs3AgnesApiKey.ifEmpty { agnesApiKey })}\"")
             matchingFallbacks += "acs9"
         }
         // 仅用于 run-as 真机验证；与 acs10 同包名、同签名，可直接覆盖安装并保留数据。
