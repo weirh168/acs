@@ -941,7 +941,9 @@ private fun EmptyState(
 ) {
     val c = MikaTheme.colors
     Column(Modifier.fillMaxWidth()) {
-        if (com.wangzan101.mika.BuildConfig.AUTO_SETUP) {
+        if (com.wangzan101.mika.BuildConfig.AUTO_SETUP ||
+            com.wangzan101.mika.BuildConfig.ADMIN_ALL_ACCESS
+        ) {
             AutoSetupGuideCard()
         }
         // 搜对话:复用 ConversationStore.search(标题先出,正文后补)

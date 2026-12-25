@@ -366,6 +366,26 @@ matchingFallbacks += "acs6"
             manifestPlaceholders["dialerInCallUi"] = "true"
             matchingFallbacks += "acs10"
         }
+        // ACS-10 管理员版：与 ACS-1 共用 USB/Root/无线调试自动连接能力，
+        // 但保持普通（非默认拨号器）模式，避免改变系统电话应用。
+        create("acs10admin") {
+            initWith(getByName("acs10"))
+            applicationIdSuffix = ".a10admin"
+            versionNameSuffix = "-acs10admin"
+            resValue("string", "app_name", "ACS-10管理员版")
+            buildConfigField("boolean", "ADMIN_BYPASS", "true")
+            buildConfigField("boolean", "ADMIN_CODE_GENERATOR", "true")
+            buildConfigField("boolean", "HARDENED", "false")
+            buildConfigField("String", "EXPECTED_SIGNER_SHA256", "\"\"")
+            buildConfigField("boolean", "ADMIN_ALL_ACCESS", "true")
+            buildConfigField("boolean", "BUILTIN_SKILLS_PRUNED", "false")
+            buildConfigField("boolean", "ACS3_MODELS_SEED", "true")
+            manifestPlaceholders["acsHooksExported"] = "true"
+            manifestPlaceholders["acsTestHooksExported"] = "true"
+            isMinifyEnabled = false
+            isShrinkResources = false
+            matchingFallbacks += "acs10"
+        }
         // ACS-1 默认拨号器验证版：测试构建，允许任意设备验证直连拨号器模式；
         // 正式 acs10dialer 仍必须通过 -PdialerDevices 指定设备指纹。
         create("acs1dialer") {
