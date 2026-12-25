@@ -552,7 +552,7 @@ onOpenReminderVoice: () -> Unit = {},
             check, onProblem, onOpenNotifications = onOpenNotifications,
             callsEnabled = callsEnabled,
             phoneOpsReady = status.sdkInt >= Prerequisites.MIN_SDK && status.accessibility == AccessibilityState.On &&
-                (status.builtinShell == BuiltinShellStatus.Running || degradedScreen),
+                (status.builtinShell == BuiltinShellStatus.Running || degradedScreen || !status.wifiAvailable),
             wechatConnected = wechatState == WechatConnectionState.Connected,
         )
 
@@ -656,7 +656,8 @@ onOpenReminderVoice = onOpenReminderVoice,
                 accessibilityReady()
             val phoneOpsReady = status.sdkInt >= Prerequisites.MIN_SDK && (
                 (status.builtinShell == BuiltinShellStatus.Running && a11yLiveNow) ||
-                    (com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() && a11yLiveNow)
+                    ((com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() ||
+                        !status.wifiAvailable) && a11yLiveNow)
                 )
             if (hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS)) {
                 ListRow(MikaIcons.Phone, tPhoneOps, stringResource(R.string.settings_phone_ops_sub), onClick = onOpenPhoneOps) {
@@ -1270,7 +1271,8 @@ private fun PhoneOpsPill(status: SystemStatus) {
     val a11yLive = status.accessibility == AccessibilityState.On ||
         accessibilityReady()
     val degradedReady = a11yLive &&
-        com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen()
+        (com.wangzan101.mika.settings.FeatureFlags.get(LocalContext.current).degradedScreen() ||
+            !status.wifiAvailable)
     when {
         status.sdkInt < Prerequisites.MIN_SDK -> StatusPill(stringResource(R.string.pill_unsupported), PillTone.Neutral)
         (status.builtinShell == BuiltinShellStatus.Running && status.accessibility == AccessibilityState.On) ->

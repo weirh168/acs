@@ -61,6 +61,13 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         override fun onChange(selfChange: Boolean) = refresh()
     }
 
+    /** Wi-Fi 断开/接上、切到蜂窝流量时跟着刷新:不然「只有手机流量」时界面上的可用状态是旧的。 */
+    private val networkCallback = object : android.net.ConnectivityManager.NetworkCallback() {
+        override fun onAvailable(network: android.net.Network) = refresh()
+        override fun onLost(network: android.net.Network) = refresh()
+        override fun onCapabilitiesChanged(network: android.net.Network, capabilities: android.net.NetworkCapabilities) = refresh()
+    }
+
     fun start() {
         if (scope != null) return
         val s = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate).also { scope = it }
@@ -73,6 +80,10 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         app.contentResolver.registerContentObserver(DeveloperSettings.wirelessDebuggingUri, false, a11ySetting)
         app.contentResolver.registerContentObserver(DeveloperSettings.usbDebuggingUri, false, a11ySetting)
         shell.status.onEach { refresh() }.launchIn(s)
+        runCatching {
+            app.getSystemService(android.net.ConnectivityManager::class.java)
+                ?.registerDefaultNetworkCallback(networkCallback, main)
+        }
         refresh()
     }
 
@@ -80,6 +91,10 @@ class SystemStatusMonitor(context: Context, private val shell: BuiltinShellContr
         scope?.cancel()
         scope = null
         app.contentResolver.unregisterContentObserver(a11ySetting)
+        runCatching {
+            app.getSystemService(android.net.ConnectivityManager::class.java)
+                ?.unregisterNetworkCallback(networkCallback)
+        }
     }
 
     fun refresh() {

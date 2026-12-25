@@ -29,7 +29,7 @@ data class ApkDownloadState(
 /**
  * 手动直连下载交给系统;保存任务编号,进程重启后仍能查询、取消或安装。方法在 IO 线程调用。
  * 文件放在本应用的外部专属目录(别的 App 读写不到),同一时间只留一个;换版本、删除、装好后都清掉。
- * 自动下载和经代理的手动下载由 Mika 在进程里执行,以便绑定 Wi-Fi 或使用应用代理([ProxiedApkDownload])。
+ * 自动下载和经代理的手动下载由 Mika 在进程里执行,以便绑定当前物理网络(Wi-Fi 或蜂窝)或使用应用代理([ProxiedApkDownload])。
  */
 class ApkUpdater(private val context: Context, private val net: NetProxy = NetProxy.shared) {
     private val manager = context.getSystemService(DownloadManager::class.java)
@@ -64,7 +64,7 @@ class ApkUpdater(private val context: Context, private val net: NetProxy = NetPr
     }
 
     @Synchronized
-    /** 自动下载传入当前 Wi-Fi，手动下载沿用系统默认网络。 */
+    /** 自动下载传入当前物理网络（Wi-Fi 或蜂窝），手动下载沿用系统默认网络。 */
     fun download(release: ReleaseInfo, wifi: Network? = null) {
         val url = requireNotNull(release.apkUrl)
         ApkIntegrity.requireOfficialUrl(url)

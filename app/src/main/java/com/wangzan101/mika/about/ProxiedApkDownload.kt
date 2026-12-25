@@ -20,7 +20,7 @@ import java.net.Proxy
 import kotlin.coroutines.coroutineContext
 
 /**
- * 应用内更新下载,用于绑定 Wi-Fi 的自动下载以及使用应用代理的手动下载。
+ * 应用内更新下载,用于绑定到某一张网络(自动下载:Wi-Fi 或蜂窝)以及使用应用代理的手动下载。
  * 先写到 `<目标>.part`,下完整了再改名成目标文件,所以「目标文件在」就是下好了。
  * 进程里只有一份(同一时间只下一个);进程被杀后没下完的算失败,用户重试即可。
  */
@@ -39,7 +39,7 @@ class ProxiedApkDownload(
         target = file
         bytes = 0
         total = -1
-        // 使用 Wi-Fi 自己的 DNS 和 socket，断开后连接失败，不会切到移动数据继续下载。
+        // 使用所选网络自己的 DNS 和 socket:这张网断开后连接失败,不会悄悄切到别的网络继续下载(换网由调用方重下)。
         val client = wifi?.let { network ->
             require(wifiProxy.type() != Proxy.Type.SOCKS)
             // Keep the selected route for the transfer, including redirects and retries.

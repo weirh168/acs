@@ -120,7 +120,8 @@ fun PhoneOpsScreen(
             if (status.sdkInt >= Prerequisites.MIN_SDK) {
                 val helper = status.builtinShell
                 val (hText, hTone) = when {
-                    !helperRunning && noAdbMode && accessibilityOn ->
+                    // 只有流量时自动退回无障碍直读主屏，不需要内置助手；此时即使开关没开也按「可用」显示
+                    !helperRunning && (noAdbMode || !status.wifiAvailable) && accessibilityOn ->
                         stringResource(R.string.settings_phone_ops_degraded) to ValueTone.Ok
                     else -> PhoneSetupCopy.statusValue(helper)
                 }
@@ -163,7 +164,11 @@ fun PhoneOpsScreen(
                         noAdbMode = it
                     }, Modifier.testTag("phone-ops-no-adb"))
                 }
-                FooterNote(stringResource(R.string.settings_phone_ops_degraded_note))
+                if (!status.wifiAvailable) {
+                    FooterNote(stringResource(R.string.settings_degraded_no_wifi))
+                } else {
+                    FooterNote(stringResource(R.string.settings_phone_ops_degraded_note))
+                }
             }
         }
         if (status.sdkInt >= Prerequisites.MIN_SDK) {

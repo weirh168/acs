@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.ConnectivityManager
 import android.net.Network
 import android.net.NetworkCapabilities
+import android.net.NetworkRequest
 import android.util.Log
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -27,6 +28,9 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
     private val _ready = MutableStateFlow<ReleaseInfo?>(null)
     val ready = _ready.asStateFlow()
     private var dismissedUrl: String? = null
+    /** 自动下载当前绑定的网络与对应的安装包 URL:网络换了(比如 Wi-Fi 掉到流量)要作废旧连接重下。 */
+    private var startedNetwork: Network? = null
+    private var startedUrl: String? = null
 
     fun setEnabled(enabled: Boolean) {
         prefs.edit().putBoolean("enabled", enabled).apply()
@@ -47,6 +51,13 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
             if (release == null || release.apkUrl == dismissedUrl) return@collectLatest
             try {
                 if (internet != null) {
+                    // 同一份下载但网络换了(例如 Wi-Fi 断开切到蜂窝):上一份绑在旧网络上的连接会一直读不到数据,
+                    // 取消后在新网络上重下;不能只调 download()——它还处在 Downloading 时会直接跳过。
+                    if (startedUrl == release.apkUrl && startedNetwork != null && startedNetwork !== internet) {
+                        withContext(Dispatchers.IO) { updater.cancel() }
+                    }
+                    startedNetwork = internet
+                    startedUrl = release.apkUrl
                     withContext(Dispatchers.IO) { updater.download(release, internet) }
                 }
                 while (true) {
@@ -68,21 +79,32 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
     }
 
     private fun internetNetworks() = callbackFlow<Network?> {
-        fun activeInternet(): Network? = connectivity.activeNetwork?.takeIf {
-            connectivity.getNetworkCapabilities(it)?.isPhysicalInternet() == true
-        }
+        fun caps(network: Network): NetworkCapabilities? = connectivity.getNetworkCapabilities(network)
+        // 默认网络优先(没有 VPN 时就是 Wi-Fi 或蜂窝);开着 VPN 时默认网络本身不带 NOT_VPN,
+        // 这里退到任意一张带 INTERNET 且不是 VPN 的网络(底层蜂窝/Wi-Fi),不然纯流量+VPN 永远下载不了。
+        fun best(): Network? =
+            connectivity.activeNetwork?.takeIf { caps(it)?.isPhysicalInternet() == true }
+                ?: connectivity.allNetworks.firstOrNull { caps(it)?.isPhysicalInternet() == true }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(network.takeIf { capabilities.isPhysicalInternet() })
+                trySend(best())
+            }
+
+            override fun onAvailable(network: Network) {
+                trySend(best())
             }
 
             override fun onLost(network: Network) {
-                trySend(activeInternet())
+                trySend(best())
             }
         }
-        connectivity.registerDefaultNetworkCallback(callback)
-        trySend(activeInternet())
-        awaitClose { connectivity.unregisterNetworkCallback(callback) }
+        val request = NetworkRequest.Builder()
+            .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
+            .build()
+        val registered = runCatching { connectivity.registerNetworkCallback(request, callback) }.isSuccess
+        if (!registered) runCatching { connectivity.registerDefaultNetworkCallback(callback) }
+        trySend(best())
+        awaitClose { runCatching { connectivity.unregisterNetworkCallback(callback) } }
     }.distinctUntilChanged()
 
     private fun NetworkCapabilities.isPhysicalInternet(): Boolean =

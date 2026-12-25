@@ -88,6 +88,7 @@
     <string name="runtime_preparing">正在准备</string>
     <string name="settings_phone_ops_degraded">可用（无 ADB 模式）</string>
     <string name="settings_phone_ops_degraded_note">这台手机没有无线调试,所以走无障碍:任务跑的时候 ACS 直接操作你自己的屏幕,期间屏幕归它用,不能和你并行。</string>
+    <string name="settings_degraded_no_wifi">当前没有 Wi-Fi（只有手机流量）：手机操作自动走无障碍直读主屏，不需要内置助手；聊天、网页、更新、技能这些联网功能在流量下都能用。</string>
     <string name="probe_secs">%1$s 秒</string>
     <string name="ch_douyin_reminder">抖音提醒</string>
     <string name="ch_douyin_daily">抖音日报</string>

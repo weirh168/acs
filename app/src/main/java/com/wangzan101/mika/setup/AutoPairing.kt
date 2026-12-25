@@ -65,7 +65,8 @@ object AutoPairing {
 
     fun openPhoneSetup(context: Context, autoWireless: Boolean) {
         if (autoWireless && !wifiConnected(context)) {
-            openWifiSettings(context)
+            // 只有手机流量时，无线调试入口不可用；自动降级到不依赖 Wi-Fi 的 USB 启动引导。
+            openPhoneSetup(context, autoWireless = false)
             return
         }
         context.startActivity(
@@ -95,7 +96,7 @@ object AutoPairing {
      */
     fun startAuto(context: Context) {
         if (!wifiConnected(context)) {
-            openWifiSettings(context)
+            openUsbGuide(context)
             return
         }
         openPhoneSetup(context)

@@ -90,6 +90,7 @@
     <string name="runtime_preparing">Preparing</string>
     <string name="settings_phone_ops_degraded">Available (no-ADB mode)</string>
     <string name="settings_phone_ops_degraded_note">No wireless debugging on this phone, so ACS works through accessibility: it drives your own screen while a task runs, takes over the screen meanwhile, and cannot run in parallel with your own use.</string>
+    <string name="settings_degraded_no_wifi">No Wi-Fi right now (mobile data only): phone control automatically uses accessibility on your own screen, no built-in helper needed. All online features (chat, web, updates, skills) work on mobile data.</string>
     <string name="probe_secs">%1$s s</string>
     <string name="ch_douyin_reminder">Douyin reminders</string>
     <string name="ch_douyin_daily">Douyin daily report</string>
