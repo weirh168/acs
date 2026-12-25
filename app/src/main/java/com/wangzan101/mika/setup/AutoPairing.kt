@@ -109,6 +109,10 @@ object AutoPairing {
                 } else if (tick in 0..30 && tick % 2 == 0) {
                     val path = Path().apply { moveTo(540f, 1700f); lineTo(540f, 1500f) }
                     runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 700) }
+                } else if (tick == 32) {
+                    // 部分 MagicOS 的开发者选项把节点藏在不可见层级里：滚到固定位置后
+                    // 用坐标点“无线调试”行；之后无线调试页的配对入口仍由文本点击完成。
+                    tapAt(service, 540f, 500f)
                 }
             }
         }
@@ -145,6 +149,12 @@ object AutoPairing {
         node.getBoundsInScreen(bounds)
         val x = bounds.centerX().toFloat()
         val y = bounds.centerY().toFloat()
+        val path = Path().apply { moveTo(x, y); lineTo(x, y) }
+        runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 80) }
+        delay(300)
+    }
+
+    private suspend fun tapAt(service: ScreenAccessibility, x: Float, y: Float) {
         val path = Path().apply { moveTo(x, y); lineTo(x, y) }
         runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 80) }
         delay(300)
