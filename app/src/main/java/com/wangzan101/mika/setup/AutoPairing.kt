@@ -6,6 +6,7 @@ import android.graphics.Path
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
+import android.os.Build
 import android.view.Display
 import android.view.accessibility.AccessibilityNodeInfo
 import com.wangzan101.mika.MikaApp
@@ -15,6 +16,7 @@ import com.wangzan101.mika.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -25,6 +27,7 @@ import kotlinx.coroutines.launch
  */
 object AutoPairing {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private var driver: Job? = null
     private val clickTexts = setOf(
         "无线调试", "使用配对码配对设备", "允许", "始终允许", "确定", "完成",
         "Allow", "Pair device with pairing code", "OK",
@@ -67,6 +70,10 @@ object AutoPairing {
         }
         openPhoneSetup(context)
         val app = context.applicationContext as? MikaApp ?: return
+        driver?.cancel()
+        val dm = context.resources.displayMetrics
+        val screenWidth = dm.widthPixels.toFloat()
+        val screenHeight = dm.heightPixels.toFloat()
         val settingsPackage = runCatching { SystemPickers.settingsPackage(context.packageManager) }.getOrNull()
         val allowedPackages = setOfNotNull(
             settingsPackage,
@@ -75,10 +82,10 @@ object AutoPairing {
             "com.google.android.permissioncontroller",
             "com.hihonor.systemmanager",
         )
-        scope.launch {
+        driver = scope.launch {
             delay(2_000)
             android.util.Log.i("MikaAutoPair", "driver start")
-            repeat(100) { tick ->
+            repeat(140) { tick ->
                 delay(500)
                 if (app.phone.hub.shell.value != null) return@launch
                 val service = ScreenAccessibility.instance.value ?: return@repeat
@@ -107,12 +114,17 @@ object AutoPairing {
                     }
                     tap(service, target)
                 } else if (tick in 0..30 && tick % 2 == 0) {
-                    val path = Path().apply { moveTo(540f, 1700f); lineTo(540f, 1500f) }
+                    val path = Path().apply {
+                        moveTo(screenWidth / 2f, screenHeight * 0.72f)
+                        lineTo(screenWidth / 2f, screenHeight * 0.63f)
+                    }
                     runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 700) }
-                } else if (tick == 32) {
+                } else if ((tick == 32 || tick == 52) &&
+                    Build.MANUFACTURER.lowercase() in setOf("honor", "huawei")
+                ) {
                     // 部分 MagicOS 的开发者选项把节点藏在不可见层级里：滚到固定位置后
                     // 用坐标点“无线调试”行；之后无线调试页的配对入口仍由文本点击完成。
-                    tapAt(service, 540f, 500f)
+                    tapAt(service, screenWidth / 2f, screenHeight * 0.21f)
                 }
             }
         }
@@ -123,7 +135,7 @@ object AutoPairing {
         val found = mutableMapOf<String, AccessibilityNodeInfo>()
         fun walk(node: AccessibilityNodeInfo, depth: Int) {
             if (depth > 14) return
-            val text = node.text?.toString()?.trim().orEmpty()
+            val text = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
             if (text in clickTexts && node.isEnabled) {
                 val bounds = android.graphics.Rect()
                 node.getBoundsInScreen(bounds)
