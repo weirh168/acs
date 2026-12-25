@@ -12,6 +12,8 @@ import android.view.accessibility.AccessibilityNodeInfo
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
 import com.wangzan101.mika.cap.phone.a11y.SystemPickers
+import com.wangzan101.mika.cap.phone.a11y.PhoneOcr
+import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility.MainShot
 import com.wangzan101.mika.ui.MainActivity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -125,18 +127,26 @@ object AutoPairing {
                         p = t.parent
                     }
                     tap(service, target)
-                } else if (tick in 0..30 && tick % 2 == 0) {
-                    val path = Path().apply {
-                        moveTo(screenWidth / 2f, screenHeight * 0.72f)
-                        lineTo(screenWidth / 2f, screenHeight * 0.63f)
+                } else {
+                    // 有的系统不把设置行暴露给无障碍树：截图 OCR 兜底，按屏幕相对坐标点击。
+                    val ocr = if (tick == 32 || tick == 52 || tick == 72) {
+                        ocrPoint(service, screenWidth, screenHeight)
+                    } else null
+                    if (ocr != null) {
+                        android.util.Log.i("MikaAutoPair", "ocr tap $ocr @$tick")
+                        tapAt(service, ocr.first, ocr.second)
+                    } else if (tick in 0..30 && tick % 2 == 0) {
+                        val path = Path().apply {
+                            moveTo(screenWidth / 2f, screenHeight * 0.72f)
+                            lineTo(screenWidth / 2f, screenHeight * 0.63f)
+                        }
+                        runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 700) }
+                    } else if ((tick == 32 || tick == 52) &&
+                        Build.MANUFACTURER.lowercase() in setOf("honor", "huawei")
+                    ) {
+                        // MagicOS 某些版本连截图 OCR 也拿不到设置行；保留按比例坐标兜底。
+                        tapAt(service, screenWidth / 2f, screenHeight * 0.21f)
                     }
-                    runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 700) }
-                } else if ((tick == 32 || tick == 52) &&
-                    Build.MANUFACTURER.lowercase() in setOf("honor", "huawei")
-                ) {
-                    // 部分 MagicOS 的开发者选项把节点藏在不可见层级里：滚到固定位置后
-                    // 用坐标点“无线调试”行；之后无线调试页的配对入口仍由文本点击完成。
-                    tapAt(service, screenWidth / 2f, screenHeight * 0.21f)
                 }
             }
         }
@@ -189,6 +199,34 @@ object AutoPairing {
         val path = Path().apply { moveTo(x, y); lineTo(x, y) }
         runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 80) }
         delay(300)
+    }
+
+    /**
+     * 截图识别设置页文字。只在无障碍树拿不到“无线调试/配对入口”时使用；
+     * 坐标用归一化 bounds，适配不同分辨率。返回 null 表示截图不可用或没识别到。
+     */
+    private suspend fun ocrPoint(
+        service: ScreenAccessibility,
+        screenWidth: Float,
+        screenHeight: Float,
+    ): Pair<Float, Float>? {
+        val shot = runCatching { service.takeMainScreenshot() }.getOrNull() as? MainShot.Ok ?: return null
+        val lines = runCatching { PhoneOcr.read(shot.bitmap) }.getOrNull() ?: return null
+        val pair = lines.firstOrNull { line ->
+            pairLabels.any { label -> line.text.contains(label, ignoreCase = true) }
+        }
+        val wireless = lines.firstOrNull { line ->
+            wirelessLabels.any { label -> line.text.contains(label, ignoreCase = true) }
+        }
+        val line = pair ?: wireless ?: return null
+        val left = line.bounds.getOrNull(0) ?: return null
+        val top = line.bounds.getOrNull(1) ?: return null
+        val right = line.bounds.getOrNull(2) ?: return null
+        val bottom = line.bounds.getOrNull(3) ?: return null
+        // 靠近底部导航栏的文字先不点，避免点到导航键。
+        if (top > 880) return null
+        return ((left + right) / 2f / 999f * screenWidth) to
+            ((top + bottom) / 2f / 999f * screenHeight)
     }
 
     /** 已配对时优先走现有重连路径，不必重新做无线调试配对。 */
