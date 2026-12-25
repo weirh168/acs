@@ -286,9 +286,11 @@ override fun onResume() {
 super.onResume()
 if (BuildConfig.AUTO_CALL_SETUP) {
 // 不放在 Application/onCreate：ACS-8 的零设置只能在前台、且权限已授予后启动服务。
-runCatching { AutoCallSetup.ensure(application as MikaApp) }
-}
-monitor.refresh()
+        runCatching { AutoCallSetup.ensure(application as MikaApp) }
+        }
+        // 默认拨号器角色被系统/用户改走后，自动接听没有 InCallService 可绑定。
+        runCatching { com.wangzan101.mika.setup.AutoSetup.ensureDialerRole(this) }
+        monitor.refresh()
         // 从系统通知设置回来:告诉用户改好没有,不用再回自检卡自己找
         if (awaitNotifFix) {
             awaitNotifFix = false

@@ -20,9 +20,11 @@ import kotlinx.coroutines.isActive
 class AutoSetupActivity : ComponentActivity() {
     private var waitingRole = false
     private var started = false
+    private var roleOnly = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        roleOnly = intent.getBooleanExtra(EXTRA_ROLE_ONLY, false)
         AutoSetup.setActive(this, true)
         lifecycleScope.launch {
             while (isActive) {
@@ -32,6 +34,10 @@ class AutoSetupActivity : ComponentActivity() {
                 }
                 delay(500)
             }
+        }
+        if (roleOnly) {
+            requestDialerRoleIfNeeded()
+            return
         }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             requestPermissionsIfNeeded()
@@ -93,6 +99,10 @@ class AutoSetupActivity : ComponentActivity() {
     private fun complete() {
         if (started) return
         started = true
+        if (roleOnly) {
+            finish()
+            return
+        }
         val app = application as? MikaApp ?: run { finish(); return }
         lifecycleScope.launch {
             val runtime = app.calls
@@ -128,7 +138,8 @@ class AutoSetupActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private companion object {
+    companion object {
+        const val EXTRA_ROLE_ONLY = "role_only"
         const val REQUEST_PERMISSIONS = 9102
         const val REQUEST_DIALER = 9103
     }
