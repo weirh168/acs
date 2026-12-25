@@ -72,7 +72,7 @@ rows.append(("异常 pick --period abc", "PASS" if ok else "FAIL", "" if ok else
 cwd = tempfile.mkdtemp(prefix="m23rep-")
 r = subprocess.run([PY, os.path.join(SK, "m23report.py"), "--last", "30", "--top-k", "5"],
                    capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=cwd, timeout=600)
-need = ["三组号码", "热榜23", "热∩top5", "冷榜−倒3", "S4 top5", "已生成"]
+need = ["小/大 · TOP5 对比", "小数", "小数∩TOP5", "小数12~24", "小数∩TOP5∩12~24", "大数40~47", "S4 top5", "已生成"]
 missing = [k for k in need if k not in r.stdout]
 ok = r.returncode == 0 and not missing
 rows.append(("报表 默认输出+五组号码", "PASS" if ok else "FAIL",

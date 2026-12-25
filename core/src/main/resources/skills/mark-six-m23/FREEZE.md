@@ -13,6 +13,7 @@
 | 单期期望 | −¥9.39（Edge −4.08%）|
 | 覆盖 | 23/49 = 46.94% |
 | S4 | 0.6×遗漏 minmax + 0.4×多窗口(30/60/120)每码归一 minmax |
+| 报表口径 | W90 小大 TOP5 五项（2026-12-25 起）：小数 / 小数∩TOP5 / 小数12~24 / 小数∩TOP5∩12~24 / 大数40~47；输出 `report_W90小大TOP5_<期号>期.docx` |
 | 免责 | 本技能只出号/结算/体检，不预测、不改号、不加仓 |
 
 ## 二、数据快照
@@ -27,18 +28,18 @@
 
 ## 三、文件与哈希
 
-| 文件 | 字节 | SHA-256 |
+| 文件 | 字节 | MD5 |
 |---|---|---|
-| `SKILL.md` | 16906 | `669e2e3e5026e2b06c995b950c6ee2cd` |
-| `data/draws.json` | 71910 | `699a4d732f87c8695eac791fdd063842` |
-| `scripts/m23.py` | 10632 | `610bbace41d6d44529cb8b3a9364aaf4` |
-| `scripts/m23data.py` | 16599 | `552b21e80032ab6548427f758da4c573` |
-| `scripts/m23report.py` | 24181 | `a70671cdbd6a0bccb66f7e1590c4cb05` |
-| `scripts/fetch_2130.py` | 8305 | `017a084804d9cde706eea01f2c770f9e` |
-| `scripts/m23verify.py` | 7352 | `bad3d0e9487748828d95f3feddd59c94` |
-| `scripts/m23zodiac.py` | 11050 | `3390e6e5266c776aeb0788b3c587c9dd` |
-| `scripts/manifest.json` | 828 | `50646af4ab7af1cf5bc9263d658b07da` |
-| `scripts/selftest.py` | 11347 | `4c1563b5319dac67fc886d3f0da4caeb` |
+| `SKILL.md` | 17757 | `39419be9cc30dbb4477c0417eb215dfe` |
+| `data/draws.json` | 71910 | `a511067bd5ab554da4a15af77f47e2e6` |
+| `scripts/m23.py` | 10632 | `50e51519b338aa6d84835ae4d7946863` |
+| `scripts/m23data.py` | 16599 | `a1ae516f4c4414c7d69834ba3a70570d` |
+| `scripts/m23report.py` | 21402 | `7c0da1e2f08ecb3c58ff9bc757904f2f` |
+| `scripts/fetch_2130.py` | 8305 | `552f4b26227efd4e647270d546bd286a` |
+| `scripts/m23verify.py` | 7352 | `42c936eb39e91bc4abdc2ed81da21fdf` |
+| `scripts/m23zodiac.py` | 11050 | `d843b3a7ee7c1e5520515ac5a3101e83` |
+| `scripts/manifest.json` | 828 | `912b67390b72a19a0f7d134a4e6ab31e` |
+| `scripts/selftest.py` | 11001 | `15fd2a622cfbada07b1e117f2a81b6b5` |
 
 ## 四、命令契约
 
@@ -49,22 +50,20 @@
 | `m23data.py status/combo` | 数据体检 / 结构版组合 | `codes`、`basis` |
 | `m23zodiac.py map/audit/s4/cover/guard` | 生肖三层 + 纪律 | `by_zodiac`、`covered`、`refused` |
 | `m23verify.py --last N` | 逆推验证 | `summary[]`、`z`、`significant` |
-| `m23report.py --last N [--window 90]` | 对比报表 DOCX（W90 三组版式） | 生成 `report_W90三组_<期号>期.docx` + **stdout 六组号码**（三组主口径 + 三行小码对比） |
+| `m23report.py --last N [--window 90]` | 对比报表 DOCX（W90 小大TOP5 五项版式，2026-12-25 起） | 生成 `report_W90小大TOP5_<期号>期.docx` + **stdout 五项号码**（小数 / 小数∩TOP5 / 小数12~24 / 小数∩TOP5∩12~24 / 大数40~47） |
 | `selftest.py` | 自检 | 45 项全过 |
 
 ### 报表固定输出（定时任务照抄，不要模型自己算）
 
 ```
 第 <期号> 期（数据截止 <期号>，共 N 期，来源：随包快照/现场数据）
-热榜23        ：23 个号码
-热榜∩小       ：热榜23 中的小码（1-24）
-热∩top5       ：热榜23 ∩ S4 前5肖覆盖的号码
-热∩小∩top5    ：热榜23∩小 ∩ S4 前5肖号码
-冷榜−倒3      ：冷榜 26 去掉 S4 最低 3 肖
-冷榜−倒3∩小   ：冷榜−倒3 中的小码（1-24）
+小数            ：01–24 全部（24 码）
+小数∩TOP5       ：小码 ∩ S4 前5肖覆盖的号码
+小数12~24       ：12–24 全部（13 码）
+小数∩TOP5∩12~24 ：上述两者交集
+大数40~47       ：40–47 全部（8 码）
 S4 top5 肖 / 倒3 肖：按分数降序
-冷榜26 结构校验：冷榜26 = 冷榜−倒3 + 冷∩倒3 = 26 码
-金额口径一行（三组主口径）
+金额口径一行（五项各自的码数 × ¥10）
 ```
 
 ## 五、稳定性（2026-12-06 实测）
