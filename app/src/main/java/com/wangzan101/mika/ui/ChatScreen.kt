@@ -1339,6 +1339,7 @@ private fun AutoSetupGuideCard() {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
             helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
             helperPaired = (context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true
+            if (helperConnected) autoRetried = false
             if (enabled && helperPaired && !helperConnected && !autoRetried) {
                 autoRetried = true
                 com.wangzan101.mika.setup.AutoPairing.retry(context)

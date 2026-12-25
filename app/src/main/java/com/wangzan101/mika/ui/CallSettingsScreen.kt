@@ -838,6 +838,7 @@ private fun CallPreferencesPage(
     }
 
     // 体检卡:只列这四项真实可判定的状态,不写"永远通过"的假检查
+    val healthContext = LocalContext.current
     val checks = listOf(
         stringResource(R.string.calls_check_phone) to device.readiness.phoneAllowed,
         stringResource(R.string.calls_check_notifications) to device.readiness.callNotificationsAllowed,
@@ -870,7 +871,14 @@ private fun CallPreferencesPage(
                     color = if (state.prepared) MikaTheme.colors.ok else MikaTheme.colors.warn,
                 )
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().then(
+                    if (!state.shellConnected) Modifier.clickable {
+                        com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(healthContext)
+                    } else Modifier,
+                ),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(stringResource(R.string.calls_helper_name), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
                 Text(
                     stringResource(if (state.shellConnected) R.string.calls_device_helper_connected else R.string.calls_more_rt_helper_not_connected),
