@@ -40,14 +40,14 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
     }
 
     suspend fun watch(updates: StateFlow<UpdateState>) {
-        combine(enabled, updates, wifiNetworks()) { on, state, wifi ->
-            state.update?.takeIf { on && it.apkUrl != null } to wifi
-        }.distinctUntilChanged().collectLatest { (release, wifi) ->
+        combine(enabled, updates, internetNetworks()) { on, state, internet ->
+            state.update?.takeIf { on && it.apkUrl != null } to internet
+        }.distinctUntilChanged().collectLatest { (release, internet) ->
             if (_ready.value?.apkUrl != release?.apkUrl) _ready.value = null
             if (release == null || release.apkUrl == dismissedUrl) return@collectLatest
             try {
-                if (wifi != null) {
-                    withContext(Dispatchers.IO) { updater.download(release, wifi) }
+                if (internet != null) {
+                    withContext(Dispatchers.IO) { updater.download(release, internet) }
                 }
                 while (true) {
                     when (withContext(Dispatchers.IO) { updater.state(release).phase }) {
@@ -67,24 +67,25 @@ internal class AutomaticUpdates(context: Context, private val updater: ApkUpdate
         }
     }
 
-    private fun wifiNetworks() = callbackFlow<Network?> {
-        fun activeWifi(): Network? = connectivity.activeNetwork?.takeIf {
-            connectivity.getNetworkCapabilities(it)?.isPhysicalWifi() == true
+    private fun internetNetworks() = callbackFlow<Network?> {
+        fun activeInternet(): Network? = connectivity.activeNetwork?.takeIf {
+            connectivity.getNetworkCapabilities(it)?.isPhysicalInternet() == true
         }
         val callback = object : ConnectivityManager.NetworkCallback() {
             override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-                trySend(network.takeIf { capabilities.isPhysicalWifi() })
+                trySend(network.takeIf { capabilities.isPhysicalInternet() })
             }
 
             override fun onLost(network: Network) {
-                trySend(activeWifi())
+                trySend(activeInternet())
             }
         }
         connectivity.registerDefaultNetworkCallback(callback)
-        trySend(activeWifi())
+        trySend(activeInternet())
         awaitClose { connectivity.unregisterNetworkCallback(callback) }
     }.distinctUntilChanged()
 
-    private fun NetworkCapabilities.isPhysicalWifi(): Boolean =
-        hasTransport(NetworkCapabilities.TRANSPORT_WIFI) && hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
+    private fun NetworkCapabilities.isPhysicalInternet(): Boolean =
+        hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+            hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
 }

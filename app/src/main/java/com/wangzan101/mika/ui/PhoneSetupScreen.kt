@@ -128,7 +128,9 @@ fun PhoneSetupScreen(
     var accessibilitySkipped by rememberSaveable { mutableStateOf(false) }
 
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
-    var usbAsked by rememberSaveable { mutableStateOf(initialUsbAsked) }
+    var usbAsked by rememberSaveable {
+        mutableStateOf(initialUsbAsked || !com.wangzan101.mika.setup.AutoPairing.wifiConnected(context))
+    }
     var stalledMs by remember { mutableLongStateOf(0L) }
 
     val inputs = status.setupInputs(discovery, repairing, accessibilitySkipped, confirmed, revisit, stalledMs, usbAsked)

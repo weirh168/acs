@@ -1354,7 +1354,7 @@ private fun AutoSetupGuideCard() {
             rootPresent = phone?.shellManager?.root?.state?.value?.suPresent == true
             wirelessSupported = com.wangzan101.mika.setup.AutoPairing.wirelessDebuggingSupported(context)
             if (helperConnected) autoRetried = false
-            if (enabled && wifiConnected && helperPaired && !helperConnected && !autoRetried) {
+            if (enabled && helperPaired && !helperConnected && !autoRetried) {
                 autoRetried = true
                 com.wangzan101.mika.setup.AutoPairing.retry(context)
             }
@@ -1369,7 +1369,7 @@ private fun AutoSetupGuideCard() {
                 else if (!enabled) "无障碍服务未运行"
                 else if (rootPresent) "检测到 Root，可直接启动助手"
                 else if (!wirelessSupported) "这台手机不支持无线调试"
-                else if (!wifiConnected) "无线调试需要先连接 Wi-Fi"
+                else if (!wifiConnected) "未连接 Wi-Fi，可改用 USB 启动助手"
                 else "音频助手未连接",
                 style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
                 color = MikaTheme.colors.ink,
@@ -1379,7 +1379,7 @@ private fun AutoSetupGuideCard() {
                 else if (!enabled) "系统里已开启但服务没有绑定，请进入设置把 ACS-1 无障碍关掉再打开一次。"
                 else if (rootPresent) "不需要无线调试和配对。首次使用会弹出 Root 授权，允许后由 su 启动内置助手。"
                 else if (!wirelessSupported) "这台手机没有系统无线调试能力。请用电脑 USB ADB 启动助手，点击查看命令。"
-                else if (!wifiConnected) "手机当前没有连接 Wi-Fi，无线调试入口不会出现。请先连接任意 Wi-Fi，不需要能上网。"
+                else if (!wifiConnected) "手机当前只有移动网络。无线调试需要 Wi-Fi；USB ADB、Root 助手和 ACS 的联网功能不需要 Wi-Fi。"
                 else if (helperPaired) "已配对但当前未连接，正在自动尝试重连；仍连不上可手动重试或重新配对。"
                 else "打电话和 AI 双向语音还需要连接内置助手。点击后自动打开手机操作引导和无线调试，自动查找“无线调试”和“使用配对码配对设备”，读取配对码。",
                 Modifier.padding(top = 6.dp),
@@ -1419,10 +1419,17 @@ private fun AutoSetupGuideCard() {
                 )
             } else if (!wifiConnected) {
                 MikaButton(
-                    "打开 Wi-Fi 设置",
-                    { com.wangzan101.mika.setup.AutoPairing.openWifiSettings(context) },
+                    "查看 USB 启动命令",
+                    { com.wangzan101.mika.setup.AutoPairing.openUsbGuide(context) },
                     Modifier.fillMaxWidth().padding(top = 10.dp),
                     kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+                MikaButton(
+                    "打开 Wi-Fi 设置",
+                    { com.wangzan101.mika.setup.AutoPairing.openWifiSettings(context) },
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    kind = ButtonKind.Text,
                     size = ButtonSize.Medium,
                 )
             } else if (helperPaired) {
