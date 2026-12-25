@@ -97,6 +97,7 @@ class MainActivity : ComponentActivity() {
 private var requestedModels by mutableStateOf(false)
     private var requestedPhoneSetup by mutableStateOf(false)
     private var requestedAutoWireless by mutableStateOf(false)
+    private var requestedUsbGuide by mutableStateOf(false)
     private var requestedCallHistoryId by mutableStateOf<String?>(null)
     private var openTeach by mutableStateOf(false)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
@@ -128,6 +129,7 @@ private var requestedModels by mutableStateOf(false)
 requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
         requestedPhoneSetup = intent.getBooleanExtra(EXTRA_OPEN_PHONE_SETUP, false)
         requestedAutoWireless = intent.getBooleanExtra(EXTRA_AUTO_WIRELESS, false)
+        requestedUsbGuide = intent.getBooleanExtra(EXTRA_USB_GUIDE, false)
 if (BuildConfig.AUTO_CALL_SETUP) {
 AutoCallSetup.requestPermissionsOnce(this)
 }
@@ -153,7 +155,7 @@ AutoCallSetup.requestPermissionsOnce(this)
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                         requestedBrowser, requestedModels,
                         { requestedModels = false }, { requestedBrowser = false },
-                        requestedPhoneSetup, { requestedPhoneSetup = false }, requestedAutoWireless,
+                        requestedPhoneSetup, { requestedPhoneSetup = false }, requestedAutoWireless, requestedUsbGuide,
                         requestedSharedDraft,
                         onSharedDraftOpened = { accepted, draft ->
                             requestedSharedDraft = null
@@ -196,6 +198,7 @@ override fun onNewIntent(intent: Intent) {
 requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
         requestedPhoneSetup = intent.getBooleanExtra(EXTRA_OPEN_PHONE_SETUP, false)
         requestedAutoWireless = intent.getBooleanExtra(EXTRA_AUTO_WIRELESS, false)
+        requestedUsbGuide = intent.getBooleanExtra(EXTRA_USB_GUIDE, false)
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
         if (requestedConversation != null || intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) {
             app.chat.cancelPendingSharedDraft()
@@ -413,6 +416,7 @@ com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID -> getString(R.string.r
     const val EXTRA_OPEN_MODELS = "open_models"
         const val EXTRA_OPEN_PHONE_SETUP = "open_phone_setup"
         const val EXTRA_AUTO_WIRELESS = "auto_wireless"
+        const val EXTRA_USB_GUIDE = "usb_guide"
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
@@ -459,6 +463,7 @@ private fun MikaRoot(
     requestedPhoneSetup: Boolean = false,
     onPhoneSetupOpened: () -> Unit = {},
     requestedAutoWireless: Boolean = false,
+    requestedUsbGuide: Boolean = false,
     sharedDraft: SharedDraftRequest?,
     onSharedDraftOpened: (Boolean, SharedDraft) -> Unit,
     openTeach: Boolean,
@@ -496,6 +501,7 @@ private fun MikaRoot(
     var filesConversation by rememberSaveable { mutableStateOf<String?>(null) }
     // 从设置页「重新配对」进来时先回到配对一步
     var setupRepair by rememberSaveable { mutableStateOf(false) }
+    var phoneUsbGuide by rememberSaveable { mutableStateOf(false) }
     // 首次上手正在走哪一步;为空时不在上手流程里。配置模型页从哪儿来就回哪儿去
     var onboarding by rememberSaveable { mutableStateOf<OnboardingStep?>(null) }
     val onFix: (Fix) -> Unit = { fix ->
@@ -541,6 +547,7 @@ private fun MikaRoot(
     LaunchedEffect(requestedPhoneSetup) {
         if (requestedPhoneSetup) {
             setupRepair = false
+            phoneUsbGuide = requestedUsbGuide
             nav.push(Route.PhoneSetup)
             if (requestedAutoWireless) {
                 runCatching { (context.applicationContext as? MikaApp)?.phone?.pairing?.begin() }
@@ -679,7 +686,12 @@ val phoneSetupNeeded = if (BuildConfig.AUTO_CALL_SETUP) false else rawPhoneSetup
     // 聊天页离开组合树时保留列表位置和输入内容，返回设置页等子页面后原样恢复。
     val screenStates = rememberSaveableStateHolder()
     when (nav.current) {
-        Route.PhoneSetup -> PhoneSetupScreen(status, setupRepair, onFix, onboarding = onboarding == OnboardingStep.Phone) {
+        Route.PhoneSetup -> PhoneSetupScreen(
+            status, setupRepair, onFix,
+            onboarding = onboarding == OnboardingStep.Phone,
+            initialUsbAsked = phoneUsbGuide,
+        ) {
+            phoneUsbGuide = false
             phoneSetup.markGuideSeen()
             if (onboarding == OnboardingStep.Phone) goOnboarding(null) else nav.back()
         }

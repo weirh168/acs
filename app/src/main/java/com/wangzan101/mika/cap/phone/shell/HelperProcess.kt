@@ -155,12 +155,30 @@ object HelperProcess {
                         putLong(HelperHandoff.KEY_GAVE_UP_AT, r.gaveUpAtMs)
                     }
                 }
-                if (android.os.Build.VERSION.SDK_INT < 31) return Outcome.Rejected
-                val call = provider.javaClass.methods.first {
-                    it.name == "call" && it.parameterTypes.size == 5 && it.parameterTypes[0] == AttributionSource::class.java
+                val result: Bundle? = if (android.os.Build.VERSION.SDK_INT >= 31) {
+                    val call = provider.javaClass.methods.first {
+                        it.name == "call" && it.parameterTypes.size == 5 &&
+                            it.parameterTypes[0] == AttributionSource::class.java
+                    }
+                    val caller = AttributionSource.Builder(Process.myUid())
+                        .setPackageName(ShellContext.SHELL_PACKAGE).build()
+                    call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
+                } else {
+                    // Android 10/11：getContentProviderExternal 返回的是 IContentProvider，
+                    // 旧签名是 call(callingPackage, authority, method, arg, extras)。
+                    val call = provider.javaClass.methods.firstOrNull {
+                        it.name == "call" && it.parameterTypes.size == 5 &&
+                            it.parameterTypes[0] == String::class.java
+                    }
+                    if (call == null) {
+                        Log.w(TAG, "no legacy content provider call method")
+                        return Outcome.Failed
+                    }
+                    call.invoke(
+                        provider, ShellContext.SHELL_PACKAGE, authority,
+                        HelperHandoff.METHOD_ATTACH, null, extras,
+                    ) as Bundle?
                 }
-                val caller = AttributionSource.Builder(Process.myUid()).setPackageName(ShellContext.SHELL_PACKAGE).build()
-                val result = call.invoke(provider, caller, authority, HelperHandoff.METHOD_ATTACH, null, extras) as Bundle?
                 if (result?.getBoolean(HelperHandoff.KEY_ACCEPTED) != true) {
                     Log.w(TAG, "handoff rejected: ${result?.getString(HelperHandoff.KEY_REASON)}")
                     return Outcome.Rejected

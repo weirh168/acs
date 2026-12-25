@@ -403,8 +403,8 @@ class BuiltinShellManager(
             BuiltinShellFailure.KeyUnreadable,
         )
 
-        /** 内置助手从安卓 12 起启用;旧系统使用不带较新屏幕标志的兼容路径。 */
-        const val MIN_SDK = Build.VERSION_CODES.S
+        /** 内置助手从安卓 10 起启用；更早系统没有完整的 shell 交接入口。 */
+        const val MIN_SDK = Build.VERSION_CODES.Q
         private const val PREFS = "builtin_shell"
         /** 和配对其余几处(PairingCoordinator、PairingCodeReader)用同一个,按它一条命令就能看完配对经过。 */
         private const val PAIRING_TAG = "MikaPairing"

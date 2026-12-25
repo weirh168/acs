@@ -60,7 +60,11 @@ object AutoPairing {
     }
 
     fun openPhoneSetup(context: Context) {
-        if (!wifiConnected(context)) {
+        openPhoneSetup(context, autoWireless = true)
+    }
+
+    fun openPhoneSetup(context: Context, autoWireless: Boolean) {
+        if (autoWireless && !wifiConnected(context)) {
             openWifiSettings(context)
             return
         }
@@ -68,8 +72,20 @@ object AutoPairing {
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 .putExtra(MainActivity.EXTRA_OPEN_PHONE_SETUP, true)
-                .putExtra(MainActivity.EXTRA_AUTO_WIRELESS, true),
+                .putExtra(MainActivity.EXTRA_AUTO_WIRELESS, autoWireless)
+                .putExtra(MainActivity.EXTRA_USB_GUIDE, !autoWireless),
         )
+    }
+
+    /** Android 11 以下或系统确实没有无线调试时，直接走已验证的 USB 启动命令引导。 */
+    fun openUsbGuide(context: Context) {
+        openPhoneSetup(context, autoWireless = false)
+    }
+
+    fun wirelessDebuggingSupported(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return false
+        return !com.wangzan101.mika.cap.phone.setup.DeveloperSettings
+            .wirelessDebuggingMissing(context.contentResolver)
     }
 
     /**
@@ -234,6 +250,18 @@ object AutoPairing {
         val app = context.applicationContext as? MikaApp ?: return
         app.phone.pairing.scope.launch {
             runCatching { app.phone.sharedShell.reconnect() }
+            runCatching { app.phone.shellControl.retry() }
+        }
+    }
+
+    /** 已 root 的手机：请求 su 启动助手，不再走无线调试。 */
+    fun startRoot(context: Context) {
+        val app = context.applicationContext as? MikaApp ?: return
+        val root = app.phone.shellManager.root
+        root.refresh()
+        root.requestStart()
+        app.phone.pairing.scope.launch {
+            delay(800)
             runCatching { app.phone.shellControl.retry() }
         }
     }

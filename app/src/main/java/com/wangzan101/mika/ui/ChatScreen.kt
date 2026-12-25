@@ -1336,13 +1336,21 @@ private fun AutoSetupGuideCard() {
         mutableStateOf((context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true)
     }
     var autoRetried by remember { mutableStateOf(false) }
+    var rootPresent by remember { mutableStateOf(false) }
+    var wirelessSupported by remember {
+        mutableStateOf(com.wangzan101.mika.setup.AutoPairing.wirelessDebuggingSupported(context))
+    }
     LaunchedEffect(Unit) {
+        val phone = (context.applicationContext as? MikaApp)?.phone
+        phone?.shellManager?.root?.refresh()
         while (true) {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
             switchOn = com.wangzan101.mika.setup.AutoSetup.accessibilitySwitchOn(context)
             wifiConnected = com.wangzan101.mika.setup.AutoPairing.wifiConnected(context)
             helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
             helperPaired = (context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true
+            rootPresent = phone?.shellManager?.root?.state?.value?.suPresent == true
+            wirelessSupported = com.wangzan101.mika.setup.AutoPairing.wirelessDebuggingSupported(context)
             if (helperConnected) autoRetried = false
             if (enabled && wifiConnected && helperPaired && !helperConnected && !autoRetried) {
                 autoRetried = true
@@ -1357,6 +1365,8 @@ private fun AutoSetupGuideCard() {
             Text(
                 if (!switchOn) "开启无障碍，ACS-1 自动完成设置"
                 else if (!enabled) "无障碍服务未运行"
+                else if (rootPresent) "检测到 Root，可直接启动助手"
+                else if (!wirelessSupported) "这台手机不支持无线调试"
                 else if (!wifiConnected) "无线调试需要先连接 Wi-Fi"
                 else "音频助手未连接",
                 style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
@@ -1365,6 +1375,8 @@ private fun AutoSetupGuideCard() {
             Text(
                 if (!switchOn) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
                 else if (!enabled) "系统里已开启但服务没有绑定，请进入设置把 ACS-1 无障碍关掉再打开一次。"
+                else if (rootPresent) "不需要无线调试和配对。首次使用会弹出 Root 授权，允许后由 su 启动内置助手。"
+                else if (!wirelessSupported) "这台手机没有系统无线调试能力。请用电脑 USB ADB 启动助手，点击查看命令。"
                 else if (!wifiConnected) "手机当前没有连接 Wi-Fi，无线调试入口不会出现。请先连接任意 Wi-Fi，不需要能上网。"
                 else if (helperPaired) "已配对但当前未连接，正在自动尝试重连；仍连不上可手动重试或重新配对。"
                 else "打电话和 AI 双向语音还需要连接内置助手。点击后自动打开手机操作引导和无线调试，自动查找“无线调试”和“使用配对码配对设备”，读取配对码。",
@@ -1376,6 +1388,29 @@ private fun AutoSetupGuideCard() {
                 MikaButton(
                     if (switchOn) "重新打开无障碍设置" else "打开无障碍设置",
                     { com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+            } else if (rootPresent) {
+                MikaButton(
+                    "Root 启动助手",
+                    { com.wangzan101.mika.setup.AutoPairing.startRoot(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+                MikaButton(
+                    "查看 USB / 无线引导",
+                    { com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context, autoWireless = false) },
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    kind = ButtonKind.Text,
+                    size = ButtonSize.Medium,
+                )
+            } else if (!wirelessSupported) {
+                MikaButton(
+                    "查看 USB 启动命令",
+                    { com.wangzan101.mika.setup.AutoPairing.openUsbGuide(context) },
                     Modifier.fillMaxWidth().padding(top = 10.dp),
                     kind = ButtonKind.Primary,
                     size = ButtonSize.Medium,

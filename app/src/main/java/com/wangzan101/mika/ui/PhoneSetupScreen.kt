@@ -105,7 +105,14 @@ private val StepSetSaver = Saver<Set<SetupStep>, String>(
  * [repair] 是从设置页「重新配对」进来的。
  */
 @Composable
-fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit, onboarding: Boolean = false, onClose: () -> Unit) {
+fun PhoneSetupScreen(
+    status: SystemStatus,
+    repair: Boolean,
+    onFix: (Fix) -> Unit,
+    onboarding: Boolean = false,
+    initialUsbAsked: Boolean = false,
+    onClose: () -> Unit,
+) {
     val context = LocalContext.current
     val phone = remember { PhoneServices.of(context) }
     val pairing = phone.pairing
@@ -121,7 +128,7 @@ fun PhoneSetupScreen(status: SystemStatus, repair: Boolean, onFix: (Fix) -> Unit
     var accessibilitySkipped by rememberSaveable { mutableStateOf(false) }
 
     var diagnosticsOpen by rememberSaveable { mutableStateOf(false) }
-    var usbAsked by rememberSaveable { mutableStateOf(false) }
+    var usbAsked by rememberSaveable { mutableStateOf(initialUsbAsked) }
     var stalledMs by remember { mutableLongStateOf(0L) }
 
     val inputs = status.setupInputs(discovery, repairing, accessibilitySkipped, confirmed, revisit, stalledMs, usbAsked)
