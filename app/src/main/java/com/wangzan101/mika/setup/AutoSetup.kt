@@ -39,6 +39,16 @@ object AutoSetup {
         }
     }.getOrDefault(false)
 
+    /** 系统开关里是否勾了 ACS-1；服务可能绑定失败，此时需要用户到设置里关再开一次。 */
+    fun accessibilitySwitchOn(context: Context): Boolean = runCatching {
+        val cr = context.contentResolver
+        if (android.provider.Settings.Secure.getInt(cr, "accessibility_enabled", 0) != 1) return false
+        val component = "${context.packageName}/com.wangzan101.mika.a11y.MikaAccessibilityService"
+        (android.provider.Settings.Secure.getString(cr, "enabled_accessibility_services") ?: "")
+            .split(':')
+            .any { it.trim() == component }
+    }.getOrDefault(false)
+
     fun openAccessibilitySettings(context: Context) {
         runCatching {
             context.startActivity(
