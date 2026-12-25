@@ -1347,18 +1347,18 @@ private fun AutoSetupGuideCard() {
             )
             Text(
                 if (!enabled) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
-                else "打电话和 AI 双向语音还需要连接内置助手，点下面一键开启无线调试。",
+                else "打电话和 AI 双向语音还需要连接内置助手。打开手机操作引导后，点“去无线调试”即可，配对码会自动读取。",
                 Modifier.padding(top = 6.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 color = MikaTheme.colors.ink2,
             )
             MikaButton(
-                if (!enabled) "打开无障碍设置" else "一键开启无线调试",
+                if (!enabled) "打开无障碍设置" else "打开手机操作引导",
                 {
                     if (!enabled) {
                         com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context)
                     } else {
-                        com.wangzan101.mika.setup.AutoPairing.start(context)
+                        com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context)
                     }
                 },
                 Modifier.fillMaxWidth().padding(top = 10.dp),

@@ -95,6 +95,7 @@ class MainActivity : ComponentActivity() {
     private var requestedCalls by mutableStateOf(false)
     private var requestedBrowser by mutableStateOf(false)
 private var requestedModels by mutableStateOf(false)
+    private var requestedPhoneSetup by mutableStateOf(false)
     private var requestedCallHistoryId by mutableStateOf<String?>(null)
     private var openTeach by mutableStateOf(false)
     private var requestedSharedDraft by mutableStateOf<SharedDraftRequest?>(null)
@@ -124,6 +125,7 @@ private var requestedModels by mutableStateOf(false)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedBrowser = intent.getBooleanExtra(EXTRA_OPEN_BROWSER, false)
 requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
+        requestedPhoneSetup = intent.getBooleanExtra(EXTRA_OPEN_PHONE_SETUP, false)
 if (BuildConfig.AUTO_CALL_SETUP) {
 AutoCallSetup.requestPermissionsOnce(this)
 }
@@ -149,6 +151,7 @@ AutoCallSetup.requestPermissionsOnce(this)
                         requestedCalls, requestedCallHistoryId, { requestedCalls = false; requestedCallHistoryId = null },
                         requestedBrowser, requestedModels,
                         { requestedModels = false }, { requestedBrowser = false },
+                        requestedPhoneSetup, { requestedPhoneSetup = false },
                         requestedSharedDraft,
                         onSharedDraftOpened = { accepted, draft ->
                             requestedSharedDraft = null
@@ -188,7 +191,8 @@ override fun onNewIntent(intent: Intent) {
         requestedConversation = intent.getStringExtra(EXTRA_OPEN_CONVERSATION)
         requestedCalls = intent.getBooleanExtra(EXTRA_OPEN_CALLS, false)
         requestedBrowser = intent.getBooleanExtra(EXTRA_OPEN_BROWSER, false)
-        requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
+requestedModels = intent.getBooleanExtra(EXTRA_OPEN_MODELS, false)
+        requestedPhoneSetup = intent.getBooleanExtra(EXTRA_OPEN_PHONE_SETUP, false)
         requestedCallHistoryId = intent.getStringExtra(EXTRA_CALL_HISTORY_ID)
         if (requestedConversation != null || intent.getBooleanExtra(EXTRA_OPEN_TEACH, false)) {
             app.chat.cancelPendingSharedDraft()
@@ -404,6 +408,7 @@ com.wangzan101.mika.task.ReminderVoiceService.CHANNEL_ID -> getString(R.string.r
         const val EXTRA_OPEN_CALLS = "open_calls"
         const val EXTRA_OPEN_BROWSER = "open_browser"
     const val EXTRA_OPEN_MODELS = "open_models"
+        const val EXTRA_OPEN_PHONE_SETUP = "open_phone_setup"
         const val EXTRA_CALL_HISTORY_ID = "call_history_id"
         const val EXTRA_OPEN_TEACH = "open_teach"
         const val EXTRA_TEACH_GOAL = "teach_goal"
@@ -447,6 +452,8 @@ private fun MikaRoot(
     requestedModels: Boolean = false,
     onModelsOpened: () -> Unit = {},
     onBrowserOpened: () -> Unit = {},
+    requestedPhoneSetup: Boolean = false,
+    onPhoneSetupOpened: () -> Unit = {},
     sharedDraft: SharedDraftRequest?,
     onSharedDraftOpened: (Boolean, SharedDraft) -> Unit,
     openTeach: Boolean,
@@ -524,6 +531,13 @@ private fun MikaRoot(
         if (requestedBrowser) {
             nav.push(Route.Browser)
             onBrowserOpened()
+        }
+    }
+    LaunchedEffect(requestedPhoneSetup) {
+        if (requestedPhoneSetup) {
+            setupRepair = false
+            nav.push(Route.PhoneSetup)
+            onPhoneSetupOpened()
         }
     }
     LaunchedEffect(requestedModels) {
