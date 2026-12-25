@@ -28,9 +28,21 @@ import kotlinx.coroutines.launch
 object AutoPairing {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var driver: Job? = null
-    private val clickTexts = setOf(
-        "无线调试", "使用配对码配对设备", "允许", "始终允许", "确定", "完成",
-        "Allow", "Pair device with pairing code", "OK",
+    private val pairLabels = listOf(
+        "使用配对码配对设备", "Pair device with pairing code",
+        "與裝置配對", "使用配對碼配對裝置",
+    )
+    private val wirelessLabels = listOf(
+        "无线调试", "無線偵錯", "無線デバッグ", "무선 디버깅",
+        "Wireless debugging", "Débogage sans fil", "Depuración inalámbrica",
+        "Depuração sem fio", "Отладка по Wi-Fi",
+        "连接到 WLAN 后启用调试模式",
+        "Debug mode when connected to WLAN",
+        "Connect to WLAN to enable debugging",
+    )
+    private val allowLabels = listOf(
+        "允许", "始终允许", "確定", "完成",
+        "Allow", "OK", "Yes",
     )
 
     fun wifiConnected(context: Context): Boolean = runCatching {
@@ -131,18 +143,23 @@ object AutoPairing {
     }
 
     private fun findTarget(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
-        val preferred = listOf("使用配对码配对设备", "允许", "始终允许", "无线调试")
-        val found = mutableMapOf<String, AccessibilityNodeInfo>()
+        val found = mutableMapOf<String, Pair<String, AccessibilityNodeInfo>>()
         fun walk(node: AccessibilityNodeInfo, depth: Int) {
             if (depth > 14) return
             val text = (node.text ?: node.contentDescription)?.toString()?.trim().orEmpty()
-            if (text in clickTexts && node.isEnabled) {
+            if (text.isNotBlank() && node.isEnabled) {
                 val bounds = android.graphics.Rect()
                 node.getBoundsInScreen(bounds)
-                if (bounds.width() > 0 && bounds.height() > 0 &&
-                    !(text == "无线调试" && bounds.top > 2100)
+                val kind = when {
+                    pairLabels.any { text.contains(it, ignoreCase = true) } -> "pair"
+                    allowLabels.any { text.equals(it, ignoreCase = true) } -> "allow"
+                    wirelessLabels.any { text.contains(it, ignoreCase = true) } -> "wire"
+                    else -> null
+                }
+                if (kind != null && bounds.width() > 0 && bounds.height() > 0 &&
+                    !(kind == "wire" && bounds.top > 2100)
                 ) {
-                    found.putIfAbsent(text, node)
+                    found.putIfAbsent(kind, text to node)
                 }
             }
             for (i in 0 until node.childCount) {
@@ -150,7 +167,9 @@ object AutoPairing {
             }
         }
         walk(root, 0)
-        return preferred.firstNotNullOfOrNull { found[it] }
+        return found["pair"]?.second
+            ?: found["allow"]?.second
+            ?: found["wire"]?.second
     }
 
     private suspend fun tap(
