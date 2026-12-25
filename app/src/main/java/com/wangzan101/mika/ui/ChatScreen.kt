@@ -1330,10 +1330,14 @@ private fun AutoSetupGuideCard() {
     var helperConnected by remember {
         mutableStateOf((context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null)
     }
+    var helperPaired by remember {
+        mutableStateOf((context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true)
+    }
     LaunchedEffect(Unit) {
         while (true) {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
             helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
+            helperPaired = (context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -1347,24 +1351,44 @@ private fun AutoSetupGuideCard() {
             )
             Text(
                 if (!enabled) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
+                else if (helperPaired) "已配对但当前未连接，可先尝试重试；仍连不上再重新配对。"
                 else "打电话和 AI 双向语音还需要连接内置助手。点击后打开手机操作引导，并自动进入已验证的“去无线调试”流程。",
                 Modifier.padding(top = 6.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 color = MikaTheme.colors.ink2,
             )
-            MikaButton(
-                if (!enabled) "打开无障碍设置" else "打开手机操作引导",
-                {
-                    if (!enabled) {
-                        com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context)
-                    } else {
-                        com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context)
-                    }
-                },
-                Modifier.fillMaxWidth().padding(top = 10.dp),
-                kind = ButtonKind.Primary,
-                size = ButtonSize.Medium,
-            )
+            if (!enabled) {
+                MikaButton(
+                    "打开无障碍设置",
+                    { com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+            } else if (helperPaired) {
+                MikaButton(
+                    "重试连接",
+                    { com.wangzan101.mika.setup.AutoPairing.retry(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+                MikaButton(
+                    "重新配对",
+                    { com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context) },
+                    Modifier.fillMaxWidth().padding(top = 4.dp),
+                    kind = ButtonKind.Text,
+                    size = ButtonSize.Medium,
+                )
+            } else {
+                MikaButton(
+                    "打开手机操作引导",
+                    { com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+            }
         }
     }
 }
