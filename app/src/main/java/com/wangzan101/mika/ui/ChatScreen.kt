@@ -1333,11 +1333,16 @@ private fun AutoSetupGuideCard() {
     var helperPaired by remember {
         mutableStateOf((context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true)
     }
+    var autoRetried by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         while (true) {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
             helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
             helperPaired = (context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true
+            if (enabled && helperPaired && !helperConnected && !autoRetried) {
+                autoRetried = true
+                com.wangzan101.mika.setup.AutoPairing.retry(context)
+            }
             kotlinx.coroutines.delay(1000)
         }
     }
@@ -1351,7 +1356,7 @@ private fun AutoSetupGuideCard() {
             )
             Text(
                 if (!enabled) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
-                else if (helperPaired) "已配对但当前未连接，可先尝试重试；仍连不上再重新配对。"
+                else if (helperPaired) "已配对但当前未连接，正在自动尝试重连；仍连不上可手动重试或重新配对。"
                 else "打电话和 AI 双向语音还需要连接内置助手。点击后打开手机操作引导，并自动进入已验证的“去无线调试”流程。",
                 Modifier.padding(top = 6.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
