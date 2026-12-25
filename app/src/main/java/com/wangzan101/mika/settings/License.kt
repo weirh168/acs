@@ -322,7 +322,9 @@ object Integrity {
         if (android.os.Debug.isDebuggerConnected()) return tr(R.string.harden_debugger)
         if (tracerAttached()) return tr(R.string.harden_debugger)
         if (hookDetected()) return tr(R.string.harden_hook)
-        if (rootDetected()) return tr(R.string.harden_root)
+        // 默认拨号器验证版明确提供 Root 助手入口；Root 设备放行，避免
+        // 「装了 Root 助手选项却被加固层挡在启动页」的矛盾。其他加固包仍拦截 Root。
+        if (rootDetected() && !BuildConfig.DIALER_MODE) return tr(R.string.harden_root)
         if (emulatorOrTestBuild()) return tr(R.string.harden_environment)
         if (signatureMismatch(context)) return tr(R.string.harden_signature)
         if (BuildConfig.ACS_MEMBER && !Integrity.trusted(context)) return tr(R.string.harden_signature)

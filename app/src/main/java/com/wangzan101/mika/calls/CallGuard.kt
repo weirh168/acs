@@ -153,6 +153,9 @@ object CallGuard {
             // 设备画像/能力探测:新系统版本或 OEM 上哪一项不满足,一行就能看出来
             runCatching { ReminderLog.append(app, com.wangzan101.mika.compat.CapabilityProbe.probe(app).summary()) }
             if (authorized && !standby) notifyBroken(app)
+            // 默认拨号器构建：系统角色被改回系统拨号器时，AI 接听会静默失效。
+            // 巡检、开机或解锁时也尝试恢复一次；前台 MainActivity 同样会触发。
+            runCatching { com.wangzan101.mika.setup.AutoSetup.ensureDialerRole(app) }
             summary
         }
     }
