@@ -396,7 +396,21 @@ matchingFallbacks += "acs6"
             buildConfigField("boolean", "DIALER_MODE", "true")
             buildConfigField("String", "DIALER_DEVICE_FPS", "\"*\"")
             buildConfigField("boolean", "AUTO_SETUP", "true")
+            // ACS-1 验证版同样启用反调试/防重打包/防克隆与 R8 混淆。
+            buildConfigField("boolean", "HARDENED", "true")
+            buildConfigField("String", "EXPECTED_SIGNER_SHA256", "\"$acs6SignerSha256\"")
             buildConfigField("String", "STREAMING_VOICE_API_KEY", "\"${obfuscateSecret(streamingVoiceApiKey)}\"")
+            signingConfig = signingConfigs.findByName("acs6Release")
+                ?: signingConfigs.findByName("release")
+                ?: signingConfigs.getByName("debug")
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro",
+            )
+            manifestPlaceholders["acsHooksExported"] = "false"
+            manifestPlaceholders["acsTestHooksExported"] = "false"
             manifestPlaceholders["dialerMode"] = "true"
             manifestPlaceholders["dialerInCallUi"] = "true"
             manifestPlaceholders["autoSetup"] = "true"

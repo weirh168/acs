@@ -1,6 +1,7 @@
 package com.wangzan101.mika.settings
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.os.Build
 import android.util.Base64
 import com.wangzan101.mika.BuildConfig
@@ -315,6 +316,9 @@ object Integrity {
             if (DeviceBinding.cloneDetected(context)) return tr(R.string.harden_clone)
         }
         if (!BuildConfig.HARDENED) return null
+        if (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE != 0) {
+            return tr(R.string.harden_environment)
+        }
         if (android.os.Debug.isDebuggerConnected()) return tr(R.string.harden_debugger)
         if (tracerAttached()) return tr(R.string.harden_debugger)
         if (hookDetected()) return tr(R.string.harden_hook)

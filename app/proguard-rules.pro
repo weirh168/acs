@@ -1,5 +1,8 @@
 # ACS-6 hardening keep rules.
 
+# 不把源码文件名和行号交给反编译工具；崩溃日志只保留堆栈结构。
+-renamesourcefileattribute SourceFile
+
 # Keep annotations needed by Kotlinx Serialization and reflection on framework APIs.
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 
