@@ -74,7 +74,10 @@ object PairingScreen {
         if (reading.port == null && !portFound) return null
         val waiting = when (status) {
             BuiltinShellStatus.NotPaired, BuiltinShellStatus.WirelessDebuggingOff -> true
-            is BuiltinShellStatus.Failed -> status.reason.duringPairing || status.fix == BuiltinShellFix.RePair
+            // 电脑/USB 启动的助手停了以后，用户明确打开配对弹窗时也允许配对，
+            // 否则会一直卡在 RunUsbCommand，永远起不来无线调试助手。
+            is BuiltinShellStatus.Failed -> status.reason.duringPairing ||
+                status.fix == BuiltinShellFix.RePair || status.fix == BuiltinShellFix.RunUsbCommand
             BuiltinShellStatus.Connecting, BuiltinShellStatus.Running -> false
         }
         return if (waiting) PairingAttempt(code, reading.port) else null

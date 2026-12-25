@@ -874,7 +874,7 @@ private fun CallPreferencesPage(
             Row(
                 Modifier.fillMaxWidth().then(
                     if (!state.shellConnected) Modifier.clickable {
-                        com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(healthContext)
+                        com.wangzan101.mika.setup.AutoPairing.startAuto(healthContext)
                     } else Modifier,
                 ),
                 verticalAlignment = Alignment.CenterVertically,

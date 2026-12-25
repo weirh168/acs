@@ -1367,7 +1367,7 @@ private fun AutoSetupGuideCard() {
                 else if (!enabled) "系统里已开启但服务没有绑定，请进入设置把 ACS-1 无障碍关掉再打开一次。"
                 else if (!wifiConnected) "手机当前没有连接 Wi-Fi，无线调试入口不会出现。请先连接任意 Wi-Fi，不需要能上网。"
                 else if (helperPaired) "已配对但当前未连接，正在自动尝试重连；仍连不上可手动重试或重新配对。"
-                else "打电话和 AI 双向语音还需要连接内置助手。点击后打开手机操作引导，并自动进入已验证的“去无线调试”流程。",
+                else "打电话和 AI 双向语音还需要连接内置助手。点击后自动打开手机操作引导和无线调试，自动查找“无线调试”和“使用配对码配对设备”，读取配对码。",
                 Modifier.padding(top = 6.dp),
                 style = androidx.compose.material3.MaterialTheme.typography.bodySmall,
                 color = MikaTheme.colors.ink2,
@@ -1405,8 +1405,8 @@ private fun AutoSetupGuideCard() {
                 )
             } else {
                 MikaButton(
-                    "打开手机操作引导",
-                    { com.wangzan101.mika.setup.AutoPairing.openPhoneSetup(context) },
+                    "自动无线配对",
+                    { com.wangzan101.mika.setup.AutoPairing.startAuto(context) },
                     Modifier.fillMaxWidth().padding(top = 10.dp),
                     kind = ButtonKind.Primary,
                     size = ButtonSize.Medium,

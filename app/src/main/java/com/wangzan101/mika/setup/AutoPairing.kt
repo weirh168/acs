@@ -2,11 +2,20 @@ package com.wangzan101.mika.setup
 
 import android.content.Context
 import android.content.Intent
+import android.graphics.Path
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.provider.Settings
+import android.view.Display
+import android.view.accessibility.AccessibilityNodeInfo
 import com.wangzan101.mika.MikaApp
+import com.wangzan101.mika.cap.phone.a11y.ScreenAccessibility
+import com.wangzan101.mika.cap.phone.a11y.SystemPickers
 import com.wangzan101.mika.ui.MainActivity
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -15,6 +24,12 @@ import kotlinx.coroutines.launch
  * 和 PairingCodeReader 配对流程。
  */
 object AutoPairing {
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val clickTexts = setOf(
+        "无线调试", "使用配对码配对设备", "允许", "始终允许", "确定", "完成",
+        "Allow", "Pair device with pairing code", "OK",
+    )
+
     fun wifiConnected(context: Context): Boolean = runCatching {
         val cm = context.getSystemService(ConnectivityManager::class.java)
         val network = cm?.activeNetwork ?: return false
@@ -38,6 +53,101 @@ object AutoPairing {
                 .putExtra(MainActivity.EXTRA_OPEN_PHONE_SETUP, true)
                 .putExtra(MainActivity.EXTRA_AUTO_WIRELESS, true),
         )
+    }
+
+    /**
+     * 自动无线配对：走已验证的手机操作页/去无线调试入口，打开系统开发者选项后
+     * 只做小步慢滚和“无线调试 / 使用配对码配对设备”点击；配对码读取仍交给
+     * PairingCodeReader。故意不做大跨度甩动，避免跳过入口。
+     */
+    fun startAuto(context: Context) {
+        if (!wifiConnected(context)) {
+            openWifiSettings(context)
+            return
+        }
+        openPhoneSetup(context)
+        val app = context.applicationContext as? MikaApp ?: return
+        val settingsPackage = runCatching { SystemPickers.settingsPackage(context.packageManager) }.getOrNull()
+        val allowedPackages = setOfNotNull(
+            settingsPackage,
+            "com.android.settings",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.hihonor.systemmanager",
+        )
+        scope.launch {
+            delay(2_000)
+            android.util.Log.i("MikaAutoPair", "driver start")
+            repeat(100) { tick ->
+                delay(500)
+                if (app.phone.hub.shell.value != null) return@launch
+                val service = ScreenAccessibility.instance.value ?: return@repeat
+                // 通知横幅、系统弹窗会抢走 active window；从全部窗口里找设置页。
+                val windows = service.windowsOn(Display.DEFAULT_DISPLAY)
+                val roots = windows.mapNotNull { runCatching { it.root }.getOrNull() }
+                    .filter { it.packageName?.toString() in allowedPackages }
+                val target = roots.firstNotNullOfOrNull { findTarget(it) }
+                    ?: service.rootInActiveWindow?.takeIf { it.packageName?.toString() in allowedPackages }
+                        ?.let { findTarget(it) }
+                if (tick % 10 == 0) {
+                    android.util.Log.i(
+                        "MikaAutoPair",
+                        "tick=$tick windows=${windows.size} roots=${roots.size} " +
+                            "pkgs=${windows.map { runCatching { it.root?.packageName?.toString() }.getOrNull() }} " +
+                            "target=${target?.text}",
+                    )
+                }
+                if (target != null) {
+                    android.util.Log.i("MikaAutoPair", "tap " + target.text + " @" + tick)
+                    var p: AccessibilityNodeInfo? = target
+                    repeat(3) {
+                        val t = p ?: return@repeat
+                        if (t.performAction(AccessibilityNodeInfo.ACTION_CLICK)) return@repeat
+                        p = t.parent
+                    }
+                    tap(service, target)
+                } else if (tick in 0..30 && tick % 2 == 0) {
+                    val path = Path().apply { moveTo(540f, 1700f); lineTo(540f, 1500f) }
+                    runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 700) }
+                }
+            }
+        }
+    }
+
+    private fun findTarget(root: AccessibilityNodeInfo): AccessibilityNodeInfo? {
+        val preferred = listOf("使用配对码配对设备", "允许", "始终允许", "无线调试")
+        val found = mutableMapOf<String, AccessibilityNodeInfo>()
+        fun walk(node: AccessibilityNodeInfo, depth: Int) {
+            if (depth > 14) return
+            val text = node.text?.toString()?.trim().orEmpty()
+            if (text in clickTexts && node.isEnabled) {
+                val bounds = android.graphics.Rect()
+                node.getBoundsInScreen(bounds)
+                if (bounds.width() > 0 && bounds.height() > 0 &&
+                    !(text == "无线调试" && bounds.top > 2100)
+                ) {
+                    found.putIfAbsent(text, node)
+                }
+            }
+            for (i in 0 until node.childCount) {
+                node.getChild(i)?.let { walk(it, depth + 1) }
+            }
+        }
+        walk(root, 0)
+        return preferred.firstNotNullOfOrNull { found[it] }
+    }
+
+    private suspend fun tap(
+        service: ScreenAccessibility,
+        node: AccessibilityNodeInfo,
+    ) {
+        val bounds = android.graphics.Rect()
+        node.getBoundsInScreen(bounds)
+        val x = bounds.centerX().toFloat()
+        val y = bounds.centerY().toFloat()
+        val path = Path().apply { moveTo(x, y); lineTo(x, y) }
+        runCatching { service.gesture(Display.DEFAULT_DISPLAY, path, 80) }
+        delay(300)
     }
 
     /** 已配对时优先走现有重连路径，不必重新做无线调试配对。 */
