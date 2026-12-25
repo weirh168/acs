@@ -1328,6 +1328,7 @@ private fun AutoSetupGuideCard() {
     val context = LocalContext.current
     var enabled by remember { mutableStateOf(com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)) }
     var switchOn by remember { mutableStateOf(com.wangzan101.mika.setup.AutoSetup.accessibilitySwitchOn(context)) }
+    var wifiConnected by remember { mutableStateOf(com.wangzan101.mika.setup.AutoPairing.wifiConnected(context)) }
     var helperConnected by remember {
         mutableStateOf((context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null)
     }
@@ -1339,10 +1340,11 @@ private fun AutoSetupGuideCard() {
         while (true) {
             enabled = com.wangzan101.mika.setup.AutoSetup.accessibilityEnabled(context)
             switchOn = com.wangzan101.mika.setup.AutoSetup.accessibilitySwitchOn(context)
+            wifiConnected = com.wangzan101.mika.setup.AutoPairing.wifiConnected(context)
             helperConnected = (context.applicationContext as? MikaApp)?.phone?.hub?.shell?.value != null
             helperPaired = (context.applicationContext as? MikaApp)?.phone?.shellControl?.paired == true
             if (helperConnected) autoRetried = false
-            if (enabled && helperPaired && !helperConnected && !autoRetried) {
+            if (enabled && wifiConnected && helperPaired && !helperConnected && !autoRetried) {
                 autoRetried = true
                 com.wangzan101.mika.setup.AutoPairing.retry(context)
             }
@@ -1355,6 +1357,7 @@ private fun AutoSetupGuideCard() {
             Text(
                 if (!switchOn) "开启无障碍，ACS-1 自动完成设置"
                 else if (!enabled) "无障碍服务未运行"
+                else if (!wifiConnected) "无线调试需要先连接 Wi-Fi"
                 else "音频助手未连接",
                 style = androidx.compose.material3.MaterialTheme.typography.titleSmall,
                 color = MikaTheme.colors.ink,
@@ -1362,6 +1365,7 @@ private fun AutoSetupGuideCard() {
             Text(
                 if (!switchOn) "只需打开一次无障碍开关，权限、默认电话和 AI 电话设置会自动完成。"
                 else if (!enabled) "系统里已开启但服务没有绑定，请进入设置把 ACS-1 无障碍关掉再打开一次。"
+                else if (!wifiConnected) "手机当前没有连接 Wi-Fi，无线调试入口不会出现。请先连接任意 Wi-Fi，不需要能上网。"
                 else if (helperPaired) "已配对但当前未连接，正在自动尝试重连；仍连不上可手动重试或重新配对。"
                 else "打电话和 AI 双向语音还需要连接内置助手。点击后打开手机操作引导，并自动进入已验证的“去无线调试”流程。",
                 Modifier.padding(top = 6.dp),
@@ -1372,6 +1376,14 @@ private fun AutoSetupGuideCard() {
                 MikaButton(
                     if (switchOn) "重新打开无障碍设置" else "打开无障碍设置",
                     { com.wangzan101.mika.setup.AutoSetup.openAccessibilitySettings(context) },
+                    Modifier.fillMaxWidth().padding(top = 10.dp),
+                    kind = ButtonKind.Primary,
+                    size = ButtonSize.Medium,
+                )
+            } else if (!wifiConnected) {
+                MikaButton(
+                    "打开 Wi-Fi 设置",
+                    { com.wangzan101.mika.setup.AutoPairing.openWifiSettings(context) },
                     Modifier.fillMaxWidth().padding(top = 10.dp),
                     kind = ButtonKind.Primary,
                     size = ButtonSize.Medium,

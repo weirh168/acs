@@ -2,6 +2,9 @@ package com.wangzan101.mika.setup
 
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
+import android.provider.Settings
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.ui.MainActivity
 import kotlinx.coroutines.launch
@@ -12,7 +15,23 @@ import kotlinx.coroutines.launch
  * 和 PairingCodeReader 配对流程。
  */
 object AutoPairing {
+    fun wifiConnected(context: Context): Boolean = runCatching {
+        val cm = context.getSystemService(ConnectivityManager::class.java)
+        val network = cm?.activeNetwork ?: return false
+        cm.getNetworkCapabilities(network)?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true
+    }.getOrDefault(false)
+
+    fun openWifiSettings(context: Context) {
+        context.startActivity(
+            Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+        )
+    }
+
     fun openPhoneSetup(context: Context) {
+        if (!wifiConnected(context)) {
+            openWifiSettings(context)
+            return
+        }
         context.startActivity(
             Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
