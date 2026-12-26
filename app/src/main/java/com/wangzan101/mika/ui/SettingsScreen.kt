@@ -61,6 +61,7 @@ import com.wangzan101.mika.settings.FeatureFlags
 import com.wangzan101.mika.settings.Prerequisites
 import com.wangzan101.mika.settings.Problem
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.WirelessDebuggingSwitch
 import com.wangzan101.mika.settings.NetProxyStore
 import com.wangzan101.mika.settings.WebSearchConfig
 import com.wangzan101.mika.settings.WebSearchSettings
@@ -192,6 +193,7 @@ fun SettingsScreen(
     var selfOperate by remember { mutableStateOf(flags.selfOperate()) }
     var pipOperate by remember { mutableStateOf(flags.pipOperate()) }
     var externalSchedule by remember { mutableStateOf(flags.externalSchedule()) }
+    var wirelessDebugging by remember { mutableStateOf(WirelessDebuggingSwitch.enabled(context)) }
     var autoArchiveDays by remember { mutableStateOf(flags.autoArchiveDays()) }
     var editingAutoArchive by remember { mutableStateOf(false) }
     val capsuleMode by remember(flags) { flags.capsuleModeChanges() }.collectAsState(flags.capsuleMode())
@@ -323,6 +325,11 @@ onOpenReminderVoice = { page = SettingsPage.ReminderVoice },
             language = language, onOpenLanguage = { page = SettingsPage.Language },
             personalStart = personalStart,
             onPersonalStart = { flags.setPersonalStart(it); personalStart = it },
+            wirelessDebugging = wirelessDebugging,
+            onWirelessDebugging = {
+                WirelessDebuggingSwitch.setEnabled(context, it)
+                wirelessDebugging = it
+            },
             autoArchiveDays = autoArchiveDays,
             onOpenAutoArchive = { editingAutoArchive = true },
             onOpenMemory = { page = SettingsPage.MyData },
@@ -536,6 +543,9 @@ onOpenReminderVoice: () -> Unit = {},
     onOpenAbout: () -> Unit = {},
     personalStart: Boolean = false,
     onPersonalStart: ((Boolean) -> Unit)? = null,
+    /** ACS-10 管理员版：默认关闭，关闭时首页不显示无线/USB 助手连接提醒。 */
+    wirelessDebugging: Boolean = false,
+    onWirelessDebugging: ((Boolean) -> Unit)? = null,
     /** 自动归档:多久没有新消息的对话自动归档;0 表示关闭。 */
     autoArchiveDays: Int = 0,
     onOpenAutoArchive: () -> Unit = {},
@@ -564,6 +574,7 @@ onOpenReminderVoice: () -> Unit = {},
 
         val tCalls = stringResource(R.string.calls_title)
         val tPhoneOps = stringResource(R.string.settings_phone_ops)
+        val tWirelessDebugging = "无线调试"
         val tDuringWork = stringResource(R.string.settings_during_work)
         val tCapsule = CapsuleSettingsCopy.TITLE
         val tLanguage = stringResource(R.string.settings_language_appearance)
@@ -588,6 +599,7 @@ val otherShown = hit(tRecommend, *SettingsSearchAliases.RECOMMENDATIONS) || hit(
         val anyShown = listOf(
             hit(tCalls, *SettingsSearchAliases.CALLS),
             hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS),
+            hit(tWirelessDebugging, "无线", "wireless", "adb"),
             hit(tDuringWork, *SettingsSearchAliases.DURING_WORK),
             hit(tCapsule, *SettingsSearchAliases.CAPSULE),
             hit(tLanguage, *SettingsSearchAliases.LANGUAGE),
@@ -607,7 +619,8 @@ dataShown, otherShown,
         }
 
         // 组内一行都没命中时,组名也不显示
-        val aiShown = hit(tCalls, *SettingsSearchAliases.CALLS) || hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS) || hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)
+        val aiShown = hit(tCalls, *SettingsSearchAliases.CALLS) || hit(tPhoneOps, *SettingsSearchAliases.PHONE_OPS) ||
+            hit(tWirelessDebugging, "无线", "wireless", "adb") || hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)
         val handyShown = hit(tCapsule, *SettingsSearchAliases.CAPSULE) || hit(tLanguage, *SettingsSearchAliases.LANGUAGE) || hit(tPersonalStart, *SettingsSearchAliases.PERSONAL_START)
 val connShown = hit(tModel, *SettingsSearchAliases.MODEL) || hit(tWechat, *SettingsSearchAliases.WECHAT) ||
 hit(tNotif, *SettingsSearchAliases.NOTIFICATIONS) || reminderShown
@@ -669,6 +682,23 @@ onOpenReminderVoice = onOpenReminderVoice,
                         }
                     }
                     RowChevron()
+                }
+            }
+            if (BuildConfig.ADMIN_ALL_ACCESS && !BuildConfig.DIALER_MODE) {
+                onWirelessDebugging?.let { change ->
+                    if (hit(tWirelessDebugging, "无线", "wireless", "adb")) {
+                        ListRow(
+                            MikaIcons.Phone,
+                            tWirelessDebugging,
+                            "默认关闭；打开后首页显示无线调试 / USB 助手连接卡片",
+                        ) {
+                            MikaSwitch(
+                                wirelessDebugging,
+                                change,
+                                Modifier.semantics { contentDescription = tWirelessDebugging },
+                            )
+                        }
+                    }
                 }
             }
             if (hit(tDuringWork, *SettingsSearchAliases.DURING_WORK)) {

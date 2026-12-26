@@ -942,7 +942,8 @@ private fun EmptyState(
     val c = MikaTheme.colors
     Column(Modifier.fillMaxWidth()) {
         if (com.wangzan101.mika.BuildConfig.AUTO_SETUP ||
-            com.wangzan101.mika.BuildConfig.ADMIN_ALL_ACCESS
+            (com.wangzan101.mika.BuildConfig.ADMIN_ALL_ACCESS &&
+                com.wangzan101.mika.settings.WirelessDebuggingSwitch.enabled(LocalContext.current))
         ) {
             AutoSetupGuideCard()
         }
